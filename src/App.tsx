@@ -8,7 +8,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
-import { Capacitor } from '@capacitor/core';
+
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -139,15 +139,9 @@ function LegacyWorkspaceRedirect() {
 }
 function RootRoute() {
   const { search } = useLocation();
-  const params = new URLSearchParams(search);
-  const hasLegacyWorkspaceIntent =
-    params.has('notebook') || params.has('editor') || params.get('new') === '1' || params.has('panel');
-
-  // Public web visits get the marketing homepage. Preserve legacy deep links
-  // and keep the native shell on its workspace; PWAs start at /home via manifest.
-  return Capacitor.isNativePlatform() || hasLegacyWorkspaceIntent
-    ? <Navigate to={legacyWorkspaceTarget(search)} replace />
-    : <Welcome />;
+  // The starting page is removed: everyone lands on the NikNote front page (/home).
+  // Deep links still open their requested note in the workspace.
+  return <Navigate to={legacyWorkspaceTarget(search)} replace />;
 }
 function LegacyEditorRedirect() {
   const { search } = useLocation();

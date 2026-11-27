@@ -330,3 +330,41 @@
   .nik-desktop .nd-create-tile { transition: none; }
 }
 .nik-desktop .nd-profile-button:hover { background: #eef4ff; }
+
+/* ---------- Front page hero polish (matches NikNote brand: Fredoka + blue/coral/yellow, warm paper) ---------- */
+.nik-desktop .nd-home-logo {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(52, 127, 240, 0.22));
+}
+.nik-desktop .nd-home-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--nd-brand);
+  background: #eaf2ff;
+  border: 1px solid #cfe2ff;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.nik-desktop .nd-home-badge svg { animation: nd-home-pulse 1.6s ease-in-out infinite; }
+.nik-desktop .nd-home-hl {
+  background: var(--nd-brand-orange);
+  color: #1a0b00;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 8px 8px 8px 0;
+}
+@media (max-width: 540px) {
+  .nik-desktop .nd-home-logo { height: 34px; }
+}
+@keyframes nd-home-pulse {
+  0%, 100% { opacity: .6; }
+  50% { opacity: 1; }
+}

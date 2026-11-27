@@ -264,9 +264,13 @@ const DesktopHome: React.FC = () => {
             <div className="nd-hero mt-4 nd-anim nd-anim-1">
               <div className="relative z-10 flex min-h-[210px] items-center p-6 md:p-7">
                 <div className="nd-hero-copy">
-                  <h1 className="font-display text-[26px] md:text-[30px] leading-[1.12] font-extrabold tracking-[-0.02em]">
+                  <div className="flex items-center gap-3 mb-4 nd-anim nd-anim-1">
+                    <img src="/niknote-logo.png" alt="NikNote" className="nd-home-logo" />
+                    <span className="nd-home-badge"><Zap size={13} /> Type it</span>
+                  </div>
+                  <h1 className="font-display text-[28px] md:text-[36px] leading-[1.1] font-extrabold tracking-[-0.03em]">
                     {greet.text},<br />
-                    <span>{displayName}</span>{' '}
+                    <span className="nd-home-hl">{displayName}</span>{' '}
                     <span aria-hidden>{greet.emoji}</span>
                   </h1>
                   <p className="nd-hero-quote mt-2 text-[13.5px] font-semibold italic transition-opacity duration-500" key={quoteIdx}>
