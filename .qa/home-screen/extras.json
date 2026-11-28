@@ -1,0 +1,19 @@
+{
+  "darkApplied": {
+    "htmlClass": "",
+    "bodyBg": "rgb(255, 253, 245)",
+    "stored": "dark"
+  },
+  "darkBands": {
+    "max": 470,
+    "shots": 1
+  },
+  "lightBands": {
+    "max": 470,
+    "shots": 1
+  },
+  "mobileBands": {
+    "max": 340,
+    "shots": 1
+  }
+}

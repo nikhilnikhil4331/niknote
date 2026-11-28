@@ -1,0 +1,13 @@
+{
+  "tapped": true,
+  "tappedDark": null,
+  "htmlClass": "dark",
+  "stored": "dark",
+  "bodyBg": "rgb(20, 22, 31)",
+  "shellBg": {
+    "tag": "DIV",
+    "cls": "nn-mobile",
+    "attr": "dark",
+    "bg": "rgba(0, 0, 0, 0)"
+  }
+}

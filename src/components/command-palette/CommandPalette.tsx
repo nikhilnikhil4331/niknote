@@ -7,11 +7,10 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, FileText, Sparkles, Plus, Settings, Palette, 
-  Download, Share2, Moon, Sun, Trash2, RotateCcw,
+  Search, FileText, Sparkles, Plus, Settings, Moon, Trash2,
   BookOpen, Brain, Image, Table, Hash, Code,
-  ArrowRight, Command, Clock, Star, ChevronRight,
-  LayoutGrid, Scan, Edit3, Mic, PenTool, Zap, Shapes
+  Star, ChevronRight, CalendarDays, CheckSquare, Timer, HeartPulse,
+  Wallet, Users, LayoutGrid, Shapes, Minus, Quote,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -26,6 +25,25 @@ export interface CommandItem {
   action: () => void;
 }
 
+/**
+ * Insert-block commands. Each one opens a fresh note and dispatches a
+ * `nik:insert-block` event that the editor listens for — the palette never
+ * pretends to edit a document it does not own.
+ */
+const BLOCK_COMMANDS = {
+  h1: { label: 'Heading 1', hint: 'Insert a page title', icon: <Hash className="w-4 h-4" /> },
+  h2: { label: 'Heading 2', hint: 'Insert a section heading', icon: <Hash className="w-4 h-4" /> },
+  h3: { label: 'Heading 3', hint: 'Insert a sub-heading', icon: <Hash className="w-4 h-4" /> },
+  bullet: { label: 'Bullet list', hint: 'Insert a bulleted list', icon: <span className="text-sm font-bold">•</span> },
+  todo: { label: 'To-do list', hint: 'Insert a checklist', icon: <CheckSquare className="w-4 h-4" /> },
+  code: { label: 'Code block', hint: 'Insert a code block', icon: <Code className="w-4 h-4" /> },
+  table: { label: 'Table', hint: 'Insert a table', icon: <Table className="w-4 h-4" /> },
+  image: { label: 'Image', hint: 'Insert an image', icon: <Image className="w-4 h-4" /> },
+  equation: { label: 'Equation', hint: 'Insert a math block', icon: <span className="text-sm font-semibold">∑</span> },
+  divider: { label: 'Divider', hint: 'Insert a divider', icon: <Minus className="w-4 h-4" /> },
+  quote: { label: 'Quote', hint: 'Insert a quote', icon: <Quote className="w-4 h-4" /> },
+} as const;
+
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
@@ -36,71 +54,73 @@ interface CommandPaletteProps {
    * Optional caller-supplied real content results (notes, tasks, spaces…).
    * These only appear once the user types — never in the idle list.
    */
+  extraCommands?: CommandItem[];
+  /** @deprecated alias of extraCommands */
   content?: CommandItem[];
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
-  isOpen, onClose, onNewNote, onToggleTheme, onToggleSidebar, content = []
+  isOpen, onClose, onNewNote, onToggleTheme, onToggleSidebar, extraCommands, content = []
 }) => {
+  const realContent = extraCommands ?? content;
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // All commands
+  // All commands — ONLY actions that are actually wired. Anything that
+  // would be a no-op is not listed (see docs/NIKNOTE-2.0.md, audit).
   const commands: CommandItem[] = useMemo(() => [
     // Pages
     { id: 'home', label: 'Go to Home', icon: <FileText className="w-4 h-4" />, category: 'page', action: () => navigate('/home') },
+    { id: 'notes', label: 'My Notes', icon: <BookOpen className="w-4 h-4" />, category: 'page', action: () => navigate('/notebooks') },
     { id: 'ai', label: 'NikAI (Astra Core)', icon: <img src="/nikai-mark.png" alt="" aria-hidden="true" className="h-4 w-auto object-contain" />, category: 'page', action: () => navigate('/ai') },
-    { id: 'notebooks', label: 'My Notebooks', icon: <BookOpen className="w-4 h-4" />, category: 'page', action: () => navigate('/notebooks') },
-    { id: 'playground', label: 'Creative Playground', description: 'Arrange notes, checklists and ideas on a canvas', icon: <Shapes className="w-4 h-4 text-[#347ff0]" />, category: 'page', action: () => navigate('/playground') },
-    { id: 'documents', label: 'Documents', icon: <FileText className="w-4 h-4" />, category: 'page', action: () => navigate('/documents') },
-    { id: 'history', label: 'History', icon: <Clock className="w-4 h-4" />, category: 'page', action: () => navigate('/history') },
-    { id: 'achievements', label: 'Achievements', icon: <Star className="w-4 h-4 text-amber-500" />, category: 'page', action: () => navigate('/achievements') },
+    { id: 'playground', label: 'Playground', description: 'Arrange notes, checklists and ideas on a canvas', icon: <Shapes className="w-4 h-4 text-[#347ff0]" />, category: 'page', action: () => navigate('/playground') },
+    { id: 'calendar', label: 'Calendar', icon: <CalendarDays className="w-4 h-4" />, category: 'page', action: () => navigate('/calendar') },
+    { id: 'tasks', label: 'Tasks', icon: <CheckSquare className="w-4 h-4" />, category: 'page', action: () => navigate('/tasks') },
+    { id: 'focus', label: 'Focus Timer', icon: <Timer className="w-4 h-4" />, category: 'page', action: () => navigate('/focus') },
+    { id: 'habit', label: 'Habit Tracker', icon: <HeartPulse className="w-4 h-4" />, category: 'page', action: () => navigate('/habit') },
+    { id: 'money', label: 'Money Tracker', icon: <Wallet className="w-4 h-4" />, category: 'page', action: () => navigate('/money') },
+    { id: 'templates', label: 'Templates', icon: <LayoutGrid className="w-4 h-4" />, category: 'page', action: () => navigate('/templates') },
+    { id: 'shared', label: 'Shared with me', icon: <Users className="w-4 h-4" />, category: 'page', action: () => navigate('/shared') },
+    { id: 'trash', label: 'Trash', icon: <Trash2 className="w-4 h-4" />, category: 'page', action: () => navigate('/trash') },
     { id: 'account', label: 'Account Settings', icon: <Settings className="w-4 h-4" />, category: 'page', action: () => navigate('/account') },
-    { id: 'blog', label: 'Blog', icon: <Edit3 className="w-4 h-4" />, category: 'page', action: () => navigate('/blog') },
+    { id: 'achievements', label: 'Achievements', icon: <Star className="w-4 h-4 text-amber-500" />, category: 'page', action: () => navigate('/achievements') },
 
     // Actions
-    { id: 'new-note', label: 'New Note', description: 'Create a new note', icon: <Plus className="w-4 h-4 text-blue-500" />, shortcut: '⌘N', category: 'action', action: () => onNewNote?.() },
-    { id: 'export-pdf', label: 'Export as PDF', icon: <Download className="w-4 h-4" />, category: 'action', action: () => {} },
-    { id: 'share', label: 'Share Note', icon: <Share2 className="w-4 h-4" />, category: 'action', action: () => {} },
-    { id: 'toggle-theme', label: 'Toggle Dark Mode', icon: <Moon className="w-4 h-4" />, category: 'action', action: () => onToggleTheme?.() },
+    { id: 'new-note', label: 'New Note', description: 'Create a new note', icon: <Plus className="w-4 h-4 text-blue-500" />, shortcut: '⌘N', category: 'action', action: () => { if (onNewNote) onNewNote(); else navigate('/editor/new'); } },
+    { id: 'new-task', label: 'New Task', description: 'Add a task to today', icon: <CheckSquare className="w-4 h-4" />, category: 'action', action: () => navigate('/tasks') },
+    { id: 'toggle-theme', label: 'Cycle appearance', description: 'Paper → Midnight → System', icon: <Moon className="w-4 h-4" />, category: 'action', action: () => onToggleTheme?.() },
     { id: 'toggle-sidebar', label: 'Toggle Sidebar', icon: <LayoutGrid className="w-4 h-4" />, shortcut: '⌘\\', category: 'action', action: () => onToggleSidebar?.() },
-    { id: 'reset', label: 'Reset Note', icon: <RotateCcw className="w-4 h-4" />, category: 'action', action: () => {} },
-    { id: 'delete', label: 'Delete Note', icon: <Trash2 className="w-4 h-4 text-red-500" />, category: 'action', action: () => {} },
 
-    // NikAI Powers
+    // NikAI — every entry lands on a real screen
     { id: 'ai-write', label: 'NikAI Smart Notes', description: 'Generate multi-ink notes & flashcards', icon: <Sparkles className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/ai') },
-    { id: 'ai-solve', label: 'NikAI Solver & Pro Reasoning', description: 'Solve math, science & coding step by step', icon: <Brain className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/ai') },
-    { id: 'ai-dna', label: 'Handwriting DNA Scanner', description: 'Scan handwriting DNA', icon: <Scan className="w-4 h-4 text-emerald-500" />, category: 'ai', action: () => {} },
-    { id: 'ai-quiz', label: 'NikAI Live Quiz', description: 'Play interactive 5-MCQ test', icon: <Zap className="w-4 h-4 text-yellow-500" />, category: 'ai', action: () => navigate('/ai') },
-    { id: 'ai-flashcards', label: 'NikAI Flashcards', description: 'Extract flashcards automatically', icon: <BookOpen className="w-4 h-4 text-blue-500" />, category: 'ai', action: () => navigate('/ai') },
-    { id: 'ai-explain', label: 'AI Explain', description: 'Explain selected text', icon: <Brain className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => {} },
-    { id: 'ai-translate', label: 'AI Translate', description: 'Translate to Hindi/English', icon: <Hash className="w-4 h-4 text-green-500" />, category: 'ai', action: () => {} },
-    { id: 'ai-dictate', label: 'Voice Dictation', description: 'Type with your voice', icon: <Mic className="w-4 h-4 text-red-500" />, category: 'ai', action: () => {} },
+    { id: 'ai-solve', label: 'NikAI Solver & Pro Reasoning', description: 'Solve math, science & coding step by step', icon: <Brain className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/ai-solver') },
+    { id: 'ai-flashcards', label: 'Flashcards', description: 'Study with generated cards', icon: <BookOpen className="w-4 h-4 text-blue-500" />, category: 'ai', action: () => navigate('/flashcards') },
+    { id: 'ai-docs', label: 'Document Intelligence', description: 'Ask questions about documents', icon: <FileText className="w-4 h-4" />, category: 'ai', action: () => navigate('/documents') },
 
-    // Blocks
-    { id: 'block-heading1', label: 'Heading 1', icon: <Hash className="w-4 h-4" />, category: 'block', action: () => {} },
-    { id: 'block-heading2', label: 'Heading 2', icon: <Hash className="w-4 h-4" />, category: 'block', action: () => {} },
-    { id: 'block-heading3', label: 'Heading 3', icon: <Hash className="w-4 h-4" />, category: 'block', action: () => {} },
-    { id: 'block-bullet', label: 'Bullet List', icon: <span className="text-sm font-bold">•</span>, category: 'block', action: () => {} },
-    { id: 'block-todo', label: 'To-do List', icon: <span className="text-sm">☐</span>, category: 'block', action: () => {} },
-    { id: 'block-code', label: 'Code Block', icon: <Code className="w-4 h-4" />, category: 'block', action: () => {} },
-    { id: 'block-table', label: 'Table', icon: <Table className="w-4 h-4" />, category: 'block', action: () => {} },
-    { id: 'block-image', label: 'Image', icon: <Image className="w-4 h-4" />, category: 'block', action: () => {} },
-    { id: 'block-equation', label: 'Equation', icon: <span className="text-sm">∑</span>, category: 'block', action: () => {} },
-    { id: 'block-divider', label: 'Divider', icon: <span className="text-sm">—</span>, category: 'block', action: () => {} },
-    { id: 'block-callout', label: 'Callout', icon: <span className="text-sm">💡</span>, category: 'block', action: () => {} },
-    { id: 'block-toggle', label: 'Toggle', icon: <span className="text-sm">▶</span>, category: 'block', action: () => {} },
+    // Insert blocks — these post a real event that the note editor consumes
+    ...(['h1','h2','h3','bullet','todo','code','table','image','equation','divider','quote'] as const).map((kind) => ({
+      id: `block-${kind}`,
+      label: BLOCK_COMMANDS[kind].label,
+      description: BLOCK_COMMANDS[kind].hint,
+      icon: BLOCK_COMMANDS[kind].icon,
+      category: 'block' as const,
+      action: () => {
+        navigate('/editor/new');
+        // Give the editor route a beat to mount, then hand it the request.
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent('nik:insert-block', { detail: kind })), 480);
+      },
+    })),
   ], [navigate, onNewNote, onToggleTheme, onToggleSidebar]);
 
   // Filter commands based on query
   const filteredCommands = useMemo(() => {
-    const all = content.length > 0 ? [...content, ...commands] : commands;
+    const all = realContent.length > 0 ? [...realContent, ...commands] : commands;
     if (!query.trim()) {
       // idle: never show content items — just the static command list
-      return content.length > 0 ? all.filter((c) => c.category !== 'content') : all;
+      return all.filter((c) => c.category !== 'content');
     }
     const q = query.toLowerCase();
     return all.filter(cmd =>
@@ -108,19 +128,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       cmd.description?.toLowerCase().includes(q) ||
       cmd.category.toLowerCase().includes(q)
     );
-  }, [commands, query, content]);
+  }, [commands, query, realContent]);
 
   // Group filtered commands by category
   const grouped = useMemo(() => {
     const groups: { category: string; items: CommandItem[] }[] = [];
     const categoryOrder = ['content', 'page', 'action', 'ai', 'block'];
     const categoryLabels: Record<string, string> = {
-      content: '🔎 Your content',
-      page: '📄 Pages',
-      action: '⚡ Actions',
-      ai: '✨ AI Features',
-      block: '📦 Blocks',
-      recent: '🕐 Recent',
+      content: 'Your content',
+      page: 'Pages',
+      action: 'Actions',
+      ai: 'NikAI',
+      block: 'Insert block',
+      recent: 'Recent',
     };
 
     for (const cat of categoryOrder) {
@@ -178,7 +198,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] nd-cmd-scrim"
             onClick={onClose}
           />
 
@@ -188,34 +208,32 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="fixed inset-x-0 top-[15%] z-[101] mx-auto w-[560px] max-w-[90vw] overflow-hidden rounded-2xl border border-white/20 bg-white/80 backdrop-blur-2xl shadow-2xl"
+            className="nd-cmd-backed fixed inset-x-0 top-[14%] z-[101] mx-auto w-[580px] max-w-[92vw] overflow-hidden"
           >
             {/* Search Input */}
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
-              <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
+            <div className="nd-cmd-input-row">
+              <Search className="w-4 h-4 flex-none opacity-60" />
               <input
                 ref={inputRef}
                 type="text"
                 placeholder="Type a command or search..."
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
-                className="flex-1 bg-transparent border-0 outline-none text-base text-gray-900 placeholder:text-gray-400"
+                className="nd-cmd-input"
               />
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-gray-400 bg-gray-100 rounded border border-gray-200">
-                ESC
-              </kbd>
+              <kbd className="nd-cmd-kbd">ESC</kbd>
             </div>
 
             {/* Results */}
-            <div ref={listRef} className="max-h-[400px] overflow-y-auto py-2">
+            <div ref={listRef} className="nd-cmd-list">
               {grouped.length === 0 ? (
-                <div className="text-center py-8 text-gray-400 text-sm">
-                  No results for "{query}"
+                <div className="nd-cmd-empty">
+                  No results for “{query}”
                 </div>
               ) : (
                 grouped.map((group) => (
                   <div key={group.category}>
-                    <div className="px-4 py-1.5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                    <div className="nd-cmd-group">
                       {group.category}
                     </div>
                     {group.items.map((item) => {
@@ -227,31 +245,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           onClick={() => { item.action(); onClose(); }}
                           onMouseEnter={() => setSelectedIndex(flatIndex)}
                           className={cn(
-                            "w-full flex items-center gap-3 px-4 py-2 text-left transition-colors",
-                            flatIndex === selectedIndex
-                              ? "bg-[#eaf2ff] text-[#173a71]"
-                              : "text-gray-700 hover:bg-gray-50"
+                            "nd-cmd-row",
+                            flatIndex === selectedIndex && "is-on"
                           )}
                         >
-                          <div className={cn(
-                            "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0",
-                            flatIndex === selectedIndex ? "bg-[#dceaff]" : "bg-gray-100"
-                          )}>
-                            {item.icon}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium truncate">{item.label}</div>
+                          <span className="nd-cmd-row-ico">{item.icon}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="nd-cmd-row-label truncate">{item.label}</span>
                             {item.description && (
-                              <div className="text-[11px] text-gray-400 truncate">{item.description}</div>
+                              <span className="nd-cmd-row-desc truncate">{item.description}</span>
                             )}
-                          </div>
-                          {item.shortcut && (
-                            <kbd className="text-[10px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">
-                              {item.shortcut}
-                            </kbd>
-                          )}
+                          </span>
+                          {item.shortcut && <kbd className="nd-cmd-row-kbd">{item.shortcut}</kbd>}
                           {flatIndex === selectedIndex && (
-                            <ArrowRight className="w-3.5 h-3.5 text-[#347ff0] flex-shrink-0" />
+                            <ChevronRight className="w-3.5 h-3.5 flex-none opacity-70" />
                           )}
                         </button>
                       );

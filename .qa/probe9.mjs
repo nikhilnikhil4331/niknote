@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args,'--no-sandbox','--disable-dev-shm-usage'], headless: 'shell' });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
+await p.evaluateOnNewDocument(() => { localStorage.setItem('niknote_cookie_consent', JSON.stringify({essential:true})); localStorage.setItem('niknote.workspace.theme','light'); });
+await p.goto('http://localhost:5173/home', { waitUntil: 'networkidle2', timeout: 90000 });
+await new Promise(r=>setTimeout(r,2400));
+await p.evaluate(() => document.querySelector('[data-theme-pref]')?.click());
+await new Promise(r=>setTimeout(r,600));
+const box = await p.evaluate(() => { const m = document.querySelector('.nd-theme-menu'); if(!m) return null; const r = m.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; });
+console.log(JSON.stringify(box));
+await p.screenshot({ path: "/tmp/appearance-full.png" });
+await b.close();

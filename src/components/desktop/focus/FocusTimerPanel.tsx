@@ -100,6 +100,8 @@ export const FocusTimerPanel: React.FC<FocusTimerPanelProps> = ({ tasks, compact
   const persistTimer = useRef<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [hydratedFor, setHydratedFor] = useState<string | null>(null);
+  /** Runs parent-owned setters after the current commit, never during it. */
+  const scheduleSettingsPatch = useRef<(fn: () => void) => void>((fn) => { window.setTimeout(fn, 0); });
 
   const setConfiguredMinutes = useCallback(
     (m: number) => {
@@ -150,8 +152,18 @@ export const FocusTimerPanel: React.FC<FocusTimerPanelProps> = ({ tasks, compact
         return;
       }
       if (saved.configuredMin) {
-        if (saved.mode === 'pomodoro') update({ pomodoroFocus: clampSel(saved.configuredMin) });
-        else setTimerMinutes(clampSel(saved.configuredMin));
+        // Hydrating a restored session must not call a parent-owned setter in the
+        // same commit as the child's mount — React flags that as "cannot update a
+        // component while rendering a different component" (RightRail ← this).
+        // The duration only affects display, so apply it queued instead.
+        const restoredMin = clampSel(saved.configuredMin);
+        if (saved.mode === 'pomodoro') {
+          if (restoredMin !== settings.pomodoroFocus) {
+            scheduleSettingsPatch.current(() => update({ pomodoroFocus: restoredMin }));
+          }
+        } else {
+          setTimerMinutes(restoredMin);
+        }
       }
       setPhase(saved.phase || 'idle');
       setRoundsDone(saved.roundsDone ?? 0);

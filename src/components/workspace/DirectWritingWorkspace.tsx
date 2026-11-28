@@ -202,6 +202,21 @@ export const DirectWritingWorkspace: React.FC<DirectWritingWorkspaceProps> = ({
     if (isMobile) setInspectorOpen(false);
   };
 
+  /**
+   * The ⌘K palette's "Insert block" commands are editor-agnostic: they announce
+   * the request and the open editor answers it. Without this listener those
+   * commands looked like they worked and then did nothing.
+   */
+  useEffect(() => {
+    const onInsert = (event: Event) => {
+      const type = (event as CustomEvent<BlockType>).detail;
+      if (type) insertBlock(type);
+    };
+    window.addEventListener('nik:insert-block', onInsert);
+    return () => window.removeEventListener('nik:insert-block', onInsert);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onAddBlock, isMobile]);
+
   const handleFocusCapture = (event: React.FocusEvent<HTMLDivElement>) => {
     const id = (event.target as HTMLElement).closest('[data-block-id]')?.getAttribute('data-block-id');
     if (id) onFocusBlock(id);

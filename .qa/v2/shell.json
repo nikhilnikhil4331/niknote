@@ -1,0 +1,34 @@
+{
+  "collapsed": {
+    "width": 64,
+    "iconOnly": true,
+    "tooltips": true,
+    "overflowX": 0
+  },
+  "phone": {
+    "desktopShell": false,
+    "mobileShell": true,
+    "overflowX": 0,
+    "h1": "Good Afternoon,there"
+  },
+  "tablet": {
+    "overflowX": 0,
+    "sidebar": true,
+    "railStacked": "349px 349px",
+    "qaCols": "352px 352px"
+  },
+  "wide1920": {
+    "maxWidth": 1560,
+    "centered": false,
+    "overflowX": 0
+  },
+  "wide2560": {
+    "maxWidth": 1560,
+    "centered": false,
+    "overflowX": 0
+  },
+  "narrow320": {
+    "overflowX": 0,
+    "mobileShell": true
+  }
+}

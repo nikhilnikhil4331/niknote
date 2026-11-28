@@ -69,14 +69,17 @@ export function useLocalStore<T>(key: string, initial: T | (() => T)) {
 
   const set = useCallback(
     (next: T | ((prev: T) => T)) => {
-      setStored((previous) => {
-        const priorValue = previous.key === storageKey
-          ? previous.value
-          : readJSON<T>(storageKey, fallback());
-        const resolved = typeof next === 'function' ? (next as (p: T) => T)(priorValue) : next;
-        writeJSON(storageKey, resolved);
-        return { key: storageKey, value: resolved };
-      });
+      // Resolve the next value from what is actually in storage, then commit and
+      // notify OUTSIDE the React state updater.
+      //
+      // Writing localStorage and dispatching `nik-store:*` inside the updater made
+      // every other subscriber call setState while this component was still
+      // rendering, which React reports as "Cannot update a component while
+      // rendering a different component". The updater must stay pure.
+      const priorValue = readJSON<T>(storageKey, fallback());
+      const resolved = typeof next === 'function' ? (next as (p: T) => T)(priorValue) : next;
+      writeJSON(storageKey, resolved);
+      setStored({ key: storageKey, value: resolved });
     },
     [storageKey],
   );
@@ -111,10 +114,15 @@ export interface NikTask {
   priority?: TaskPriority;
 }
 
+/**
+ * Board columns. `bg` is a token-mix, not a fixed light tint, so the
+ * columns keep their meaning in both studios (todo = blue, doing = coral,
+ * done = green) without leaving white cards behind in Midnight Studio.
+ */
 export const TASK_COLUMNS: { id: TaskStatus; label: string; bg: string; dot: string }[] = [
-  { id: 'todo', label: 'To Do', bg: '#eef4ff', dot: '#2869d5' },
-  { id: 'doing', label: 'In Progress', bg: '#fff0f0', dot: '#c83f58' },
-  { id: 'done', label: 'Done', bg: '#edf7f0', dot: '#247957' },
+  { id: 'todo', label: 'To Do', bg: 'color-mix(in srgb, var(--nd-primary) 7%, var(--nd-panel-2))', dot: 'var(--nd-primary)' },
+  { id: 'doing', label: 'In Progress', bg: 'color-mix(in srgb, var(--nd-coral) 9%, var(--nd-panel-2))', dot: 'var(--nd-coral-deep)' },
+  { id: 'done', label: 'Done', bg: 'color-mix(in srgb, var(--nd-leaf) 12%, var(--nd-panel-2))', dot: 'var(--nd-success)' },
 ];
 
 const TASKS_KEY = 'niknote.desktop.tasks.v1';
@@ -181,6 +189,8 @@ export interface NoteMeta {
   status: TaskStatus;
   fav?: boolean;
   pinned?: boolean;
+  /** Parked out of the main list without deleting it. */
+  archived?: boolean;
   prevFolder?: string | null;
 }
 
@@ -192,6 +202,7 @@ export function useNoteMeta() {
   const statusOf = useCallback((id: string): TaskStatus => meta[id]?.status ?? 'todo', [meta]);
   const isFav = useCallback((id: string) => !!meta[id]?.fav, [meta]);
   const isPinned = useCallback((id: string) => !!meta[id]?.pinned, [meta]);
+  const isArchived = useCallback((id: string) => !!meta[id]?.archived, [meta]);
 
   const setStatus = useCallback(
     (id: string, status: TaskStatus) =>
@@ -214,13 +225,21 @@ export function useNoteMeta() {
       })),
     [setMeta],
   );
+  const toggleArchived = useCallback(
+    (id: string) =>
+      setMeta((prev) => ({
+        ...prev,
+        [id]: { status: prev[id]?.status ?? 'todo', ...prev[id], archived: !prev[id]?.archived },
+      })),
+    [setMeta],
+  );
   const setPrevFolder = useCallback(
     (id: string, prevFolder: string | null) =>
       setMeta((prev) => ({ ...prev, [id]: { status: prev[id]?.status ?? 'todo', ...prev[id], prevFolder } })),
     [setMeta],
   );
 
-  return { meta, statusOf, isFav, isPinned, setStatus, toggleFav, togglePinned, setPrevFolder };
+  return { meta, statusOf, isFav, isPinned, isArchived, setStatus, toggleFav, togglePinned, toggleArchived, setPrevFolder };
 }
 
 // ---------------- Spaces ----------------
@@ -353,7 +372,28 @@ export function useDesktopHabits() {
     [setHabits],
   );
 
-  return { habits, logToday };
+  /**
+   * Toggle a specific day's entry (the rail's seven-day strip).
+   * Logging a day sets it to 1; clicking a logged day clears it.
+   * Future days are ignored so a streak can never be pre-filled.
+   */
+  const toggleDay = useCallback(
+    (id: string, dayKey: string) => {
+      if (dayKey > todayStr()) return;
+      setHabits((prev) =>
+        prev.map((h) => {
+          if (h.id !== id) return h;
+          const days = { ...h.days };
+          if (days[dayKey]) delete days[dayKey];
+          else days[dayKey] = 1;
+          return { ...h, days };
+        }),
+      );
+    },
+    [setHabits],
+  );
+
+  return { habits, logToday, toggleDay };
 }
 
 // ---------------- Focus sessions (real recorded data for analytics) ----------------

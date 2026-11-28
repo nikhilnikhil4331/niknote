@@ -3,7 +3,7 @@
 // ============================================================
 
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface CalItem {
@@ -109,7 +109,11 @@ export const MonthCalendar: React.FC<{
                   title={it.title}
                   onClick={(e) => { e.stopPropagation(); onItemClick(it); }}
                 >
-                  {it.kind === 'task' ? '✓ ' : it.kind === 'focus' ? '⏱ ' : ''}{it.title}
+                  {/* SVG markers only — font glyphs (⏱) fall back to tofu on
+                      systems without an emoji font. */}
+                  {it.kind === 'task' && <Check size={10} strokeWidth={3} aria-hidden />}
+                  {it.kind === 'focus' && <Timer size={10} strokeWidth={2.6} aria-hidden />}
+                  <span className="truncate">{it.title}</span>
                 </div>
               ))}
               {dayItems.length > 3 && (

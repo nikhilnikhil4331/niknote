@@ -121,7 +121,7 @@ describe('PricingPopup', () => {
     expect(screen.queryByText(/students already premium/i)).toBeNull();
   });
 
-  it.each(['/', '/welcome', '/payment', '/upgrade', '/login', '/schools', '/blog/how-to-convert-text-to-handwriting', '/account'])(
+  it.each(['/', '/home', '/welcome', '/payment', '/upgrade', '/login', '/schools', '/blog/how-to-convert-text-to-handwriting', '/account'])(
     'stays out of the way on %s',
     async (path) => {
       renderAt(path);

@@ -60,8 +60,13 @@ const SUPPRESSED_PREFIXES = [
   // page a visitor is actively reading (including the real product demo) is
   // the exact "interruption" pattern the page is designed to avoid, and on a
   // page whose whole argument is "no fake urgency" it undercuts the copy.
-  // The offer still reaches visitors on /upgrade, /home and every in-app
-  // route; it simply does not fire over the homepage itself.
+  // ── The signed-in workspace home ───────────────────────────────────────
+  // /home is the daily working surface: greeting, quick actions, the real
+  // focus timer and today's tasks. A five-second modal lands on top of the
+  // user's own work and is exactly the pattern this redesign removes. The
+  // offer still reaches people on every other in-app route, and the sidebar
+  // keeps a permanent, quiet Premium entry.
+  '/home',
   '/',
 ];
 

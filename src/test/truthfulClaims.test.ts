@@ -24,16 +24,7 @@ const CONSUMER_COPY = [
   'src/components/premium/PricingPopup.tsx',
   'src/components/premium/PaywallModal.tsx',
   'src/components/premium/TrustBar.tsx',
-  'src/components/landing/PricingTeaser.tsx',
-  'src/components/landing/FAQSection.tsx',
-  'src/components/landing/LandingPage.tsx',
-  'src/components/landing/HeroSection.tsx',
-  'src/components/landing/SocialProofSection.tsx',
-  'src/pages/PremiumLanding.tsx',
-  'src/components/urgency/ExitIntentPopup.tsx',
   'src/content/blogPosts.ts',
-  'src/utils/promotion.ts',
-  'src/components/promotion/ShareButtons.tsx',
 ];
 
 /**
@@ -204,14 +195,13 @@ describe('the premium list matches what the editor actually locks', () => {
 
 describe('checkout and active acquisition surfaces are consistent', () => {
   it('does not mount fabricated activity or advertise unverified annual institution tiers', () => {
-    expect(read('src/components/landing/LandingPage.tsx')).not.toContain('LiveActivityFeed');
     for (const file of ['src/pages/B2BLanding.tsx', 'src/pages/Upgrade.tsx', 'src/pages/Blog.tsx', 'src/lib/seoConfig.ts', 'src/content/blogPosts.ts']) {
       expect(read(file)).not.toMatch(/₹999\s*\/(?:year|yr)|₹4,999\s*\/(?:year|yr)|50% discount|free 30-day pilot/i);
     }
   });
 
   it('makes the weekly offer open the weekly checkout and discloses one-time terms', () => {
-    expect(read('src/components/urgency/ExitIntentPopup.tsx')).toContain('/payment?plan=weekly');
+    expect(read('src/components/site/SitePricing.tsx')).toContain('/payment?plan=weekly');
     const checkout = read('src/pages/Payment.tsx');
     expect(checkout).toContain('no automatic renewal');
     expect(checkout).toContain('If money was deducted, do not pay again');

@@ -3,6 +3,7 @@
 // ============================================================
 
 import React from 'react';
+import { cn } from '@/lib/utils';
 import { ArrowRight, Pin, Star } from 'lucide-react';
 import type { DNote } from './notes';
 import { timeAgo, type TaskStatus } from './store';
@@ -36,10 +37,14 @@ export function SectionHeader({
   );
 }
 
+/**
+ * Status colours resolve from the studio tokens, so Paper and Midnight each get
+ * a designed pairing instead of a light chip dropped onto a dark surface.
+ */
 export const STATUS_STYLE: Record<TaskStatus, { label: string; bg: string; fg: string }> = {
-  todo: { label: 'To Do', bg: '#eaf2ff', fg: '#1f56b4' },
-  doing: { label: 'In Progress', bg: '#fff0f0', fg: '#a52f48' },
-  done: { label: 'Done', bg: '#e8f4eb', fg: '#247957' },
+  todo: { label: 'To Do', bg: 'var(--nd-info-soft)', fg: 'var(--nd-info)' },
+  doing: { label: 'In Progress', bg: 'var(--nd-error-soft)', fg: 'var(--nd-error)' },
+  done: { label: 'Done', bg: 'var(--nd-success-soft)', fg: 'var(--nd-success)' },
 };
 
 export function StatusChip({ status }: { status: TaskStatus }) {
@@ -223,23 +228,82 @@ export function Ring({
   );
 }
 
+/**
+ * Empty state with an original illustration instead of an OS emoji.
+ *
+ * The old API took an `emoji` string. That is exactly how the notes page
+ * ended up rendering a tofu box on systems without an emoji font: the
+ * character was in the string, the glyph was not in the renderer. `art`
+ * selects a drawn SVG, and any legacy `emoji` prop is ignored on purpose.
+ */
+export type EmptyArt = 'notes' | 'trash' | 'search' | 'generic';
+
 export function EmptyState({
-  emoji,
+  art = 'generic',
   title,
   sub,
   action,
+  compact = false,
 }: {
-  emoji: string;
+  /** @deprecated emoji are no longer used — kept only so old call sites type-check */
+  emoji?: string;
+  art?: EmptyArt;
   title: string;
   sub?: string;
   action?: React.ReactNode;
+  compact?: boolean;
 }) {
   return (
-    <div className="nd-card flex flex-col items-center text-center px-6 py-10">
-      <div className="text-[34px] nd-float" aria-hidden>{emoji}</div>
-      <div className="mt-2 text-[15px] font-bold" style={{ color: 'var(--nd-text)' }}>{title}</div>
-      {sub && <div className="mt-1 text-[13px] max-w-[380px]" style={{ color: 'var(--nd-text-2)' }}>{sub}</div>}
-      {action && <div className="mt-4">{action}</div>}
+    <div className={cn('nk-empty', compact && 'nk-empty--compact')}>
+      <span className="nk-empty-art flex-none" aria-hidden>
+        <EmptyArtwork kind={art} />
+      </span>
+      <div className="nk-empty-copy">
+        <div className="nk-empty-title">{title}</div>
+        {sub && <div className="nk-empty-sub">{sub}</div>}
+        {action && <div className="nk-empty-actions">{action}</div>}
+      </div>
     </div>
+  );
+}
+
+/** Illustrations drawn for the empty states — no platform emoji anywhere. */
+function EmptyArtwork({ kind }: { kind: EmptyArt }) {
+  if (kind === 'trash') {
+    return (
+      <svg viewBox="0 0 72 68" width="72" height="68" fill="none" aria-hidden focusable={false}>
+        <path d="M18 20h36l-3 38a6 6 0 0 1-6 5.6H27a6 6 0 0 1-6-5.6L18 20Z" className="nd-ill-paper" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M14 19h44M28 19v-6h16v6M30 31v20M36 31v20M42 31v20" className="nd-ill-rule" strokeWidth="2" strokeLinecap="round" />
+        <path d="M58 8 60 14.6 66.6 16.6 60 18.6 58 25 56 18.6 49.4 16.6 56 14.6Z" className="nd-ill-star" />
+      </svg>
+    );
+  }
+  if (kind === 'search') {
+    return (
+      <svg viewBox="0 0 72 68" width="72" height="68" fill="none" aria-hidden focusable={false}>
+        <circle cx="30" cy="28" r="15" className="nd-ill-paper" strokeWidth="2.2" />
+        <path d="m41 39 12 12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".55" />
+        <path d="M22 24h16M22 30h11" className="nd-ill-rule" strokeWidth="2" strokeLinecap="round" />
+        <path d="M57 6 58.6 11.4 64 13 58.6 14.6 57 20 55.4 14.6 50 13 55.4 11.4Z" className="nd-ill-star" />
+      </svg>
+    );
+  }
+  if (kind === 'notes') {
+    return (
+      <svg viewBox="0 0 72 68" width="72" height="68" fill="none" aria-hidden focusable={false}>
+        <rect x="12" y="7" width="40" height="52" rx="5" className="nd-ill-paper" strokeWidth="1.8" />
+        <path d="M20 19h24M20 27h24M20 35h16" className="nd-ill-rule" strokeWidth="2" strokeLinecap="round" />
+        <path d="M38 51 45 44l10-10 6 6-10 10-7 1Z" className="nd-ill-pencil" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="62" cy="13" r="5.4" className="nd-ill-coral" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 72 68" width="72" height="68" fill="none" aria-hidden focusable={false}>
+      <rect x="14" y="10" width="34" height="42" rx="5" className="nd-ill-paper" strokeWidth="1.8" />
+      <path d="M22 21h18M22 28h18" className="nd-ill-rule" strokeWidth="2" strokeLinecap="round" />
+      <path d="M40 52 46 46h12v-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".5" />
+      <path d="M53 8 55 14 61 16 55 18 53 24 51 18 45 16 51 14Z" className="nd-ill-star" />
+    </svg>
   );
 }

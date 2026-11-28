@@ -67,7 +67,7 @@ const DesktopShared: React.FC = () => {
         {/* Paste link */}
         <div className="nd-card p-5 mt-6 nd-anim nd-anim-1">
           <div className="flex items-center gap-2 text-[14px] font-bold" style={{ color: 'var(--nd-text)' }}>
-            <Link2 size={16} color="#6C5CE7" /> Open a shared note
+            <Link2 size={16} style={{ color: "var(--nd-primary)" }} /> Open a shared note
           </div>
           <div className="flex gap-2 mt-3">
             <input
@@ -90,11 +90,11 @@ const DesktopShared: React.FC = () => {
         {history.length > 0 && (
           <div className="nd-card mt-4 nd-anim nd-anim-2">
             <div className="flex items-center gap-2 px-5 pt-4 text-[13px] font-bold" style={{ color: 'var(--nd-text)' }}>
-              <History size={14} color="#6C5CE7" /> Recently opened shared notes
+              <History size={14} style={{ color: "var(--nd-primary)" }} /> Recently opened shared notes
             </div>
             <div className="p-2.5">
               {history.map((h) => (
-                <div key={h.url} className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-[#F8F7FF] transition-colors group">
+                <div key={h.url} className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-[var(--nd-hover)] transition-colors group">
                   <button className="flex-1 min-w-0 text-left" onClick={() => openLink(h.url)}>
                     <span className="block text-[13px] font-medium truncate" style={{ color: 'var(--nd-text)' }}>{h.url}</span>
                     <span className="block text-[11px]" style={{ color: 'var(--nd-text-3)' }}>

@@ -5,11 +5,12 @@
 // Desktop only (mobile keeps its own experience).
 // ============================================================
 
+import { plural } from '@/lib/plural';
 import React, { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search, Plus, Table2, KanbanSquare, LayoutGrid, List, CalendarDays,
-  Star, Pin, MoreHorizontal, FileText, Pencil, FolderInput, Trash2, Zap, X,
+  Star, Pin, MoreHorizontal, FileText, Pencil, FolderInput, Trash2, Zap, X, Archive,
 } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { NoteCard, StatusChip, EmptyState, STATUS_STYLE } from '@/components/desktop/widgets';
@@ -34,9 +35,11 @@ const DesktopNotes: React.FC = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const spaceParam = new URLSearchParams(search).get('space');
+  /** Archive is a real filter on note meta, not a decorative nav entry. */
+  const archivedOnly = new URLSearchParams(search).get('archived') === '1';
 
   const { active, trashed, loading, openNote, openNew, createNote, renameNote, moveToSpace, trashNote } = useDesktopNotes();
-  const { statusOf, isFav, isPinned, setStatus, toggleFav, togglePinned, setPrevFolder } = useNoteMeta();
+  const { statusOf, isFav, isPinned, isArchived, setStatus, toggleFav, togglePinned, toggleArchived, setPrevFolder } = useNoteMeta();
 
   const folders = useMemo(
     () => Array.from(new Set(active.map((n) => n.folder).filter(Boolean) as string[])),
@@ -63,7 +66,8 @@ const DesktopNotes: React.FC = () => {
   const titleRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
-    let list = active;
+    // Archived notes live in Archive and nowhere else; everything else hides them.
+    let list = active.filter((n) => isArchived(n.id) === archivedOnly);
     if (spaceParam) list = list.filter((n) => (n.folder || '') === spaceParam);
     if (favOnly) list = list.filter((n) => isFav(n.id));
     const q = query.trim().toLowerCase();
@@ -73,7 +77,7 @@ const DesktopNotes: React.FC = () => {
       );
     }
     return list;
-  }, [active, spaceParam, favOnly, query, isFav]);
+  }, [active, archivedOnly, spaceParam, favOnly, query, isFav, isArchived]);
 
   /** Display order: pinned notes float to the top (kept stable otherwise). */
   const displayOrdered = useMemo(
@@ -149,11 +153,11 @@ const DesktopNotes: React.FC = () => {
           <button onClick={() => { setMenuFor(null); void openNote(note); }}><FileText size={14} /> Open</button>
           <button onClick={() => { setMenuFor(null); openRename(note); }}><Pencil size={14} /> Rename</button>
           <button onClick={() => togglePinned(note.id)}>
-            <Pin size={14} color={isPinned(note.id) ? '#D92C9B' : 'currentColor'} fill={isPinned(note.id) ? '#D92C9B' : 'none'} />
+            <Pin size={14} color={isPinned(note.id) ? 'var(--nd-coral-deep)' : 'currentColor'} fill={isPinned(note.id) ? 'var(--nd-coral-deep)' : 'none'} />
             {isPinned(note.id) ? 'Unpin' : 'Pin to top'}
           </button>
           <button onClick={() => toggleFav(note.id)}>
-            <Star size={14} fill={isFav(note.id) ? '#F5A623' : 'none'} color={isFav(note.id) ? '#F5A623' : 'currentColor'} />
+            <Star size={14} fill={isFav(note.id) ? 'var(--nd-warning)' : 'none'} color={isFav(note.id) ? 'var(--nd-warning)' : 'currentColor'} />
             {isFav(note.id) ? 'Remove favourite' : 'Add to favourites'}
           </button>
           <div className="px-2.5 pt-2 pb-1 text-[10.5px] font-semibold uppercase tracking-wide" style={{ color: 'var(--nd-text-3)' }}>
@@ -166,6 +170,10 @@ const DesktopNotes: React.FC = () => {
               {sp.name}
             </button>
           ))}
+          <button onClick={() => { setMenuFor(null); toggleArchived(note.id); }}>
+            <Archive size={14} />
+            {isArchived(note.id) ? 'Unarchive' : 'Archive'}
+          </button>
           <div style={{ borderTop: '1px solid var(--nd-border-soft)', margin: '4px 0' }} />
           <button className="nd-danger" onClick={() => handleTrash(note)}><Trash2 size={14} /> Move to Trash</button>
         </div>
@@ -192,7 +200,7 @@ const DesktopNotes: React.FC = () => {
       title="Favourite"
       onClick={(e) => { e.stopPropagation(); toggleFav(note.id); }}
     >
-      <Star size={14} fill={isFav(note.id) ? '#F5A623' : 'none'} color={isFav(note.id) ? '#F5A623' : '#C9C6DE'} />
+      <Star size={14} fill={isFav(note.id) ? 'var(--nd-warning)' : 'none'} color={isFav(note.id) ? 'var(--nd-warning)' : 'var(--nd-text-3)'} />
     </button>
   );
 
@@ -222,14 +230,14 @@ const DesktopNotes: React.FC = () => {
               </td>
               <td>
                 {n.folder ? (
-                  <span className="nd-chip" style={{ background: '#EAF2FF', color: '#245DCC' }}>{n.folder}</span>
+                  <span className="nd-pill nd-pill--blue">{n.folder}</span>
                 ) : (
                   <span style={{ color: 'var(--nd-text-3)' }}>—</span>
                 )}
               </td>
               <td>
                 {n.tags[0] ? (
-                  <span className="nd-chip" style={{ background: '#FFF3CF', color: '#B87908' }}>{n.tags[0]}</span>
+                  <span className="nd-pill nd-pill--sun">{n.tags[0]}</span>
                 ) : (
                   <span style={{ color: 'var(--nd-text-3)' }}>—</span>
                 )}
@@ -300,8 +308,8 @@ const DesktopNotes: React.FC = () => {
                   {menuBtn(n, true)}
                 </div>
                 <div className="flex items-center gap-1.5 mt-1.5">
-                  {n.folder && <span className="nd-chip" style={{ background: '#EAF2FF', color: '#245DCC' }}>{n.folder}</span>}
-                  {n.tags[0] && <span className="nd-chip" style={{ background: '#FFF3CF', color: '#B87908' }}>{n.tags[0]}</span>}
+                  {n.folder && <span className="nd-pill nd-pill--blue">{n.folder}</span>}
+                  {n.tags[0] && <span className="nd-pill nd-pill--sun">{n.tags[0]}</span>}
                   <span className="text-[11px] ml-auto" style={{ color: 'var(--nd-text-3)' }}>{niceDate(n.updatedAt)}</span>
                 </div>
               </div>
@@ -336,7 +344,7 @@ const DesktopNotes: React.FC = () => {
       {displayOrdered.map((n) => (
         <div
           key={n.id}
-          className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-[#F8F7FF] transition-colors"
+          className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-[var(--nd-hover)] transition-colors"
           style={{ borderColor: 'var(--nd-border-soft)' }}
           onClick={() => void openNote(n)}
         >
@@ -383,13 +391,13 @@ const DesktopNotes: React.FC = () => {
           {new Date(`${calDay}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
         </div>
         <div className="text-[12px] mb-3" style={{ color: 'var(--nd-text-3)' }}>
-          {calDayNotes.length ? `${calDayNotes.length} note(s) edited` : 'No notes edited this day'}
+          {calDayNotes.length ? `${plural(calDayNotes.length, 'note')} edited` : 'No notes edited this day'}
         </div>
         <div className="flex flex-col gap-2">
           {calDayNotes.map((n) => (
             <button
               key={n.id}
-              className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[#F8F7FF] transition-colors"
+              className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[var(--nd-hover)] transition-colors"
               style={{ border: '1px solid var(--nd-border-soft)' }}
               onClick={() => void openNote(n)}
             >
@@ -440,7 +448,7 @@ const DesktopNotes: React.FC = () => {
             All
           </button>
           <button className={cn('nd-chip-btn', favOnly && 'nd-on')} onClick={() => setFavOnly((v) => !v)}>
-            <Star size={12} className="inline mr-1 -mt-0.5" fill={favOnly ? '#fff' : '#F5A623'} color={favOnly ? '#fff' : '#F5A623'} />
+            <Star size={12} className="inline mr-1 -mt-0.5" fill={favOnly ? 'currentColor' : 'var(--nd-warning)'} color={favOnly ? 'currentColor' : 'var(--nd-warning)'} />
             Favourites
           </button>
           {folders.map((f) => (
@@ -468,13 +476,18 @@ const DesktopNotes: React.FC = () => {
             </div>
           ) : filtered.length === 0 ? (
             <EmptyState
-              emoji="🗒️"
-              title={active.length === 0 ? 'No notes yet' : 'No notes match this filter'}
+              art={active.length === 0 ? 'notes' : 'search'}
+              title={active.length === 0 ? 'Your first page is waiting' : 'No notes match this filter'}
               sub={active.length === 0 ? 'Create your first note and it will appear here in every view — table, board, gallery and calendar.' : 'Try a different search, space or filter.'}
               action={
-                <button className="nd-btn-primary" onClick={() => openCreate()}>
-                  <Plus size={15} /> Create note
-                </button>
+                <>
+                  <button className="nd-b nd-b--primary nd-b--sm" onClick={() => openCreate()}>
+                    <Plus size={14} /> New note
+                  </button>
+                  <button className="nd-b nd-b--secondary nd-b--sm" onClick={() => navigate('/templates')}>
+                    Browse templates
+                  </button>
+                </>
               }
             />
           ) : view === 'table' ? renderTable()

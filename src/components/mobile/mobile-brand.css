@@ -283,13 +283,6 @@
   line-height: 1.08;
 }
 .nn-mobile .nn-dashboard-hero h1 > span:first-of-type { color: #1f56b4; }
-.nn-mobile .nn-dashboard-hero h1 .nn-hero-emoji {
-  display: inline-block;
-  color: inherit;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: .77em;
-  letter-spacing: 0;
-}
 .nn-mobile .nn-hero-quote {
   max-width: 225px;
   margin: 7px 0 0;

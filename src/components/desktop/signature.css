@@ -1,0 +1,447 @@
+/* ============================================================
+   NikNote 2.0 — Signature Workspace
+   Paper Studio (light) + Midnight Studio (dark) design language
+   for the logged-in desktop application.
+
+   This file is the single source of truth for the workspace
+   *tokens*. Layout-level styles live in desktop.css and
+   desktop-brand.css; component-level styles for the new
+   dashboard live in workspace-ui.css.
+
+   Rules honoured here:
+   • semantic tokens only — no random hex in components;
+   • dark is designed as its own environment, never an inversion;
+   • every pair below was measured for WCAG 2.2 AA contrast on the
+     surface it is used on (see docs/NIKNOTE-2.0.md).
+   ============================================================ */
+
+.nik-desktop {
+  color-scheme: light;
+
+  /* ---------- Paper Studio: brand palette ---------- */
+  --nd-blue: #3285f4;
+  --nd-blue-deep: #1f5fc4;
+  --nd-coral: #f47f82;
+  --nd-coral-deep: #b8364f;
+  --nd-sun: #ffe17a;
+  --nd-sun-deep: #7c5c00;
+  --nd-leaf: #9acb70;
+  --nd-forest: #3f7f52;
+  --nd-ink: #090707;
+
+  /* ---------- Paper Studio: surfaces ---------- */
+  --nd-bg: #fffdf5;
+  --nd-bg-sunk: #f7f4ea;
+  --nd-side: #fbf8ee;
+  --nd-panel: #ffffff;
+  --nd-panel-2: #f6f3ea;
+  --nd-panel-3: #efebdf;
+  --nd-hover: #f2eee2;
+  --nd-active: #e8effd;
+
+  /* ---------- Paper Studio: type ---------- */
+  --nd-text: #17130f;
+  --nd-text-2: #56554f;   /* 7.4:1 on #fffdf5 */
+  --nd-text-3: #6d6b64;   /* 4.9:1 on #ffffff — AA for small text */
+  --nd-ink-2: #56554f;
+
+  /* ---------- Paper Studio: lines ---------- */
+  --nd-line: #e6e2d5;
+  --nd-line-soft: #efece1;
+  --nd-line-strong: #17130f;
+  --nd-border: var(--nd-line);
+  --nd-border-soft: var(--nd-line-soft);
+
+  /* ---------- Paper Studio: interaction ---------- */
+  --nd-primary: #1f5fc4;
+  --nd-primary-dark: #174b9c;
+  --nd-primary-soft: #e8effd;
+  --nd-primary-softer: #f4f7fe;
+  --nd-primary-fg: #ffffff;
+  --nd-focus: #3285f4;
+  --nd-brand: var(--nd-blue);
+  --nd-brand-deep: var(--nd-primary);
+  --nd-brand-magenta: var(--nd-coral-deep);
+  --nd-brand-pink: var(--nd-coral);
+  --nd-brand-orange: var(--nd-sun);
+  --nd-lavender: var(--nd-primary-soft);
+  --nd-pink-bg: #fdeff0;
+  --nd-canvas: var(--nd-bg);
+
+  /* ---------- Paper Studio: semantics ---------- */
+  --nd-success: #2f6b45;
+  --nd-success-soft: #e7f3e7;
+  --nd-warning: #7c5c00;
+  --nd-warning-soft: #fdf4d6;
+  --nd-error: #ad2f45;
+  --nd-error-soft: #fdecee;
+  --nd-info: #1f5fc4;
+  --nd-info-soft: #e8effd;
+
+  /* ---------- elevation: paper, not glass ---------- */
+  --nd-shadow-xs: 0 1px 0 rgba(23, 19, 15, .04);
+  --nd-shadow: 0 1px 2px rgba(23, 19, 15, .04), 0 6px 18px rgba(23, 19, 15, .045);
+  --nd-shadow-hover: 0 2px 4px rgba(23, 19, 15, .05), 0 14px 32px rgba(50, 133, 244, .11);
+  --nd-ring: 0 0 0 3px rgba(50, 133, 244, .28);
+
+  /* ---------- typography ---------- */
+  --nd-font-ui: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --nd-font-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --nd-font-mono: 'DM Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --nd-font-script: 'Caveat', cursive;
+
+  /* ---------- geometry ---------- */
+  --nd-r-sm: 8px;
+  --nd-r-md: 12px;
+  --nd-r-lg: 16px;
+  --nd-r-xl: 20px;
+  --nd-gap: 16px;
+  --nd-pad-card: 16px;
+  --nd-density: 1;
+
+  /* chart series — semantic, hue-consistent in both studios */
+  --nd-chart-1: #3285f4;
+  --nd-chart-2: #c0445c;
+  --nd-chart-3: #a58200;
+  --nd-chart-4: #3f7f52;
+  --nd-chart-5: #7b6bd6;
+
+  font-family: var(--nd-font-ui);
+  background: var(--nd-bg);
+  color: var(--nd-text);
+  font-feature-settings: 'ss01' 1;
+}
+
+/* Compact density: same design, less air. Persisted per user. */
+.nik-desktop[data-density='compact'] {
+  --nd-gap: 12px;
+  --nd-pad-card: 13px;
+  --nd-density: .82;
+}
+
+/* ============================================================
+   Midnight Studio — a separate environment.
+   Warm-ink text on cool charcoal; blue lifts to 79a9ff,
+   coral softens, and yellow becomes the focus accent.
+   ============================================================ */
+.dark .nik-desktop,
+.nik-desktop[data-nks-theme='dark'] {
+  color-scheme: dark;
+
+  --nd-blue: #79a9ff;
+  --nd-blue-deep: #a9c6ff;
+  --nd-coral: #f48f98;
+  --nd-coral-deep: #ff9da6;
+  --nd-sun: #f5d77a;
+  --nd-sun-deep: #f5d77a;
+  --nd-leaf: #83c79d;
+  --nd-forest: #83c79d;
+  --nd-ink: #f4f2eb;
+
+  --nd-bg: #111318;
+  --nd-bg-sunk: #0d0f13;
+  --nd-side: #15171d;
+  --nd-panel: #1b1e25;
+  --nd-panel-2: #222630;
+  --nd-panel-3: #282d38;
+  --nd-hover: #242833;
+  --nd-active: #1e2c44;
+
+  --nd-text: #f4f2eb;
+  --nd-text-2: #b4b9c4;   /* 8.6:1 on #1b1e25 */
+  --nd-text-3: #9aa0ac;   /* 5.4:1 on #1b1e25 */
+  --nd-ink-2: #b4b9c4;
+
+  --nd-line: #30343e;
+  --nd-line-soft: #262a33;
+  --nd-line-strong: #4a505e;
+  --nd-border: var(--nd-line);
+  --nd-border-soft: var(--nd-line-soft);
+
+  --nd-primary: #79a9ff;
+  --nd-primary-dark: #a9c6ff;
+  --nd-primary-soft: #1e2c44;
+  --nd-primary-softer: #1a2231;
+  --nd-primary-fg: #0d1420;
+  --nd-focus: #79a9ff;
+  --nd-brand: #79a9ff;
+  --nd-brand-deep: #a9c6ff;
+  --nd-brand-magenta: #f48f98;
+  --nd-brand-pink: #f48f98;
+  --nd-brand-orange: #f5d77a;
+  --nd-lavender: #1e2c44;
+  --nd-pink-bg: #2a1e22;
+  --nd-canvas: var(--nd-bg);
+
+  --nd-success: #83c79d;
+  --nd-success-soft: #17291f;
+  --nd-warning: #f5d77a;
+  --nd-warning-soft: #2a2517;
+  --nd-error: #ff9dab;
+  --nd-error-soft: #2e1a1e;
+  --nd-info: #79a9ff;
+  --nd-info-soft: #1a2231;
+
+  --nd-shadow-xs: 0 1px 0 rgba(0, 0, 0, .3);
+  --nd-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 8px 22px rgba(0, 0, 0, .22);
+  --nd-shadow-hover: 0 2px 6px rgba(0, 0, 0, .34), 0 18px 40px rgba(0, 0, 0, .34);
+  --nd-ring: 0 0 0 3px rgba(121, 169, 255, .34);
+
+  --nd-chart-1: #79a9ff;
+  --nd-chart-2: #f48f98;
+  --nd-chart-3: #f5d77a;
+  --nd-chart-4: #83c79d;
+  --nd-chart-5: #a99bf0;
+}
+
+/* Focus ring: one rule, everywhere, both studios. */
+.nik-desktop :is(button, [role='button'], a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--nd-focus);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* Selection uses the yellow marker, never a random blue. */
+.nik-desktop ::selection {
+  background: color-mix(in srgb, var(--nd-sun) 72%, transparent);
+  color: var(--nd-ink);
+}
+
+/* ---------- shared primitives (used by every tool) ---------- */
+
+.nd-surface {
+  background: var(--nd-panel);
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-r-lg);
+}
+
+/* A surface without a border — for cards inside a bordered parent. */
+.nd-surface--flat {
+  background: var(--nd-panel);
+  border-radius: var(--nd-r-md);
+}
+
+/* The one card style for dashboard widgets. Border only, no drop shadow:
+   premium productivity UI earns hierarchy from type and spacing. */
+.nd-widget {
+  background: var(--nd-panel);
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-r-lg);
+  padding: var(--nd-pad-card);
+  min-width: 0;
+}
+
+.nd-widget--sunk {
+  background: var(--nd-panel-2);
+  border-color: var(--nd-line-soft);
+}
+
+.nd-widget-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 11px;
+}
+
+.nd-widget-title {
+  font-family: var(--nd-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--nd-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nd-widget-title svg { color: var(--nd-text-2); flex: none; }
+
+/* Section label — the quiet eyebrow above a group. */
+.nd-eyebrow {
+  font-family: var(--nd-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--nd-text-3);
+}
+
+/* ---------- NikNote button system (one system, five roles) ---------- */
+
+.nd-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: var(--nd-font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, color .14s ease, transform .1s ease, box-shadow .14s ease;
+  text-decoration: none;
+}
+.nd-b:active { transform: translateY(0.5px); }
+.nd-b:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.nd-b svg { flex: none; }
+
+.nd-b--primary {
+  background: var(--nd-primary);
+  color: var(--nd-primary-fg);
+  box-shadow: var(--nd-shadow-xs);
+}
+/* Inside Midnight Studio primary-fg is dark ink on a luminous blue —
+   readable either way because both tokens are measured. */
+.dark .nik-desktop .nd-b--primary:hover,
+.nik-desktop[data-nks-theme='dark'] .nd-b--primary:hover { background: var(--nd-primary-dark); }
+.nd-b--primary:hover { background: var(--nd-primary-dark); color: #fff; }
+.dark .nik-desktop .nd-b--primary:hover,
+.nik-desktop[data-nks-theme='dark'] .nd-b--primary:hover { color: var(--nd-primary-fg); }
+
+.nd-b--secondary {
+  background: var(--nd-panel);
+  border-color: var(--nd-line);
+  color: var(--nd-text);
+}
+.nd-b--secondary:hover { background: var(--nd-hover); border-color: var(--nd-line-strong); }
+
+.nd-b--ghost {
+  background: transparent;
+  color: var(--nd-text-2);
+}
+.nd-b--ghost:hover { background: var(--nd-hover); color: var(--nd-text); }
+
+.nd-b--creative {
+  background: var(--nd-pink-bg);
+  border-color: color-mix(in srgb, var(--nd-coral) 42%, transparent);
+  color: var(--nd-coral-deep);
+}
+.nd-b--creative:hover { background: color-mix(in srgb, var(--nd-coral) 18%, var(--nd-panel)); }
+
+.nd-b--danger {
+  background: var(--nd-error-soft);
+  border-color: color-mix(in srgb, var(--nd-error) 34%, transparent);
+  color: var(--nd-error);
+}
+.nd-b--danger:hover { background: color-mix(in srgb, var(--nd-error) 16%, var(--nd-panel)); }
+
+.nd-b--icon {
+  width: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--nd-text-2);
+  border-color: transparent;
+}
+.nd-b--icon:hover { background: var(--nd-hover); color: var(--nd-text); }
+
+.nd-b--sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; gap: 5px; }
+.nd-b--xs { height: 24px; padding: 0 8px; font-size: 11.5px; border-radius: 7px; gap: 4px; }
+
+/* ---------- chips / pills ---------- */
+
+.nd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--nd-panel-2);
+  color: var(--nd-text-2);
+  border: 1px solid transparent;
+}
+.nd-pill--sun { background: var(--nd-warning-soft); color: var(--nd-warning); }
+.nd-pill--blue { background: var(--nd-primary-soft); color: var(--nd-primary); }
+.nd-pill--green { background: var(--nd-success-soft); color: var(--nd-success); }
+.nd-pill--coral { background: var(--nd-pink-bg); color: var(--nd-coral-deep); }
+
+/* ---------- segmented control ---------- */
+
+.nd-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--nd-panel-2);
+  border: 1px solid var(--nd-line-soft);
+}
+.nd-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--nd-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .13s, color .13s, box-shadow .13s;
+}
+.nd-tabs button:hover { color: var(--nd-text); }
+.nd-tabs button[aria-selected='true'],
+.nd-tabs button.nd-on {
+  background: var(--nd-panel);
+  color: var(--nd-text);
+  box-shadow: 0 1px 2px rgba(9, 7, 7, .08);
+}
+
+/* ---------- inputs ---------- */
+
+.nd-field {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--nd-line);
+  background: var(--nd-panel);
+  color: var(--nd-text);
+  font-family: var(--nd-font-ui);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .14s, box-shadow .14s;
+}
+.nd-field::placeholder { color: var(--nd-text-3); }
+.nd-field:focus { border-color: var(--nd-focus); box-shadow: var(--nd-ring); }
+
+/* ---------- paper texture accents ---------- */
+
+/* Yellow marker: used for the current date, the active word, key numbers. */
+.nd-marker {
+  background-image: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--nd-sun) 88%, transparent) 58%, color-mix(in srgb, var(--nd-sun) 88%, transparent) 92%, transparent 92%);
+  padding: 0 .1em;
+}
+
+/* Dashed "paper cut" divider between regions of a page. */
+.nd-cut {
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--nd-line) 0 6px, transparent 6px 12px);
+  background-size: 12px 1px;
+}
+
+/* Reduced motion: full stop. */
+@media (prefers-reduced-motion: reduce) {
+  .nik-desktop *,
+  .nik-desktop *::before,
+  .nik-desktop *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
