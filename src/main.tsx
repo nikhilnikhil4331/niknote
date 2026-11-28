@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/niknote-fonts.css";
 import "./styles/niknote-paper-theme.css";
 import "./styles/niknote-payment.css";
 

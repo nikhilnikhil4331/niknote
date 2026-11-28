@@ -49,7 +49,12 @@ vi.mock('framer-motion', async () => {
 
 import { PricingPopup } from '@/components/premium/PricingPopup';
 
-const renderAt = (path: string) =>
+// The popup is deliberately suppressed on the redesigned public homepage, so
+// the "it opens" rules are exercised on a route it still covers (an in-app
+// editor page). The "stays away" tests still pass their own path.
+const POPUP_PATH = '/editor/new?promo=1';
+
+const renderAt = (path: string = POPUP_PATH) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <PricingPopup />
@@ -93,7 +98,7 @@ describe('PricingPopup', () => {
   });
 
   it('appears on the editor after the delay and shows the real prices', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
 
     const dialog = screen.getByRole('dialog');
@@ -104,7 +109,7 @@ describe('PricingPopup', () => {
   });
 
   it('advertises only features the editor actually locks', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
 
     for (const gated of ['AI writing assistant', 'Voice dictation', 'AI style matcher', 'Handwriting import']) {
@@ -116,7 +121,7 @@ describe('PricingPopup', () => {
     expect(screen.queryByText(/students already premium/i)).toBeNull();
   });
 
-  it.each(['/payment', '/upgrade', '/login', '/schools', '/blog/how-to-convert-text-to-handwriting', '/account'])(
+  it.each(['/', '/welcome', '/payment', '/upgrade', '/login', '/schools', '/blog/how-to-convert-text-to-handwriting', '/account'])(
     'stays out of the way on %s',
     async (path) => {
       renderAt(path);
@@ -127,7 +132,7 @@ describe('PricingPopup', () => {
 
   it('waits for the cookie choice instead of stacking two prompts', async () => {
     window.localStorage.clear();
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     expect(screen.queryByRole('dialog')).toBeNull();
 
@@ -145,24 +150,24 @@ describe('PricingPopup', () => {
 
   it('never shows to someone who already subscribes', async () => {
     premiumState.isPremium = true;
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('does not show again in the same session', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     expect(screen.getByRole('dialog')).toBeTruthy();
 
     cleanup();
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('remembers a dismissal so it does not reopen within the week', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
 
     fireEvent.click(screen.getByRole('button', { name: /not now/i }));
@@ -172,13 +177,13 @@ describe('PricingPopup', () => {
     // New session, same browser, same day.
     cleanup();
     window.sessionStorage.clear();
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('closes on Escape', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     expect(screen.getByRole('dialog')).toBeTruthy();
 
@@ -189,7 +194,7 @@ describe('PricingPopup', () => {
   });
 
   it('sends the visitor to the plans page from the primary button', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
     fireEvent.click(screen.getByRole('button', { name: /see the plans/i }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -197,7 +202,7 @@ describe('PricingPopup', () => {
   });
 
   it('uses the real NikNote mark and a scrollable warm-paper card for small screens', async () => {
-    const { container } = renderAt('/');
+    const { container } = renderAt();
     await waitForPopup();
 
     expect(container.querySelector('img[src="/images/brand/niknote-primary-mark.png"]')).toBeTruthy();
@@ -210,7 +215,7 @@ describe('PricingPopup', () => {
   });
 
   it('traps keyboard focus inside the open offer and closes on Escape', async () => {
-    renderAt('/');
+    renderAt();
     await waitForPopup();
 
     const dialog = screen.getByRole('dialog');

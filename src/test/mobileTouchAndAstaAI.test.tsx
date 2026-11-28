@@ -323,7 +323,9 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Turn Typed Text into\s*Handwritten Notes/);
+      // 2026 redesign: the homepage is a marketing page with a brand headline,
+      // and it must not mount the app shell at either breakpoint.
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/make it yours/i);
     });
     expect(document.querySelector('.nik-desktop')).toBeNull();
     expect(document.querySelector('.nn-writing-workspace')).toBeNull();
@@ -372,7 +374,9 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Turn Typed Text into\s*Handwritten Notes/);
+      // 2026 redesign: the homepage is a marketing page with a brand headline,
+      // and it must not mount the app shell at either breakpoint.
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/make it yours/i);
     });
     expect(document.querySelector('.nn-mobile')).toBeNull();
     expect(document.querySelector('.nn-writing-workspace')).toBeNull();

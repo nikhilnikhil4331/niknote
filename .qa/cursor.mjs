@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox', '--disable-dev-shm-usage', '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'], headless: 'shell', defaultViewport: { width: 1440, height: 900 } });
+const page = await browser.newPage();
+const errs = [];
+page.on('pageerror', e => errs.push('PAGEERROR ' + e.message.slice(0, 200)));
+await page.goto('http://localhost:5173/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 1000));
+const media = await page.evaluate(() => ({ fine: matchMedia('(pointer: fine)').matches, hover: matchMedia('(hover: hover)').matches, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches }));
+await page.mouse.move(700, 400);
+await new Promise(r => setTimeout(r, 300));
+const rest = await page.evaluate(() => ({ attr: document.querySelector('.nks-site').getAttribute('data-nks-cursor'), state: document.querySelector('.nks-site').getAttribute('data-nks-cursor-state'), glyph: !!document.querySelector('.nks-cursor'), pos: document.querySelector('.nks-cursor')?.style.transform }));
+const btn = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /Start writing — free/.test(x.textContent)); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+await page.mouse.move(btn.x, btn.y, { steps: 4 });
+await new Promise(r => setTimeout(r, 300));
+const hover = await page.evaluate(() => ({ state: document.querySelector('.nks-site').getAttribute('data-nks-cursor-state'), transform: document.querySelector('.nks-cursor')?.style.transform, ringOpacity: getComputedStyle(document.querySelector('.nks-cursor-ring')).opacity }));
+await page.screenshot({ path: '/home/user/niknote/.qa/cursor-hover.png', clip: { x: btn.x - 120, y: btn.y - 60, width: 360, height: 130 } });
+// over text field -> native caret, glyph hidden
+await page.evaluate(() => document.querySelector('#playground').scrollIntoView());
+await new Promise(r => setTimeout(r, 300));
+const body = await page.evaluate(() => { const r = document.querySelector('.nks-paper-body').getBoundingClientRect(); return { x: r.x + 120, y: r.y + 40 }; });
+await page.mouse.move(body.x, body.y);
+await new Promise(r => setTimeout(r, 300));
+const textState = await page.evaluate(() => ({ state: document.querySelector('.nks-site').getAttribute('data-nks-cursor-state'), opacity: document.querySelector('.nks-cursor')?.style.opacity }));
+console.log(JSON.stringify({ media, rest, hover, textState, errs }, null, 1));
+await browser.close();

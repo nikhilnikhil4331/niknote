@@ -1,33 +1,13 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LandingPage } from '@/components/landing/LandingPage';
-import { useDarkMode } from '@/hooks/useDarkMode';
-import { trackClickCTA, trackStartNoteCreation } from '@/lib/tracking';
+import SiteHome from './SiteHome';
 
-const Welcome = () => {
-  const navigate = useNavigate();
-  const { isDark, toggle: toggleDark } = useDarkMode();
-
-  return (
-    <LandingPage
-      isDark={isDark}
-      onToggleDark={toggleDark}
-      onStartWriting={() => {
-        trackClickCTA({
-          buttonLocation: 'welcome_start_writing',
-          conversionSource: 'welcome_page',
-          pageType: 'landing',
-          featureName: 'handwriting_editor',
-        });
-        trackStartNoteCreation({
-          conversionSource: 'welcome_page',
-          featureName: 'handwriting_editor',
-          pageType: 'landing',
-        });
-        navigate('/editor/new');
-      }}
-    />
-  );
-};
+/**
+ * /welcome is the legacy marketing URL. It now renders the same
+ * homepage as `/` so old links, emails and ads land on one design
+ * instead of the retired landing page. Keeping the route (and the
+ * default export name) means every existing import and route entry
+ * keeps working.
+ */
+const Welcome = () => <SiteHome />;
 
 export default Welcome;

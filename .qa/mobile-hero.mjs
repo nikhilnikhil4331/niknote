@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox'], headless: 'shell', defaultViewport: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } });
+const page = await browser.newPage();
+await page.evaluateOnNewDocument(() => { try { localStorage.setItem('niknote_cookie_consent', JSON.stringify({essential:true,analytics:false,marketing:false,timestamp:new Date().toISOString()})); } catch {} });
+await page.goto('http://localhost:5173/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 1400));
+await page.screenshot({ path: '.qa/mobile/hero.png' });
+const m = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, docW: document.documentElement.clientWidth, h1: document.querySelector('h1')?.innerText }));
+console.log(JSON.stringify(m));
+await browser.close();

@@ -1,0 +1,105 @@
+/* ============================================================
+   NIKNOTE — self-hosted brand faces
+   Files live in public/fonts/niknote (subset WOFF2, ~444 KB total).
+   Licences: Bricolage Grotesque, DM Sans, DM Mono, Caveat, Kalam,
+   Patrick Hand, Shadows Into Light, Indie Flower, Architects Daughter,
+   Dancing Script, Satisfy, Gloria Hallelujah and Reenie Beanie are all
+   SIL Open Font Licence 1.1 (see public/fonts/OFL-niknote-fonts.txt).
+
+   Self-hosting means: no third-party font origin, no layout shift from a
+   blocked stylesheet, the same rendering offline in the installed app,
+   and a CSP that does not need fonts.googleapis.com. The families below
+   are the ones the public site and the editor both use; the editor
+   still requests any extra handwriting family it needs on demand.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/niknote/bricolage-grotesque-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/niknote/bricolage-grotesque-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/niknote/dm-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/niknote/dm-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/niknote/dm-sans-latin-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/niknote/dm-mono-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/niknote/dm-mono-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The ten handwriting families the style playground and the bento
+   specimen show. Each one maps to the editor's own .font-handwriting-N
+   class in src/index.css, so the site cannot show a hand the editor
+   does not have. */
+@font-face { font-family: 'Caveat'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/caveat-400.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/kalam-400.woff2') format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/patrick-hand-400.woff2') format('woff2'); }
+@font-face { font-family: 'Shadows Into Light'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/shadows-into-light-400.woff2') format('woff2'); }
+@font-face { font-family: 'Indie Flower'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/indie-flower-400.woff2') format('woff2'); }
+@font-face { font-family: 'Architects Daughter'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/architects-daughter-400.woff2') format('woff2'); }
+@font-face { font-family: 'Dancing Script'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/dancing-script-400.woff2') format('woff2'); }
+@font-face { font-family: 'Satisfy'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/satisfy-400.woff2') format('woff2'); }
+@font-face { font-family: 'Gloria Hallelujah'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/gloria-hallelujah-400.woff2') format('woff2'); }
+@font-face { font-family: 'Reenie Beanie'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/reenie-beanie-400.woff2') format('woff2'); }
+
+/* ------------------------------------------------------------
+   The rest of the product declares 'Inter' in a hundred places
+   (tailwind sans, body, workspace CSS). Rather than touch each one, we
+   register the self-hosted DM Sans under that family name as well: it is
+   the same grotesk genre, so the product keeps one sprite and stops
+   depending on a third-party font origin. The @font-face faces above
+   win whenever 'DM Sans' itself is requested.
+   ------------------------------------------------------------ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/niknote/dm-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

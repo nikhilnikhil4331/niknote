@@ -83,6 +83,9 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         display: ['Fredoka', 'Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        'site-display': ['Bricolage Grotesque', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        'site-body': ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
+        'site-label': ['DM Mono', 'ui-monospace', 'monospace'],
         handwriting: {
           1: ['Caveat', 'cursive'],
           2: ['Kalam', 'cursive'],

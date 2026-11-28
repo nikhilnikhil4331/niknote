@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox'], headless: 'shell' });
+const page = await browser.newPage();
+const client = await page.createCDPSession();
+await client.send('Network.enable');
+const seen = new Map();
+client.on('Network.responseReceived', (e) => { if (e.response?.url) seen.set(e.requestId, e.response.url); });
+client.on('Network.loadingFinished', (e) => { const u = seen.get(e.requestId); if (u) console.log(String(e.encodedDataLength).padStart(8), ((e.encodedDataLength||0)/1024).toFixed(1).padStart(8)+'kB', u.replace('http://localhost:4173','')); });
+await page.goto('http://localhost:4173/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 1200));
+await browser.close();

@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox'], headless: 'shell', defaultViewport: { width: 1440, height: 880 } });
+const page = await browser.newPage();
+await page.evaluateOnNewDocument(() => { try { localStorage.setItem('niknote_cookie_consent', JSON.stringify({ essential: true, analytics: false, marketing: false, timestamp: new Date().toISOString() })); } catch {} });
+await page.goto('http://localhost:5173/editor/new', { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 3200));
+const buttons = await page.evaluate(() => [...document.querySelectorAll('button')].map(b => ({ t: (b.textContent || '').trim().slice(0, 28), label: b.getAttribute('aria-label'), title: b.getAttribute('title') })).filter(b => b.t || b.label || b.title).slice(0, 80));
+console.log(JSON.stringify(buttons, null, 0).slice(0, 3000));
+await browser.close();

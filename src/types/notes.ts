@@ -40,6 +40,9 @@ export type PageStyle =
 
 export type InkColor = 'blue' | 'black' | 'red' | 'green' | 'purple' | 'brown' | 'teal' | 'orange' | 'pink' | 'gold' | 'navy' | 'burgundy';
 
+/** The four basic page stocks offered by the public paper playground. */
+export type SitePaperStyle = 'plain' | 'ruled' | 'graph' | 'dotted' | 'legal';
+
 export type PageSize = 'a4' | 'a3' | 'a2' | 'a1';
 
 export const PAGE_SIZE_OPTIONS: { value: PageSize; label: string; width: number; height: number; description: string }[] = [

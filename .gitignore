@@ -33,3 +33,16 @@ android/.gradle
 android/local.properties
 android/app/release
 verify/
+
+# Generated: screenshots ZIP is rebuilt by `npm run build`
+public/downloads/*.zip
+
+# Local QA harness captures and browser drivers (scripts stay, output does not)
+.qa/final/*.png
+.qa/light/*.png
+.qa/dark/*.png
+.qa/resp/*.png
+.qa/mobile/*.png
+.qa/w320/*.png
+.qa/before/*.png
+.qa/*.png

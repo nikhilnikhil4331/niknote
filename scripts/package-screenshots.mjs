@@ -1,0 +1,48 @@
+// Package the delivery artefacts into public/downloads/niknote-screenshots.zip.
+//
+// The screenshots live in docs/screenshots as committed JPEGs; the ZIP is a
+// generated artefact and is git-ignored (it is rebuilt on every production
+// build, so a deployed site always serves a link to the current set).
+//
+// Uses only Node APIs plus the system `zip` binary, so it needs no dependency.
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SHOTS = join(root, 'docs', 'screenshots');
+const AUDITS = [
+  ['.qa/responsive-final.json', 'audit/responsive.json'],
+  ['.qa/a11y-results.json', 'audit/axe.json'],
+  ['.qa/perf-results.json', 'audit/perf-production.json'],
+  ['.qa/perf-compare.json', 'audit/perf-before-after.json'],
+];
+const REPORT = join(root, 'docs', 'NIKNOTE-DELIVERY.md');
+const OUT_DIR = join(root, 'public', 'downloads');
+const OUT = join(OUT_DIR, 'niknote-screenshots.zip');
+
+if (!existsSync(SHOTS)) {
+  console.warn('package-screenshots: docs/screenshots is missing; skipping ZIP');
+  process.exit(0);
+}
+
+const stage = mkdtempSync(join(tmpdir(), 'niknote-shots-'));
+try {
+  cpSync(SHOTS, join(stage, 'screenshots'), { recursive: true });
+  if (existsSync(REPORT)) cpSync(REPORT, join(stage, 'README.md'));
+  mkdirSync(join(stage, 'audit'), { recursive: true });
+  for (const [from, to] of AUDITS) {
+    const src = join(root, from);
+    if (existsSync(src)) cpSync(src, join(stage, to));
+  }
+  mkdirSync(OUT_DIR, { recursive: true });
+  rmSync(OUT, { force: true });
+  execFileSync('zip', ['-q', '-9', '-r', OUT, '.'], { cwd: stage });
+  const files = readdirSync(join(stage, 'screenshots'), { recursive: true }).length;
+  const kb = Math.round(statSync(OUT).size / 1024);
+  console.log(`package-screenshots: ${OUT.replace(root + '/', '')} (${kb} kB, ${files} screenshot entries)`);
+} finally {
+  rmSync(stage, { recursive: true, force: true });
+}

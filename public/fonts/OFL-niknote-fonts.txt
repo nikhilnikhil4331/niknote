@@ -1,0 +1,27 @@
+NikNote self-hosted fonts — licence notice
+===========================================
+
+The WOFF2 files in public/fonts/niknote are unmodified subsets produced by
+Fontsource from the original upstream releases. Every family is licensed
+under the SIL Open Font Licence, Version 1.1:
+
+  Bricolage Grotesque  — Copyright 2022 The Bricolage Grotesque Project Authors
+  DM Sans              — Copyright 2014 The DM Sans Project Authors
+  DM Mono              — Copyright 2020 The DM Mono Project Authors
+  Caveat               — Copyright 2014 The Caveat Project Authors
+  Kalam                — Copyright 2014 The Kalam Project Authors
+  Patrick Hand         — Copyright 2010 The Patrick Hand Project Authors
+  Shadows Into Light    — Copyright 2010 The Shadows Into Light Project Authors
+  Indie Flower         — Copyright 2010 The Indie Flower Project Authors
+  Architects Daughter  — Copyright 2012 The Architects Daughter Project Authors
+  Dancing Script       — Copyright 2010 The Dancing Script Project Authors
+  Satisfy              — Copyright 2011 The Satisfy Project Authors
+  Gloria Hallelujah    — Copyright 2012 The Gloria Hallelujah Project Authors
+  Reenie Beanie        — Copyright 2010 The Reenie Beanie Project Authors
+
+Full licence text: https://scripts.sil.org/OFL
+Source packages: npm @fontsource/* and @fontsource-variable/*
+
+These files may be redistributed with this repository under the OFL. They
+may not be sold on their own, and any modified version must not use the
+Reserved Font Names.
