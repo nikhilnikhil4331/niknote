@@ -19,6 +19,7 @@ import { useDesktopNotes, type DNote } from '@/components/desktop/notes';
 import { useLocalStore, useNoteMeta, useSpaces, TASK_COLUMNS, type TaskStatus } from '@/components/desktop/store';
 import { fullDate, relativeStamp } from '@/components/desktop/dates';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 type View = 'table' | 'board' | 'gallery' | 'list' | 'calendar';
 

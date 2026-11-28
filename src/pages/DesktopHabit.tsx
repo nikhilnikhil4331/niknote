@@ -139,7 +139,6 @@ function NewHabitForm({ onDone }: { onDone: () => void }) {
       days: [0, 1, 2, 3, 4, 5, 6],
       reminderOn: false,
       reminders: [],
-      createdAt: toDay(new Date()),
     });
     setName('');
     setTarget('1');
@@ -201,7 +200,7 @@ const HabitBoard: React.FC = () => {
   }, [activeHabits, days, state.entries]);
 
   return (
-    <DesktopShell counts={{ notes: 0, tasks: 0 }}>
+    <DesktopShell counts={{ notes: 0, trash: 0 }}>
       <div className="mx-auto w-full max-w-[900px] px-8 py-7">
         <div className="nd-anim flex items-start justify-between gap-4">
           <div>
