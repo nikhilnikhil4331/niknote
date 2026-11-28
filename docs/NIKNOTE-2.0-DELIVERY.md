@@ -129,6 +129,13 @@ Premium ₹99 / 30 days — the popup test suite (20 tests) still passes.
 | `21-compass-cursor-light.png` / `22-compass-cursor-dark.png` | Cursor active, both studios |
 | `23-density-compact.png` | Compact density |
 | `24-compass-pointer.png` | The pointer artwork at 2× |
+| `25-before-after-home.png` | Same route + same seed, pre-2.0 build vs 2.0 build |
+| `26-before-after-analytics.png` | The duplicate-heading analytics pair vs the single adaptive card |
+
+The "before" halves of the comparison sheets were captured from a git worktree
+checked out at the base commit (`6860863`) and served on a second dev server, with
+the identical seeded workspace — so the comparison shows UI changes only.
+`scripts`/`.qa/v2-before-after.mjs` + `.qa/composite.mjs` reproduce them.
 
 Every capture is a real screenshot of the running app at 1.5× device scale. Notes,
 tasks, habits and focus sessions in those captures come from a seeded local

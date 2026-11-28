@@ -36,7 +36,13 @@ const stage = mkdtempSync(join(tmpdir(), 'niknote-shots-'));
 try {
   for (const set of SETS) {
     const from = join(SHOTS, set);
-    if (existsSync(from)) cpSync(from, join(stage, 'screenshots', set), { recursive: true });
+    if (!existsSync(from)) continue;
+    // Only the numbered deliverables; `_before` holds the baseline captures the
+    // comparison sheets were built from and would just double the download.
+    mkdirSync(join(stage, 'screenshots', set), { recursive: true });
+    for (const entry of readdirSync(from, { withFileTypes: true })) {
+      if (entry.isFile()) cpSync(join(from, entry.name), join(stage, 'screenshots', set, entry.name));
+    }
   }
   if (existsSync(REPORT)) cpSync(REPORT, join(stage, 'README.md'));
   mkdirSync(join(stage, 'audit'), { recursive: true });
