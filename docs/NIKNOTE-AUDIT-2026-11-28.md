@@ -99,12 +99,12 @@ redirect — `/faq` → `/#faq` (a real section on the homepage), `/support` →
 
 ## 3. Route-by-route scan — production build
 
-25 routes swept at 1440×900 with a seeded guest identity. Checks: HTTP state,
+30 routes swept at 1440×900 with a seeded guest identity. Checks: HTTP state,
 exactly one `h1`, real body text, no `Page Not Found`, no horizontal overflow,
 no `pageerror`.
 
 ```
-25/25 clean
+30/30 clean
 ```
 
 | Route | h1 | Body | Notes |
@@ -117,12 +117,14 @@ no `pageerror`.
 | `/account-details` | ✓ | 1557 | |
 | `/trash` | ✓ | 545 | |
 | `/tasks` `/calendar` `/focus` | ✓ | 485 / 722 / 920 | |
-| `/money` `/templates` `/shared` | ✓ | 1188 / 1364 / 842 | `/money` see §4.1 |
+| `/templates` `/shared` | ✓ | 1384 / 842 | |
+| `/habit` `/money` | ✓ | 680 / 683 | **desktop surfaces, no longer mobile pages** |
 | `/ai` `/playground` | ✓ | 809 / 1522 | |
 | `/blog` `/privacy` `/terms` `/refunds` | ✓ | 4801 / 2312 / 1124 / 820 | |
 | `/upgrade` | ✓ | 1103 | pricing text unchanged |
 | `/faq` → `/` · `/support` → `/refunds` | ✓ | — | **no longer 404** |
 | `/pdf-editor` `/scan-notes` | ✓ | 407 / 275 | |
+| `/board` `/achievements` | ✓ | 121 / 224 | legacy chrome, see §4.2 |
 
 Also: **0 axe violations** (WCAG 2.0/2.1/2.2 A+AA) on Settings in both themes
 and on the desktop dashboard. **0 horizontal overflow** at 1440.
@@ -134,31 +136,34 @@ Gates: `tsc --noEmit` clean · **76 files / 713 tests** · build prerenders
 
 ## 4. Still broken or incomplete — not hidden
 
-### 4.1 Sidebar links `/habit` and `/money` leave the desktop shell (`P1`)
+### 4.1 Sidebar links `/habit` and `/money` — **fixed in this pass**
 
-Clicking **Habit Tracker** or **Money Tracker** in the desktop sidebar renders
-the *mobile* page full-screen: no `.nd-sidebar`, no breadcrumb, `h1` reads
-"Guest 👋" on `/habit`. Verified programmatically:
+These used to render mobile pages full screen (no shell, no breadcrumb,
+`h1` = "Guest 👋"). Both are now real desktop surfaces:
 
-```
-/habit    shell=false  crumb=null  h1=Guest 👋
-/money    shell=false  crumb=null  h1=Money Tracker
-/focus    shell=true   crumb=Plan & Focus Focus Timer   ← correct
-/tasks    shell=true   crumb=Plan & Focus Tasks          ← correct
-```
+- `DesktopHabit` reads the same `RoutineProvider` store the mobile screen uses,
+  so a tick here is a tick there. Week strip, streaks, add/archive/delete.
+- `DesktopMoney` reads the same `niknote.money.v1.local` records through a
+  shared `useMoneyStore` hook. CSS bars, no chart library on the route.
 
-There is no `DesktopHabit` or `DesktopMoney` page. **Not fixed in this pass** —
-it needs two new desktop surfaces, which is a build, not an audit fix. Until
-then those two nav items are a trap.
+Both render through `ResponsivePage`, so mobile still gets `MobileExperience`
+untouched. `src/test/desktopShellRoutes.test.tsx` fails if either route goes
+back to a mobile page.
 
-### 4.2 `/board` and `/achievements` are legacy mobile chrome (`P2`)
+### 4.2 `/board` and `/achievements` are still legacy mobile chrome (`P2`)
 
 Both render inside the desktop route tree but use mobile-first UI: a back-arrow
 header, gradient cards, no shell. `/board` is only ever linked from mobile, so
-on desktop it is an orphan; `/achievements` shows `0/0 badges` for a guest
-because the badge query needs Supabase, which the sandbox blocks.
+on desktop it is an orphan. `/achievements` no longer lies about a failed query
+(see below), but its layout is still the mobile one.
 
-Redesigning both is next-phase work.
+**Not fixed:** redesigning both is next-phase work.
+
+**Fixed in this pass:** `useBadges` was swallowing its query error, so
+`/achievements` printed "0/0 badges earned" on any network failure — which
+reads exactly like a genuinely empty account. The hook now exposes `error`,
+the header says "Could not load badges", and the page shows a panel that
+states what is and is not affected. A dead query is now visibly dead.
 
 ### 4.3 Cloudflare Workers build is red (`P2`, pre-existing)
 
@@ -185,44 +190,41 @@ their unit tests pass; they were not exercised against live services.
 
 ## 5. Deep research — what to do next
 
-Ordered by user-visible impact per unit of work. Nothing here was built.
+Everything in the previous fix list shipped (see §7). What remains:
 
 ### Fix first
 
-1. **Desktop Habit Tracker + Money Tracker** (§4.1). Two of twelve sidebar
-   entries drop the user into a different product. This is the worst remaining
-   UX break and the most obvious one.
-2. **Vertical keyboard scroll.** The notes table listens for ⌘K, Esc, Ctrl+N,
-   Tab (all documented in Settings) but not `j`/`k` or arrow-key row traversal.
-   Power users expect it; the surfaces already exist.
-3. **Empty-state honesty.** `/achievements` renders `0/0` when the query fails
-   rather than "couldn't load". Any network failure reads as "you have nothing".
-4. **Cloudflare integration cleanup** (§4.3) — a permanently red check trains
-   everyone to ignore your CI.
+1. **`/board` and `/achievements` desktop chrome** (§4.2). The last two screens
+   still wearing mobile clothes.
+2. **Vertical keyboard scroll in the other views.** j/k works in the table
+   view; Board, Gallery and List still need arrow traversal.
+3. **Cloudflare integration cleanup.** `wrangler.toml` now exists so the build
+   can succeed, but if Workers is not meant to host this, remove the
+   integration in the Cloudflare dashboard — a permanently red check trains
+   everyone to ignore CI.
+4. **Budget editing in DesktopMoney.** The budget is read and displayed, but
+   the mobile screen is still the only place to change it.
 
 ### Upgrade
 
-5. **Perf, round two.** `/home` is still 1487 KB because the dashboard graph
-   pulls the analytics panels. Lazy-load the right rail's chart, and consider
-   `content-visibility: auto` on the long Settings sections.
-6. **`prefers-reduced-transparency` + `prefers-contrast`.** The shell already
-   honours `prefers-reduced-motion`; two more media queries make Paper Studio
-   honest on low-vision setups.
-7. **Real date handling.** `neatDate`-style helpers are scattered; `date-fns` is
-   already a dependency but not used consistently, which is why "28 Nov 2026"
-   appears in places the UI writes "Today".
+5. **Perf, round three.** `/` still ships a 641 KB entry chunk. Route-level
+   splitting of the editor is the next win; the chart already left the
+   critical path (325 KB before FCP on `/home`).
+6. **`prefers-reduced-transparency`.** Already honours reduced-motion and now
+   contrast/forced-colors; transparency is the last one.
+7. **Search across spaces.** The palette searches content; it cannot yet scope
+   to one space with a prefix like `in:college`.
 
 ### New features worth shipping
 
-8. **Global quick-capture (⌘⇧Space).** A one-field overlay that writes to Inbox
-   without leaving the current page. The palette already proves the plumbing.
-9. **Offline indicator.** Guest mode is fully local; a small "Saved on this
-   device · not synced" chip would stop users assuming cloud backup — and it is
-   the honest counterpart to the guest-upgrade prompt in Settings.
-10. **Template → note in one click** from the Templates page, pre-filling title,
-    cover and status. Templates exist but are read-only today.
-11. **Bulk note actions** (select many → archive / move / trash). Archive now
-    exists, so bulk is the natural next step and removes a lot of clicking.
+8. **Capture to a chosen space.** Quick capture always writes to Inbox today;
+   a trailing tag (`Buy ink #college`) would route it.
+9. **Reminder scheduling for habits.** The data model has `reminders` and
+   `reminderOn`; nothing in the desktop UI sets them yet.
+10. **Bulk actions in other views.** Bulk works in the table; Board and Gallery
+    have no selection affordance.
+11. **Export the ledger.** Money data is local-only; a CSV export is the
+    honest counterpart to "on this device only".
 
 ### Do not build
 
@@ -230,18 +232,103 @@ Ordered by user-visible impact per unit of work. Nothing here was built.
 - A fourth notes view. Five already covers table/board/gallery/list/calendar.
 - Anything that needs a number I cannot measure here (conversion, retention).
 
----
-
 ## 6. Final gates
 
 | Gate | Result |
 | --- | --- |
 | `tsc --noEmit` | clean |
-| Tests | **76 files / 713 tests pass** |
+| Tests | **79 files / 730 tests pass** |
 | Production build | exit 0, 34 routes prerendered |
-| Route sweep | **25/25 clean** |
-| axe (WCAG 2.2 AA) | **0 violations**, light + dark |
+| Route sweep | **30/30 clean** |
+| axe (WCAG 2.2 AA) | **0 violations** across `/habit` `/money` `/notebooks` `/settings` `/home` `/templates`, light + dark |
 | Horizontal overflow @1440 | **0** |
-| JS on `/` | **1030 KB** (was 2786 KB) |
+| JS before FCP on `/home` | **325 KB** (chart chunk deferred) |
+| JS on `/` | **1031 KB** (was 2786 KB) |
 | React render warnings | **0** |
-| Production deploy | **READY / PROMOTED**, aliases verified |
+
+---
+
+## 7. Second delivery — the fix list, done
+
+Shipped after the first deploy, same branch, PR #52.
+
+### Desktop surfaces for the two trapped nav entries
+
+`DesktopHabit` and `DesktopMoney` — the two sidebar entries that used to dump
+users into the mobile app. Same stores as mobile, so nothing forks:
+
+| | Habit | Money |
+| --- | --- | --- |
+| Store | `RoutineProvider` (`useRoutine`) | `useMoneyStore` → `niknote.money.v1.local` |
+| Reads | same entries map | same `{ txs, goals, bills, currency, budget }` |
+| Writes | `toggleHabitDone`, `addHabit` | `addTx`, `addGoal`, `addToGoal` |
+| Mobile impact | none — `ResponsivePage` still serves `MobileExperience` | none |
+
+Verified in both themes: shell present, breadcrumb reads
+`Plan & Focus › Habit Tracker` / `Tools › Money Tracker`, one `h1`, no overflow,
+0 axe violations, body content 680 / 989 chars (was mobile chrome with none).
+
+### Keyboard row navigation
+
+`j` / `k` and `↑` / `↓` move a row cursor in the My Notes table, `Home` / `End`
+jump to the first and last row, `Enter` opens, `Escape` clears. Typing in any
+input, or an open menu/modal, is never intercepted. Both keys are listed in
+Settings › Keyboard.
+
+### Failure states that told the truth
+
+`useBadges` swallowed its error; `/achievements` printed `0/0 badges earned`
+on any network failure. Now: hook exposes `error`, header reads "Could not load
+badges", panel explains that streak and habits are still saved locally.
+
+### Bundle: the chart left the critical path
+
+`AnalyticsPanel` (the only recharts consumer on the dashboard) is now
+`lazy()` with a matching-height skeleton. Verified by intercepting every script
+request and aborting it: **no chart script fires eagerly** on `/home`, and the
+chunk does not appear in `modulepreload` tags.
+
+| | Before | After |
+| --- | --- | --- |
+| Scripts before FCP on `/home` | 325 KB (already) | **325 KB** |
+| Chart chunk | in the eager graph | deferred (~390 KB) |
+| `AnalyticsPanel` in preload tags | yes (static) | **no** |
+
+### Accessibility: what axe caught in my own new code
+
+Three real defects, all fixed, none shipped:
+
+1. **`nested-interactive`** on template cards — I had put the quick-create
+   button inside the card button. A keyboard trap as well as invalid HTML. The
+   card is now two sibling buttons.
+2. **`color-contrast`** on the habit week strip day numbers at 9px.
+3. **`label-content-name-mismatch`** on the account button and template cards —
+   hand-written `aria-label`s that disagreed with the visible text
+   (WCAG 2.5.3). Removed where real text exists.
+
+Final: **0 violations** on six routes × two themes.
+
+### Dates: one rule
+
+`src/components/desktop/dates.ts` is now the only place desktop date wording
+lives. The same note used to read "28 Nov 2026" in the table, "Today" in the
+rail and "3h ago" in a tooltip. Rule: `Just now` → `12m ago` → `3h ago` →
+`Yesterday` → weekday → `12 Nov` → `12 Nov 2025`. Eight unit tests pin it.
+
+### New features
+
+- **⌘⇧Space quick capture** — one field, saves to My Notes without leaving the
+  page. `Enter` saves, `⇧Enter` saves and opens, `Esc` cancels.
+- **"On this device only"** chip in the command bar for guests — the honest
+  counterpart to the upgrade prompt, not a second sales banner.
+- **One-click template → note.** The card still opens the prefilled editor;
+  the corner badge writes the note directly.
+- **Bulk note actions** — tick rows to archive, move to a space, or trash, each
+  with undo.
+
+### Cloudflare
+
+`wrangler.toml` now describes the project as the static Vite SPA it is. The
+Workers build had no config to read, so it guessed and failed. Whether to keep
+Workers at all is a dashboard decision, flagged in §5.3 rather than made
+unilaterally.
