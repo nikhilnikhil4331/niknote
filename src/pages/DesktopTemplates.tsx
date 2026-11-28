@@ -136,11 +136,11 @@ const DesktopTemplates: React.FC = () => {
                   <span className="block text-[11.5px] truncate" style={{ color: 'var(--nd-text-3)' }}>{t.desc}</span>
                 </span>
                 {t.route ? (
-                  <span className="nd-chip" style={{ background: '#DCF5E7', color: '#149A66' }}>
+                  <span className="nd-chip nd-pill--green" style={{ background: 'var(--nd-success-soft)', color: 'var(--nd-success)' }}>
                     App <ArrowUpRight size={10} />
                   </span>
                 ) : (
-                  <span className="nd-chip" style={{ background: '#F1EFFF', color: '#6C5CE7' }}>{t.cat}</span>
+                  <span className="nd-chip" style={{ background: 'var(--nd-panel-2)', color: 'var(--nd-text-2)' }}>{t.cat}</span>
                 )}
               </div>
             </button>

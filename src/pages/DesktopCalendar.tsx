@@ -4,6 +4,7 @@
 // month grid, with a day agenda. Desktop only.
 // ============================================================
 
+import { plural } from '@/lib/plural';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, CheckSquare, Plus, ArrowRight, Timer } from 'lucide-react';
@@ -77,17 +78,17 @@ const DesktopCalendar: React.FC = () => {
           <div className="col-span-8">
             <MonthCalendar items={items} selected={day} onSelectDay={setDay} onItemClick={handleItem} />
             <div className="flex items-center gap-4 mt-3 text-[11.5px] font-medium" style={{ color: 'var(--nd-text-2)' }}>
-              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: '#d1a913' }} /> Note edited</span>
-              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: '#c26f46' }} /> Task due</span>
-              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: '#4f7b50' }} /> Task done</span>
-              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: '#39291c' }} /> Focus session</span>
+              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--nd-chart-3)' }} /> Note edited</span>
+              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--nd-chart-2)' }} /> Task due</span>
+              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--nd-chart-4)' }} /> Task done</span>
+              <span className="inline-flex items-center gap-1.5"><span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--nd-chart-5)' }} /> Focus session</span>
             </div>
           </div>
 
           <div className="col-span-4 nd-card p-4">
             <div className="text-[14px] font-bold" style={{ color: 'var(--nd-text)' }}>{prettyDay}</div>
             <div className="text-[12px] mt-0.5 mb-3" style={{ color: 'var(--nd-text-3)' }}>
-              {dayNotes.length + dayTasks.length + daySessions.length === 0 ? 'Nothing here yet — a clean slate ✨' : `${dayNotes.length} note(s) · ${dayTasks.length} task(s) · ${formatMinutesAsHours(daySessions.reduce((a, fs) => a + fs.durationSec, 0) / 60)} focused`}
+              {dayNotes.length + dayTasks.length + daySessions.length === 0 ? 'Nothing here yet — a clean slate' : `${plural(dayNotes.length, 'note')} · ${plural(dayTasks.length, 'task')} · ${formatMinutesAsHours(daySessions.reduce((a, fs) => a + fs.durationSec, 0) / 60)} focused`}
             </div>
 
             {dayTasks.length > 0 && (
@@ -97,11 +98,11 @@ const DesktopCalendar: React.FC = () => {
                   {dayTasks.map((t) => (
                     <button
                       key={t.id}
-                      className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[#fff9e5] transition-colors"
+                      className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[var(--nd-hover)] transition-colors"
                       style={{ border: '1px solid var(--nd-border-soft)' }}
                       onClick={() => navigate('/tasks')}
                     >
-                      <CheckSquare size={14} color={t.status === 'done' ? '#4f7b50' : '#c26f46'} className="flex-none" />
+                      <CheckSquare size={14} style={{ color: t.status === 'done' ? 'var(--nd-chart-4)' : 'var(--nd-chart-2)' }} className="flex-none" />
                       <span
                         className="text-[13px] font-semibold truncate"
                         style={{ color: 'var(--nd-text)', textDecoration: t.status === 'done' ? 'line-through' : 'none' }}
@@ -122,7 +123,7 @@ const DesktopCalendar: React.FC = () => {
                   {daySessions.map((fs) => (
                     <button
                       key={fs.id}
-                      className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[#fff9e5] transition-colors"
+                      className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[var(--nd-hover)] transition-colors"
                       style={{ border: '1px solid var(--nd-border-soft)' }}
                       onClick={() => navigate('/focus')}
                     >
@@ -144,7 +145,7 @@ const DesktopCalendar: React.FC = () => {
                   {dayNotes.map((n) => (
                     <button
                       key={n.id}
-                      className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[#fff9e5] transition-colors"
+                      className="flex items-center gap-2.5 text-left rounded-xl px-3 py-2.5 hover:bg-[var(--nd-hover)] transition-colors"
                       style={{ border: '1px solid var(--nd-border-soft)' }}
                       onClick={() => void openNote(n)}
                     >

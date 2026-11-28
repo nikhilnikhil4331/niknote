@@ -111,10 +111,15 @@ export interface NikTask {
   priority?: TaskPriority;
 }
 
+/**
+ * Board columns. `bg` is a token-mix, not a fixed light tint, so the
+ * columns keep their meaning in both studios (todo = blue, doing = coral,
+ * done = green) without leaving white cards behind in Midnight Studio.
+ */
 export const TASK_COLUMNS: { id: TaskStatus; label: string; bg: string; dot: string }[] = [
-  { id: 'todo', label: 'To Do', bg: '#eef4ff', dot: '#2869d5' },
-  { id: 'doing', label: 'In Progress', bg: '#fff0f0', dot: '#c83f58' },
-  { id: 'done', label: 'Done', bg: '#edf7f0', dot: '#247957' },
+  { id: 'todo', label: 'To Do', bg: 'color-mix(in srgb, var(--nd-primary) 7%, var(--nd-panel-2))', dot: 'var(--nd-primary)' },
+  { id: 'doing', label: 'In Progress', bg: 'color-mix(in srgb, var(--nd-coral) 9%, var(--nd-panel-2))', dot: 'var(--nd-coral-deep)' },
+  { id: 'done', label: 'Done', bg: 'color-mix(in srgb, var(--nd-leaf) 12%, var(--nd-panel-2))', dot: 'var(--nd-success)' },
 ];
 
 const TASKS_KEY = 'niknote.desktop.tasks.v1';
@@ -353,7 +358,28 @@ export function useDesktopHabits() {
     [setHabits],
   );
 
-  return { habits, logToday };
+  /**
+   * Toggle a specific day's entry (the rail's seven-day strip).
+   * Logging a day sets it to 1; clicking a logged day clears it.
+   * Future days are ignored so a streak can never be pre-filled.
+   */
+  const toggleDay = useCallback(
+    (id: string, dayKey: string) => {
+      if (dayKey > todayStr()) return;
+      setHabits((prev) =>
+        prev.map((h) => {
+          if (h.id !== id) return h;
+          const days = { ...h.days };
+          if (days[dayKey]) delete days[dayKey];
+          else days[dayKey] = 1;
+          return { ...h, days };
+        }),
+      );
+    },
+    [setHabits],
+  );
+
+  return { habits, logToday, toggleDay };
 }
 
 // ---------------- Focus sessions (real recorded data for analytics) ----------------

@@ -1,0 +1,81 @@
+{
+  "axeLight": {
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          ".nd-premium-sub",
+          ".nd-profile-sub",
+          ".nd-crumb-group"
+        ]
+      }
+    ],
+    "passes": 35
+  },
+  "contrast": {
+    "metricLabel": {
+      "color": "rgb(92, 91, 87)",
+      "bg": "rgb(244, 247, 254)",
+      "ratio": 6.34
+    },
+    "metricValue": {
+      "color": "rgb(23, 19, 15)",
+      "bg": "rgb(244, 247, 254)",
+      "ratio": 17.23
+    },
+    "navItem": {
+      "color": "rgb(31, 95, 196)",
+      "bg": "rgb(232, 239, 253)",
+      "ratio": 5.21
+    },
+    "navActive": {
+      "color": "rgb(31, 95, 196)",
+      "bg": "rgb(232, 239, 253)",
+      "ratio": 5.21
+    },
+    "eyebrow": {
+      "color": "rgb(124, 122, 114)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 4.3
+    },
+    "pill": {
+      "color": "rgb(124, 92, 0)",
+      "bg": "rgb(253, 244, 214)",
+      "ratio": 5.63
+    },
+    "widgetTitle": {
+      "color": "rgb(23, 19, 15)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 18.48
+    },
+    "crumb": {
+      "color": "rgb(124, 122, 114)",
+      "bg": "color(srgb 1 0.992157 0.960784 / 0.88)",
+      "ratio": 4.85
+    }
+  },
+  "persisted": {
+    "dark": false,
+    "studio": "paper"
+  },
+  "tabStops": 131,
+  "axeDark": {
+    "violations": [],
+    "passes": 35
+  },
+  "systemFollows": {
+    "dark": true,
+    "studio": "midnight"
+  },
+  "systemFollowsLive": {
+    "dark": true,
+    "studio": "midnight"
+  },
+  "cursor": {
+    "brandedCursorMounted": false,
+    "cursorValue": "auto",
+    "bodyCursor": "auto"
+  }
+}

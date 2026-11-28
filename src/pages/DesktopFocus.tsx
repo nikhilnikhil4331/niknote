@@ -43,7 +43,7 @@ const DesktopFocus: React.FC = () => {
             Focus Timer
           </h1>
           <p className="text-[12.5px] mt-1" style={{ color: 'var(--nd-text-3)' }}>
-            Drag the dial to set your session — {doneTodayCount(tasks)} tasks completed today · sessions count towards your analytics automatically
+            Drag the dial to set your session · {doneTodayCount(tasks)} {doneTodayCount(tasks) === 1 ? 'task' : 'tasks'} completed today · sessions count towards your analytics automatically
           </p>
         </div>
 
@@ -66,14 +66,14 @@ const DesktopFocus: React.FC = () => {
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-wide" style={{ color: 'var(--nd-text-3)' }}>This week</div>
                 </div>
-                <div className="rounded-xl p-3 text-center" style={{ background: 'var(--nd-pink-bg)' }}>
-                  <div className="text-[19px] font-extrabold tabular-nums" style={{ color: 'var(--nd-brand-magenta)' }}>
+                <div className="rounded-xl p-3 text-center" style={{ background: 'var(--nd-error-soft)' }}>
+                  <div className="text-[19px] font-extrabold tabular-nums" style={{ color: 'var(--nd-error)' }}>
                     {stats.totalSessions}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-wide" style={{ color: 'var(--nd-text-3)' }}>Sessions</div>
                 </div>
-                <div className="rounded-xl p-3 text-center" style={{ background: '#fff8ea' }}>
-                  <div className="text-[19px] font-extrabold tabular-nums" style={{ color: '#d98a0b' }}>
+                <div className="rounded-xl p-3 text-center" style={{ background: 'var(--nd-warning-soft)' }}>
+                  <div className="text-[19px] font-extrabold tabular-nums" style={{ color: 'var(--nd-warning)' }}>
                     {formatMinutesAsHours(stats.allMin)}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-wide" style={{ color: 'var(--nd-text-3)' }}>All time</div>

@@ -46,3 +46,13 @@ public/downloads/*.zip
 .qa/w320/*.png
 .qa/before/*.png
 .qa/*.png
+
+# 2.0 QA harness output (scripts are committed; captures are regenerated)
+.qa/v2/*.png
+.qa/routes/*.png
+.qa/screens/*/*.png
+.qa/home-screen/*.png
+.qa/home-screen/*.jpg
+.qa/v2/routes/*.png
+.qa/home-screen/*.png
+.qa/home-screen/*.jpg

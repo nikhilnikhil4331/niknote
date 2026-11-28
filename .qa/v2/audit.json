@@ -1,0 +1,256 @@
+{
+  "desktopLight": {
+    "studio": "paper",
+    "htmlClass": "",
+    "shell": true,
+    "mobileShell": false,
+    "bg": "rgb(255, 253, 245)",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflowX": 0,
+    "mainScrollH": 1321,
+    "mainClientH": 900,
+    "timer": {
+      "top": 76,
+      "bottom": 653,
+      "h": 577,
+      "inView": true
+    },
+    "headings": [
+      "Good Afternoon, there",
+      "Continue working",
+      "Productivity"
+    ],
+    "duplicateHeadings": [],
+    "metricsLabels": [
+      "Focus time",
+      "Tasks done",
+      "Notes made",
+      "Habit score"
+    ],
+    "truncatedMetrics": 0,
+    "navGroups": [
+      "Workspace",
+      "Plan & Focus",
+      "Tools",
+      "Library",
+      "Spaces"
+    ],
+    "quickTiles": [
+      "New note",
+      "Quick note",
+      "New task",
+      "Template",
+      "Focus",
+      "More"
+    ],
+    "lightLeftovers": [],
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Warning: Cannot update a component (`%s`) while rendering a different component (`%s`). To locate the bad setState() call inside `%s`, follow the stack trace as described in https://reactjs.org/link/s",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ]
+  },
+  "desktopDark": {
+    "studio": "midnight",
+    "htmlClass": "dark",
+    "shell": true,
+    "mobileShell": false,
+    "bg": "rgb(17, 19, 24)",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflowX": 0,
+    "mainScrollH": 1321,
+    "mainClientH": 900,
+    "timer": {
+      "top": 76,
+      "bottom": 653,
+      "h": 577,
+      "inView": true
+    },
+    "headings": [
+      "Good Afternoon, there",
+      "Continue working",
+      "Productivity"
+    ],
+    "duplicateHeadings": [],
+    "metricsLabels": [
+      "Focus time",
+      "Tasks done",
+      "Notes made",
+      "Habit score"
+    ],
+    "truncatedMetrics": 0,
+    "navGroups": [
+      "Workspace",
+      "Plan & Focus",
+      "Tools",
+      "Library",
+      "Spaces"
+    ],
+    "quickTiles": [
+      "New note",
+      "Quick note",
+      "New task",
+      "Template",
+      "Focus",
+      "More"
+    ],
+    "lightLeftovers": [
+      "IMG.nk-greet-art"
+    ],
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Warning: Cannot update a component (`%s`) while rendering a different component (`%s`). To locate the bad setState() call inside `%s`, follow the stack trace as described in https://reactjs.org/link/s"
+    ]
+  },
+  "laptop": {
+    "studio": "paper",
+    "htmlClass": "",
+    "shell": true,
+    "mobileShell": false,
+    "bg": "rgb(255, 253, 245)",
+    "scrollW": 1280,
+    "clientW": 1280,
+    "overflowX": 0,
+    "mainScrollH": 1315,
+    "mainClientH": 800,
+    "timer": {
+      "top": 74,
+      "bottom": 651,
+      "h": 577,
+      "inView": true
+    },
+    "headings": [
+      "Good Afternoon, there",
+      "Continue working",
+      "Productivity"
+    ],
+    "duplicateHeadings": [],
+    "metricsLabels": [
+      "Focus time",
+      "Tasks done",
+      "Notes made",
+      "Habit score"
+    ],
+    "truncatedMetrics": 0,
+    "navGroups": [
+      "Workspace",
+      "Plan & Focus",
+      "Tools",
+      "Library",
+      "Spaces"
+    ],
+    "quickTiles": [
+      "New note",
+      "Quick note",
+      "New task",
+      "Template",
+      "Focus",
+      "More"
+    ],
+    "lightLeftovers": [],
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Warning: Cannot update a component (`%s`) while rendering a different component (`%s`). To locate the bad setState() call inside `%s`, follow the stack trace as described in https://reactjs.org/link/s"
+    ]
+  },
+  "tablet": {
+    "studio": "paper",
+    "htmlClass": "",
+    "shell": true,
+    "mobileShell": false,
+    "bg": "rgb(255, 253, 245)",
+    "scrollW": 820,
+    "clientW": 820,
+    "overflowX": 0,
+    "mainScrollH": 2096,
+    "mainClientH": 1000,
+    "timer": {
+      "top": 1131,
+      "bottom": 1709,
+      "h": 577,
+      "inView": false
+    },
+    "headings": [
+      "Good Afternoon, there",
+      "Continue working",
+      "Productivity"
+    ],
+    "duplicateHeadings": [],
+    "metricsLabels": [
+      "Focus time",
+      "Tasks done",
+      "Notes made",
+      "Habit score"
+    ],
+    "truncatedMetrics": 0,
+    "navGroups": [
+      "Workspace",
+      "Plan & Focus",
+      "Tools",
+      "Library",
+      "Spaces"
+    ],
+    "quickTiles": [
+      "New note",
+      "Quick note",
+      "New task",
+      "Template",
+      "Focus",
+      "More"
+    ],
+    "lightLeftovers": [],
+    "timerAfterScroll": {
+      "top": 211,
+      "bottom": 789,
+      "h": 577,
+      "inView": true
+    },
+    "errors": [
+      "Warning: Cannot update a component (`%s`) while rendering a different component (`%s`). To locate the bad setState() call inside `%s`, follow the stack trace as described in https://reactjs.org/link/s",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ]
+  },
+  "phone": {
+    "studio": "paper",
+    "htmlClass": "",
+    "shell": false,
+    "mobileShell": true,
+    "bg": null,
+    "scrollW": 390,
+    "clientW": 390,
+    "overflowX": 0,
+    "mainScrollH": null,
+    "mainClientH": null,
+    "timer": null,
+    "headings": [
+      "Good Afternoon,there 🌤️",
+      "Recent Notes",
+      "No notes yet"
+    ],
+    "duplicateHeadings": [],
+    "metricsLabels": [],
+    "truncatedMetrics": 0,
+    "navGroups": [],
+    "quickTiles": [],
+    "lightLeftovers": [],
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ]
+  }
+}

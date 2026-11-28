@@ -5,13 +5,16 @@
 // ============================================================
 
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { RotateCcw, Trash2, FileText } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { EmptyState } from '@/components/desktop/widgets';
 import { useDesktopNotes } from '@/components/desktop/notes';
+import { plural } from '@/lib/plural';
 import { useNoteMeta, timeAgo } from '@/components/desktop/store';
 
 const DesktopTrash: React.FC = () => {
+  const navigate = useNavigate();
   const { active, trashed, restoreNote, deleteForever } = useDesktopNotes();
   const { meta } = useNoteMeta();
 
@@ -26,16 +29,21 @@ const DesktopTrash: React.FC = () => {
         <div className="nd-anim">
           <h1 className="text-[24px] font-extrabold tracking-[-0.02em]" style={{ color: 'var(--nd-text)' }}>Trash</h1>
           <p className="text-[12.5px]" style={{ color: 'var(--nd-text-3)' }}>
-            {trashed.length} note(s) in trash. Restore them back to My Notes or delete forever.
+            {plural(trashed.length, 'note')} in trash. Restore them back to My Notes or delete forever.
           </p>
         </div>
 
         <div className="mt-6 pb-10 nd-anim nd-anim-1">
           {trashed.length === 0 ? (
             <EmptyState
-              emoji="🗑️"
+              art="trash"
               title="Trash is empty"
               sub="Notes you delete from My Notes land here first, so nothing is ever lost by accident."
+              action={
+                <button className="nd-b nd-b--secondary nd-b--sm" onClick={() => navigate('/notebooks')}>
+                  Back to My Notes
+                </button>
+              }
             />
           ) : (
             <div className="nd-card">

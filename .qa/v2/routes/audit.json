@@ -1,0 +1,160 @@
+{
+  "notebooks": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "My Notes",
+      "crumbs": "My Notes",
+      "navActive": "My Notes",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "My Notes",
+      "crumbs": "My Notes",
+      "navActive": "My Notes",
+      "leftovers": [],
+      "errors": []
+    }
+  },
+  "tasks": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "Tasks",
+      "crumbs": "Tasks",
+      "navActive": "Tasks",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": true,
+      "overflowX": 0,
+      "h1": "Tasks",
+      "crumbs": "Tasks",
+      "navActive": "Tasks",
+      "leftovers": [
+        "DIV.nd-kanban-col"
+      ],
+      "errors": []
+    }
+  },
+  "calendar": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "Calendar",
+      "crumbs": "Calendar",
+      "navActive": "Calendar",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": true,
+      "overflowX": 0,
+      "h1": "Calendar",
+      "crumbs": "Calendar",
+      "navActive": "Calendar",
+      "leftovers": [],
+      "errors": []
+    }
+  },
+  "focus": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "Focus Timer",
+      "crumbs": "Focus Timer",
+      "navActive": "Focus Timer",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": true,
+      "overflowX": 0,
+      "h1": "Focus Timer",
+      "crumbs": "Focus Timer",
+      "navActive": "Focus Timer",
+      "leftovers": [
+        "DIV.rounded-xl p-3 text-center"
+      ],
+      "errors": []
+    }
+  },
+  "templates": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "Templates",
+      "crumbs": "Templates",
+      "navActive": "Templates",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": true,
+      "overflowX": 0,
+      "h1": "Templates",
+      "crumbs": "Templates",
+      "navActive": "Templates",
+      "leftovers": [],
+      "errors": []
+    }
+  },
+  "shared": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "Shared with me",
+      "crumbs": "Shared with me",
+      "navActive": "Shared with me",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": true,
+      "overflowX": 0,
+      "h1": "Shared with me",
+      "crumbs": "Shared with me",
+      "navActive": "Shared with me",
+      "leftovers": [],
+      "errors": []
+    }
+  },
+  "trash": {
+    "light": {
+      "shell": true,
+      "dark": false,
+      "overflowX": 0,
+      "h1": "Trash",
+      "crumbs": "Trash",
+      "navActive": "Trash",
+      "leftovers": [],
+      "errors": []
+    },
+    "dark": {
+      "shell": true,
+      "dark": true,
+      "overflowX": 0,
+      "h1": "Trash",
+      "crumbs": "Trash",
+      "navActive": "Trash",
+      "leftovers": [],
+      "errors": []
+    }
+  }
+}

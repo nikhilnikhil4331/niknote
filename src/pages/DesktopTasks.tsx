@@ -98,9 +98,8 @@ const DesktopTasks: React.FC = () => {
               >
                 <div className="flex items-center gap-2 px-1 pb-2.5">
                   <span style={{ width: 8, height: 8, borderRadius: 99, background: col.dot }} />
-                  <span className="text-[13px] font-bold" style={{ color: 'var(--nd-text)' }}>
-                    {col.label} <span style={{ color: 'var(--nd-text-3)', fontWeight: 600 }}>({colTasks.length})</span>
-                  </span>
+                  <span className="text-[12.5px] font-bold" style={{ color: 'var(--nd-text)' }}>{col.label}</span>
+                  <span className="text-[11px] font-semibold tabular-nums" style={{ color: 'var(--nd-text-2)' }}>{colTasks.length}</span>
                 </div>
 
                 {colTasks.map((t) => {
@@ -164,7 +163,7 @@ const DesktopTasks: React.FC = () => {
                         {!t.tag && !editingId && (
                           <label
                             className="relative inline-flex items-center gap-1 cursor-pointer text-[10.5px] font-semibold rounded-full px-2 py-[2px] opacity-0 group-hover:opacity-100 transition-opacity"
-                            style={{ background: '#f7f2e6', color: 'var(--nd-text-3)' }}
+                            style={{ background: 'var(--nd-panel-2)', color: 'var(--nd-text-3)' }}
                             title="Add category"
                           >
                             <Tag size={10} /> tag
@@ -183,8 +182,8 @@ const DesktopTasks: React.FC = () => {
                           className="relative inline-flex items-center gap-1 cursor-pointer text-[11px] font-semibold rounded-full px-2 py-[2px] transition-colors"
                           style={
                             due
-                              ? { background: due.hot ? '#fff0f0' : '#fff8dc', color: due.hot ? '#b92d48' : '#765700' }
-                              : { background: '#eef4ff', color: '#245dcc' }
+                              ? { background: due.hot ? 'var(--nd-error-soft)' : 'var(--nd-warning-soft)', color: due.hot ? 'var(--nd-error)' : 'var(--nd-warning)' }
+                              : { background: 'var(--nd-primary-soft)', color: 'var(--nd-primary)' }
                           }
                           title="Set due date"
                         >

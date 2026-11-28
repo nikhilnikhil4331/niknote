@@ -1,8 +1,11 @@
 // ============================================================
-// NikNote Desktop — MiniMonthCalendar (right-rail month view)
-// Compact month grid with activity dots from REAL records
-// (tasks due, notes created/edited, focus sessions), one dot per
-// colour — no duplicates when a task is updated.
+// NikNote 2.0 — Mini month calendar (rail companion)
+//
+// Real activity dots (task due / note created / focus session).
+// Selecting a date drives the rail's task list and the summary
+// line, so calendar, tasks and focus read as one system instead
+// of three disconnected cards. The full calendar is one click
+// away; this one never pretends to be an event editor.
 // ============================================================
 
 import React, { useMemo, useState } from 'react';
@@ -13,9 +16,14 @@ import { useTasks, useFocusSessions } from './store';
 import type { DNote } from './notes';
 import { cn } from '@/lib/utils';
 
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-export const MiniMonthCalendar: React.FC<{ notes: DNote[] }> = ({ notes }) => {
+export const MiniMonthCalendar: React.FC<{
+  notes: DNote[];
+  /** YYYY-MM-DD currently selected in the rail. */
+  selected?: string;
+  onSelect?: (key: string) => void;
+}> = ({ notes, selected, onSelect }) => {
   const navigate = useNavigate();
   const { tasks } = useTasks();
   const { sessions } = useFocusSessions();
@@ -25,7 +33,6 @@ export const MiniMonthCalendar: React.FC<{ notes: DNote[] }> = ({ notes }) => {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
 
-  /** day → set of dot colours (task due / note activity / focus session) */
   const dots = useMemo(() => {
     const map = new Map<string, Set<string>>();
     const add = (key: string | null, color: string) => {
@@ -34,34 +41,35 @@ export const MiniMonthCalendar: React.FC<{ notes: DNote[] }> = ({ notes }) => {
       s.add(color);
       map.set(key, s);
     };
-    for (const t of tasks) add(t.due || null, '#c83f58');
+    for (const t of tasks) add(t.due || null, 'var(--nd-chart-2)');
     for (const n of notes) {
       const k = (n.createdAt || '').slice(0, 10);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) add(k, '#836108');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) add(k, 'var(--nd-chart-3)');
     }
-    for (const s of sessions) add((s.startedAt || '').slice(0, 10), '#2869d5');
+    for (const s of sessions) add((s.startedAt || '').slice(0, 10), 'var(--nd-chart-1)');
     return map;
   }, [tasks, notes, sessions]);
 
+  /** Monday-first grid: an Indian planner convention, stable week width. */
   const cells = useMemo(() => {
     const year = cursor.getFullYear();
     const month = cursor.getMonth();
     const first = new Date(year, month, 1);
-    const offset = first.getDay(); // Sunday-first
+    const offset = (first.getDay() + 6) % 7; // Monday = 0
     const start = new Date(year, month, 1 - offset);
     const count = Math.ceil((offset + new Date(year, month + 1, 0).getDate()) / 7) * 7;
     return Array.from({ length: count }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
   }, [cursor]);
 
-  const monthLabel = cursor.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const monthText = cursor.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[12.5px] font-extrabold" style={{ color: 'var(--nd-ink)' }}>{monthLabel}</span>
+        <span className="nk-cal-month">{monthText}</span>
         <div className="flex items-center gap-0.5">
           <button
-            className="nd-icon-btn !w-6 !h-6"
+            className="nd-b nd-b--icon nd-b--xs"
             onClick={() => setCursor((c) => new Date(c.getFullYear(), c.getMonth() - 1, 1))}
             title="Previous month"
             aria-label="Previous month"
@@ -69,7 +77,7 @@ export const MiniMonthCalendar: React.FC<{ notes: DNote[] }> = ({ notes }) => {
             <ChevronLeft size={13} />
           </button>
           <button
-            className="nd-icon-btn !w-6 !h-6"
+            className="nd-b nd-b--icon nd-b--xs"
             onClick={() => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + 1, 1))}
             title="Next month"
             aria-label="Next month"
@@ -80,7 +88,7 @@ export const MiniMonthCalendar: React.FC<{ notes: DNote[] }> = ({ notes }) => {
       </div>
       <div className="grid grid-cols-7 text-center mb-0.5">
         {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-[9.5px] font-bold uppercase" style={{ color: 'var(--nd-text-3)' }}>{d}</span>
+          <span key={`${d}-${i}`} className="text-[9px] font-bold uppercase" style={{ color: 'var(--nd-text-3)' }}>{d}</span>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-y-0.5">
@@ -91,16 +99,23 @@ export const MiniMonthCalendar: React.FC<{ notes: DNote[] }> = ({ notes }) => {
           return (
             <button
               key={key}
-              className={cn('nd-mini-cal-day', !inMonth && 'nd-mc-out', key === today && 'nd-mc-today')}
-              onClick={() => navigate('/calendar')}
-              title={`${date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} — open calendar`}
+              className={cn(
+                'nd-mini-cal-day',
+                !inMonth && 'nd-mc-out',
+                key === today && 'nd-mc-today',
+                key === selected && key !== today && 'nd-mc-selected',
+              )}
+              onClick={() => (onSelect ? onSelect(key) : navigate('/calendar'))}
+              onDoubleClick={() => navigate('/calendar')}
+              title={`${date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}${onSelect ? ' — show this day' : ' — open calendar'}`}
+              aria-pressed={key === selected}
               aria-label={`${date.toLocaleDateString('en-IN', { dateStyle: 'medium' })}${dayDots ? `, ${dayDots.size} activit${dayDots.size === 1 ? 'y' : 'ies'}` : ''}`}
             >
               <span>{date.getDate()}</span>
-              <span className="flex gap-[2px] h-[3.5px] items-center" aria-hidden>
+              <span className="flex gap-[2px] h-[3px] items-center" aria-hidden>
                 {dayDots &&
                   [...dayDots].slice(0, 3).map((c) => (
-                    <span key={c} className="nd-mc-dot" style={{ background: key === today ? '#fff' : c }} />
+                    <span key={c} className="nd-mc-dot" style={{ background: key === today ? 'currentColor' : c, opacity: key === today ? .8 : 1 }} />
                   ))}
               </span>
             </button>

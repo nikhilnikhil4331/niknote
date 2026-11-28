@@ -1,0 +1,54 @@
+{
+  "initial": {
+    "dark": false,
+    "studio": "paper",
+    "pref": null,
+    "legacy": null
+  },
+  "afterChooseDark": {
+    "dark": true,
+    "studio": "midnight",
+    "pref": "dark",
+    "legacy": "dark"
+  },
+  "afterReload": {
+    "dark": true,
+    "studio": "midnight",
+    "pref": "dark",
+    "legacy": "dark"
+  },
+  "axeDark": {
+    "violations": [],
+    "passes": 35
+  },
+  "afterChooseSystem": {
+    "dark": false,
+    "studio": "paper",
+    "pref": "system",
+    "legacy": "light"
+  },
+  "systemOnLight": {
+    "dark": false,
+    "studio": "paper",
+    "pref": "system",
+    "legacy": "light"
+  },
+  "systemOnDark": {
+    "dark": true,
+    "studio": "midnight",
+    "pref": "system",
+    "legacy": "light"
+  },
+  "systemAfterReload": {
+    "dark": true,
+    "studio": "midnight",
+    "pref": "system",
+    "legacy": "light"
+  },
+  "finalPaper": {
+    "dark": false,
+    "studio": "paper",
+    "pref": "light",
+    "legacy": "light"
+  }
+}

@@ -19,7 +19,7 @@ const AUDITS = [
   ['.qa/perf-results.json', 'audit/perf-production.json'],
   ['.qa/perf-compare.json', 'audit/perf-before-after.json'],
 ];
-const REPORT = join(root, 'docs', 'NIKNOTE-DELIVERY.md');
+const REPORT = join(root, 'docs', 'NIKNOTE-2.0-DELIVERY.md');
 const OUT_DIR = join(root, 'public', 'downloads');
 const OUT = join(OUT_DIR, 'niknote-screenshots.zip');
 
@@ -28,9 +28,16 @@ if (!existsSync(SHOTS)) {
   process.exit(0);
 }
 
+// The 2.0 workspace set is the current deliverable; the older homepage sets stay
+// in the repo for history but would only bloat the download a customer gets.
+const SETS = ['v2'];
+
 const stage = mkdtempSync(join(tmpdir(), 'niknote-shots-'));
 try {
-  cpSync(SHOTS, join(stage, 'screenshots'), { recursive: true });
+  for (const set of SETS) {
+    const from = join(SHOTS, set);
+    if (existsSync(from)) cpSync(from, join(stage, 'screenshots', set), { recursive: true });
+  }
   if (existsSync(REPORT)) cpSync(REPORT, join(stage, 'README.md'));
   mkdirSync(join(stage, 'audit'), { recursive: true });
   for (const [from, to] of AUDITS) {

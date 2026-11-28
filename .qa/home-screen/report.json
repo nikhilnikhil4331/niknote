@@ -1,0 +1,19 @@
+{
+  "desktop": {
+    "url": "/home",
+    "shell": true,
+    "h1": "Good Afternoon,\nGuest 🌤️",
+    "greeting": "Good Afternoon,",
+    "sidebar": true,
+    "focusTimer": true,
+    "scrollW": 1440,
+    "docW": 1440
+  },
+  "mobile": {
+    "url": "/home",
+    "shell": "nn-mobile",
+    "firstHeading": "Good Afternoon,\nthere 🌤️",
+    "scrollW": 390,
+    "docW": 390
+  }
+}

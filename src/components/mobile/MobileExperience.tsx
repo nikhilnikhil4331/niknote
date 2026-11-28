@@ -370,8 +370,7 @@ export function MobileExperience() {
                   <span className="nn-hero-eyebrow">YOUR PERSONAL WORKSPACE</span>
                   <h1>
                     {homeGreeting.text},<br />
-                    <span>{heroName}</span>{' '}
-                    <span className="nn-hero-emoji" aria-hidden="true">{homeGreeting.emoji}</span>
+                    <span>{heroName}</span>
                   </h1>
                   <p className="nn-hero-quote">“A small step everyday leads to big results.”</p>
                   <div className="nn-hero-chips">
