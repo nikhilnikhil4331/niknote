@@ -69,14 +69,17 @@ export function useLocalStore<T>(key: string, initial: T | (() => T)) {
 
   const set = useCallback(
     (next: T | ((prev: T) => T)) => {
-      setStored((previous) => {
-        const priorValue = previous.key === storageKey
-          ? previous.value
-          : readJSON<T>(storageKey, fallback());
-        const resolved = typeof next === 'function' ? (next as (p: T) => T)(priorValue) : next;
-        writeJSON(storageKey, resolved);
-        return { key: storageKey, value: resolved };
-      });
+      // Resolve the next value from what is actually in storage, then commit and
+      // notify OUTSIDE the React state updater.
+      //
+      // Writing localStorage and dispatching `nik-store:*` inside the updater made
+      // every other subscriber call setState while this component was still
+      // rendering, which React reports as "Cannot update a component while
+      // rendering a different component". The updater must stay pure.
+      const priorValue = readJSON<T>(storageKey, fallback());
+      const resolved = typeof next === 'function' ? (next as (p: T) => T)(priorValue) : next;
+      writeJSON(storageKey, resolved);
+      setStored({ key: storageKey, value: resolved });
     },
     [storageKey],
   );
@@ -186,6 +189,8 @@ export interface NoteMeta {
   status: TaskStatus;
   fav?: boolean;
   pinned?: boolean;
+  /** Parked out of the main list without deleting it. */
+  archived?: boolean;
   prevFolder?: string | null;
 }
 
@@ -197,6 +202,7 @@ export function useNoteMeta() {
   const statusOf = useCallback((id: string): TaskStatus => meta[id]?.status ?? 'todo', [meta]);
   const isFav = useCallback((id: string) => !!meta[id]?.fav, [meta]);
   const isPinned = useCallback((id: string) => !!meta[id]?.pinned, [meta]);
+  const isArchived = useCallback((id: string) => !!meta[id]?.archived, [meta]);
 
   const setStatus = useCallback(
     (id: string, status: TaskStatus) =>
@@ -219,13 +225,21 @@ export function useNoteMeta() {
       })),
     [setMeta],
   );
+  const toggleArchived = useCallback(
+    (id: string) =>
+      setMeta((prev) => ({
+        ...prev,
+        [id]: { status: prev[id]?.status ?? 'todo', ...prev[id], archived: !prev[id]?.archived },
+      })),
+    [setMeta],
+  );
   const setPrevFolder = useCallback(
     (id: string, prevFolder: string | null) =>
       setMeta((prev) => ({ ...prev, [id]: { status: prev[id]?.status ?? 'todo', ...prev[id], prevFolder } })),
     [setMeta],
   );
 
-  return { meta, statusOf, isFav, isPinned, setStatus, toggleFav, togglePinned, setPrevFolder };
+  return { meta, statusOf, isFav, isPinned, isArchived, setStatus, toggleFav, togglePinned, toggleArchived, setPrevFolder };
 }
 
 // ---------------- Spaces ----------------

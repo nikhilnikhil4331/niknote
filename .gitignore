@@ -57,3 +57,7 @@ public/downloads/*.zip
 .qa/home-screen/*.png
 .qa/home-screen/*.jpg
 .qa/v2/_before/*.png
+
+# Build artefacts
+*.tsbuildinfo
+bun.lockb

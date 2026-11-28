@@ -10,7 +10,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search, Plus, Table2, KanbanSquare, LayoutGrid, List, CalendarDays,
-  Star, Pin, MoreHorizontal, FileText, Pencil, FolderInput, Trash2, Zap, X,
+  Star, Pin, MoreHorizontal, FileText, Pencil, FolderInput, Trash2, Zap, X, Archive,
 } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { NoteCard, StatusChip, EmptyState, STATUS_STYLE } from '@/components/desktop/widgets';
@@ -35,9 +35,11 @@ const DesktopNotes: React.FC = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const spaceParam = new URLSearchParams(search).get('space');
+  /** Archive is a real filter on note meta, not a decorative nav entry. */
+  const archivedOnly = new URLSearchParams(search).get('archived') === '1';
 
   const { active, trashed, loading, openNote, openNew, createNote, renameNote, moveToSpace, trashNote } = useDesktopNotes();
-  const { statusOf, isFav, isPinned, setStatus, toggleFav, togglePinned, setPrevFolder } = useNoteMeta();
+  const { statusOf, isFav, isPinned, isArchived, setStatus, toggleFav, togglePinned, toggleArchived, setPrevFolder } = useNoteMeta();
 
   const folders = useMemo(
     () => Array.from(new Set(active.map((n) => n.folder).filter(Boolean) as string[])),
@@ -64,7 +66,8 @@ const DesktopNotes: React.FC = () => {
   const titleRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
-    let list = active;
+    // Archived notes live in Archive and nowhere else; everything else hides them.
+    let list = active.filter((n) => isArchived(n.id) === archivedOnly);
     if (spaceParam) list = list.filter((n) => (n.folder || '') === spaceParam);
     if (favOnly) list = list.filter((n) => isFav(n.id));
     const q = query.trim().toLowerCase();
@@ -74,7 +77,7 @@ const DesktopNotes: React.FC = () => {
       );
     }
     return list;
-  }, [active, spaceParam, favOnly, query, isFav]);
+  }, [active, archivedOnly, spaceParam, favOnly, query, isFav, isArchived]);
 
   /** Display order: pinned notes float to the top (kept stable otherwise). */
   const displayOrdered = useMemo(
@@ -167,6 +170,10 @@ const DesktopNotes: React.FC = () => {
               {sp.name}
             </button>
           ))}
+          <button onClick={() => { setMenuFor(null); toggleArchived(note.id); }}>
+            <Archive size={14} />
+            {isArchived(note.id) ? 'Unarchive' : 'Archive'}
+          </button>
           <div style={{ borderTop: '1px solid var(--nd-border-soft)', margin: '4px 0' }} />
           <button className="nd-danger" onClick={() => handleTrash(note)}><Trash2 size={14} /> Move to Trash</button>
         </div>

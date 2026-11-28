@@ -248,7 +248,26 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
       const hit = g.items.find((i) => i.match(pathname, search));
       if (hit) return { group: g.group, page: hit.label };
     }
+    // Routes that are not primary nav entries still deserve an honest crumb —
+    // otherwise Settings and Account both claim to be "Home".
+    const extra: Record<string, { group: string; page: string }> = {
+      '/settings': { group: 'Workspace', page: 'Settings' },
+      '/appearance': { group: 'Workspace', page: 'Settings' },
+      '/account-details': { group: 'Workspace', page: 'Account' },
+      '/notebooks': { group: 'Workspace', page: 'My Notes' },
+      '/notes': { group: 'Workspace', page: 'My Notes' },
+      '/archive': { group: 'Library', page: 'Archive' },
+      '/upgrade': { group: 'Workspace', page: 'Plans' },
+      '/payment': { group: 'Workspace', page: 'Checkout' },
+      '/playground': { group: 'Workspace', page: 'Playground' },
+      '/board': { group: 'Tools', page: 'Draw board' },
+      '/pdf-editor': { group: 'Tools', page: 'PDF editor' },
+      '/scan-notes': { group: 'Tools', page: 'Scan notes' },
+      '/achievements': { group: 'Workspace', page: 'Achievements' },
+    };
     if (pageTitle) return { group: 'Workspace', page: pageTitle };
+    const extraHit = extra[pathname];
+    if (extraHit) return extraHit;
     return { group: 'Workspace', page: 'Home' };
   }, [pathname, search, pageTitle]);
 
@@ -539,7 +558,8 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
                     <div className="nd-menu-mail truncate">{user?.email}</div>
                   </div>
                 )}
-                <button onClick={() => { setMenuOpen(false); navigate('/account-details'); }}><User size={15} /> Account & settings</button>
+                <button onClick={() => { setMenuOpen(false); navigate('/settings'); }}><Settings2 size={15} /> Settings</button>
+                <button onClick={() => { setMenuOpen(false); navigate('/account-details'); }}><User size={15} /> Account</button>
                 <button onClick={() => { setMenuOpen(false); navigate('/achievements'); }}><Trophy size={15} /> Achievements</button>
                 <button onClick={() => { setMenuOpen(false); setPaletteOpen(true); }}><Keyboard size={15} /> Command palette <kbd className="ml-auto">⌘K</kbd></button>
                 {!isPremium && (

@@ -45,6 +45,7 @@ const AdminPanelNikhil = lazy(() => import("./pages/AdminPanelNikhil"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const History = lazy(() => import("./pages/History"));
 const Account = lazy(() => import("./pages/Account"));
+const DesktopSettings = lazy(() => import("./pages/DesktopSettings"));
 const Achievements = lazy(() => import("./pages/Achievements"));
 const MyNotebooks = lazy(() => import("./pages/MyNotebooks"));
 const PremiumLanding = lazy(() => import("./pages/PremiumLanding"));
@@ -212,7 +213,8 @@ const App = () => {
                         <Route path="/nikai" element={<AstaAIWorkspace />} />
                         <Route path="/ai-workspace" element={<AstaAIWorkspace />} />
                         <Route path="/ai-classic" element={<AI4Page />} />
-                        <Route path="/appearance" element={<MobileExperience />} />
+                        <Route path="/appearance" element={<ResponsivePage><DesktopSettings /></ResponsivePage>} />
+                        <Route path="/settings" element={<ResponsivePage><DesktopSettings /></ResponsivePage>} />
                         <Route path="/templates" element={<ResponsivePage><DesktopTemplates /></ResponsivePage>} />
                         <Route path="/calendar" element={<ResponsivePage><DesktopCalendar /></ResponsivePage>} />
                         <Route path="/tasks" element={<ResponsivePage><DesktopTasks /></ResponsivePage>} />
@@ -240,6 +242,11 @@ const App = () => {
                         <Route path="/scan-notes" element={<ScanNotesPage />} />
                         <Route path="/checkup" element={<CheckupPage />} />
                         <Route path="/qa" element={<QAPage />} />
+                        {/* Inert legacy URLs: never a dead end. /faq is a real
+                            section on the marketing home, and support routes to
+                            the page that actually answers billing questions. */}
+                        <Route path="/faq" element={<Navigate to="/#faq" replace />} />
+                        <Route path="/support" element={<Navigate to="/refunds" replace />} />
                         <Route path="/blog" element={<BlogPage />} />
                         <Route path="/blog/:slug" element={<BlogPage />} />
                         <Route path="/history" element={<History />} />

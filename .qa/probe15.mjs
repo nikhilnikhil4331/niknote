@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args,'--no-sandbox','--disable-dev-shm-usage'], headless: 'shell' });
+const p = await b.newPage();
+const net = [];
+p.on('requestfailed', r => net.push({url: r.url().slice(0,90), err: r.failure()?.errorText}));
+p.on('response', r => { if (r.url().includes('supabase') || r.url().includes('fonts.googleapis')) net.push({url: r.url().slice(0,90), status: r.status()}); });
+await p.goto('http://localhost:5173/home', { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r=>setTimeout(r,3500));
+console.log(JSON.stringify(net.slice(0,12), null, 1));
+await b.close();

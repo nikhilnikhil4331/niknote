@@ -674,3 +674,92 @@
 }
 .nd-seg button.is-on { background: var(--nd-panel); color: var(--nd-text); box-shadow: var(--nd-shadow-xs); }
 .nd-menu-divider { height: 1px; margin: 6px 4px; background: var(--nd-line); }
+
+/* ============================================================
+   Settings page
+   ============================================================ */
+
+.nk-set-theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-r-md);
+  background: var(--nd-panel);
+  color: var(--nd-text);
+  cursor: pointer;
+  text-align: left;
+}
+.nk-set-theme:hover { background: var(--nd-hover); }
+.nk-set-theme.is-on {
+  border-color: color-mix(in srgb, var(--nd-primary) 34%, transparent);
+  background: var(--nd-primary-soft);
+}
+.nk-set-theme-ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--nd-panel-2);
+  color: var(--nd-primary);
+}
+.nk-set-theme.is-on .nk-set-theme-ico { background: var(--nd-panel); }
+.nk-set-check { margin-left: auto; color: var(--nd-primary); font-weight: 800; }
+
+.nk-set-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--nd-line-soft);
+}
+.nk-set-copy { display: flex; flex-direction: column; gap: 2px; min-width: 220px; flex: 1 1 320px; }
+.nk-set-title { font-size: 12.5px; font-weight: 700; color: var(--nd-text); }
+.nk-set-sub { font-size: 11.5px; line-height: 1.45; color: var(--nd-text-2); max-width: 62ch; }
+
+.nk-set-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--nd-panel-2);
+  border: 1px solid var(--nd-line);
+  color: var(--nd-text-2);
+  font-family: var(--nd-font-mono);
+  font-size: 11.5px;
+}
+
+.nk-set-keys { display: flex; flex-direction: column; margin: 0; padding: 0 20px 16px; list-style: none; }
+.nk-set-keys li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-top: 1px solid var(--nd-line-soft);
+  font-size: 12px;
+  color: var(--nd-text-2);
+}
+.nk-set-keys li:first-child { border-top: 0; }
+.nk-set-keys-combo { display: inline-flex; gap: 4px; min-width: 110px; }
+.nk-set-keys kbd {
+  font-family: var(--nd-font-mono);
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border: 1px solid var(--nd-line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--nd-panel-2);
+  color: var(--nd-text-2);
+}
+
+@media (max-width: 700px) {
+  .nk-set-row { padding: 12px 14px; }
+  .nk-set-copy { min-width: 0; flex-basis: 100%; }
+}

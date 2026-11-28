@@ -1,0 +1,1153 @@
+[
+  {
+    "route": "/",
+    "status": 200,
+    "title": "Text to Handwriting Converter & Notes Maker | NikNote",
+    "h1": [
+      "Type it.Write it.Make it yours."
+    ],
+    "bodyLen": 7379,
+    "overflowX": 0,
+    "links": 55,
+    "internalLinks": [
+      {
+        "href": "/",
+        "text": ""
+      },
+      {
+        "href": "/ai",
+        "text": "Open NikAI"
+      },
+      {
+        "href": "/pdf-editor",
+        "text": "Open PDF studio"
+      },
+      {
+        "href": "/flashcards",
+        "text": "Flashcards"
+      },
+      {
+        "href": "/ai",
+        "text": "Study assistant"
+      },
+      {
+        "href": "/habit",
+        "text": "Habit tracker"
+      },
+      {
+        "href": "/scan-notes",
+        "text": "Try scan notes"
+      },
+      {
+        "href": "/editor/new",
+        "text": "Open the editor →"
+      },
+      {
+        "href": "/ai",
+        "text": "Meet NikAI →"
+      },
+      {
+        "href": "/templates",
+        "text": "Browse templates →"
+      },
+      {
+        "href": "/flashcards",
+        "text": "Make a flashcard set →"
+      },
+      {
+        "href": "/editor/new",
+        "text": "Start a page →"
+      },
+      {
+        "href": "/flashcards",
+        "text": "See study tools →"
+      },
+      {
+        "href": "/editor/new",
+        "text": "Make a page →"
+      },
+      {
+        "href": "/payment?plan=weekly",
+        "text": "Try 7 days"
+      },
+      {
+        "href": "/payment?plan=monthly",
+        "text": "Get 30 days"
+      },
+      {
+        "href": "/refunds",
+        "text": "refund policy"
+      },
+      {
+        "href": "/playground",
+        "text": "style playground"
+      },
+      {
+        "href": "/privacy",
+        "text": "privacy policy"
+      },
+      {
+        "href": "/",
+        "text": ""
+      },
+      {
+        "href": "/editor/new",
+        "text": "Handwriting editor"
+      },
+      {
+        "href": "/home",
+        "text": "Notes workspace"
+      },
+      {
+        "href": "/ai",
+        "text": "NikAI study assistant"
+      },
+      {
+        "href": "/pdf-editor",
+        "text": "PDF studio"
+      },
+      {
+        "href": "/pdf-tools",
+        "text": "PDF tools"
+      },
+      {
+        "href": "/flashcards",
+        "text": "Flashcards"
+      },
+      {
+        "href": "/scan-notes",
+        "text": "Scan notes (OCR)"
+      },
+      {
+        "href": "/blog",
+        "text": "Blog"
+      },
+      {
+        "href": "/handbook",
+        "text": "Product handbook"
+      },
+      {
+        "href": "/templates",
+        "text": "Templates"
+      },
+      {
+        "href": "/upgrade",
+        "text": "Pricing"
+      },
+      {
+        "href": "/schools",
+        "text": "For schools"
+      },
+      {
+        "href": "/feedback",
+        "text": "Feedback"
+      },
+      {
+        "href": "/account",
+        "text": "Your account"
+      },
+      {
+        "href": "/privacy",
+        "text": "Privacy policy"
+      },
+      {
+        "href": "/terms",
+        "text": "Terms of use"
+      },
+      {
+        "href": "/refunds",
+        "text": "Refund policy"
+      },
+      {
+        "href": "/privacy",
+        "text": "Privacy"
+      },
+      {
+        "href": "/terms",
+        "text": "Terms"
+      },
+      {
+        "href": "/downloads/niknote-screenshots.zip",
+        "text": "Screenshots (ZIP)"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/home",
+    "status": 200,
+    "title": "NikNote — Handwritten Notes Workspace",
+    "h1": [
+      "Good Afternoon, there"
+    ],
+    "bodyLen": 1672,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/notebooks",
+    "status": 200,
+    "title": "My Notebooks — NikNote",
+    "h1": [
+      "My Notes"
+    ],
+    "bodyLen": 600,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": true,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/playground",
+    "status": 200,
+    "title": "Creative Playground — NikNote",
+    "h1": [
+      "Playground for your ideas"
+    ],
+    "bodyLen": 1538,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/ai",
+    "status": 200,
+    "title": "AI Study Assistant in Hindi & English | NikNote",
+    "h1": [
+      "What can I help you create?"
+    ],
+    "bodyLen": 819,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/calendar",
+    "status": 200,
+    "title": "Calendar — NikNote",
+    "h1": [
+      "Calendar"
+    ],
+    "bodyLen": 724,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/tasks",
+    "status": 200,
+    "title": "Tasks — NikNote",
+    "h1": [
+      "Tasks"
+    ],
+    "bodyLen": 487,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/habit",
+    "status": 200,
+    "title": "Study Habit Tracker & Pomodoro Timer | NikNote",
+    "h1": [
+      "Friend 👋"
+    ],
+    "bodyLen": 876,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/focus",
+    "status": 200,
+    "title": "Focus Timer — NikNote",
+    "h1": [
+      "Focus Timer"
+    ],
+    "bodyLen": 926,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/money",
+    "status": 200,
+    "title": "Student Budget Tracker — NikNote",
+    "h1": [
+      "Money Tracker"
+    ],
+    "bodyLen": 1253,
+    "overflowX": 0,
+    "links": 4,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": ""
+      },
+      {
+        "href": "/login",
+        "text": "Device mode · Sign inSync"
+      },
+      {
+        "href": "/money",
+        "text": "Money"
+      },
+      {
+        "href": "/routine",
+        "text": "Routine"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": true,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/templates",
+    "status": 200,
+    "title": "Note Templates — NikNote",
+    "h1": [
+      "Templates"
+    ],
+    "bodyLen": 1366,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/shared",
+    "status": 200,
+    "title": "Shared with Me — NikNote",
+    "h1": [
+      "Shared with me"
+    ],
+    "bodyLen": 847,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/trash",
+    "status": 200,
+    "title": "Trash — NikNote",
+    "h1": [
+      "Trash"
+    ],
+    "bodyLen": 547,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/settings",
+    "status": 200,
+    "title": "Page Not Found — NikNote",
+    "h1": [
+      "Settings"
+    ],
+    "bodyLen": 1889,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/appearance",
+    "status": 200,
+    "title": "Appearance Settings — NikNote",
+    "h1": [
+      "Settings"
+    ],
+    "bodyLen": 1889,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": true,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/account-details",
+    "status": 200,
+    "title": "Sign In — NikNote",
+    "h1": [
+      "Welcome to Niknote"
+    ],
+    "bodyLen": 367,
+    "overflowX": 0,
+    "links": 1,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "Home"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/upgrade",
+    "status": 200,
+    "title": "Upgrade to Premium — NikNote | AI Study App",
+    "h1": [
+      "Upgrade to Premium"
+    ],
+    "bodyLen": 1110,
+    "overflowX": 0,
+    "links": 1,
+    "internalLinks": [
+      {
+        "href": "/refunds",
+        "text": "refund policy"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 1,
+    "shell": false,
+    "mobile": true,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/login",
+    "status": 200,
+    "title": "Sign In — NikNote",
+    "h1": [
+      "Welcome to Niknote"
+    ],
+    "bodyLen": 367,
+    "overflowX": 0,
+    "links": 1,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "Home"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/blog",
+    "status": 200,
+    "title": "NikNote Blog — Handwritten Notes Tutorials, AI Study Tips & Exam Guides",
+    "h1": [
+      "Handwritten Notes Tutorials, AI Study Tips & Exam Guides"
+    ],
+    "bodyLen": 4837,
+    "overflowX": 0,
+    "links": 29,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "Back to NikNote"
+      },
+      {
+        "href": "/editor/new",
+        "text": "Handwriting Editor"
+      },
+      {
+        "href": "/ai",
+        "text": "NikAI Tutor"
+      },
+      {
+        "href": "/pdf-editor",
+        "text": "PDF Editor"
+      },
+      {
+        "href": "/pdf-tools",
+        "text": "PDF Tools"
+      },
+      {
+        "href": "/scan-notes",
+        "text": "Scan Notes OCR"
+      },
+      {
+        "href": "/flashcards",
+        "text": "Flashcards"
+      },
+      {
+        "href": "/blog/how-to-convert-text-to-handwriting",
+        "text": "Tutorial5 min2026-06-29Text ko Handwriting mein Convert kais"
+      },
+      {
+        "href": "/blog/ai-teacher-hindi-best-study-app",
+        "text": "Review4 min2026-06-28Best AI Teacher for Hindi Medium Studen"
+      },
+      {
+        "href": "/blog/cbse-notes-generator-free",
+        "text": "Guide6 min2026-06-27CBSE Notes Generator Free — NCERT Notes "
+      },
+      {
+        "href": "/blog/handwriting-styles-for-assignments",
+        "text": "Guide5 min2026-06-26Best Handwriting Styles for School & Col"
+      },
+      {
+        "href": "/blog/jee-neet-preparation-ai-tool",
+        "text": "Exam Prep7 min2026-06-25JEE NEET Preparation AI Tool Free — "
+      },
+      {
+        "href": "/blog/free-handwriting-app-indian-students",
+        "text": "App Review4 minFree Handwriting App for Indian Students — Ni"
+      },
+      {
+        "href": "/blog/notion-alternative-indian-students",
+        "text": "Comparison6 minBest Notion Alternative for Indian Students —"
+      },
+      {
+        "href": "/blog/ai-flashcards-study-app-hindi",
+        "text": "Study Tips5 minAI Flashcards Study App in Hindi — Free Space"
+      },
+      {
+        "href": "/blog/offline-study-app-no-internet",
+        "text": "App Feature4 minBest Offline Study App Without Internet — Ni"
+      },
+      {
+        "href": "/blog/school-management-software-india",
+        "text": "B2B7 minBest School Management Software India 2026 — NikNote"
+      },
+      {
+        "href": "/blog/upsc-preparation-ai-notes",
+        "text": "Exam Prep6 minUPSC Preparation with AI Notes — Free Smart St"
+      },
+      {
+        "href": "/blog/ai-homework-helper-hindi",
+        "text": "Study Tool4 minAI Homework Helper in Hindi — Free App for CB"
+      },
+      {
+        "href": "/blog/handwriting-notes-maker-online-free",
+        "text": "Tool3 minHandwriting Notes Maker Online Free — Convert Text "
+      },
+      {
+        "href": "/blog/best-note-taking-app-india-2026",
+        "text": "Comparison8 minBest Note Taking App India 2026 — Top 5 Apps "
+      },
+      {
+        "href": "/blog/ai-flashcard-generator-free-hindi",
+        "text": "Exam Prep5 min2026-07-17AI Flashcard Generator Free Hindi — "
+      },
+      {
+        "href": "/blog/online-handwriting-to-text-converter-india",
+        "text": "Tool Review5 min2026-07-16Online Handwriting to Text Convert"
+      },
+      {
+        "href": "/blog/ai-study-planner-exam-timetable-indian-students",
+        "text": "Study Tips6 min2026-07-15AI Study Planner & Exam Timetable G"
+      },
+      {
+        "href": "/",
+        "text": "How It Works"
+      },
+      {
+        "href": "/upgrade",
+        "text": "Pricing"
+      },
+      {
+        "href": "/schools",
+        "text": "For Schools"
+      },
+      {
+        "href": "/privacy",
+        "text": "Privacy"
+      },
+      {
+        "href": "/terms",
+        "text": "Terms"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/faq",
+    "status": 200,
+    "title": "Page Not Found — NikNote",
+    "h1": [
+      "Page Not Found"
+    ],
+    "bodyLen": 131,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "404 Error: User attempted to access non-existent route: /faq",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/privacy",
+    "status": 200,
+    "title": "Privacy Policy — NikNote",
+    "h1": [
+      "Privacy Policy"
+    ],
+    "bodyLen": 2325,
+    "overflowX": 0,
+    "links": 6,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "NikNote"
+      },
+      {
+        "href": "/privacy",
+        "text": "Privacy Policy"
+      },
+      {
+        "href": "/terms",
+        "text": "Terms & Conditions"
+      },
+      {
+        "href": "/refunds",
+        "text": "Refund Policy"
+      },
+      {
+        "href": "/",
+        "text": "How NikNote Works"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/terms",
+    "status": 200,
+    "title": "Terms & Conditions — NikNote",
+    "h1": [
+      "Terms & Conditions"
+    ],
+    "bodyLen": 1137,
+    "overflowX": 0,
+    "links": 6,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "NikNote"
+      },
+      {
+        "href": "/privacy",
+        "text": "Privacy Policy"
+      },
+      {
+        "href": "/terms",
+        "text": "Terms & Conditions"
+      },
+      {
+        "href": "/refunds",
+        "text": "Refund Policy"
+      },
+      {
+        "href": "/",
+        "text": "How NikNote Works"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/refunds",
+    "status": 200,
+    "title": "Refund Policy — NikNote",
+    "h1": [
+      "Refund Policy"
+    ],
+    "bodyLen": 829,
+    "overflowX": 0,
+    "links": 6,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "NikNote"
+      },
+      {
+        "href": "/privacy",
+        "text": "Privacy Policy"
+      },
+      {
+        "href": "/terms",
+        "text": "Terms & Conditions"
+      },
+      {
+        "href": "/refunds",
+        "text": "Refund Policy"
+      },
+      {
+        "href": "/",
+        "text": "How NikNote Works"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/support",
+    "status": 200,
+    "title": "Page Not Found — NikNote",
+    "h1": [
+      "Page Not Found"
+    ],
+    "bodyLen": 131,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "404 Error: User attempted to access non-existent route: /support",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/scan-notes",
+    "status": 200,
+    "title": "Scan Handwritten Notes to Text | OCR | NikNote",
+    "h1": [
+      "Scan Handwriting"
+    ],
+    "bodyLen": 280,
+    "overflowX": 0,
+    "links": 2,
+    "internalLinks": [
+      {
+        "href": "/hub",
+        "text": ""
+      },
+      {
+        "href": "/notebooks",
+        "text": "Notebooks"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/pdf-editor",
+    "status": 200,
+    "title": "Free Online PDF Editor & Annotator | NikNote",
+    "h1": [
+      "Open a PDF to begin"
+    ],
+    "bodyLen": 413,
+    "overflowX": 0,
+    "links": 2,
+    "internalLinks": [
+      {
+        "href": "/hub",
+        "text": ""
+      },
+      {
+        "href": "/pdf-tools",
+        "text": "PDF Tools"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": true,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/board",
+    "status": 200,
+    "title": "Study Board — NikNote",
+    "h1": [
+      "Boards"
+    ],
+    "bodyLen": 123,
+    "overflowX": 0,
+    "links": 1,
+    "internalLinks": [
+      {
+        "href": "/home",
+        "text": "← Home"
+      }
+    ],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  },
+  {
+    "route": "/achievements",
+    "status": 200,
+    "title": "Study Achievements — NikNote",
+    "h1": [
+      "Achievements"
+    ],
+    "bodyLen": 78,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 1,
+    "shell": false,
+    "mobile": true,
+    "errors": [
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/rest/v1/badges?select=*&order=category.asc",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa"
+    ]
+  },
+  {
+    "route": "/archive",
+    "status": 200,
+    "title": "Page Not Found — NikNote",
+    "h1": [
+      "Page Not Found"
+    ],
+    "bodyLen": 131,
+    "overflowX": 0,
+    "links": 0,
+    "internalLinks": [],
+    "badImgs": [],
+    "unlabelledButtons": 0,
+    "shell": false,
+    "mobile": false,
+    "errors": [
+      "404 Error: User attempted to access non-existent route: /archive",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "TypeError: Failed to fetch"
+    ],
+    "warns": [],
+    "failed": [
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/auth/v1/signup",
+      "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Covered+By+Your+Grace&family=Dancing+Script:wght@400;500;600;700&family=Gloria+Hallelujah&fa",
+      "net::ERR_CONNECTION_CLOSED https://atuxocibsmflgwlwuvmv.supabase.co/functions/v1/guest-session"
+    ]
+  }
+]
