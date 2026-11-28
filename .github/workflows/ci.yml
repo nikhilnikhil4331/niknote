@@ -60,10 +60,18 @@ jobs:
                 .filter((t) => t.status === "failed")
                 .map((t) => ({ file: f.name, name: t.fullName, msg: (t.failureMessages || []).join("\n").slice(0, 1200) }))
             );
+            const failedStep = report == null && !fs.existsSync("/tmp/vitest.json");
             if (failed.length === 0) {
               const log = fs.existsSync("/tmp/vitest.log") ? fs.readFileSync("/tmp/vitest.log", "utf8") : "";
-              console.log("::error::vitest failed before running tests");
-              console.log(log.slice(-4000));
+              // Print the log even when a report exists but lists no failures —
+              // a crashed worker leaves an empty summary and the tail is the
+              // only clue. Without this the PR page showed a bare exit code.
+              console.log(log.slice(-6000) || "(no vitest log captured)");
+              console.log(
+                failedStep
+                  ? "::error::vitest produced no report — see the log above"
+                  : "::error::vitest reported a failure but listed no failing test — see the log above",
+              );
               process.exit(1);
             }
             for (const f of failed) {

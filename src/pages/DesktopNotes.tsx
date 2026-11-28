@@ -16,8 +16,10 @@ import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { NoteCard, StatusChip, EmptyState, STATUS_STYLE } from '@/components/desktop/widgets';
 import { MonthCalendar, dayKey, type CalItem } from '@/components/desktop/MonthCalendar';
 import { useDesktopNotes, type DNote } from '@/components/desktop/notes';
-import { useLocalStore, useNoteMeta, useSpaces, niceDate, TASK_COLUMNS, type TaskStatus } from '@/components/desktop/store';
+import { useLocalStore, useNoteMeta, useSpaces, TASK_COLUMNS, type TaskStatus } from '@/components/desktop/store';
+import { fullDate, relativeStamp } from '@/components/desktop/dates';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 type View = 'table' | 'board' | 'gallery' | 'list' | 'calendar';
 
@@ -52,6 +54,21 @@ const DesktopNotes: React.FC = () => {
   const [query, setQuery] = useState('');
   const [favOnly, setFavOnly] = useState(false);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  /** Row cursor for keyboard navigation (j/k and arrows), -1 = nothing focused. */
+  const [rowCursor, setRowCursor] = useState(-1);
+  /** Bulk selection: ids the user has ticked. Empty = selection mode off. */
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const selectionOn = selected.size > 0;
+
+  const toggleSelect = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const clearSelection = () => setSelected(new Set());
+  const [bulkMoveOpen, setBulkMoveOpen] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropCol, setDropCol] = useState<TaskStatus | null>(null);
   const [calDay, setCalDay] = useState(dayKey(new Date()));
@@ -140,6 +157,44 @@ const DesktopNotes: React.FC = () => {
     setMenuFor(null);
   };
 
+  // ---------- bulk actions ----------
+  /**
+   * Bulk operations reuse the same per-note paths as the kebab menu, so a
+   * bulk trash is restorable from Trash exactly like a single one.
+   */
+  const bulkArchive = () => {
+    const n = selected.size;
+    selected.forEach((id) => {
+      if (!isArchived(id)) toggleArchived(id);
+    });
+    clearSelection();
+    toast.success(`${n} note${n === 1 ? '' : 's'} archived`, {
+      action: {
+        label: 'Undo',
+        onClick: () => selected.forEach((id) => toggleArchived(id)),
+      },
+    });
+  };
+
+  const bulkTrash = () => {
+    const notes = displayOrdered.filter((n) => selected.has(n.id));
+    notes.forEach((n) => {
+      setPrevFolder(n.id, n.folder);
+      void trashNote(n);
+    });
+    clearSelection();
+    toast.success(`${notes.length} note${notes.length === 1 ? '' : 's'} moved to Trash`, {
+      action: { label: 'Open Trash', onClick: () => navigate('/trash') },
+    });
+  };
+
+  const bulkMove = (folder: string | null) => {
+    const notes = displayOrdered.filter((n) => selected.has(n.id));
+    notes.forEach((n) => void moveToSpace(n, folder));
+    clearSelection();
+    toast.success(`Moved ${notes.length} note${notes.length === 1 ? '' : 's'}`);
+  };
+
   // ---------- per-note menu ----------
   const NoteMenu = ({ note, up }: { note: DNote; up?: boolean }) =>
     menuFor === note.id ? (
@@ -204,13 +259,46 @@ const DesktopNotes: React.FC = () => {
     </button>
   );
 
+  // ---------- keyboard navigation ----------
+  /**
+   * j / ArrowDown and k / ArrowUp move a row cursor, Enter opens.
+   * Ignored while typing in any input, and while a menu or modal is open,
+   * so it never steals a keystroke from real text entry.
+   */
+  const onTableKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (modal || menuFor) return;
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const last = displayOrdered.length - 1;
+    if (last < 0) return;
+
+    const move = (next: number) => {
+      e.preventDefault();
+      const clamped = Math.max(0, Math.min(last, next));
+      setRowCursor(clamped);
+      const row = document.getElementById(`nk-note-row-${clamped}`);
+      row?.scrollIntoView({ block: 'nearest' });
+    };
+
+    if (e.key === 'j' || e.key === 'ArrowDown') move(rowCursor < 0 ? 0 : rowCursor + 1);
+    else if (e.key === 'k' || e.key === 'ArrowUp') move(rowCursor < 0 ? 0 : rowCursor - 1);
+    else if (e.key === 'Home') move(0);
+    else if (e.key === 'End') move(last);
+    else if (e.key === 'Escape') { setRowCursor(-1); clearSelection(); }
+    else if (e.key === 'Enter' && rowCursor >= 0 && displayOrdered[rowCursor]) {
+      e.preventDefault();
+      void openNote(displayOrdered[rowCursor]);
+    }
+  };
+
   // ---------- views ----------
   const renderTable = () => (
-    <div className="nd-card overflow-hidden">
+    <div className="nd-card overflow-hidden" onKeyDown={onTableKeyDown} tabIndex={0} role="presentation">
       <table className="nd-table">
         <thead>
           <tr>
-            <th style={{ width: '38%' }}>Name</th>
+            <th style={{ width: 34 }} aria-label="Select" />
+            <th style={{ width: '36%' }}>Name</th>
             <th>Space</th>
             <th>Tag</th>
             <th>Status</th>
@@ -220,7 +308,23 @@ const DesktopNotes: React.FC = () => {
         </thead>
         <tbody>
           {displayOrdered.map((n, i) => (
-            <tr key={n.id} onClick={() => void openNote(n)}>
+            <tr
+              key={n.id}
+              id={`nk-note-row-${i}`}
+              className={cn('nd-row', rowCursor === i && 'is-cursor')}
+              tabIndex={-1}
+              aria-selected={rowCursor === i}
+              onClick={() => (selectionOn ? toggleSelect(n.id) : void openNote(n))}
+            >
+              <td onClick={(e) => e.stopPropagation()}>
+                <input
+                  type="checkbox"
+                  className="nk-row-check"
+                  checked={selected.has(n.id)}
+                  onChange={() => toggleSelect(n.id)}
+                  aria-label={`Select ${n.title}`}
+                />
+              </td>
               <td>
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span style={{ width: 10, height: 10, borderRadius: 3.5, background: n.cover, flex: 'none' }} />
@@ -258,7 +362,7 @@ const DesktopNotes: React.FC = () => {
                   <option value="done">Done</option>
                 </select>
               </td>
-              <td style={{ color: 'var(--nd-text-2)' }}>{niceDate(n.updatedAt)}</td>
+              <td style={{ color: 'var(--nd-text-2)' }} title={fullDate(n.updatedAt)}>{relativeStamp(n.updatedAt)}</td>
               <td>{menuBtn(n, false, i >= filtered.length - 2)}</td>
             </tr>
           ))}
@@ -310,7 +414,7 @@ const DesktopNotes: React.FC = () => {
                 <div className="flex items-center gap-1.5 mt-1.5">
                   {n.folder && <span className="nd-pill nd-pill--blue">{n.folder}</span>}
                   {n.tags[0] && <span className="nd-pill nd-pill--sun">{n.tags[0]}</span>}
-                  <span className="text-[11px] ml-auto" style={{ color: 'var(--nd-text-3)' }}>{niceDate(n.updatedAt)}</span>
+                  <span className="text-[11px] ml-auto" style={{ color: 'var(--nd-text-3)' }} title={fullDate(n.updatedAt)}>{relativeStamp(n.updatedAt)}</span>
                 </div>
               </div>
             ))}
@@ -357,7 +461,7 @@ const DesktopNotes: React.FC = () => {
           <span className="flex-1 min-w-0">
             <span className="block text-[13.5px] font-semibold truncate" style={{ color: 'var(--nd-text)' }}>{n.title}</span>
             <span className="block text-[11.5px]" style={{ color: 'var(--nd-text-3)' }}>
-              {n.folder ? `${n.folder} · ` : ''}Edited {niceDate(n.updatedAt)}
+              {n.folder ? `${n.folder} · ` : ''}Edited {relativeStamp(n.updatedAt).toLowerCase()}
             </span>
           </span>
           <StatusChip status={statusOf(n.id)} />
@@ -467,6 +571,69 @@ const DesktopNotes: React.FC = () => {
             })}
           </div>
         </div>
+
+        {/* Bulk actions — appears only once something is ticked, so the page
+            keeps its normal width for the common single-note case. */}
+        {selectionOn && (
+          <div className="nk-bulkbar nd-anim" role="region" aria-label="Bulk actions">
+            <span className="nk-bulkbar-count">
+              {selected.size} selected
+            </span>
+            <button
+              type="button"
+              className="nk-bulkbar-btn"
+              onClick={() => {
+                const all = displayOrdered.every((n) => selected.has(n.id));
+                setSelected(all ? new Set() : new Set(displayOrdered.map((n) => n.id)));
+              }}
+            >
+              {displayOrdered.every((n) => selected.has(n.id)) ? 'Clear all' : 'Select all'}
+            </button>
+            <div className="nk-bulkbar-actions">
+              <button type="button" className="nk-bulkbar-btn" onClick={bulkArchive}>
+                <Archive size={13} /> Archive
+              </button>
+              <div className="nk-bulkbar-menu">
+                <button
+                  type="button"
+                  className="nk-bulkbar-btn"
+                  aria-haspopup="menu"
+                  aria-expanded={bulkMoveOpen}
+                  onClick={() => setBulkMoveOpen((v) => !v)}
+                >
+                  <FolderInput size={13} /> Move to space
+                </button>
+                {bulkMoveOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setBulkMoveOpen(false)} />
+                    <div className="nk-bulkbar-pop" role="menu">
+                      <button type="button" role="menuitem" onClick={() => { setBulkMoveOpen(false); bulkMove(null); }}>
+                        No space
+                      </button>
+                      {spaces.map((sp) => (
+                        <button
+                          key={sp.name}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => { setBulkMoveOpen(false); bulkMove(sp.name); }}
+                        >
+                          <span style={{ width: 9, height: 9, borderRadius: 99, background: sp.color, display: 'inline-block' }} />
+                          {sp.name}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+              <button type="button" className="nk-bulkbar-btn nk-bulkbar-btn--danger" onClick={bulkTrash}>
+                <Trash2 size={13} /> Trash
+              </button>
+              <button type="button" className="nk-bulkbar-btn" onClick={clearSelection}>
+                <X size={13} /> Cancel
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Body */}
         <div className="mt-4 pb-10 nd-anim nd-anim-2">

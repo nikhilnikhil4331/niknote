@@ -84,6 +84,8 @@ const PlaygroundPage = lazy(() => import("@/pages/Playground"));
 // Desktop workspace (Notion-style enhanced UI) — desktop routes only;
 // mobile keeps rendering MobileExperience exactly as before.
 const DesktopHome = lazy(() => import("@/pages/DesktopHome"));
+const DesktopHabit = lazy(() => import("@/pages/DesktopHabit"));
+const DesktopMoney = lazy(() => import("@/pages/DesktopMoney"));
 // These used to be eager imports, which pulled the whole marketing homepage,
 // the auth bundle, Index and NotFound into the entry chunk that *every* route
 // downloads before first paint — 1.9 MB of JS on a page with no charts and no
@@ -272,9 +274,9 @@ const App = () => {
                         <Route path="/hub" element={<ResponsivePage><HubPage /></ResponsivePage>} />
                         <Route path="/playground" element={<PlaygroundPage />} />
                         <Route path="/board" element={<Suspense fallback={<PageLoader />}><BoardPageRoute /></Suspense>} />
-                        <Route path="/money" element={<MoneyTrackerPage />} />
+                        <Route path="/money" element={<ResponsivePage><Suspense fallback={<PageLoader />}><DesktopMoney /></Suspense></ResponsivePage>} />
                         <Route path="/routine" element={<RoutineTrackerPage />} />
-                        <Route path="/habit" element={<NikHabitPage />} />
+                        <Route path="/habit" element={<ResponsivePage><Suspense fallback={<PageLoader />}><DesktopHabit /></Suspense></ResponsivePage>} />
                         <Route path="/privacy" element={<LegalPage policy="privacy" />} />
                         <Route path="/terms" element={<LegalPage policy="terms" />} />
                         <Route path="/refunds" element={<LegalPage policy="refunds" />} />

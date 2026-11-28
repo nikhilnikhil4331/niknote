@@ -445,3 +445,47 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   prefers-contrast: more
+   ------------------------------------------------------------
+   The palette above is tuned for comfortable reading at AA. Users who
+   ask the OS for more contrast get darker body text, a solid ink rule
+   instead of the warm hairline, and heavier focus rings — without a
+   second theme to maintain, because it only overrides tokens.
+   ============================================================ */
+@media (prefers-contrast: more) {
+  .nik-desktop {
+    --nd-text: #000000;
+    --nd-text-2: #2b2a26;
+    --nd-text-3: #45443f;
+    --nd-ink-2: #2b2a26;
+    --nd-line: #6b6a63;
+    --nd-line-soft: #b8b6ad;
+    --nd-border: #6b6a63;
+    --nd-border-soft: #b8b6ad;
+    --nd-primary: #143f8c;
+    --nd-primary-dark: #0f316d;
+    --nd-ring: 0 0 0 3px rgba(20, 63, 140, .55);
+  }
+
+  .nik-desktop[data-nks-theme='dark'] {
+    --nd-text: #ffffff;
+    --nd-text-2: #dcdee3;
+    --nd-text-3: #c2c6ce;
+    --nd-line: #8c93a1;
+    --nd-line-soft: #5b6270;
+    --nd-border: #8c93a1;
+    --nd-border-soft: #5b6270;
+    --nd-ring: 0 0 0 3px rgba(140, 170, 255, .7);
+  }
+}
+
+/* Windows high-contrast / forced-colors: let the OS palette win for
+   controls, but keep the layout grid so nothing collapses. */
+@media (forced-colors: active) {
+  .nik-desktop .nd-card,
+  .nik-desktop .nd-sidebar,
+  .nik-desktop .nd-topbar { border: 1px solid CanvasText; }
+  .nik-desktop .nk-habit-day.is-done { forced-color-adjust: none; }
+}
