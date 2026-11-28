@@ -11,7 +11,7 @@ for (const theme of ['light','dark']) {
     localStorage.setItem('niknote.workspace.theme', t);
     localStorage.setItem('niknote.offline.guest.v1', JSON.stringify({ id:'local-guest-qa', aud:'authenticated', role:'authenticated', email:'', app_metadata:{provider:'local_guest'}, user_metadata:{full_name:'Guest',is_guest:true,is_local_guest:true}, is_anonymous:true }));
   }, theme);
-  await p.goto('http://localhost:5173/settings', { waitUntil: 'networkidle2', timeout: 60000 });
+  await p.goto('http://localhost:4173/settings', { waitUntil: 'networkidle2', timeout: 60000 });
   await new Promise(r=>setTimeout(r,2600));
   await p.addScriptTag({ content: axe });
   const res = await p.evaluate(async () => {

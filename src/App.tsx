@@ -17,12 +17,6 @@ import { InstallBanner } from "@/components/InstallBanner";
 import { PricingPopup } from "@/components/premium/PricingPopup";
 import { HandwritingDNAProvider } from "@/contexts/HandwritingDNAContext";
 import { TouchHealthGuard } from "@/components/mobile/TouchHealthGuard";
-import Index from "./pages/Index";
-import SiteHome from "./pages/SiteHome";
-import NotFound from "./pages/NotFound";
-import { AuthPage } from "@/components/auth/AuthPage";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
 import { AppDock } from "@/components/AppDock";
 import { CookieConsent } from "./components/CookieConsent";
 import { SeoHead } from "@/components/seo/SeoHead";
@@ -90,6 +84,18 @@ const PlaygroundPage = lazy(() => import("@/pages/Playground"));
 // Desktop workspace (Notion-style enhanced UI) — desktop routes only;
 // mobile keeps rendering MobileExperience exactly as before.
 const DesktopHome = lazy(() => import("@/pages/DesktopHome"));
+// These used to be eager imports, which pulled the whole marketing homepage,
+// the auth bundle, Index and NotFound into the entry chunk that *every* route
+// downloads before first paint — 1.9 MB of JS on a page with no charts and no
+// PDF tooling. They are routes, so let the router fetch them.
+const SiteHomePage = lazy(() => import("@/pages/SiteHome"));
+const IndexPage = lazy(() => import("@/pages/Index"));
+const NotFoundPage = lazy(() => import("@/pages/NotFound"));
+const LoginPage = lazy(() => import("@/pages/Login"));
+const SignupPage = lazy(() => import("@/pages/Signup"));
+const AuthPageLazy = lazy(() =>
+  import("@/components/auth/AuthPage").then((m) => ({ default: m.AuthPage })),
+);
 const DesktopNotes = lazy(() => import("@/pages/DesktopNotes"));
 const DesktopTemplates = lazy(() => import("@/pages/DesktopTemplates"));
 const DesktopCalendar = lazy(() => import("@/pages/DesktopCalendar"));
@@ -120,7 +126,7 @@ function ResponsivePage({ children }: { children: React.ReactNode }) {
 }
 function EditorRoute() {
   const { documentId = 'new' } = useParams();
-  return <Index routeDocumentId={documentId} />;
+  return <Suspense fallback={<PageLoader />}><IndexPage routeDocumentId={documentId} /></Suspense>;
 }
 export function legacyEditorTarget(search: string) {
   const params = new URLSearchParams(search);
@@ -149,7 +155,7 @@ function RootRoute() {
   // and keep the native shell on its workspace; PWAs start at /home via manifest.
   return Capacitor.isNativePlatform() || hasLegacyWorkspaceIntent
     ? <Navigate to={legacyWorkspaceTarget(search)} replace />
-    : <SiteHome />;
+    : <SiteHomePage />;
 }
 function LegacyEditorRedirect() {
   const { search } = useLocation();
@@ -223,10 +229,10 @@ const App = () => {
                         <Route path="/shared" element={<ResponsivePage><DesktopShared /></ResponsivePage>} />
                         <Route path="/welcome" element={<Welcome />} />
                         <Route path="/onboarding" element={<Onboarding />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/signup" element={<Signup />} />
+                        <Route path="/login" element={<Suspense fallback={<PageLoader />}><LoginPage /></Suspense>} />
+                        <Route path="/signup" element={<Suspense fallback={<PageLoader />}><SignupPage /></Suspense>} />
                         <Route path="/reset-password" element={<ResetPassword />} />
-                        <Route path="/auth" element={<AuthPage />} />
+                        <Route path="/auth" element={<Suspense fallback={<PageLoader />}><AuthPageLazy /></Suspense>} />
                         <Route path="/upgrade" element={<Upgrade />} />
                         <Route path="/donate" element={<Donate />} />
                         <Route path="/payment" element={<Payment />} />
@@ -272,7 +278,7 @@ const App = () => {
                         <Route path="/privacy" element={<LegalPage policy="privacy" />} />
                         <Route path="/terms" element={<LegalPage policy="terms" />} />
                         <Route path="/refunds" element={<LegalPage policy="refunds" />} />
-                        <Route path="*" element={<NotFound />} />
+                        <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFoundPage /></Suspense>} />
                       </Routes>
                     </RouteErrorBoundary>
                     <GlobalDock />
