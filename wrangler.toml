@@ -1,0 +1,27 @@
+# Cloudflare Workers — build configuration
+#
+# The Cloudflare GitHub integration builds this repo on every push and has
+# been failing on `main` since before the desktop audit (commit 6860863).
+# There was no config file, so the builder had to guess what this project is:
+# it is a static Vite SPA deployed to Vercel, not a Worker.
+#
+# This file tells the builder the truth. It is deliberately NOT a Worker
+# script — there is no server here — so the deploy step produces the static
+# assets from `npm run build` and nothing else.
+#
+# If Cloudflare Workers is not meant to host NikNote, remove the integration
+# in the Cloudflare dashboard (Workers & Pages → niknote → Settings → Builds).
+# Vercel is the production host: niknote.online.
+
+name = "niknote"
+compatibility_date = "2026-11-01"
+
+# Static assets are served straight from the build output.
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+
+# SPA: every unknown path is handled by index.html, which the Vite build
+# prerenders for 34 routes in ./dist.
+[build]
+command = "npm run build"

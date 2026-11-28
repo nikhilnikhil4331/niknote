@@ -763,3 +763,340 @@
   .nk-set-row { padding: 12px 14px; }
   .nk-set-copy { min-width: 0; flex-basis: 100%; }
 }
+
+/* ============================================================
+   Habit Tracker + Money Tracker (desktop surfaces)
+   Both pages read the same stores as their mobile counterparts,
+   so the styling here is deliberately plain: a paper week strip
+   and CSS-only bars, no chart library on either route.
+   ============================================================ */
+
+.nk-habit-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.nk-habit-row + .nk-habit-row { border-top: 1px solid var(--nd-border-soft); }
+.nk-habit-row:hover { background: var(--nd-hover); }
+
+.nk-habit-id { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 190px; }
+.nk-habit-dot { width: 11px; height: 11px; border-radius: 99px; flex: none; }
+.nk-habit-name {
+  font-size: 13.5px; font-weight: 650; color: var(--nd-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nk-habit-meta {
+  font-size: 11.5px; color: var(--nd-text-3);
+  display: flex; align-items: center; gap: 3px; flex-wrap: wrap;
+}
+
+.nk-habit-week { display: flex; gap: 5px; flex: none; }
+.nk-habit-day {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-surface);
+  color: var(--nd-text-2);
+  font-size: 10.5px; font-weight: 600;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.nk-habit-day:hover { transform: translateY(-1px); box-shadow: var(--nd-shadow-sm); }
+.nk-habit-day.is-done { color: #fff; border-color: transparent; }
+.nk-habit-day.is-today { outline: 2px solid var(--nd-focus); outline-offset: 1px; }
+.nk-habit-day-label { opacity: .72; font-size: 9px; line-height: 1; }
+.nk-habit-day-num { line-height: 1; opacity: .55; font-size: 9px; }
+
+.nk-habit-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.nk-habit-count {
+  font-size: 11.5px; font-variant-numeric: tabular-nums;
+  color: var(--nd-text-3); min-width: 26px; text-align: right;
+}
+
+.nk-habit-new { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- money ---- */
+.nk-section-title {
+  margin: 0 0 6px;
+  font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  text-transform: uppercase; color: var(--nd-text-3);
+}
+
+.nk-spark {
+  display: flex; align-items: flex-end; gap: 3px;
+  height: 64px; margin-top: 10px;
+}
+.nk-spark-bar {
+  flex: 1 1 0; min-width: 0;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--nd-border);
+}
+.nk-spark-bar.is-filled { background: var(--nd-coral, #de5b3f); opacity: .82; }
+.nk-spark-bar:hover { opacity: 1; }
+
+.nk-cat-dot { width: 8px; height: 8px; border-radius: 99px; flex: none; }
+
+.nk-goal-bar {
+  height: 6px; border-radius: 99px; overflow: hidden;
+  background: var(--nd-border); margin-top: 4px;
+}
+.nk-goal-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--nd-coral, #de5b3f); }
+
+.nk-link {
+  font-size: 11.5px; font-weight: 600; color: var(--nd-coral-deep);
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.nk-link:hover { text-decoration: underline; }
+
+.nk-money-new { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+.nk-seg {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border-radius: 9px; background: var(--nd-hover);
+  align-self: flex-start;
+}
+.nk-seg-btn {
+  border: 0; background: none; cursor: pointer;
+  padding: 5px 12px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; color: var(--nd-text-3);
+}
+.nk-seg-btn.is-on { background: var(--nd-surface); color: var(--nd-text); box-shadow: var(--nd-shadow-sm); }
+
+@media (max-width: 900px) {
+  .nk-habit-row { flex-wrap: wrap; }
+  .nk-habit-week { order: 3; width: 100%; }
+  .nk-spark { height: 48px; }
+}
+
+/* Keyboard row cursor for /notebooks (j/k, arrows, Home/End, Enter).
+   Uses an inset ring so the row keeps its existing hover styling. */
+.nik-desktop .nd-table tbody tr.is-cursor {
+  background: var(--nd-hover);
+  box-shadow: inset 2px 0 0 var(--nd-coral, #de5b3f);
+}
+.nik-desktop .nd-table tbody tr.is-cursor:focus-visible { outline: none; }
+
+/* Analytics skeleton — same footprint as the loaded panel so the
+   dashboard never jumps when the chart chunk arrives. */
+.nk-sk {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--nd-hover) 25%, var(--nd-border-soft) 37%, var(--nd-hover) 63%);
+  background-size: 400% 100%;
+  animation: nk-sk-shimmer 1.4s ease-in-out infinite;
+}
+.nk-sk--title { height: 14px; width: 38%; margin-bottom: 14px; }
+.nk-sk--chart { height: 168px; width: 100%; }
+@keyframes nk-sk-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nk-sk { animation: none; }
+}
+
+/* ============================================================
+   Quick capture (⌘⇧Space)
+   A notepad slip, not a page. Narrow, ink-ruled, and it never
+   covers more than the width of a comfortable reading column.
+   ============================================================ */
+.nd-modal--capture {
+  width: min(560px, calc(100vw - 32px));
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--nd-shadow-lg, 0 24px 60px rgba(23, 19, 15, .22));
+}
+
+.nk-capture-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--nd-text);
+  outline: none;
+  /* one ruled line under the field, like a torn notepad slip */
+  border-bottom: 1px dashed var(--nd-border);
+}
+.nk-capture-input::placeholder { color: var(--nd-text-3); font-weight: 500; }
+.nk-capture-input:disabled { opacity: .6; }
+
+.nk-capture-hint {
+  font-size: 11.5px;
+  color: var(--nd-text-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.nk-capture-hint kbd {
+  font-family: var(--nd-font-ui);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-surface);
+  color: var(--nd-text-2);
+}
+
+.nk-capture-foot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 16px;
+  font-size: 11px;
+  color: var(--nd-text-3);
+  background: var(--nd-hover);
+  border-top: 1px solid var(--nd-border-soft);
+}
+
+/* Storage-state chip in the command bar (guest only). */
+.nk-local-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-surface);
+  color: var(--nd-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+}
+@media (max-width: 1120px) {
+  /* The command bar is tight on small laptops — the sidebar already says
+     "Guest workspace", so the chip can step aside rather than wrap. */
+  .nk-local-chip { display: none; }
+}
+
+/* Template card.
+   The card holds TWO sibling buttons — "open in editor" covering the card, and
+   "create note" as a corner badge. Nesting them (a button inside a button)
+   failed axe's nested-interactive rule, and it was a keyboard trap: Tab landed
+   on the card and then on the invisible inner action. */
+.nd-tpl-card { position: relative; }
+.nd-tpl-card:focus-within { outline: 2px solid var(--nd-focus); outline-offset: 2px; }
+
+.nd-tpl-open {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: inherit;
+}
+.nd-tpl-open:focus-visible { outline: none; } /* the card ring shows instead */
+
+.nd-tpl-quick {
+  position: absolute;
+  top: 10px; right: 10px;   /* clear of the category chip in the footer */
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-surface);
+  color: var(--nd-text-2);
+  cursor: pointer;
+  opacity: 0;
+  box-shadow: var(--nd-shadow-sm, 0 1px 3px rgba(23,19,15,.12));
+  transition: opacity .14s ease, background .14s ease, color .14s ease;
+}
+.nd-tpl-card:hover .nd-tpl-quick,
+.nd-tpl-card:focus-within .nd-tpl-quick,
+.nd-tpl-quick:focus-visible { opacity: 1; }
+.nd-tpl-quick:hover { background: var(--nd-coral, #de5b3f); border-color: transparent; color: #fff; }
+
+@media (hover: none) {
+  /* Touch devices have no hover — keep the action permanently visible. */
+  .nd-tpl-quick { opacity: 1; }
+}
+
+/* ============================================================
+   Bulk note actions (/notebooks)
+   Appears only when at least one row is ticked.
+   ============================================================ */
+.nk-row-check {
+  width: 14px; height: 14px;
+  accent-color: var(--nd-coral, #de5b3f);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.nk-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-primary-softer, var(--nd-hover));
+}
+.nk-bulkbar-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--nd-text);
+  font-variant-numeric: tabular-nums;
+}
+.nk-bulkbar-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.nk-bulkbar-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-surface);
+  color: var(--nd-text-2);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.nk-bulkbar-btn:hover { background: var(--nd-hover); color: var(--nd-text); }
+.nk-bulkbar-btn--danger { color: #b91c1c; border-color: #fecaca; }
+.nk-bulkbar-btn--danger:hover { background: #fef2f2; color: #991b1b; }
+
+.nk-bulkbar-menu { position: relative; }
+.nk-bulkbar-pop {
+  position: absolute;
+  right: 0; top: calc(100% + 5px);
+  min-width: 168px;
+  z-index: 45;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--nd-border);
+  background: var(--nd-surface);
+  box-shadow: var(--nd-shadow-md, 0 12px 28px rgba(23,19,15,.16));
+  display: flex; flex-direction: column; gap: 1px;
+}
+.nk-bulkbar-pop button {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 9px;
+  border: 0; border-radius: 7px;
+  background: none; cursor: pointer;
+  font-size: 12.5px; text-align: left;
+  color: var(--nd-text-2);
+}
+.nk-bulkbar-pop button:hover { background: var(--nd-hover); color: var(--nd-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-bulkbar-btn, .nk-tpl-quick { transition: none; }
+}
+
+/* Habit week strip: the day number was --nd-text-3 on --nd-surface at 9px,
+   which axe measured under 4.5:1. The number is decorative noise next to the
+   weekday letter, so drop it to a readable weight instead of hiding it. */
+.nk-habit-day-num { color: var(--nd-text-2); opacity: 1; font-size: 9.5px; font-weight: 600; }
+.nk-habit-day-label { color: var(--nd-text-2); opacity: 1; }
+.nk-habit-day.is-today .nk-habit-day-num,
+.nk-habit-day.is-today .nk-habit-day-label { color: var(--nd-text); }

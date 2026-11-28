@@ -20,13 +20,14 @@ import {
   Wallet, LayoutTemplate, Users, Trash2, Search, Plus, Folder, Timer, FileText,
   ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, ChevronRight, User, Trophy, Crown,
   LogOut, LogIn, Check, MoreHorizontal, Pencil, Shapes, Archive, Settings2,
-  Keyboard, PanelLeft, Palette, HelpCircle,
+  Keyboard, PanelLeft, Palette, HelpCircle, HardDrive,
 } from 'lucide-react';
 import { CommandPalette, type CommandItem } from '@/components/command-palette/CommandPalette';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccountName } from '@/hooks/useAccountName';
 import { usePremiumContext } from '@/contexts/PremiumContext';
 import { niceDate, useLocalStore, useSpaces, useTasks } from './store';
+import { QuickCapture } from './QuickCapture';
 import { isGuestUser, useDesktopNotes } from './notes';
 import { useWorkspaceTheme } from './useWorkspaceTheme';
 import { useWorkspacePreferences } from './useWorkspacePreferences';
@@ -122,6 +123,7 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
   });
   const { density, setDensity, cursor, setCursor, compassOn, touch } = useWorkspacePreferences();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [captureOpen, setCaptureOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
@@ -177,9 +179,16 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
         e.preventDefault();
         setPaletteOpen((v) => !v);
       }
+      // ⌘⇧Space / Ctrl+Shift+Space — capture a thought from any surface.
+      // Checked before the palette so the two never fight over the key.
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'Space') {
+        e.preventDefault();
+        setCaptureOpen((v) => !v);
+      }
       if (e.key === 'Escape') {
         setCreateOpen(false);
         setThemeOpen(false);
+        setCaptureOpen(false);
       }
     };
     const onOpen = () => setPaletteOpen(true);
@@ -534,7 +543,7 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
             onClick={() => setMenuOpen((v) => !v)}
             title={collapsed ? displayName : undefined}
             aria-expanded={menuOpen}
-            aria-label="Account menu"
+            aria-label={collapsed ? `Account menu — ${displayName}` : undefined}
           >
             <span className="nd-avatar flex-none">{initial}</span>
             {!collapsed && (
@@ -605,6 +614,18 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
           </button>
 
           <div className="nd-cmdbar-actions">
+            {/* Honest storage state. Guest notes live in this browser only;
+                saying so up front is the counterpart to the upgrade prompt
+                in Settings, not a second sales banner. */}
+            {guest && (
+              <span
+                className="nk-local-chip"
+                title="Notes in this workspace are stored in this browser. Creating an account moves them to the cloud."
+              >
+                <HardDrive size={12} aria-hidden />
+                On this device only
+              </span>
+            )}
             {/* Theme control */}
             <div className="relative">
               <button
@@ -751,6 +772,8 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
         onNewNote={() => navigate('/editor/new')}
         extraCommands={contentCommands}
       />
+
+      <QuickCapture open={captureOpen} onClose={() => setCaptureOpen(false)} />
     </div>
   );
 };

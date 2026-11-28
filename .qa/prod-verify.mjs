@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
-const ROUTES = ['/','/home','/notebooks','/notebooks?archived=1','/settings','/appearance','/account-details','/trash','/tasks','/calendar','/focus','/money','/templates','/shared','/ai','/playground','/blog','/privacy','/terms','/refunds','/upgrade','/faq','/support','/pdf-editor','/scan-notes'];
+const ROUTES = ['/','/home','/notebooks','/notebooks?archived=1','/settings','/appearance','/account-details','/trash','/tasks','/calendar','/focus','/money','/templates','/shared','/ai','/playground','/blog','/privacy','/terms','/refunds','/upgrade','/faq','/support','/pdf-editor','/scan-notes','/habit','/money','/templates','/board','/achievements'];
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args,'--no-sandbox','--disable-dev-shm-usage'], headless: 'shell' });
 const fails = [];
 for (const route of ROUTES) {

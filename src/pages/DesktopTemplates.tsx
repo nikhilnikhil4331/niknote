@@ -6,9 +6,10 @@
 
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ArrowUpRight, LayoutTemplate } from 'lucide-react';
+import { Zap, Search, ArrowUpRight, LayoutTemplate } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { useDesktopNotes } from '@/components/desktop/notes';
+import { toast } from 'sonner';
 import { noteTemplates, type NoteTemplate } from '@/lib/noteTemplates';
 import type { HandwritingFont, InkColor, PageStyle } from '@/types/notes';
 import { cn } from '@/lib/utils';
@@ -68,7 +69,7 @@ const TEMPLATES: Tpl[] = [
 
 const DesktopTemplates: React.FC = () => {
   const navigate = useNavigate();
-  const { active, trashed, openNew } = useDesktopNotes();
+  const { active, trashed, openNew, openNote, createNote } = useDesktopNotes();
   const [cat, setCat] = useState<Cat>('All');
   const [query, setQuery] = useState('');
 
@@ -86,6 +87,23 @@ const DesktopTemplates: React.FC = () => {
   const useTpl = (t: Tpl) => {
     if (t.route) navigate(t.route);
     else openNew({ title: t.title, text: t.text, style: t.style, font: t.font, inkColor: t.inkColor });
+  };
+
+  /**
+   * One-click create: writes the note straight into My Notes without opening
+   * the editor. The card's whole-surface click still opens the prefilled
+   * editor, so both speeds are available and neither is a hidden gesture.
+   */
+  const createFromTpl = async (t: Tpl) => {
+    const made = await createNote({ title: t.title, style: t.style });
+    if (made) {
+      toast.success(`“${t.title}” added to My Notes`, {
+        action: { label: 'Open', onClick: () => void openNote(made) },
+        duration: 4500,
+      });
+    } else {
+      toast.error('Could not create that note');
+    }
   };
 
   return (
@@ -119,7 +137,12 @@ const DesktopTemplates: React.FC = () => {
 
         <div className="grid grid-cols-4 gap-4 mt-5 pb-10 nd-anim nd-anim-2">
           {list.map((t) => (
-            <button key={t.title} className="nd-note-card !rounded-2xl" onClick={() => useTpl(t)}>
+            <div key={t.title} className="nd-note-card !rounded-2xl nd-tpl-card">
+              <button
+                type="button"
+                className="nd-tpl-open"
+                onClick={() => useTpl(t)}
+              >
               <div className="p-3 pb-0">
                 <div className="nd-tpl-paper" data-template-style={t.style} style={{ height: 118 }}>
                   <div className="nd-skel nd-acc" style={{ width: '55%', background: `${t.accent}55` }} />
@@ -143,7 +166,22 @@ const DesktopTemplates: React.FC = () => {
                   <span className="nd-chip" style={{ background: 'var(--nd-panel-2)', color: 'var(--nd-text-2)' }}>{t.cat}</span>
                 )}
               </div>
-            </button>
+              </button>
+
+              {/* One click → a real note in My Notes, no editor detour.
+                  Sibling of the card button, never nested inside it. */}
+              {!t.route && (
+                <button
+                  type="button"
+                  className="nd-tpl-quick"
+                  title={`Create “${t.title}” in My Notes`}
+                  aria-label={`Create ${t.title} in My Notes`}
+                  onClick={() => void createFromTpl(t)}
+                >
+                  <Zap size={12} />
+                </button>
+              )}
+            </div>
           ))}
           {list.length === 0 && (
             <div className="col-span-4 nd-card p-10 text-center">

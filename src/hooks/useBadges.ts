@@ -21,14 +21,26 @@ export function useBadges() {
   const [allBadges, setAllBadges] = useState<Badge[]>([]);
   const [earnedBadges, setEarnedBadges] = useState<EarnedBadge[]>([]);
   const [loading, setLoading] = useState(true);
+  /**
+   * True when the badge catalogue could not be read. Without this the page
+   * renders "0/0 badges earned", which is indistinguishable from a genuinely
+   * empty account — a network failure looked like a feature.
+   */
+  const [error, setError] = useState<string | null>(null);
 
   const fetchBadges = useCallback(async () => {
+    setError(null);
     // Fetch all badges
-    const { data: badges } = await supabase
+    const { data: badges, error: badgesError } = await supabase
       .from('badges')
       .select('*')
       .order('category', { ascending: true });
 
+    if (badgesError) {
+      setError(badgesError.message || 'Could not load the badge catalogue');
+      setLoading(false);
+      return;
+    }
     if (badges) setAllBadges(badges);
 
     // Fetch earned badges
@@ -79,6 +91,7 @@ export function useBadges() {
     allBadges,
     earnedBadges,
     loading,
+    error,
     earnBadge,
     isBadgeEarned,
     earnedCount: earnedBadges.length,

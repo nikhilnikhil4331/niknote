@@ -17,7 +17,7 @@
 //   • every number shown comes from the real stores.
 // ============================================================
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   PenLine, Zap, CheckSquare, LayoutTemplate, FileUp, Sparkles, ScanLine,
@@ -27,7 +27,14 @@ import {
 import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { PaperPreview } from '@/components/desktop/widgets';
 import { RightRail } from '@/components/desktop/RightRail';
-import { AnalyticsPanel } from '@/components/desktop/analytics/AnalyticsPanel';
+/**
+ * The analytics panel is the only thing on this page that needs recharts
+ * (~410 KB). Loading it lazily keeps the chart library out of the dashboard's
+ * critical path; the skeleton holds the exact same box so nothing shifts.
+ */
+const AnalyticsPanel = lazy(() =>
+  import('@/components/desktop/analytics/AnalyticsPanel').then((m) => ({ default: m.AnalyticsPanel })),
+);
 import { useDesktopNotes, type DNote } from '@/components/desktop/notes';
 import {
   useLocalStore, useTasks, useNoteMeta, useDesktopHabits, todayKey,
@@ -440,7 +447,17 @@ const DesktopHome: React.FC = () => {
 
           {/* ---------- analytics (one title, adaptive) ---------- */}
           <section aria-label="Analytics" className="nd-anim nd-anim-4">
-            <AnalyticsPanel notes={active} />
+            <Suspense
+              fallback={
+                <div className="nd-card p-5" aria-busy="true" aria-live="polite">
+                  <div className="nk-sk nk-sk--title" />
+                  <div className="nk-sk nk-sk--chart" />
+                  <span className="sr-only">Loading analytics…</span>
+                </div>
+              }
+            >
+              <AnalyticsPanel notes={active} />
+            </Suspense>
           </section>
 
           {/* ---------- on this day (real calendar data when available) ---------- */}

@@ -19,6 +19,8 @@ const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ['Esc'], label: 'Close a menu, dialog or the palette' },
   { keys: ['Ctrl', 'N'], label: 'New note' },
   { keys: ['Tab'], label: 'Move between controls; every control shows a focus ring' },
+  { keys: ['J', 'K'], label: 'In My Notes, move down and up the list — Enter opens the row' },
+  { keys: ['↑', '↓'], label: 'Same as J and K. Home and End jump to the first and last row' },
 ];
 
 export const ShortcutsList: React.FC = () => (

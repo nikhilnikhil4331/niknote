@@ -92,8 +92,10 @@ describe('DesktopHome — Signature Workspace dashboard (guest)', () => {
     expect(screen.getAllByRole('button', { name: '25 min' }).length).toBeGreaterThan(0);
   });
 
-  it('has exactly one analytics heading and speaks honestly about empty data', () => {
+  it('has exactly one analytics heading and speaks honestly about empty data', async () => {
     renderHome();
+    // The analytics panel is lazy (recharts is 410 KB), so wait for the chunk.
+    expect(await screen.findByRole('heading', { name: /productivity/i })).toBeInTheDocument();
     // one heading for the module — the old duplicate is gone
     expect(screen.getAllByRole('heading', { name: /productivity/i })).toHaveLength(1);
     expect(screen.queryByRole('heading', { name: /^focus insights$/i })).not.toBeInTheDocument();
@@ -104,8 +106,10 @@ describe('DesktopHome — Signature Workspace dashboard (guest)', () => {
     expect(screen.getAllByText(/no focus sessions yet/i).length).toBeGreaterThan(0);
   });
 
-  it('labels every metric completely (no truncated captions)', () => {
+  it('labels every metric completely (no truncated captions)', async () => {
     renderHome();
+    // Same lazy boundary: the labels live inside AnalyticsPanel.
+    expect(await screen.findByText('Focus time')).toBeInTheDocument();
     for (const label of ['Focus time', 'Tasks done', 'Notes made', 'Habit score']) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }

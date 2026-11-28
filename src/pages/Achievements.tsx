@@ -17,7 +17,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 const AchievementsPage: React.FC = () => {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
-  const { allBadges, earnedBadges, isBadgeEarned, earnedCount, totalCount, loading } = useBadges();
+  const { allBadges, earnedBadges, isBadgeEarned, earnedCount, totalCount, loading, error } = useBadges();
   const { streak } = useStreak();
 
   const categories = [...new Set(allBadges.map(b => b.category))];
@@ -36,10 +36,30 @@ const AchievementsPage: React.FC = () => {
           </motion.button>
           <div>
             <h1 className="font-display text-base font-bold text-foreground">Achievements</h1>
-            <p className="text-[11px] text-muted-foreground">{earnedCount}/{totalCount} badges earned</p>
+            <p className="text-[11px] text-muted-foreground">
+              {error ? 'Could not load badges' : loading ? 'Loading badges…' : `${earnedCount}/${totalCount} badges earned`}
+            </p>
           </div>
         </div>
       </div>
+
+      {error && (
+        <div className="px-4 pt-4">
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+            <p className="text-sm font-semibold text-foreground">Badges didn&apos;t load</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {error}. Your streak and habits are saved on this device — only the badge list needs a connection.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-3 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Streak Card */}
       <div className="px-4 pt-4">

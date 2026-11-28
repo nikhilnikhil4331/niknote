@@ -1,3 +1,4 @@
+import { fullDate, relativeStamp } from './dates';
 // ============================================================
 // NikNote Desktop — local stores (tasks, note meta, spaces, habits)
 // All persisted to localStorage so every widget on the desktop
@@ -568,27 +569,21 @@ export function openCommandPalette() {
 }
 
 
+/**
+ * Kept for existing call sites. Delegates to dates.ts so the workspace has a
+ * single wording rule instead of three — see the header comment there.
+ */
 export function timeAgo(iso?: string): string {
   if (!iso) return '';
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return '';
-  const diff = Date.now() - then;
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return 'Just now';
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.floor(hr / 24);
-  if (day === 1) return 'Yesterday';
-  if (day < 7) return `${day} days ago`;
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return relativeStamp(iso) === '—' ? '' : relativeStamp(iso);
 }
 
+/**
+ * Long form (always includes the year). For list cells use relativeStamp,
+ * which writes "Today" and "Yesterday" instead of repeating the date back.
+ */
 export function niceDate(iso?: string): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return fullDate(iso);
 }
 
 export function greeting(): { text: string; emoji: string } {
