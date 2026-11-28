@@ -133,19 +133,16 @@ export default defineConfig(({ mode }) => {
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-ui': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-popover', '@radix-ui/react-tabs'],
-          'vendor-ui-extra': ['@radix-ui/react-tooltip', '@radix-ui/react-scroll-area', '@radix-ui/react-select', '@radix-ui/react-separator', '@radix-ui/react-switch'],
-          'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-motion': ['framer-motion'],
-          'vendor-pdf': ['jspdf', 'html2canvas'],
-          'vendor-charts': ['recharts'],
-          'vendor-markdown': ['react-markdown'],
-          'vendor-form': ['react-hook-form', '@hookform/resolvers', 'zod'],
-          'vendor-date': ['date-fns', 'react-day-picker'],
-          'vendor-canvas': ['fabric'],
-          'vendor-cmdk': ['cmdk'],
+        // Group by only what the very first paint needs. Naming a heavy
+        // library here (pdf, charts, supabase, markdown) makes Rollup emit a
+        // *static* vendor chunk, and Vite then <link rel=modulepreload>s it on
+        // every page — including the marketing homepage, which used to pull
+        // 607 KB of jsPDF and 412 KB of recharts before its first paint.
+        // Everything else stays split by the route that lazily imports it.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+          if (/[\\/]@radix-ui[\\/]/.test(id)) return 'vendor-ui';
         },
       },
     },
