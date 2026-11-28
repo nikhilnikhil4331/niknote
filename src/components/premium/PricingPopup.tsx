@@ -54,11 +54,21 @@ const SUPPRESSED_PREFIXES = [
   '/terms',
   '/refunds',
   '/welcome',
+  // ── Public homepage (2026 redesign) ─────────────────────────────────────
+  // The new marketing page carries its own pricing section, its own guest
+  // playground and two honest CTAs. A timed discount modal that covers the
+  // page a visitor is actively reading (including the real product demo) is
+  // the exact "interruption" pattern the page is designed to avoid, and on a
+  // page whose whole argument is "no fake urgency" it undercuts the copy.
+  // The offer still reaches visitors on /upgrade, /home and every in-app
+  // route; it simply does not fire over the homepage itself.
+  '/',
 ];
 
 const isSuppressed = (pathname: string) =>
   SUPPRESSED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    // '/'-style entries are exact matches; the rest also cover their children.
+    (prefix) => pathname === prefix || (prefix !== '/' && pathname.startsWith(`${prefix}/`))
   );
 
 /**

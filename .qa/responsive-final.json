@@ -1,0 +1,82 @@
+[
+  {
+    "width": 320,
+    "scrollW": 320,
+    "docW": 320,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [198..346]",
+      "span.nks-glow.nks-glow--yellow [-26..83]",
+      "span.nks-glow.nks-glow--yellow [-7..102]",
+      "span.nks-glow.nks-glow--blue [185..332]"
+    ],
+    "small": []
+  },
+  {
+    "width": 375,
+    "scrollW": 375,
+    "docW": 375,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [233..405]",
+      "span.nks-glow.nks-glow--yellow [-30..98]",
+      "span.nks-glow.nks-glow--yellow [-12..115]",
+      "span.nks-glow.nks-glow--blue [221..394]"
+    ],
+    "small": []
+  },
+  {
+    "width": 390,
+    "scrollW": 390,
+    "docW": 390,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [242..421]",
+      "span.nks-glow.nks-glow--yellow [-31..101]",
+      "span.nks-glow.nks-glow--yellow [-14..119]",
+      "span.nks-glow.nks-glow--blue [231..411]"
+    ],
+    "small": []
+  },
+  {
+    "width": 768,
+    "scrollW": 768,
+    "docW": 768,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [476..829]",
+      "span.nks-glow.nks-glow--yellow [-61..200]",
+      "span.nks-glow.nks-glow--yellow [-37..224]",
+      "span.nks-glow.nks-glow--blue [466..819]"
+    ],
+    "small": []
+  },
+  {
+    "width": 1024,
+    "scrollW": 1024,
+    "docW": 1024,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [635..1106]",
+      "span.nks-glow.nks-glow--yellow [-82..266]",
+      "span.nks-glow.nks-glow--yellow [-63..285]",
+      "span.nks-glow.nks-glow--blue [635..1106]"
+    ],
+    "small": []
+  },
+  {
+    "width": 1440,
+    "scrollW": 1440,
+    "docW": 1440,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [935..1555]",
+      "span.nks-glow.nks-glow--yellow [-115..345]"
+    ],
+    "small": []
+  },
+  {
+    "width": 1920,
+    "scrollW": 1920,
+    "docW": 1920,
+    "bad": [
+      "span.nks-glow.nks-glow--blue [1454..2074]",
+      "span.nks-glow.nks-glow--yellow [-154..306]"
+    ],
+    "small": []
+  }
+]

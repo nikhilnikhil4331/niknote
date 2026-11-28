@@ -1,0 +1,1357 @@
+/* ============================================================
+   NIKNOTE — public site environment (Paper Studio / Midnight Studio)
+
+   Everything here is scoped under .nks-site so the marketing page can
+   never leak a colour, a font or a shadow into the editor, the
+   workspace or the mobile shell. The app's own `.dark` class is not
+   touched: the site resolves its own `data-nks-theme`.
+   ============================================================ */
+
+.nks-site {
+  /* ---- type ---- */
+  --nks-font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --nks-font-body: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --nks-font-accent: 'Caveat', cursive;
+  --nks-font-label: 'DM Mono', ui-monospace, monospace;
+
+  --nks-display: clamp(2.75rem, 6.4vw, 5.75rem);
+  --nks-h2: clamp(2rem, 3.4vw, 3.25rem);
+  --nks-h3: clamp(1.25rem, 1.4vw, 1.5rem);
+  --nks-lead: clamp(1.0625rem, 1.2vw, 1.25rem);
+  --nks-body: clamp(0.9375rem, 1vw, 1rem);
+  --nks-small: 0.875rem;
+  --nks-label: 0.72rem;
+
+  /* ---- spacing ---- */
+  --nks-s1: 4px;  --nks-s2: 8px;  --nks-s3: 12px;  --nks-s4: 16px;
+  --nks-s5: 24px; --nks-s6: 32px; --nks-s7: 48px;  --nks-s8: 64px;
+  --nks-s9: 96px; --nks-s10: 128px;
+
+  --nks-radius-sm: 10px;
+  --nks-radius-md: 14px;
+  --nks-radius-lg: 20px;
+  --nks-radius-xl: 28px;
+  --nks-max: 1200px;
+  --nks-gutter: 20px;
+
+  --nks-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --nks-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --nks-press: 120ms;
+  --nks-hover: 180ms;
+  --nks-theme: 260ms;
+
+  /* ---- light environment: Paper Studio ---- */
+  --nks-bg: #FFFDF5;
+  --nks-bg-sunken: #FBF7E9;
+  --nks-surface: #FFFFFF;
+  --nks-surface-raised: #FFFCF2;
+  --nks-text: #090707;
+  --nks-text-body: #2B2622;
+  --nks-text-muted: #5B5650;
+  --nks-border: #EFE7D6;
+  --nks-border-strong: #D9CDB4;
+  --nks-action: #2B6BE0;
+  --nks-action-ink: #FFFFFF;
+  --nks-text-blue: #2B6BE0;
+  --nks-text-coral: #B8352F;
+  --nks-yellow-ink: #8A5A00;
+  --nks-marker: #FFE17A;
+  --nks-marker-ink: #090707;
+  --nks-coral: #F47F82;
+  --nks-blue: #3285F4;
+  --nks-yellow: #FFE17A;
+  --nks-outline: #090707;
+  --nks-focus: #2B6BE0;
+  --nks-selection-bg: #FFE9A6;
+  --nks-selection-ink: #090707;
+  --nks-success: #4E7A2E;
+  --nks-danger: #B8352F;
+  --nks-light-blue: rgba(50, 133, 244, 0.16);
+  --nks-light-coral: rgba(244, 127, 130, 0.20);
+  --nks-light-yellow: rgba(255, 225, 122, 0.26);
+  --nks-shadow-sm: 0 1px 2px rgba(24, 18, 10, 0.05), 0 1px 1px rgba(24, 18, 10, 0.04);
+  --nks-shadow-md: 0 10px 24px -14px rgba(24, 18, 10, 0.28), 0 2px 6px rgba(24, 18, 10, 0.05);
+  --nks-shadow-lg: 0 30px 60px -32px rgba(24, 18, 10, 0.35), 0 6px 18px -10px rgba(24, 18, 10, 0.16);
+  /* Paper stock used by the playground, mapped onto the editor's vars. */
+  --nks-paper: #FFFDF5;
+  --nks-paper-line: #D8E2F3;
+  --nks-paper-margin: rgba(244, 127, 130, 0.45);
+  --nks-cursor-stroke: #090707;
+  --nks-cursor-fill: #FFFDF5;
+  --nks-ink: #1a1a2e;
+  --nks-ink-blue: #1565c0;
+  --nks-ink-blue-soft: #4a86d8;
+
+  color: var(--nks-text);
+  background-color: var(--nks-bg);
+  font-family: var(--nks-font-body);
+  font-size: var(--nks-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.nks-site[data-nks-theme='dark'] {
+  /* ---- dark environment: Midnight Studio — designed, not inverted ---- */
+  --nks-bg: #101114;
+  --nks-bg-sunken: #0B0C0F;
+  --nks-surface: #191B20;
+  --nks-surface-raised: #22252B;
+  --nks-text: #F5F3ED;
+  --nks-text-body: #DAD8D1;
+  --nks-text-muted: #A5A8B2;
+  --nks-border: #30343C;
+  --nks-border-strong: #454A55;
+  --nks-action: #7FB0FF;
+  --nks-action-ink: #101114;
+  --nks-text-blue: #7FB0FF;
+  --nks-text-coral: #F2A0A3;
+  --nks-yellow-ink: #FFE17A;
+  --nks-marker: #FFDE7A;
+  --nks-marker-ink: #101114;
+  --nks-coral: #E9707A;
+  --nks-blue: #6FA0F5;
+  --nks-yellow: #FFE17A;
+  --nks-outline: #F5F3ED;
+  --nks-focus: #FFE17A;
+  --nks-selection-bg: #3A4B76;
+  --nks-selection-ink: #F5F3ED;
+  --nks-success: #A9D68A;
+  --nks-danger: #F2A0A3;
+  --nks-light-blue: rgba(88, 140, 235, 0.22);
+  --nks-light-coral: rgba(233, 112, 122, 0.16);
+  --nks-light-yellow: rgba(255, 225, 122, 0.10);
+  --nks-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --nks-shadow-md: 0 12px 28px -16px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --nks-shadow-lg: 0 34px 64px -30px rgba(0, 0, 0, 0.85), 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+  --nks-paper: #1A1C22;
+  --nks-paper-line: #333A47;
+  --nks-paper-margin: rgba(233, 112, 122, 0.5);
+  --nks-cursor-stroke: #F5F3ED;
+  --nks-cursor-fill: #191B20;
+  --nks-ink: #E8E4D8;
+  --nks-ink-blue: #A8C4F0;
+  --nks-ink-blue-soft: #7FA6E0;
+}
+
+.nks-site ::selection {
+  background: var(--nks-selection-bg);
+  color: var(--nks-selection-ink);
+}
+
+/* Theme cross-fade: only colour-ish properties, never layout. */
+.nks-site,
+.nks-site *,
+.nks-site *::before,
+.nks-site *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 0ms;
+}
+.nks-site[data-nks-theme-transition='on'],
+.nks-site[data-nks-theme-transition='on'] *,
+.nks-site[data-nks-theme-transition='on'] *::before,
+.nks-site[data-nks-theme-transition='on'] *::after {
+  transition-duration: var(--nks-theme);
+  transition-timing-function: var(--nks-ease);
+}
+
+/* ------------------------------------------------------------
+   Layout primitives
+   ------------------------------------------------------------ */
+.nks-container {
+  width: 100%;
+  max-width: var(--nks-max);
+  margin-inline: auto;
+  padding-inline: var(--nks-gutter);
+}
+@media (min-width: 768px) {
+  .nks-site { --nks-gutter: 32px; }
+}
+@media (min-width: 1200px) {
+  .nks-site { --nks-gutter: 40px; }
+}
+
+.nks-section { position: relative; padding-block: var(--nks-s8); }
+@media (min-width: 768px) { .nks-section { padding-block: var(--nks-s9); } }
+
+.nks-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--nks-font-label);
+  font-size: var(--nks-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nks-text-muted);
+}
+.nks-eyebrow .nks-eyebrow-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--nks-coral);
+  flex: none;
+}
+
+.nks-display {
+  font-family: var(--nks-font-display);
+  font-size: var(--nks-display);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  color: var(--nks-text);
+  text-wrap: balance;
+}
+.nks-h2 {
+  font-family: var(--nks-font-display);
+  font-size: var(--nks-h2);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  font-weight: 750;
+  color: var(--nks-text);
+  text-wrap: balance;
+}
+.nks-h3 {
+  font-family: var(--nks-font-display);
+  font-size: var(--nks-h3);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  color: var(--nks-text);
+}
+.nks-lead {
+  font-size: var(--nks-lead);
+  line-height: 1.6;
+  color: var(--nks-text-muted);
+  max-width: 46ch;
+}
+.nks-body { font-size: var(--nks-body); line-height: 1.65; color: var(--nks-text-muted); }
+.nks-small { font-size: var(--nks-small); line-height: 1.5; color: var(--nks-text-muted); }
+.nks-mono { font-family: var(--nks-font-label); font-size: var(--nks-label); letter-spacing: 0.1em; text-transform: uppercase; }
+.nks-accent-type { font-family: var(--nks-font-accent); font-size: 1.35em; line-height: 1; }
+
+/* ------------------------------------------------------------
+   The yellow marker — an editorial annotation, not a rectangle.
+   Two overlapping strokes at slightly different angles, ink on top.
+   ------------------------------------------------------------ */
+.nks-marker {
+  position: relative;
+  display: inline-block;
+  /* The strokes below sit at z-index -1 so the words stay on top. Without an
+     isolated context that -1 resolves against the nearest section stack and
+     the strokes paint behind the section background (invisible in Midnight
+     Studio, where the section is opaque). Isolate here and they stay inside
+     the word. */
+  isolation: isolate;
+  /* The ink that sits on the highlighter, not the page ink: in Midnight
+     Studio the page text is cream and the marker is still sunshine yellow,
+     so white-on-yellow (1.3:1) would be unreadable. */
+  color: var(--nks-marker-ink);
+  padding: 0 0.06em;
+}
+/* Descenders (y, g, p) must never be clipped by the marker strokes. */
+.nks-marker[data-descender='true'] { padding-bottom: 0.02em; }
+.nks-marker::before,
+.nks-marker::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 3px 8px 5px 9px / 9px 4px 8px 4px;
+  background: var(--nks-marker);
+  transform: rotate(-1.2deg);
+}
+.nks-marker::before { inset: 0.16em -0.08em 0.1em -0.1em; }
+.nks-marker::after {
+  inset: 0.34em -0.16em 0.02em -0.04em;
+  transform: rotate(0.9deg);
+  opacity: 0.55;
+  border-radius: 7px 3px 9px 4px / 4px 9px 5px 8px;
+}
+.nks-marker[data-reveal='pending']::before,
+.nks-marker[data-reveal='pending']::after { transform: scaleX(0); transform-origin: left center; }
+.nks-marker[data-reveal='in']::before { animation: nks-marker-sweep 520ms var(--nks-ease-enter) both; }
+.nks-marker[data-reveal='in']::after { animation: nks-marker-sweep-2 620ms var(--nks-ease-enter) both; }
+@keyframes nks-marker-sweep {
+  from { transform: scaleX(0) rotate(-1.2deg); opacity: 0.4; }
+  to   { transform: scaleX(1) rotate(-1.2deg); opacity: 1; }
+}
+@keyframes nks-marker-sweep-2 {
+  from { transform: scaleX(0) rotate(0.9deg); opacity: 0; }
+  to   { transform: scaleX(1) rotate(0.9deg); opacity: 0.55; }
+}
+
+/* Hand-drawn underline for text links in editorial copy. */
+.nks-underline {
+  text-decoration: none;
+  background-image: linear-gradient(var(--nks-text), var(--nks-text));
+  background-size: 100% 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  padding-bottom: 2px;
+  transition: background-size var(--nks-hover) var(--nks-ease), color var(--nks-hover) var(--nks-ease);
+}
+.nks-underline:hover { background-size: 100% 3px; color: var(--nks-text); }
+
+/* ------------------------------------------------------------
+   Buttons — immediate feedback, real press state.
+   ------------------------------------------------------------ */
+.nks-btn {
+  --nks-btn-bg: var(--nks-action);
+  --nks-btn-ink: var(--nks-action-ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: var(--nks-btn-bg);
+  color: var(--nks-btn-ink);
+  font-family: var(--nks-font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--nks-press) var(--nks-ease), box-shadow var(--nks-hover) var(--nks-ease),
+    background-color var(--nks-hover) var(--nks-ease), border-color var(--nks-hover) var(--nks-ease);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, var(--nks-shadow-sm);
+}
+.nks-btn:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, var(--nks-shadow-md); }
+.nks-btn:active { transform: translateY(0) scale(0.985); box-shadow: var(--nks-shadow-sm); }
+.nks-btn:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 3px; }
+.nks-btn[aria-disabled='true'] { opacity: 0.55; pointer-events: none; }
+
+.nks-btn--primary {
+  background: var(--nks-text);
+  color: var(--nks-bg);
+  border-color: var(--nks-text);
+}
+.nks-btn--primary:hover { background: var(--nks-text); }
+
+.nks-btn--ghost {
+  background: transparent;
+  color: var(--nks-text);
+  border-color: var(--nks-border-strong);
+  box-shadow: none;
+}
+.nks-btn--ghost:hover { background: var(--nks-surface); border-color: var(--nks-text); }
+.nks-btn--ghost:active { background: var(--nks-surface-raised); }
+
+.nks-btn--marker {
+  background: var(--nks-marker);
+  color: var(--nks-marker-ink);
+  border-color: var(--nks-marker);
+}
+.nks-btn--sm { min-height: 38px; padding: 0 14px; font-size: 0.8125rem; border-radius: 10px; }
+
+/* ------------------------------------------------------------
+   Surfaces
+   ------------------------------------------------------------ */
+.nks-surface {
+  background: var(--nks-surface);
+  border: 1px solid var(--nks-border);
+  border-radius: var(--nks-radius-lg);
+  box-shadow: var(--nks-shadow-sm);
+}
+.nks-lift { transition: transform var(--nks-hover) var(--nks-ease), box-shadow var(--nks-hover) var(--nks-ease), border-color var(--nks-hover) var(--nks-ease); }
+.nks-lift:hover { transform: translateY(-3px); box-shadow: var(--nks-shadow-md); border-color: var(--nks-border-strong); }
+
+.nks-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface-raised);
+  color: var(--nks-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nks-tag--blue { border-color: color-mix(in srgb, var(--nks-blue) 40%, var(--nks-border)); color: var(--nks-text-blue); background: var(--nks-light-blue); }
+.nks-tag--coral { border-color: color-mix(in srgb, var(--nks-coral) 45%, var(--nks-border)); color: var(--nks-text-coral); background: var(--nks-light-coral); }
+.nks-tag--yellow { border-color: color-mix(in srgb, var(--nks-marker) 70%, var(--nks-border)); color: var(--nks-yellow-ink); background: var(--nks-light-yellow); }
+
+/* ------------------------------------------------------------
+   Hero environment — soft brand lighting, not glassmorphism.
+   ------------------------------------------------------------ */
+.nks-hero-env {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.nks-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+}
+.nks-glow--blue { background: var(--nks-light-blue); width: 46vw; height: 46vw; max-width: 620px; max-height: 620px; top: -14%; right: -8%; }
+.nks-glow--coral { background: var(--nks-light-coral); width: 38vw; height: 38vw; max-width: 520px; max-height: 520px; top: 18%; right: 18%; }
+.nks-glow--yellow { background: var(--nks-light-yellow); width: 34vw; height: 34vw; max-width: 460px; max-height: 460px; bottom: -18%; left: -8%; }
+
+.nks-hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--nks-s7);
+  align-items: center;
+  padding-block: 36px var(--nks-s8);
+}
+@media (min-width: 1024px) {
+  .nks-hero {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: var(--nks-s7);
+    padding-block: 56px var(--nks-s9);
+  }
+}
+.nks-hero-copy { max-width: 620px; }
+.nks-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--nks-s5); }
+
+.nks-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: var(--nks-s6);
+  padding-top: var(--nks-s4);
+  border-top: 1px dashed var(--nks-border-strong);
+}
+.nks-hero-stat { padding-right: var(--nks-s5); margin-right: var(--nks-s5); border-right: 1px solid var(--nks-border); }
+.nks-hero-stat:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+.nks-hero-stat b {
+  display: block;
+  font-family: var(--nks-font-display);
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  font-weight: 750;
+  color: var(--nks-text);
+}
+.nks-hero-stat span { font-size: 0.78rem; color: var(--nks-text-muted); }
+
+/* ------------------------------------------------------------
+   Branded cursor
+   The native cursor stays (hotspot accuracy, no lag); we only draw
+   an outline ring *behind* it that changes shape by context.
+   ------------------------------------------------------------ */
+.nks-site[data-nks-cursor='on'],
+.nks-site[data-nks-cursor='on'] a,
+.nks-site[data-nks-cursor='on'] button,
+.nks-site[data-nks-cursor='on'] select,
+.nks-site[data-nks-cursor='on'] [role='button'] {
+  cursor: none;
+}
+.nks-site[data-nks-cursor='on'] input,
+.nks-site[data-nks-cursor='on'] textarea,
+.nks-site[data-nks-cursor='on'] [contenteditable='true'] {
+  cursor: text;
+}
+.nks-site[data-nks-cursor='on'][data-nks-cursor-drag='on'],
+.nks-site[data-nks-cursor='on'][data-nks-cursor-drag='on'] * {
+  cursor: grabbing;
+}
+.nks-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 30px; height: 30px;
+  margin: -12px 0 0 -12px;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+  contain: layout style;
+}
+.nks-cursor svg { width: 100%; height: 100%; overflow: visible; }
+.nks-cursor .nks-cursor-arrow { stroke: var(--nks-cursor-stroke); fill: var(--nks-cursor-fill); }
+.nks-cursor .nks-cursor-blue { fill: var(--nks-blue); }
+.nks-cursor .nks-cursor-star { fill: var(--nks-marker); stroke: var(--nks-cursor-stroke); stroke-width: 3; }
+.nks-cursor .nks-cursor-ring {
+  fill: none;
+  stroke: var(--nks-coral);
+  stroke-width: 2.5;
+  opacity: 0;
+  transform-origin: 3px 2px;
+  transform: scale(0.5);
+  transition: opacity var(--nks-hover) var(--nks-ease), transform var(--nks-hover) var(--nks-ease);
+}
+.nks-site[data-nks-cursor-state='interactive'] .nks-cursor .nks-cursor-ring { opacity: 1; transform: scale(1); }
+.nks-cursor .nks-cursor-arrow { transform-origin: 3px 2px; transition: transform var(--nks-hover) var(--nks-ease); }
+.nks-site[data-nks-cursor-state='interactive'] .nks-cursor .nks-cursor-arrow { transform: scale(1.12) rotate(-6deg); }
+/* Loading: the compass star turns, everything else stays put. */
+.nks-cursor .nks-cursor-star { transform-origin: 22px 6px; }
+.nks-site[data-nks-cursor-state='loading'] .nks-cursor .nks-cursor-star { animation: nks-cursor-spin 900ms linear infinite; }
+@keyframes nks-cursor-spin { to { transform: rotate(360deg); } }
+
+/* Compass-star loader (used for the playground's "opening editor" state) */
+.nks-star-spin { animation: nks-cursor-spin 1.1s linear infinite; transform-origin: center; }
+
+/* ------------------------------------------------------------
+   The playground — real editor stock, real style classes.
+   ------------------------------------------------------------ */
+.nks-paper-stage {
+  position: relative;
+  border-radius: var(--nks-radius-lg);
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface);
+  box-shadow: var(--nks-shadow-md);
+  overflow: hidden;
+}
+.nks-paper-sheet {
+  position: relative;
+  background-color: var(--nks-paper);
+  color: var(--nks-ink);
+  font-size: clamp(15px, 1.6vw, 19px);
+  line-height: 30px;
+  padding: 22px 26px 26px 58px;
+  min-height: 262px;
+  max-height: 340px;
+  /* The editable body inside is the only scroll container, and it is
+     focusable and labelled. The sheet itself just clips. */
+  overflow: hidden;
+  transition: background-color var(--nks-theme) var(--nks-ease), color var(--nks-theme) var(--nks-ease);
+  background-repeat: repeat;
+}
+.nks-paper-sheet::before {
+  /* The paper edge: one soft fold line, so the sheet reads as paper
+     rather than a white div. */
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34px;
+  border-right: 1.5px solid var(--nks-paper-margin);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.045), transparent 70%);
+  pointer-events: none;
+}
+
+/* Local paper stock, built on the editor's own line rhythm so the rhythm
+   matches what the editor exports even though these coordinates are the
+   site's own. */
+.nks-paper-sheet.paper-plain { background-image: none; }
+.nks-paper-sheet.paper-ruled {
+  background-image: repeating-linear-gradient(
+    transparent, transparent 29px, var(--nks-paper-line) 29px, var(--nks-paper-line) 30px
+  );
+}
+.nks-paper-sheet.paper-graph {
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 23px, var(--nks-paper-line) 23px, var(--nks-paper-line) 24px),
+    repeating-linear-gradient(90deg, transparent, transparent 23px, var(--nks-paper-line) 23px, var(--nks-paper-line) 24px);
+}
+.nks-paper-sheet.paper-dotted {
+  background-image: radial-gradient(circle, var(--nks-paper-line) 1.1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+.nks-paper-sheet.paper-legal {
+  background-image: repeating-linear-gradient(
+    transparent, transparent 29px, var(--nks-paper-line) 29px, var(--nks-paper-line) 30px
+  );
+  background-color: #FFF6D6;
+}
+.nks-site[data-nks-theme='dark'] .nks-paper-sheet.paper-legal { background-color: #23201A; }
+.nks-paper-sheet.paper-legal::before { border-right-color: rgba(200, 63, 88, 0.5); }
+/* On paper, ink is ink: the sheet keeps paper semantics in both themes, but
+   the default ink is lightened in Midnight Studio so it stays readable on
+   the dark sheet. Selected inks are the editor's real 12 hexes and are used
+   exactly as the user picks them. */
+.nks-site[data-nks-theme='dark'] .nks-paper-sheet { --nks-paper-ink: #E8E4D8; }
+
+.nks-paper-title {
+  font-family: var(--nks-font-display);
+  font-weight: 700;
+  font-size: 1.02em;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+  color: inherit;
+  opacity: 0.92;
+  display: block;
+  margin-bottom: 6px;
+}
+.nks-paper-body {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-height: 30px;
+  max-height: 232px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  outline: none;
+  border-radius: 4px;
+}
+/* Typing has its own caret, so the focus ring only appears for keyboard
+   focus — a pointer click should look like paper, not a form. */
+.nks-paper-body:focus-visible {
+  outline: 2px solid var(--nks-focus);
+  outline-offset: 3px;
+}
+.nks-paper-body[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.42;
+  font-family: var(--nks-font-body);
+  font-size: 0.86em;
+}
+.nks-paper-stage[data-focus-within='true'] { box-shadow: 0 0 0 3px var(--nks-focus), var(--nks-shadow-md); }
+
+.nks-playground {
+  display: grid;
+  gap: var(--nks-s5);
+}
+@media (min-width: 1100px) {
+  .nks-playground { grid-template-columns: 232px minmax(0, 1fr); gap: var(--nks-s5); align-items: start; }
+}
+.nks-controls { display: grid; gap: var(--nks-s4); }
+.nks-control { display: grid; gap: 8px; }
+.nks-control-label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-family: var(--nks-font-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--nks-text-muted);
+}
+.nks-control-label output { font-size: 0.72rem; color: var(--nks-text); text-transform: none; letter-spacing: 0.02em; }
+.nks-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.nks-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface);
+  color: var(--nks-text-body);
+  font-family: var(--nks-font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: border-color var(--nks-hover) var(--nks-ease), background-color var(--nks-hover) var(--nks-ease),
+    color var(--nks-hover) var(--nks-ease), transform var(--nks-press) var(--nks-ease);
+}
+.nks-chip:hover { border-color: var(--nks-border-strong); transform: translateY(-1px); }
+.nks-chip:active { transform: translateY(0) scale(0.98); }
+.nks-chip:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 2px; }
+.nks-chip[aria-pressed='true'] {
+  border-color: var(--nks-text);
+  background: var(--nks-text);
+  color: var(--nks-bg);
+}
+.nks-chip[aria-pressed='true'] .nks-chip-swatch { box-shadow: 0 0 0 2px var(--nks-bg); }
+
+.nks-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.nks-style-option {
+  display: grid;
+  gap: 0;
+  padding: 7px 10px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--nks-hover) var(--nks-ease), background-color var(--nks-hover) var(--nks-ease), transform var(--nks-press) var(--nks-ease);
+}
+.nks-style-option:hover { border-color: var(--nks-border-strong); }
+.nks-style-option[aria-pressed='true'] { border-color: var(--nks-text); box-shadow: inset 0 0 0 1px var(--nks-text); }
+.nks-style-option .nks-style-sample {
+  font-size: 19px;
+  line-height: 1.15;
+  color: var(--nks-text);
+  /* the class applied here is the editor's real font-handwriting-N */
+}
+.nks-style-option .nks-style-name {
+  font-family: var(--nks-font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nks-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nks-swatch-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.nks-swatch {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: var(--sw);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  transition: transform var(--nks-press) var(--nks-ease), box-shadow var(--nks-hover) var(--nks-ease);
+}
+.nks-swatch:hover { transform: scale(1.12); }
+.nks-swatch:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 2px; }
+.nks-swatch[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--nks-text);
+}
+
+/* WCAG 2.2 target size: a 22px-tall slider is below the 24px minimum once the
+   thumb is included, so the hit area (not the visual track) grows. */
+.nks-range { width: 100%; accent-color: var(--nks-action); height: 24px; margin: 1px 0; cursor: pointer; }
+.nks-range:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 4px; border-radius: 4px; }
+
+.nks-playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--nks-border);
+  background: var(--nks-surface-raised);
+}
+.nks-playground-bar .nks-bar-note { margin-left: auto; font-size: 0.78rem; color: var(--nks-text-muted); }
+
+.nks-checkline { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--nks-text-muted); }
+.nks-checkline svg { flex: none; color: var(--nks-success); }
+
+/* ------------------------------------------------------------
+   Bento grid
+   ------------------------------------------------------------ */
+.nks-bento {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .nks-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .nks-bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(150px, auto);
+  }
+  .nks-bento > .nks-bento-a { grid-column: span 2; grid-row: span 2; }
+  .nks-bento > .nks-bento-b { grid-column: span 1; grid-row: span 1; }
+  .nks-bento > .nks-bento-c { grid-column: span 1; grid-row: span 1; }
+  .nks-bento > .nks-bento-d { grid-column: span 2; grid-row: span 1; }
+  .nks-bento > .nks-bento-e { grid-column: span 1; grid-row: span 1; }
+  .nks-bento > .nks-bento-f { grid-column: span 1; grid-row: span 1; }
+  .nks-bento > .nks-bento-g { grid-column: span 1; grid-row: span 1; }
+  .nks-bento > .nks-bento-h { grid-column: span 1; grid-row: span 1; }
+}
+
+.nks-bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--nks-radius-lg);
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface);
+  overflow: hidden;
+  isolation: isolate;
+}
+.nks-bento-card::after {
+  /* quiet top-edge light, only on cards that ask for it */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 60%;
+  background: radial-gradient(120% 80% at 80% 0%, var(--nks-card-light, transparent), transparent 60%);
+  z-index: -1;
+  pointer-events: none;
+}
+.nks-bento-card[data-tone='blue'] { --nks-card-light: var(--nks-light-blue); }
+.nks-bento-card[data-tone='coral'] { --nks-card-light: var(--nks-light-coral); }
+.nks-bento-card[data-tone='yellow'] { --nks-card-light: var(--nks-light-yellow); }
+.nks-bento-card .nks-bento-title { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; font-family: var(--nks-font-display); color: var(--nks-text); }
+.nks-bento-card .nks-bento-body { font-size: 0.875rem; line-height: 1.55; color: var(--nks-text-muted); }
+.nks-bento-a { padding: 24px; }
+.nks-bento-a .nks-bento-title { font-size: 1.5rem; }
+.nks-bento-a .nks-bento-body { font-size: 0.95rem; max-width: 34ch; }
+.nks-bento-a .nks-specimen { margin-top: auto; }
+.nks-bento-specimen-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.nks-bento-art {
+  margin-top: auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* A real handwriting specimen inside the big card. */
+.nks-specimen {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--nks-paper);
+  border: 1px solid var(--nks-border);
+  color: var(--nks-ink);
+  font-size: 21px;
+  line-height: 1.25;
+  overflow: hidden;
+  transition: background-color var(--nks-theme) var(--nks-ease);
+}
+.nks-specimen-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.nks-specimen-line + .nks-specimen-line { margin-top: 2px; }
+.nks-specimen-line .nks-specimen-hand { color: var(--nks-ink); }
+.nks-specimen-line .nks-specimen-hand--blue { color: var(--nks-ink-blue); }
+.nks-specimen-line small {
+  font-family: var(--nks-font-label);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6F6A5E;
+  flex: none;
+}
+.nks-site[data-nks-theme='dark'] .nks-specimen-line small { color: #8E8A80; }
+
+
+/* ------------------------------------------------------------
+   Editorial showcase (Reference B): paper cut-out cards.
+   ------------------------------------------------------------ */
+.nks-showcase {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) { .nks-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .nks-showcase { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.nks-edit-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--nks-surface);
+  border: 1.5px solid var(--nks-outline);
+  border-radius: 4px 14px 6px 12px;
+  box-shadow: 4px 5px 0 var(--nks-outline);
+  transition: transform var(--nks-hover) var(--nks-ease), box-shadow var(--nks-hover) var(--nks-ease);
+}
+.nks-edit-card:hover { transform: translate(-2px, -3px) rotate(-0.4deg); box-shadow: 7px 9px 0 var(--nks-outline); }
+.nks-site[data-nks-theme='dark'] .nks-edit-card { box-shadow: 4px 5px 0 var(--nks-border-strong); border-color: var(--nks-outline); }
+.nks-site[data-nks-theme='dark'] .nks-edit-card:hover { box-shadow: 7px 9px 0 var(--nks-border-strong); }
+.nks-edit-card .nks-edit-title { font-family: var(--nks-font-display); font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.015em; color: var(--nks-text); }
+.nks-edit-card .nks-edit-body { font-size: 0.8375rem; line-height: 1.55; color: var(--nks-text-muted); }
+.nks-edit-card .nks-edit-art { position: relative; height: 132px; }
+.nks-edit-card .nks-edit-index {
+  position: absolute;
+  top: 12px; right: 14px;
+  font-family: var(--nks-font-label);
+  font-size: 0.66rem;
+  color: var(--nks-text-muted);
+}
+
+/* ------------------------------------------------------------
+   Steps
+   ------------------------------------------------------------ */
+.nks-steps { display: grid; gap: 14px; counter-reset: step; }
+@media (min-width: 860px) { .nks-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nks-step {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 22px 20px;
+  border-top: 2px solid var(--nks-text);
+  background: linear-gradient(var(--nks-surface-raised), transparent);
+}
+.nks-step-number {
+  font-family: var(--nks-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--nks-text-muted);
+}
+.nks-step [data-step-art] { height: 96px; }
+
+/* ------------------------------------------------------------
+   Product tour — real screenshots, framed like a browser.
+   ------------------------------------------------------------ */
+.nks-tour { display: grid; gap: 16px; }
+@media (min-width: 960px) {
+  .nks-tour { grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
+}
+.nks-tour-tabs { display: grid; gap: 6px; }
+.nks-tour-tab {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--nks-hover) var(--nks-ease), border-color var(--nks-hover) var(--nks-ease);
+}
+.nks-tour-tab:hover { background: var(--nks-surface); border-color: var(--nks-border); }
+.nks-tour-tab[aria-selected='true'] { background: var(--nks-surface); border-color: var(--nks-border-strong); box-shadow: var(--nks-shadow-sm); }
+.nks-tour-tab .nks-tour-tab-title { font-weight: 600; font-size: 0.9rem; color: var(--nks-text); display: flex; align-items: center; gap: 8px; }
+.nks-tour-tab .nks-tour-tab-desc { font-size: 0.76rem; color: var(--nks-text-muted); }
+.nks-tour-frame {
+  border-radius: var(--nks-radius-lg);
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface);
+  box-shadow: var(--nks-shadow-lg);
+  overflow: hidden;
+}
+.nks-tour-chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--nks-border);
+  background: var(--nks-surface-raised);
+}
+.nks-tour-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--nks-border-strong); }
+.nks-tour-url {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--nks-font-label);
+  font-size: 0.66rem;
+  color: var(--nks-text-muted);
+  background: var(--nks-surface);
+  border: 1px solid var(--nks-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nks-tour-shot { display: block; width: 100%; height: auto; background: var(--nks-bg-sunken); }
+/* A portrait A4 capture would otherwise tower over the frame; cap the stage
+   and letterbox the page so it reads like paper on a desk. */
+.nks-tour-shot-wrap { display: flex; align-items: center; justify-content: center; padding: 0; background: var(--nks-bg-sunken); }
+.nks-tour-shot { max-height: 520px; object-fit: contain; object-position: top center; }
+.nks-tour-shot-wrap[data-portrait='true'] { padding: 16px; }
+.nks-tour-shot-wrap[data-portrait='true'] .nks-tour-shot {
+  max-height: 470px;
+  width: auto;
+  border: 1px solid var(--nks-border);
+  box-shadow: var(--nks-shadow-md);
+}
+.nks-tour-caption { padding: 12px 16px; border-top: 1px solid var(--nks-border); font-size: 0.8rem; color: var(--nks-text-muted); }
+/* WCAG 2.2 target size: inline links in that caption are 23px tall at the
+   default line-height. Give every inline underline link the 24px minimum
+   without changing how it looks inside a paragraph. */
+.nks-underline { display: inline-flex; align-items: center; min-height: 24px; }
+.nks-tour-caption .nks-underline { margin: -3px 0; }
+.nks-tour-shot-wrap { position: relative; }
+.nks-tour-shot-wrap[data-pending='true']::after {
+  content: 'Capturing the real screen…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--nks-font-label);
+  font-size: 0.7rem;
+  color: var(--nks-text-muted);
+  background: var(--nks-bg-sunken);
+}
+
+/* ------------------------------------------------------------
+   Pricing
+   ------------------------------------------------------------ */
+.nks-price-grid { display: grid; gap: 14px; }
+@media (min-width: 900px) { .nks-price-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; } }
+.nks-price-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--nks-radius-lg);
+  border: 1px solid var(--nks-border);
+  background: var(--nks-surface);
+}
+.nks-price-card[data-featured='true'] { border-color: var(--nks-text); box-shadow: var(--nks-shadow-md); position: relative; }
+.nks-price-card[data-featured='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--nks-light-blue), transparent 42%);
+  pointer-events: none;
+}
+.nks-price-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; position: relative; }
+.nks-price-amount { font-family: var(--nks-font-display); font-size: 2.6rem; font-weight: 750; letter-spacing: -0.03em; color: var(--nks-text); line-height: 1; }
+.nks-price-period { font-size: 0.85rem; color: var(--nks-text-muted); }
+.nks-price-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; position: relative; }
+.nks-price-list li { display: flex; gap: 9px; font-size: 0.875rem; line-height: 1.5; color: var(--nks-text-body); }
+.nks-price-list li svg { flex: none; margin-top: 3px; color: var(--nks-success); }
+.nks-price-card .nks-price-foot { margin-top: auto; position: relative; }
+
+/* ------------------------------------------------------------
+   FAQ — accessible disclosure list
+   ------------------------------------------------------------ */
+.nks-faq { display: grid; gap: 0; border-top: 1px solid var(--nks-border); }
+.nks-faq-item { border-bottom: 1px solid var(--nks-border); }
+.nks-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 4px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--nks-font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--nks-text);
+  min-height: 56px;
+}
+.nks-faq-trigger:hover .nks-faq-q { background-size: 100% 3px; }
+.nks-faq-trigger:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 2px; border-radius: 6px; }
+.nks-faq-q { background-image: linear-gradient(var(--nks-text), var(--nks-text)); background-size: 0% 1.5px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size var(--nks-hover) var(--nks-ease); padding-bottom: 2px; }
+.nks-faq-icon { flex: none; transition: transform var(--nks-hover) var(--nks-ease); color: var(--nks-text-muted); }
+.nks-faq-trigger[aria-expanded='true'] .nks-faq-icon { transform: rotate(45deg); }
+.nks-faq-panel { padding: 0 4px 20px; max-width: 70ch; }
+.nks-faq-panel p { margin: 0; font-size: 0.9375rem; line-height: 1.7; color: var(--nks-text-muted); }
+
+/* ------------------------------------------------------------
+   Final CTA + footer
+   ------------------------------------------------------------ */
+.nks-final-cta {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nks-radius-xl);
+  border: 1.5px solid var(--nks-outline);
+  background: var(--nks-surface);
+  padding: 40px 24px;
+  text-align: center;
+  isolation: isolate;
+}
+@media (min-width: 768px) { .nks-final-cta { padding: 64px 48px; } }
+.nks-site[data-nks-theme='dark'] .nks-final-cta { border-color: var(--nks-border-strong); }
+
+.nks-footer { border-top: 1px solid var(--nks-border); background: var(--nks-bg); }
+.nks-footer-grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: 1fr;
+  padding-block: 40px 28px;
+}
+@media (min-width: 720px) { .nks-footer-grid { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 24px; } }
+.nks-footer-col h3 {
+  font-family: var(--nks-font-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nks-text-muted);
+  margin: 0 0 10px;
+}
+.nks-footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.nks-footer-col a {
+  color: var(--nks-text-body);
+  text-decoration: none;
+  font-size: 0.875rem;
+  padding: 4px 0;
+  display: inline-block;
+}
+.nks-footer-col a:hover { color: var(--nks-text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.nks-footer-col a:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 3px; border-radius: 3px; }
+.nks-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 16px 28px;
+  border-top: 1px solid var(--nks-border);
+  font-size: 0.78rem;
+  color: var(--nks-text-muted);
+}
+
+/* ------------------------------------------------------------
+   Theme control — compass sun / crescent moon
+   ------------------------------------------------------------ */
+.nks-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--nks-border-strong);
+  background: var(--nks-surface);
+}
+.nks-theme-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px; height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--nks-text-muted);
+  cursor: pointer;
+  transition: background-color var(--nks-hover) var(--nks-ease), color var(--nks-hover) var(--nks-ease);
+}
+.nks-theme-btn:hover { color: var(--nks-text); background: var(--nks-surface-raised); }
+.nks-theme-btn[aria-checked='true'] { background: var(--nks-text); color: var(--nks-bg); }
+.nks-theme-btn:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 2px; }
+/* Active state also gets a tiny dot, so the choice is not colour-only. */
+.nks-theme-btn[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ------------------------------------------------------------
+   Nav
+   ------------------------------------------------------------ */
+.nks-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--nks-bg) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--nks-hover) var(--nks-ease), box-shadow var(--nks-hover) var(--nks-ease);
+}
+.nks-nav[data-scrolled='true'] { border-bottom-color: var(--nks-border); box-shadow: 0 6px 24px -22px rgba(0, 0, 0, 0.4); }
+.nks-nav-inner { display: flex; align-items: center; gap: 10px; height: 66px; }
+.nks-nav-links { display: none; align-items: center; gap: 2px; margin-inline: auto; }
+@media (min-width: 880px) { .nks-nav-links { display: flex; } }
+.nks-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--nks-text-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--nks-hover) var(--nks-ease), background-color var(--nks-hover) var(--nks-ease);
+}
+.nks-nav-link:hover { color: var(--nks-text); background: var(--nks-surface); }
+.nks-nav-link:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 2px; }
+.nks-nav-link[data-active='true']::after {
+  content: '';
+  position: absolute;
+  left: 12px; right: 12px; bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--nks-marker);
+}
+.nks-nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nks-nav-links + .nks-nav-actions { margin-left: 0; }
+@media (max-width: 879px) {
+  .nks-nav-actions .nks-nav-signin { display: none; }
+  .nks-nav-actions .nks-theme { display: none; }
+}
+.nks-mobile-panel {
+  border-top: 1px solid var(--nks-border);
+  background: var(--nks-bg);
+  padding: 12px var(--nks-gutter) 20px;
+}
+.nks-mobile-panel[hidden] { display: none; }
+.nks-mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 4px;
+  color: var(--nks-text);
+  font-size: 1rem;
+  text-decoration: none;
+  border-bottom: 1px solid var(--nks-border);
+}
+.nks-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--nks-text); min-height: 44px; }
+.nks-brand img { height: 36px; width: auto; display: block; }
+.nks-site[data-nks-theme='dark'] .nks-brand img { filter: invert(0.92) hue-rotate(180deg) saturate(1.1); }
+.nks-brand:focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 4px; border-radius: 8px; }
+.nks-brand-word { font-family: var(--nks-font-display); font-weight: 800; font-size: 1.28rem; letter-spacing: -0.04em; }
+
+/* ------------------------------------------------------------
+   Reveal-on-scroll (only when motion is allowed)
+   ------------------------------------------------------------ */
+.nks-reveal { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .nks-reveal[data-hidden='true'] { opacity: 0; transform: translateY(14px); }
+  .nks-reveal { transition: opacity 400ms var(--nks-ease-enter), transform 400ms var(--nks-ease-enter); }
+}
+
+/* ------------------------------------------------------------
+   Responsive guards
+   ------------------------------------------------------------ */
+.nks-site img, .nks-site svg { max-width: 100%; }
+.nks-site :where(a, button, [role='button'], summary):focus-visible { outline: 2.5px solid var(--nks-focus); outline-offset: 2px; }
+.nks-skip {
+  position: absolute;
+  left: 12px; top: 0;
+  /* Fully above the viewport when unfocused (its own height plus the gap) so
+     it never peeks through, and it slides in on the first Tab. */
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 0 0 10px 10px;
+  background: var(--nks-text);
+  color: var(--nks-bg);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 160ms var(--nks-ease);
+}
+.nks-skip:not(:focus) { top: -96px; }
+.nks-skip:focus,
+.nks-skip:focus-visible { top: 0; }
+
+@media (max-width: 420px) {
+  .nks-paper-sheet { padding: 18px 18px 22px 46px; font-size: 15px; line-height: 28px; }
+  .nks-hero-stat { padding-right: 16px; margin-right: 16px; }
+}
+
+/* ------------------------------------------------------------
+   Reduced motion: no sweeps, no lifts, no cursor animation.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .nks-site *,
+  .nks-site *::before,
+  .nks-site *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .nks-lift:hover, .nks-edit-card:hover, .nks-btn:hover { transform: none; }
+}
+
+/* Nav toggles are CSS-driven so the markup stays one element per breakpoint. */
+.nks-nav-toggle { display: inline-flex; padding: 0 12px; }
+.nks-mobile-panel { display: none; }
+@media (max-width: 879px) {
+  .nks-nav-toggle { display: inline-flex; }
+  .nks-mobile-panel:not([hidden]) { display: block; }
+}
+@media (min-width: 880px) {
+  .nks-nav-toggle { display: none !important; }
+  .nks-mobile-panel { display: none !important; }
+}
+
+/* FAQ reads in one column on phones and two on desktop, with the list
+   wider than the intro so the questions stay scannable. */
+.nks-faq-layout { grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .nks-faq-layout { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
+}
+.nks-faq-panel[hidden] { display: none; }
+
+
+/* ------------------------------------------------------------
+   Hero details
+   ------------------------------------------------------------ */
+.nks-hero-art { display: block; width: 100%; height: auto; max-height: 520px; }
+/* The handwriting word in the headline reserves its width so the rotating
+   family never reflows the line beneath it. */
+/* "Write it." set in the editor's own handwriting faces. Sized to sit on the
+   same optical line as the Bricolage display type rather than at its raw em
+   size, which would tower over the other two lines. */
+.nks-living-type {
+  display: inline-block;
+  font-size: 0.94em;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--nks-text);
+  transform: translateY(0.03em);
+}
+.nks-hero-rotator-note {
+  display: inline-block;
+  margin-left: 10px;
+  font-family: var(--nks-font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nks-text-muted);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .nks-hero-rotator-note { display: none; }
+}
+
+
+/* Long sample text must be scrollable rather than clipped, so a visitor with
+   a short screen can still reach every line they typed. */
+.nks-paper-sheet { overflow-y: auto; scrollbar-width: thin; }
+.nks-paper-sheet::-webkit-scrollbar { width: 8px; }
+.nks-paper-sheet::-webkit-scrollbar-thumb { background: var(--nks-paper-line); border-radius: 8px; }
+
+/* Playground: the editor button is the primary action on a phone too. */
+@media (max-width: 560px) {
+  .nks-playground-bar { gap: 6px; padding: 10px; }
+  .nks-playground-bar .nks-btn { flex: 1 1 auto; }
+  .nks-playground-bar .nks-bar-note { margin-left: 0; width: 100%; text-align: right; }
+  .nks-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* The paper-style strip inside the large bento cell: five real paper stocks,
+   drawn with the same patterns as the playground, so the size of the
+   handwriting story is visible instead of described. */
+.nks-paper-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 16px;
+}
+.nks-paper-chip {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 74px;
+  border-radius: 8px 8px 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--nks-border-strong) 70%, transparent);
+  background-color: var(--nks-paper);
+  overflow: hidden;
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--nks-outline) 10%, transparent);
+}
+.nks-paper-chip > span {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 3px 4px;
+  background: color-mix(in srgb, var(--nks-paper) 88%, transparent);
+  font-family: var(--nks-font-label);
+  font-size: 0.5rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nks-ink);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nks-paper-chip.paper-plain { background-image: none; }
+.nks-paper-chip.paper-ruled {
+  background-image: repeating-linear-gradient(transparent, transparent 15px, var(--nks-paper-line) 15px, var(--nks-paper-line) 16px);
+}
+.nks-paper-chip.paper-graph {
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 11px, var(--nks-paper-line) 11px, var(--nks-paper-line) 12px),
+    repeating-linear-gradient(90deg, transparent, transparent 11px, var(--nks-paper-line) 11px, var(--nks-paper-line) 12px);
+}
+.nks-paper-chip.paper-dotted {
+  background-image: radial-gradient(circle, var(--nks-paper-line) 1px, transparent 1.1px);
+  background-size: 12px 12px;
+}
+.nks-paper-chip.paper-legal {
+  background-color: #FFF6D6;
+  background-image: repeating-linear-gradient(transparent, transparent 15px, var(--nks-paper-line) 15px, var(--nks-paper-line) 16px);
+}
+.nks-site[data-nks-theme='dark'] .nks-paper-chip.paper-legal { background-color: #23201A; }

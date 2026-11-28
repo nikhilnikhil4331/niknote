@@ -18,6 +18,7 @@ import { PricingPopup } from "@/components/premium/PricingPopup";
 import { HandwritingDNAProvider } from "@/contexts/HandwritingDNAContext";
 import { TouchHealthGuard } from "@/components/mobile/TouchHealthGuard";
 import Index from "./pages/Index";
+import SiteHome from "./pages/SiteHome";
 import NotFound from "./pages/NotFound";
 import { AuthPage } from "@/components/auth/AuthPage";
 import Login from "./pages/Login";
@@ -147,7 +148,7 @@ function RootRoute() {
   // and keep the native shell on its workspace; PWAs start at /home via manifest.
   return Capacitor.isNativePlatform() || hasLegacyWorkspaceIntent
     ? <Navigate to={legacyWorkspaceTarget(search)} replace />
-    : <Welcome />;
+    : <SiteHome />;
 }
 function LegacyEditorRedirect() {
   const { search } = useLocation();

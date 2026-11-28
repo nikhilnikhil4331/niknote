@@ -1,0 +1,58 @@
+{
+  "light-1440": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 76
+      }
+    ],
+    "passes": 54
+  },
+  "dark-1440": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 73
+      }
+    ],
+    "passes": 54
+  },
+  "light-390": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 97
+      }
+    ],
+    "passes": 54
+  },
+  "dark-390": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "count": 1
+      },
+      {
+        "id": "color-contrast",
+        "count": 97
+      }
+    ],
+    "passes": 54
+  }
+}

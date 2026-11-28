@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox'], headless: 'shell', defaultViewport: { width: 1440, height: 900 } });
+const page = await browser.newPage();
+const requested = [];
+page.on('request', r => { const u = r.url(); if (u.includes('/images/site/tour-')) requested.push(u.split('/').pop()); });
+await page.goto('http://localhost:5173/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 2000));
+console.log('before scroll:', JSON.stringify(requested));
+await page.evaluate(() => document.getElementById('product')?.scrollIntoView());
+await new Promise(r => setTimeout(r, 2000));
+console.log('after scroll:', JSON.stringify(requested));
+await browser.close();

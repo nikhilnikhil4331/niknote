@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox'], headless: 'shell' });
+const page = await browser.newPage();
+const client = await page.createCDPSession();
+await client.send('Network.enable');
+await client.send('Network.setCacheDisabled', { cacheDisabled: true });
+const seen = new Map(); let total = 0, count = 0;
+client.on('Network.responseReceived', (e) => { if (e.response?.url) seen.set(e.requestId, e.response.url); });
+client.on('Network.loadingFinished', (e) => { const u = seen.get(e.requestId); if (u && !u.startsWith('data:')) { total += e.encodedDataLength || 0; count += 1; } });
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 1500));
+console.log(JSON.stringify({ cold_transfer_kb: Math.round(total / 1024), requests: count }));
+await browser.close();

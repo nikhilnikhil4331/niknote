@@ -1,0 +1,26 @@
+{
+  "before (base commit ce891cc)": {
+    "runs": 5,
+    "fcp_ms": 594,
+    "networkIdle_ms": 1488,
+    "domContentLoaded_ms": 533,
+    "loadEvent_ms": 538,
+    "script_ms": 166,
+    "layout_ms": 55,
+    "task_ms": 527,
+    "jsHeapUsed_mb": 35.7,
+    "domNodes": 4150
+  },
+  "after (redesign)": {
+    "runs": 5,
+    "fcp_ms": 750,
+    "networkIdle_ms": 1357,
+    "domContentLoaded_ms": 484,
+    "loadEvent_ms": 490,
+    "script_ms": 125,
+    "layout_ms": 66,
+    "task_ms": 560,
+    "jsHeapUsed_mb": 82.1,
+    "domNodes": 10621
+  }
+}

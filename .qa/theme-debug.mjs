@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox', '--disable-dev-shm-usage'], headless: 'shell', defaultViewport: { width: 1440, height: 900 } });
+const page = await browser.newPage();
+page.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0,300)));
+page.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text().slice(0,200)); });
+await page.goto('http://localhost:5173/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 1200));
+console.log('before', await page.evaluate(() => ({ attr: document.querySelector('.nks-site').getAttribute('data-nks-theme'), bg: getComputedStyle(document.querySelector('.nks-site')).backgroundColor })));
+await page.click('[data-nks-theme-option="dark"]');
+await new Promise(r => setTimeout(r, 500));
+console.log('after', await page.evaluate(() => ({ attr: document.querySelector('.nks-site').getAttribute('data-nks-theme'), bg: getComputedStyle(document.querySelector('.nks-site')).backgroundColor, stored: localStorage.getItem('niknote.site.theme'), boot: document.documentElement.getAttribute('data-nks-boot-theme'), checked: [...document.querySelectorAll('[data-nks-theme-group] .nks-theme-btn')].map(b=>b.getAttribute('aria-checked')) })));
+await new Promise(r => setTimeout(r, 1200));
+console.log('later', await page.evaluate(() => ({ attr: document.querySelector('.nks-site').getAttribute('data-nks-theme'), bg: getComputedStyle(document.querySelector('.nks-site')).backgroundColor })));
+await browser.close();

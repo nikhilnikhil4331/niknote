@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+const [, , route] = process.argv;
+const browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--no-sandbox', '--disable-dev-shm-usage'], headless: 'shell', defaultViewport: { width: 1440, height: 900 } });
+const page = await browser.newPage();
+const errs = [];
+page.on('pageerror', e => errs.push('PAGEERROR ' + e.message.slice(0, 160)));
+page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); });
+await page.evaluateOnNewDocument(() => { try { localStorage.setItem('cookie-consent', 'essential'); } catch {} });
+await page.goto('http://localhost:5173' + route, { waitUntil: 'networkidle2', timeout: 45000 }).catch(e => errs.push('NAV ' + e.message.slice(0,120)));
+await new Promise(r => setTimeout(r, 4000));
+const info = await page.evaluate(() => ({ title: document.title, text: (document.body.innerText || '').slice(0, 320).replace(/\s+/g, ' '), cls: document.body.firstElementChild?.className || '' }));
+console.log(JSON.stringify({ route, info, errs: errs.slice(0, 6) }, null, 1));
+await browser.close();
