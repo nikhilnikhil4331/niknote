@@ -111,7 +111,11 @@ beforeEach(() => {
   mockSupabase = makeSupabase();
   // clear timers
   vi.useFakeTimers({ shouldAdvanceTime: true } as any);
-  // advance date to fixed
+  // Pin the wall clock. `advanceTimersByTime` calls made by earlier tests in
+  // this file persist for the life of the fake-timer session, so without a
+  // fixed start the "tomorrow" cell can drift into another month and the date
+  // assertions below start looking for a day that is not on screen.
+  vi.setSystemTime(new Date('2026-06-15T10:00:00'));
 });
 
 afterEach(() => {

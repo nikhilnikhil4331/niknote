@@ -14,9 +14,18 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = "CardHeader";
 
-const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("text-2xl font-semibold leading-none tracking-tight", className)} {...props} />
+type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
+  /**
+   * Heading level to render. Cards are usually nested inside a section that
+   * already owns the page `<h1>`, so the default `<h3>` can skip a level.
+   * Pass `as="h2"` to keep the document outline sequential.
+   */
+  as?: "h2" | "h3" | "h4";
+};
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, as: Heading = "h3", ...props }, ref) => (
+    <Heading ref={ref} className={cn("text-2xl font-semibold leading-none tracking-tight", className)} {...props} />
   ),
 );
 CardTitle.displayName = "CardTitle";

@@ -1,9 +1,9 @@
 import puppeteer from 'puppeteer-core';
-import chromium from '@sparticuz/chromium';
+
 import fs from 'node:fs';
 const axe = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
-const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args,'--no-sandbox','--disable-dev-shm-usage'], headless: 'shell' });
-const routes = ['/habit','/money','/notebooks','/settings','/home','/templates'];
+const b = await puppeteer.launch({ executablePath: '/tmp/chromium/chromium', args: ['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'], headless: 'shell' });
+const routes = ['/','/landing','/home','/notebooks','/settings','/habit','/money','/tasks','/calendar','/focus','/templates','/trash','/ai','/upgrade','/blog','/privacy','/documents','/achievements','/pdf-editor','/scan-notes','/board','/flashcards','/playground','/history'];
 for (const theme of ['light','dark']) {
   for (const route of routes) {
     const p = await b.newPage();

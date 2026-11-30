@@ -185,7 +185,7 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   },
   {
     path: '/blog',
-    title: 'Study & Handwriting Guides | NikNote Blog',
+    title: 'Study & Handwriting Guides — NikNote Blog',
     description:
       'Read practical guides to turning text into handwriting, organizing notes, using OCR and studying with digital flashcards.',
     canonicalPath: '/blog',
@@ -196,7 +196,7 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   },
   {
     path: '/privacy',
-    title: 'Privacy Policy | NikNote',
+    title: 'Privacy Policy — How NikNote Handles Your Data',
     description:
       'Read how NikNote handles account data, notes, AI prompts, payments, analytics and your privacy choices.',
     canonicalPath: '/privacy',
@@ -206,9 +206,9 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   },
   {
     path: '/terms',
-    title: 'Terms of Use | NikNote',
+    title: 'Terms of Use — NikNote Editor & Study Tools',
     description:
-      'Review the terms for using NikNote’s note editor, study tools, uploaded content and paid plans.',
+      'Review the terms for using NikNote: your account, the note editor, AI study tools, uploaded content, paid plans and acceptable use.',
     canonicalPath: '/terms',
     robots: 'index, follow',
     pageType: 'legal',
@@ -216,9 +216,9 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   },
   {
     path: '/refunds',
-    title: 'Refund Policy | NikNote',
+    title: 'Refund Policy — NikNote Premium Payments',
     description:
-      'Review NikNote’s payment and refund information, including how to contact support about a duplicate or failed charge.',
+      'Review NikNote’s payment and refund information, including pricing, billing periods and how to contact support about a duplicate or failed charge.',
     canonicalPath: '/refunds',
     robots: 'index, follow',
     pageType: 'legal',

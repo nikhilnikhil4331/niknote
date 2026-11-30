@@ -117,7 +117,8 @@ export default function HistoryPage() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={() => navigate('/home')}>
+              <Button variant="ghost" size="icon" onClick={() => navigate('/home')}
+            aria-label="Go back">
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
@@ -200,7 +201,7 @@ export default function HistoryPage() {
         {/* Activity Timeline */}
         <Card className="border-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle as="h2" className="flex items-center gap-2 text-base">
               <Calendar className="w-4 h-4" />
               Activity Timeline
             </CardTitle>
@@ -210,7 +211,7 @@ export default function HistoryPage() {
               <div className="text-center py-12">
                 <Sparkles className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
                 <p className="text-muted-foreground">No activity yet</p>
-                <p className="text-sm text-muted-foreground/60">Start using the app to see your history here</p>
+                <p className="text-sm text-muted-foreground">Start using the app to see your history here</p>
               </div>
             ) : (
               <div className="space-y-4">
