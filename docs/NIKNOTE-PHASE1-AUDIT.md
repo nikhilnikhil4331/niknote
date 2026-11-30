@@ -78,13 +78,20 @@ Root cause: the file uses `vi.useFakeTimers({ shouldAdvanceTime: true })` but ne
 `advanceTimersByTime` calls accumulate for the life of the session, so "tomorrow" drifted out of the rendered
 month. `beforeEach` now calls `vi.setSystemTime(new Date('2026-06-15T10:00:00'))`.
 This makes the calendar test independent of the real date instead of only passing on some days.
-**Result: 730/730 tests pass (79 files), stable across two consecutive full runs.**
+**Result: 739/739 tests pass (80 files), stable across three consecutive full runs.**
 
 ### F-06 — Weak metadata on the three legal routes
 `/privacy`, `/terms`, `/refunds` had 23–24 character titles and, for `/terms`, a 44-character description —
 under-using SERP space. `/blog`'s title was 71 characters (truncated in results).
 **Fixed:** titles now 42–48 characters, descriptions 118–140 characters, all still truthful descriptions of the
 page content. `/blog` title shortened to 55.
+
+### F-07 — Footer links were 16–20 px tall on mobile
+`/blog` footer links measured 72×16 and the `/privacy` legal nav 89×20 at 390×844. WCAG 2.5.8 technically passes
+because of the spacing exception, but a 16 px row is a poor thumb target.
+**Fixed:** footer/legal links are `inline-flex min-h-11 items-center` (44 px rows) with `gap-x` only, so the visual
+rhythm is unchanged while the hit area is real. The one remaining sub-24 px control is the inline
+`refund policy` link inside a `/upgrade` sentence, which WCAG 2.5.8 explicitly exempts as inline text.
 
 ### Verified-clean areas (no change made)
 - **XSS surface:** exactly one `dangerouslySetInnerHTML` reference in the repo and it is a *comment* in
@@ -119,6 +126,14 @@ Routes covered: `/`, `/landing`, `/home`, `/notebooks`, `/settings`, `/habit`, `
 `/focus`, `/templates`, `/trash`, `/ai`, `/upgrade`, `/blog`, `/privacy`, `/documents`, `/achievements`,
 `/pdf-editor`, `/scan-notes`, `/board`, `/flashcards`, `/playground`, `/history`.
 
+### Keyboard & mobile (measured)
+
+| Check | Result |
+|---|---|
+| Visible focus on first 25 tab stops (`/`, `/home`, `/notebooks`, `/ai`, `/upgrade`, `/blog`) | 0 stops without a visible outline; no focus traps |
+| Horizontal scroll at 390×844, 14 routes | 0 routes |
+| Touch targets < 24 px (WCAG 2.5.8) | 0 after F-07, except one inline text link that the rule exempts |
+
 ### Core Web Vitals — local production build, headless Chromium, 1366×768, cable-like
 
 | Route | LCP (ms) | FCP (ms) | CLS | Notes |
@@ -139,7 +154,8 @@ real interaction traces. A field-data check (PageSpeed Insights / CrUX) is liste
 asserted here.
 
 ### Test suite
-`npm run typecheck` clean; `vitest run` → **730 passed / 730**, 79 files, ~110 s.
+`npm run typecheck` clean; `vitest run` → **739 passed / 739**, 80 files, ~120 s
+(the +9 are the new `src/test/phase1Guards.test.ts` invariants).
 `npm run build` clean, 34 prerender outputs.
 
 ---

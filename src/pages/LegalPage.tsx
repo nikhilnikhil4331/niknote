@@ -138,12 +138,12 @@ export default function LegalPage({ policy }: { policy: keyof typeof policies })
             </Button>
           </div>
         )}
-        <nav aria-label="Legal navigation" className="mt-12 border-t border-border pt-6 flex flex-wrap gap-5 text-sm text-primary">
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms &amp; Conditions</Link>
-          <Link to="/refunds">Refund Policy</Link>
-          <Link to="/">How NikNote Works</Link>
-          <a href="mailto:support@niknote.online">Contact support</a>
+        <nav aria-label="Legal navigation" className="mt-12 border-t border-border pt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-primary">
+          <Link className="inline-flex min-h-11 items-center" to="/privacy">Privacy Policy</Link>
+          <Link className="inline-flex min-h-11 items-center" to="/terms">Terms &amp; Conditions</Link>
+          <Link className="inline-flex min-h-11 items-center" to="/refunds">Refund Policy</Link>
+          <Link className="inline-flex min-h-11 items-center" to="/">How NikNote Works</Link>
+          <a className="inline-flex min-h-11 items-center" href="mailto:support@niknote.online">Contact support</a>
         </nav>
       </main>
     </div>

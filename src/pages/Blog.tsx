@@ -141,9 +141,9 @@ const BlogPage: React.FC = () => {
 
         <main className="container mx-auto px-4 py-8 max-w-3xl">
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-5 flex flex-wrap items-center gap-1.5">
-            <Link to="/home" className="hover:text-foreground">Home</Link>
+            <Link to="/home" className="inline-flex min-h-11 items-center hover:text-foreground">Home</Link>
             <span>/</span>
-            <Link to="/blog" className="hover:text-foreground">Blog</Link>
+            <Link to="/blog" className="inline-flex min-h-11 items-center hover:text-foreground">Blog</Link>
             <span>/</span>
             <span className="text-foreground truncate max-w-[260px] sm:max-w-md">{selectedPost.title}</span>
           </nav>
@@ -355,12 +355,12 @@ const BlogPage: React.FC = () => {
 
         <footer className="mt-14 pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
           <span>© {new Date().getFullYear()} NikNote</span>
-          <div className="flex flex-wrap gap-4">
-            <Link to="/" className="hover:text-foreground">How It Works</Link>
-            <Link to="/upgrade" className="hover:text-foreground">Pricing</Link>
-            <Link to="/schools" className="hover:text-foreground">For Schools</Link>
-            <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+          <div className="flex flex-wrap gap-x-4">
+            <Link to="/" className="inline-flex min-h-11 items-center hover:text-foreground">How It Works</Link>
+            <Link to="/upgrade" className="inline-flex min-h-11 items-center hover:text-foreground">Pricing</Link>
+            <Link to="/schools" className="inline-flex min-h-11 items-center hover:text-foreground">For Schools</Link>
+            <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy</Link>
+            <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
           </div>
         </footer>
       </main>
