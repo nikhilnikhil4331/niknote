@@ -32,6 +32,12 @@ import { useTableData } from '@/hooks/useTableData';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { blocksFromNotebookCloudPages, orderNotebookCloudPages, partitionNotebookBlocks } from '@/lib/notebookCloudPages';
+import {
+  clearEditorSelection,
+  publishEditorSelection,
+  STUDIO_INSERT_EVENT,
+  type InsertBlockKind,
+} from '@/lib/editor/contextBridge';
 import { exportToPDF } from '@/utils/export';
 import { trackSaveNote } from '@/lib/tracking';
 import { Button } from '@/components/ui/button';
@@ -268,6 +274,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
     return () => document.removeEventListener('selectionchange', captureSelection);
   }, []);
 
+
   const isMobile = useIsMobile();
   const { notebooks, loading: notebooksLoading, refetch: refetchNotebooks, updateNotebook } = useNotebooks();
   const notebooksRef = useRef(notebooks);
@@ -288,6 +295,57 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
   useEffect(() => {
     setEditorCurrentColor(currentColor);
   }, [setEditorCurrentColor, currentColor]);
+
+  /**
+   * Publish what the user is looking at so /skills and other extensions can act
+   * on it. Selection is read from the same ref the copy/paste actions use; the
+   * note text is the editor's own plain text, never a DOM scrape.
+   */
+  useEffect(() => {
+    const selection = textSelectionRef.current;
+    const block = selection ? blockEditor.blocks.find((b) => b.id === selection.blockId) : undefined;
+    const source = block?.content ?? '';
+    const start = selection?.start ?? 0;
+    const end = selection?.end ?? start;
+    const selected = source.slice(Math.min(start, end), Math.max(start, end));
+
+    publishEditorSelection({
+      blockId: selection?.blockId ?? null,
+      text: selected.trim(),
+      start,
+      end,
+      noteText: getEditorPlainText(),
+      origin: blockEditor.blocks.some((b) => b.content?.trim()) ? 'blocks' : 'handwriting',
+      publishedAt: Date.now(),
+    });
+  }, [blockEditor.blocks, blockEditor.lines, focusedBlockId, getEditorPlainText]);
+
+  // A closed note must not leave a stale selection behind for the Studio.
+  useEffect(() => () => clearEditorSelection(), []);
+
+  /**
+   * The Studio sends results here. They always arrive as a *new* block so an
+   * answer can never overwrite something the user wrote.
+   */
+  useEffect(() => {
+    const onInsert = (event: Event) => {
+      const detail = (event as CustomEvent<{ content: string; kind: InsertBlockKind }>).detail;
+      if (!detail?.content?.trim()) return;
+      event.preventDefault();
+      const targetId = textSelectionRef.current?.blockId || focusedBlockId || blockEditor.blocks[blockEditor.blocks.length - 1]?.id;
+      const block = createBlock(detail.kind === 'divider' ? 'divider' : detail.kind === 'code' ? 'code' : 'text', detail.kind === 'divider' ? '' : detail.content);
+      const current = blockEditor.blocks;
+      const index = targetId ? current.findIndex((b) => b.id === targetId) : -1;
+      const next = [...current];
+      if (index === -1) next.push(block);
+      else next.splice(index + 1, 0, block);
+      blockEditor.setBlocks(next);
+      setFocusedBlockId(block.id);
+      toast.success('Inserted into your note.');
+    };
+    window.addEventListener(STUDIO_INSERT_EVENT, onInsert);
+    return () => window.removeEventListener(STUDIO_INSERT_EVENT, onInsert);
+  }, [blockEditor, focusedBlockId]);
   const {
     pages,
     currentPageIndex,
