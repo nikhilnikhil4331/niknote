@@ -58,6 +58,11 @@ const DocumentIntelligence = lazy(() =>
 const PdfStudioPage = lazy(() => import("@/components/pdf-studio/PdfStudio"));
 const PdfToolsPage = lazy(() => import("@/components/pdf-tools/PdfTools"));
 const CheckupPage = lazy(() => import("@/pages/Checkup"));
+const SkillsStudioPage = lazy(() => import("@/pages/SkillsStudio"));
+const IntegrationsHubPage = lazy(() => import("@/pages/IntegrationsHub"));
+const MarketplacePage = lazy(() => import("@/pages/MarketplacePage"));
+const WorkflowBuilderPage = lazy(() => import("@/pages/WorkflowBuilder"));
+const AgentPlanPage = lazy(() => import("@/pages/AgentPlanPage"));
 const ScanNotesPage = lazy(() => import("@/pages/ScanNotes"));
 const QAPage = lazy(() =>
   import("@/pages/QA").then(m => ({ default: m.default }))
@@ -271,6 +276,11 @@ const App = () => {
                         <Route path="/agents" element={<AstaAIWorkspace />} />
                         <Route path="/audit" element={<AuditReportsPage />} />
                         <Route path="/flashcards" element={<FlashcardsPage />} />
+                        <Route path="/skills" element={<Suspense fallback={<PageLoader />}><SkillsStudioPage /></Suspense>} />
+                        <Route path="/integrations" element={<Suspense fallback={<PageLoader />}><IntegrationsHubPage /></Suspense>} />
+                        <Route path="/marketplace" element={<Suspense fallback={<PageLoader />}><MarketplacePage /></Suspense>} />
+                        <Route path="/workflows" element={<Suspense fallback={<PageLoader />}><WorkflowBuilderPage /></Suspense>} />
+                        <Route path="/agents/plan" element={<Suspense fallback={<PageLoader />}><AgentPlanPage /></Suspense>} />
                         <Route path="/hub" element={<ResponsivePage><HubPage /></ResponsivePage>} />
                         <Route path="/playground" element={<PlaygroundPage />} />
                         <Route path="/board" element={<Suspense fallback={<PageLoader />}><BoardPageRoute /></Suspense>} />

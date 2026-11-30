@@ -139,8 +139,69 @@ describe('public route SEO invariants', () => {
     visit(dist);
     // Public marketing routes must be in the sitemap; authenticated shells are
     // prerendered too (for fast first paint) but are intentionally noindex.
-    const PUBLIC = ['/', '/landing', '/ai', '/ai-solver', '/blog', '/privacy', '/terms', '/refunds', '/upgrade'];
+    const PUBLIC = [
+      '/', '/landing', '/ai', '/ai-solver', '/blog', '/privacy', '/terms', '/refunds', '/upgrade',
+      '/skills', '/integrations', '/marketplace', '/workflows',
+    ];
     for (const route of PUBLIC) expect(sitemap.has(route)).toBe(true);
+  });
+});
+
+describe('phase 2 surfaces are reachable, not aspirational', () => {
+  const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+  it('every new public surface has a route, a lazy import, a SEO entry and a Vercel rewrite', () => {
+    const app = read('src/App.tsx');
+    const seo = read('src/lib/seoConfig.ts');
+    const vercel = read('vercel.json');
+    for (const route of ['/skills', '/integrations', '/marketplace', '/workflows']) {
+      expect(app, `${route} route`).toContain(`path="${route}"`);
+      expect(seo, `${route} SEO entry`).toContain(`path: '${route}'`);
+      expect(vercel, `${route} rewrite`).toContain(`"source": "${route}"`);
+    }
+  });
+
+  it('the planner route exists and is linked from the command palette', () => {
+    expect(read('src/App.tsx')).toContain('path="/agents/plan"');
+    expect(read('src/components/command-palette/CommandPalette.tsx')).toContain("navigate('/agents/plan')");
+  });
+
+  it('the desktop sidebar exposes the Extend group', () => {
+    const shell = read('src/components/desktop/DesktopShell.tsx');
+    expect(shell).toContain("label: 'Extend'");
+    for (const route of ['/skills', '/integrations', '/marketplace', '/workflows']) {
+      expect(shell).toContain(`to: '${route}'`);
+    }
+  });
+
+  it('the workflow engine is no longer unreachable from the UI', () => {
+    // Phase 1 audit noted WorkflowEngine had no consumer. The builder imports it.
+    expect(read('src/pages/WorkflowBuilder.tsx')).toMatch(/from '@\/services\/workflow\/WorkflowEngine'/);
+  });
+
+  it('every new page ships an h1 and an accessible back control', () => {
+    for (const file of [
+      'src/pages/SkillsStudio.tsx',
+      'src/pages/IntegrationsHub.tsx',
+      'src/pages/MarketplacePage.tsx',
+      'src/pages/WorkflowBuilder.tsx',
+      'src/pages/AgentPlanPage.tsx',
+    ]) {
+      const source = read(file);
+      expect(source, `${file} needs an h1`).toMatch(/<h1\b/);
+      expect(source, `${file} back button needs a name`).toMatch(/aria-label="Go back"/);
+    }
+  });
+
+  it('new surfaces use the contrast-safe brand pair, not white-on-blue', () => {
+    for (const file of ['src/pages/SkillsStudio.tsx', 'src/pages/MarketplacePage.tsx', 'src/pages/IntegrationsHub.tsx']) {
+      const source = read(file);
+      // Any --nd-brand background with hard-coded white text is the pattern that
+      // failed axe in Phase 2 review (3.62:1). The paired token is required.
+      expect(source, `${file} must not paint white on --nd-brand`).not.toMatch(
+        /background: 'var\(--nd-brand\)'[^}]*text-white/,
+      );
+    }
   });
 });
 

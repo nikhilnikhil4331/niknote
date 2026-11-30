@@ -130,6 +130,48 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
     trackViewContent: true,
   },
   {
+    path: '/skills',
+    title: 'AI Skill Studio — Reusable Study Prompts | NikNote',
+    description:
+      'Author, run and share reusable AI skills for summarising notes, building flashcards and writing practice questions. Every skill declares the tools it may use.',
+    canonicalPath: '/skills',
+    robots: 'index, follow',
+    pageType: 'feature',
+    inSitemap: true,
+    trackViewContent: true,
+  },
+  {
+    path: '/integrations',
+    title: 'Connect GitHub, Notion, Slack & More | NikNote',
+    description:
+      'Connect outside tools to NikNote. GitHub search and issues work today with your own token; Notion, Slack, Gmail and Drive are listed with exactly what is still missing.',
+    canonicalPath: '/integrations',
+    robots: 'index, follow',
+    pageType: 'feature',
+    inSitemap: true,
+  },
+  {
+    path: '/marketplace',
+    title: 'Skills, Plugins, Agents & Workflows | NikNote',
+    description:
+      'Browse every skill, plugin, agent and workflow NikNote ships. Unavailable entries say why instead of pretending to work.',
+    canonicalPath: '/marketplace',
+    robots: 'index, follow',
+    pageType: 'feature',
+    inSitemap: true,
+  },
+  {
+    path: '/workflows',
+    title: 'Visual AI Workflow Builder | NikNote',
+    description:
+      'Build AI workflows on a drag-and-drop canvas: prompts, OCR, conditions and loops, validated before a single request is sent.',
+    canonicalPath: '/workflows',
+    robots: 'index, follow',
+    pageType: 'feature',
+    inSitemap: true,
+    trackViewContent: true,
+  },
+  {
     path: '/flashcards',
     title: 'Online Study Flashcards for Exam Revision | NikNote',
     description:

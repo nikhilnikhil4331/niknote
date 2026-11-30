@@ -11,6 +11,7 @@ import {
   BookOpen, Brain, Image, Table, Hash, Code,
   Star, ChevronRight, CalendarDays, CheckSquare, Timer, HeartPulse,
   Wallet, Users, LayoutGrid, Shapes, Minus, Quote,
+  Plug, Store, Workflow, Route,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -99,6 +100,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { id: 'ai-solve', label: 'NikAI Solver & Pro Reasoning', description: 'Solve math, science & coding step by step', icon: <Brain className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/ai-solver') },
     { id: 'ai-flashcards', label: 'Flashcards', description: 'Study with generated cards', icon: <BookOpen className="w-4 h-4 text-blue-500" />, category: 'ai', action: () => navigate('/flashcards') },
     { id: 'ai-docs', label: 'Document Intelligence', description: 'Ask questions about documents', icon: <FileText className="w-4 h-4" />, category: 'ai', action: () => navigate('/documents') },
+
+    // Extensibility surfaces — every entry opens a page that exists in this build
+    { id: 'skills', label: 'Skill Studio', description: 'Run, author and share reusable AI skills', icon: <Sparkles className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/skills') },
+    { id: 'integrations', label: 'Connect', description: 'GitHub is live; other providers list what is missing', icon: <Plug className="w-4 h-4" />, category: 'action', action: () => navigate('/integrations') },
+    { id: 'marketplace', label: 'Marketplace', description: 'Browse skills, plugins, agents and workflows', icon: <Store className="w-4 h-4" />, category: 'page', action: () => navigate('/marketplace') },
+    { id: 'workflows', label: 'Workflow builder', description: 'Wire nodes on a canvas and run them', icon: <Workflow className="w-4 h-4" />, category: 'ai', action: () => navigate('/workflows') },
+    { id: 'planner', label: 'Plan with several agents', description: 'Chain agents and skills, preview the plan first', icon: <Route className="w-4 h-4" />, category: 'ai', action: () => navigate('/agents/plan') },
 
     // Insert blocks — these post a real event that the note editor consumes
     ...(['h1','h2','h3','bullet','todo','code','table','image','equation','divider','quote'] as const).map((kind) => ({
