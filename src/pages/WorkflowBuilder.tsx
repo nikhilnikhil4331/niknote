@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Check, ChevronRight, CirclePlay, Loader2, Lock, Plus, Trash2, TriangleAlert, Unlink,
+  ArrowLeft, Check, ChevronRight, CirclePlay, Database, FolderOpen, Loader2, Lock, Plus, Save, Trash2,
+  TriangleAlert, Unlink,
 } from 'lucide-react';
 import {
   NODE_PALETTE,
@@ -13,7 +14,19 @@ import {
   disconnectNodes,
   validateWorkflow,
 } from '@/lib/workflow/builder';
-import { WorkflowEngine, type WorkflowNode, type WorkflowNodeType } from '@/services/workflow/WorkflowEngine';
+import {
+  WorkflowEngine,
+  type Workflow,
+  type WorkflowNode,
+  type WorkflowNodeType,
+} from '@/services/workflow/WorkflowEngine';
+import {
+  loadUserWorkflows,
+  saveUserWorkflow,
+  deleteUserWorkflow,
+  type StorageSource,
+} from '@/lib/skills/persistence';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 
 const GROUP_LABEL: Record<string, string> = {
@@ -25,7 +38,13 @@ const GROUP_LABEL: Record<string, string> = {
 
 export default function WorkflowBuilder() {
   const navigate = useNavigate();
+  const { user, isGuest } = useAuth();
+  const ownerId = user && !isGuest ? user.id : null;
   const [workflow, setWorkflow] = useState(() => createWorkflow('My workflow'));
+  const [saved, setSaved] = useState<Workflow[]>([]);
+  const [storage, setStorage] = useState<{ source: StorageSource; note?: string }>({ source: 'none' });
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [linkingFrom, setLinkingFrom] = useState<string | null>(null);
   const [trace, setTrace] = useState<Array<{ node: string; status: string; detail?: string }>>([]);
@@ -84,6 +103,53 @@ export default function WorkflowBuilder() {
       updatedAt: Date.now(),
     }));
   }, []);
+
+  // Load the saved library once the user is known. Nothing is auto-opened:
+  // the builder keeps its draft until the user picks a saved workflow.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const result = await loadUserWorkflows(ownerId);
+      if (cancelled) return;
+      setSaved(result.data);
+      setStorage({ source: result.source, note: result.degradedReason });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerId]);
+
+  async function handleSave() {
+    setSaveState('saving');
+    const result = await saveUserWorkflow(workflow, ownerId);
+    setStorage({ source: result.source, note: result.degradedReason });
+    setSaveState(result.ok ? 'saved' : 'error');
+    if (result.ok) {
+      setSaved((current) => {
+        const without = current.filter((entry) => entry.id !== workflow.id);
+        return [{ ...workflow, updatedAt: Date.now() }, ...without];
+      });
+      setTimeout(() => setSaveState('idle'), 1800);
+    }
+  }
+
+  function handleOpen(next: Workflow) {
+    setWorkflow(next);
+    setSelectedId(null);
+    setLinkingFrom(null);
+    setTrace([]);
+    setLibraryOpen(false);
+  }
+
+  async function handleDelete(id: string) {
+    const result = await deleteUserWorkflow(id, ownerId);
+    setStorage({ source: result.source, note: result.degradedReason });
+    if (!result.ok) {
+      setSaveState('error');
+      return;
+    }
+    setSaved((current) => current.filter((entry) => entry.id !== id));
+  }
 
   function handlePointerDown(event: React.PointerEvent, node: WorkflowNode) {
     if ((event.target as HTMLElement).closest('button')) return;
@@ -215,6 +281,26 @@ export default function WorkflowBuilder() {
           />
           <button
             type="button"
+            onClick={() => setLibraryOpen((open) => !open)}
+            aria-expanded={libraryOpen}
+            aria-controls="workflow-library"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-semibold"
+            style={{ borderColor: 'var(--nd-line)' }}
+          >
+            <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" /> Saved{saved.length ? ` (${saved.length})` : ''}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={saveState === 'saving'}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-semibold disabled:opacity-60"
+            style={{ borderColor: 'var(--nd-line)' }}
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : 'Save'}
+          </button>
+          <button
+            type="button"
             onClick={handleRun}
             disabled={!validation.ok || running}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[12px] font-semibold disabled:opacity-50"
@@ -224,7 +310,74 @@ export default function WorkflowBuilder() {
             {running ? 'Running…' : 'Run'}
           </button>
         </div>
+        <div
+          className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 px-4 pb-2 text-[11px]"
+          style={{ color: 'var(--nd-ink-2)' }}
+          role="status"
+          aria-live="polite"
+        >
+          <span
+            className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold"
+            style={{ borderColor: 'var(--nd-line)' }}
+          >
+            <Database className="h-3 w-3" aria-hidden="true" />
+            {storage.source === 'cloud'
+              ? 'Saved to your account'
+              : storage.source === 'local'
+                ? 'Saved on this device'
+                : 'Not saved yet'}
+          </span>
+          {saveState === 'error' && <span>Last save failed.</span>}
+          {storage.note && <span className="min-w-0 break-words">{storage.note}</span>}
+        </div>
       </header>
+
+      {libraryOpen && (
+        <section
+          id="workflow-library"
+          aria-label="Saved workflows"
+          className="mx-auto max-w-7xl px-4 pt-4"
+        >
+          <div className="nd-card p-3">
+            {saved.length === 0 ? (
+              <p className="text-[12px]" style={{ color: 'var(--nd-ink-2)' }}>
+                No saved workflows yet. Build one on the canvas, then choose Save.
+              </p>
+            ) : (
+              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {saved.map((entry) => (
+                  <li key={entry.id} className="min-w-0 rounded-xl border p-2" style={{ borderColor: 'var(--nd-line)' }}>
+                    <p className="truncate text-[12px] font-semibold">{entry.name}</p>
+                    <p className="text-[11px]" style={{ color: 'var(--nd-ink-2)' }}>
+                      {entry.nodes.length} node{entry.nodes.length === 1 ? '' : 's'} · {entry.status} ·{' '}
+                      {new Date(entry.updatedAt).toLocaleDateString()}
+                    </p>
+                    <div className="mt-1.5 flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpen(entry)}
+                        className="inline-flex min-h-8 items-center rounded-lg border px-2.5 text-[11px] font-semibold"
+                        style={{ borderColor: 'var(--nd-line)' }}
+                      >
+                        Open
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(entry.id)}
+                        aria-label={`Delete ${entry.name}`}
+                        className="inline-flex min-h-8 items-center rounded-lg border px-2 text-rose-600"
+                        style={{ borderColor: 'var(--nd-line)' }}
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 lg:flex-row">
         {palette}
