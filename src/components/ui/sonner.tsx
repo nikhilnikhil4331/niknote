@@ -10,7 +10,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       position="top-center"
+      // Sonner's default container sets `width: 100%` inline on a fixed element.
+      // On a viewport with a vertical scrollbar that measured wider than the
+      // layout viewport (469px inside 390px), which made /skills pan sideways.
+      // Clamping with the viewport units keeps it inside the visual viewport.
       className="toaster group"
+      style={{ width: '100dvw', maxWidth: '100dvw' }}
       toastOptions={{
         style: { pointerEvents: "auto" },
         classNames: {
