@@ -151,7 +151,7 @@ const BlogPage: React.FC = () => {
           <article>
             <header className="mb-8">
               <div className="flex flex-wrap items-center gap-3 mb-4">
-                <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-foreground text-xs font-semibold">
                   {selectedPost.category}
                 </span>
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -320,7 +320,7 @@ const BlogPage: React.FC = () => {
                 className="block h-full p-6 rounded-2xl bg-card border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all"
               >
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-primary/15 text-foreground text-[11px] font-semibold">
                     {post.category}
                   </span>
                   <span className="text-[11px] text-muted-foreground flex items-center gap-1">

@@ -31,7 +31,8 @@ const AchievementsPage: React.FC = () => {
             whileTap={{ scale: 0.9 }}
             onClick={() => navigate(-1)}
             className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-muted"
-          >
+          
+            aria-label="Go back">
             <ArrowLeft className="w-5 h-5" />
           </motion.button>
           <div>

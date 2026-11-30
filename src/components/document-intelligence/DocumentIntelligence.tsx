@@ -191,10 +191,10 @@ export const DocumentIntelligence: React.FC = () => {
     <div className="min-h-[80vh] flex flex-col">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
-          <FileText className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold flex items-center gap-2">
+          <FileText className="w-6 h-6 text-primary" aria-hidden="true" />
           Document Intelligence
-        </h2>
+        </h1>
         <p className="text-muted-foreground text-sm mt-1">
           PDF ya image upload karo — AI sab samajh lega! 🧠
         </p>
@@ -218,7 +218,7 @@ export const DocumentIntelligence: React.FC = () => {
           onClick={() => fileInputRef.current?.click()}
         >
           <Upload className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Document Upload Karo</h3>
+          <h2 className="text-lg font-semibold mb-2">Document Upload Karo</h2>
           <p className="text-muted-foreground text-sm mb-4">
             PDF, JPG, PNG, ya WebP — max 10MB
           </p>

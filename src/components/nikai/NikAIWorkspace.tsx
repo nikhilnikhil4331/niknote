@@ -1121,7 +1121,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
               >
                 <Icon
                   className={`w-[18px] h-[18px] shrink-0 ${
-                    isActive ? 'text-[#2869D5]' : 'text-[#89838C]'
+                    isActive ? 'text-[#2869D5]' : 'text-[#6B6570]'
                   }`}
                 />
                 <span>{item.label}</span>
@@ -1140,7 +1140,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
             type="button"
             onClick={() => searchInputRef.current?.focus()}
             aria-label="Search recent chats"
-            className="p-1 rounded-lg text-[#89838C] hover:text-[#1F56B4] hover:bg-[#F6F9FF] transition-colors"
+            className="p-1 rounded-lg text-[#6B6570] hover:text-[#1F56B4] hover:bg-[#F6F9FF] transition-colors"
           >
             <Search className="w-3.5 h-3.5" />
           </button>
@@ -1165,7 +1165,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 <div className="flex items-start gap-2.5 min-w-0">
                   <MessageSquare
                     className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      isSelected ? 'text-[#2869D5]' : 'text-[#89838C]'
+                      isSelected ? 'text-[#2869D5]' : 'text-[#6B6570]'
                     }`}
                   />
                   <div className="min-w-0">
@@ -1178,7 +1178,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     >
                       {t.title}
                     </div>
-                    <div className="text-[11.5px] text-[#89838C] mt-0.5">
+                    <div className="text-[11.5px] text-[#6B6570] mt-0.5">
                       {formatRelativeTime(t.updatedAt)}
                     </div>
                   </div>
@@ -1188,7 +1188,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                   type="button"
                   onClick={(e) => deleteThread(t.id, e)}
                   aria-label="Delete thread"
-                  className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-[#89838C] hover:text-rose-500 transition-opacity shrink-0"
+                  className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-[#6B6570] hover:text-rose-500 transition-opacity shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -1207,19 +1207,19 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 className="group flex items-start justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer hover:bg-[#F6F9FF] transition-colors"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <MessageSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#89838C] group-hover:text-[#2869D5] transition-colors" />
+                  <MessageSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#6B6570] group-hover:text-[#2869D5] transition-colors" />
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-medium text-[#171313] truncate leading-snug">
                       {seed.title}
                     </div>
-                    <div className="text-[11.5px] text-[#89838C] mt-0.5">{seed.relTime}</div>
+                    <div className="text-[11.5px] text-[#6B6570] mt-0.5">{seed.relTime}</div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={(e) => deleteSeedChat(seed.id, e)}
                   aria-label={`Remove ${seed.title}`}
-                  className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-[#89838C] hover:text-rose-500 transition-opacity shrink-0"
+                  className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-[#6B6570] hover:text-rose-500 transition-opacity shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1244,7 +1244,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
             <div className="text-[13px] font-bold bg-gradient-to-r from-[#2869D5] via-[#C83F58] to-[#C83F58] bg-clip-text text-transparent truncate">
               Upgrade to NikAI Pro
             </div>
-            <div className="text-[11.5px] text-[#89838C] truncate">
+            <div className="text-[11.5px] text-[#6B6570] truncate">
               More power, higher limits
             </div>
           </div>
@@ -1327,26 +1327,26 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
               <NikAIBrand size="sm" badge="ASTRA" />
             ) : (
               <div className="w-48 sm:w-[272px] h-10 rounded-full bg-white/95 border border-[#E2E7F0] shadow-[0_2px_12px_rgba(23,19,19,0.05)] px-3.5 flex items-center gap-2.5 focus-within:border-[#AFC8F1] transition-colors">
-                <Search className="w-4 h-4 text-[#89838C] shrink-0" />
+                <Search className="w-4 h-4 text-[#6B6570] shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search chats..."
-                  className="w-full bg-transparent text-[13.5px] text-[#171313] placeholder:text-[#89838C] focus:outline-none min-w-0"
+                  className="w-full bg-transparent text-[13.5px] text-[#171313] placeholder:text-[#6B6570] focus:outline-none min-w-0"
                 />
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="text-[#89838C] hover:text-[#1F56B4]"
+                    className="text-[#6B6570] hover:text-[#1F56B4]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#F6F9FF] border border-[#E2E7F0] text-[11px] font-medium text-[#89838C] shrink-0">
+                  <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#F6F9FF] border border-[#E2E7F0] text-[11px] font-medium text-[#6B6570] shrink-0">
                     Ctrl K
                   </span>
                 )}
@@ -1407,7 +1407,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       >
                         <div>
                           <div>{opt.label}</div>
-                          <div className="text-[10.5px] text-[#89838C] font-normal">
+                          <div className="text-[10.5px] text-[#6B6570] font-normal">
                             {opt.badge}
                           </div>
                         </div>
@@ -1911,7 +1911,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                   }
                 }}
                 placeholder="Ask NikAI anything..."
-                className="w-full resize-none border-0 bg-transparent px-0.5 py-1.5 text-[15px] text-[#171313] placeholder:text-[#89838C] focus:outline-none max-h-44"
+                className="w-full resize-none border-0 bg-transparent px-0.5 py-1.5 text-[15px] text-[#171313] placeholder:text-[#6B6570] focus:outline-none max-h-44"
               />
 
               <div className="flex items-center justify-between gap-2 pt-2">
@@ -2023,7 +2023,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                           >
                             <div>
                               <div>{opt.label}</div>
-                              <div className="text-[10px] text-[#89838C] font-normal">
+                              <div className="text-[10px] text-[#6B6570] font-normal">
                                 {opt.badge}
                               </div>
                             </div>

@@ -222,7 +222,7 @@ const PremiumLanding: React.FC = () => {
               <div className="font-mono text-white/70 text-lg leading-relaxed">
                 <TypewriterText text="The quick brown fox jumps over the lazy dog. This is my typed assignment text that I need to convert." />
               </div>
-              <div className="mt-6 flex items-center gap-2 text-xs text-white/20">
+              <div className="mt-6 flex items-center gap-2 text-xs text-white/55">
                 <span className="px-2 py-1 rounded bg-white/5">Typed Input</span>
               </div>
             </motion.div>
@@ -460,15 +460,15 @@ const PremiumLanding: React.FC = () => {
             <img src="/images/brand/niknote-primary-mark.png" alt="" className="h-9 w-9 object-contain" />
             <img src="/images/brand/niknote-primary-wordmark-white.png" alt="NikNote" className="h-6 w-auto object-contain opacity-70" />
           </div>
-          <div className="flex items-center gap-6 text-sm text-white/30">
-            <a href="#features" className="hover:text-white/60 transition-colors">Features</a>
-            <a href="#solver" className="hover:text-white/60 transition-colors">AI Solver</a>
-            <a href="#power" className="hover:text-white/60 transition-colors">AI Power</a>
-            <button onClick={goApp} className="hover:text-white/60 transition-colors">Open App</button>
-            <a href="/privacy" className="hover:text-white/60 transition-colors">Privacy</a>
-            <a href="/terms" className="hover:text-white/60 transition-colors">Terms</a>
+          <div className="flex items-center gap-6 text-sm text-white/50">
+            <a href="#features" className="hover:text-white/85 transition-colors">Features</a>
+            <a href="#solver" className="hover:text-white/85 transition-colors">AI Solver</a>
+            <a href="#power" className="hover:text-white/85 transition-colors">AI Power</a>
+            <button onClick={goApp} className="hover:text-white/85 transition-colors">Open App</button>
+            <a href="/privacy" className="hover:text-white/85 transition-colors">Privacy</a>
+            <a href="/terms" className="hover:text-white/85 transition-colors">Terms</a>
           </div>
-          <p className="text-xs text-white/20">© {new Date().getFullYear()} NikNote by Nikhil Jatav. Made with ❤️ in India</p>
+          <p className="text-xs text-white/55">© {new Date().getFullYear()} NikNote by Nikhil Jatav. Made with ❤️ in India</p>
         </div>
       </footer>
     </div>

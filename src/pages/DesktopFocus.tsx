@@ -56,9 +56,9 @@ const DesktopFocus: React.FC = () => {
           {/* side column */}
           <div className="flex flex-col gap-4 nd-anim nd-anim-2">
             <div className="nd-card p-5">
-              <h3 className="text-[13.5px] font-bold flex items-center gap-2 mb-3.5" style={{ color: 'var(--nd-ink)' }}>
+              <h2 className="text-[13.5px] font-bold flex items-center gap-2 mb-3.5" style={{ color: 'var(--nd-ink)' }}>
                 <BarChart3 size={15} style={{ color: 'var(--nd-brand)' }} /> Focus Stats
-              </h3>
+              </h2>
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-xl p-3 text-center" style={{ background: 'var(--nd-lavender)' }}>
                   <div className="text-[19px] font-extrabold tabular-nums" style={{ color: 'var(--nd-brand-deep)' }}>
@@ -86,9 +86,9 @@ const DesktopFocus: React.FC = () => {
             </div>
 
             <div className="nd-card p-5 flex-1">
-              <h3 className="text-[13.5px] font-bold flex items-center gap-2 mb-2" style={{ color: 'var(--nd-ink)' }}>
+              <h2 className="text-[13.5px] font-bold flex items-center gap-2 mb-2" style={{ color: 'var(--nd-ink)' }}>
                 <History size={15} style={{ color: 'var(--nd-brand-pink)' }} /> Recent Sessions
-              </h3>
+              </h2>
               <SessionHistory limit={10} />
             </div>
           </div>

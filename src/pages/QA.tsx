@@ -47,7 +47,8 @@ export default function QAPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/home')}>
+            <Button variant="ghost" size="icon" onClick={() => navigate('/home')}
+            aria-label="Go back">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>

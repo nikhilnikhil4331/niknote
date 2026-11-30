@@ -309,7 +309,7 @@
   font-size: 8px;
   font-weight: 850;
   letter-spacing: .11em;
-  opacity: .72;
+  opacity: 1;
 }
 .pg-paper-sticker > p,
 .pg-bubble-sticker > p {
@@ -355,7 +355,7 @@
   font-size: 16px;
   line-height: 1.2;
 }
-.pg-check-row.is-checked > span:last-child { opacity: .58; text-decoration: line-through; text-decoration-thickness: 1px; }
+.pg-check-row.is-checked > span:last-child { opacity: .8; text-decoration: line-through; text-decoration-thickness: 1px; }
 .pg-bubble-sticker {
   width: 182px;
   min-height: 132px;

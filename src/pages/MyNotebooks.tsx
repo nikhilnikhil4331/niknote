@@ -143,7 +143,8 @@ const MyNotebooks: React.FC = () => {
       {/* Header */}
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border px-4 py-3">
         <div className="max-w-5xl mx-auto flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/home')} className="shrink-0">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/home')} className="shrink-0"
+            aria-label="Go back">
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="text-xl font-bold truncate">My Notebooks</h1>

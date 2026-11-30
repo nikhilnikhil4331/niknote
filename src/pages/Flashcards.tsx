@@ -161,7 +161,7 @@ const Flashcards: React.FC = () => {
           <div className="text-center py-20">
             <BookOpen className="w-12 h-12 text-[#8db2ef] mx-auto mb-3" />
             <h2 className="text-lg font-bold text-[#171313]">No flashcards yet</h2>
-            <p className="text-sm text-gray-500 mt-1 mb-4">Type <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 rounded font-mono">/flashcard</kbd> inside any note to create one.</p>
+            <p className="text-sm text-gray-500 mt-1 mb-4">Type <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 text-gray-800 rounded font-mono">/flashcard</kbd> inside any note to create one.</p>
             <button onClick={() => navigate('/editor/new')} className="px-4 py-2 rounded-lg bg-[#2869d5] text-white text-sm font-semibold hover:bg-[#1f56b4]">
               Open editor
             </button>
