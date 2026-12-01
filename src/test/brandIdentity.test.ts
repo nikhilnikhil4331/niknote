@@ -194,3 +194,81 @@ describe('the palette is the sampled one, and the near-misses stay retired', () 
     expect(typeof brandFonts.ui).toBe('string');
   });
 });
+
+describe('shape and depth rules reach the stylesheets', () => {
+  const ALLOWED_RADIUS = new Set([
+    // brand scale
+    6, 10, 12, 16, 20, 24, 999,
+    // structural / special cases that are not "a card corner"
+    0, 1, 2, 3, 4, 5, 8, 50, 100,
+  ]);
+
+  it('brand surfaces use the documented radius scale', () => {
+    // Scope note: this deliberately covers the brand-owned stylesheets, not
+    // every legacy CSS file in the product. The app carries years of bespoke
+    // radii (7px, 9px, 19px, ...) that belong to a design-system migration,
+    // not to a brand-compliance gate; asserting on all of them would fail on
+    // arrival and teach contributors to add exceptions instead of fixing the
+    // one thing this test is for — the brand surfaces inventing a new corner.
+    const BRAND_SURFACES = ['src/components/brand/wheel.css'];
+    const ALLOWED = new Set([6, 10, 12, 16, 20, 24, 999]);
+    const offenders: string[] = [];
+    for (const file of BRAND_SURFACES) {
+      const body = require('node:fs').readFileSync(file, 'utf8');
+      for (const m of body.matchAll(/border-radius:\s*(\d+)px/g)) {
+        const value = Number(m[1]);
+        if (!ALLOWED.has(value)) offenders.push(`${file}: border-radius: ${value}px`);
+      }
+    }
+    expect(offenders, `brand surfaces using a radius outside the scale:\n${offenders.join('\n')}`).toEqual([]);
+  });
+
+  it('keeps the hard offset shadow to brand and illustration tokens', () => {
+    // The offset is a signature, not a default. If a functional surface starts
+    // wearing 3px 3px 0 it stops meaning "this is a brand action".
+    const css = require('node:fs').readFileSync('brand/brand.tokens.css', 'utf8');
+    expect(css).toContain('--nn-shadow-brand: 3px 3px 0');
+    expect(css).toContain('--nn-shadow-illustration: 6px 6px 0');
+    expect(css).toContain('--nn-shadow-soft');
+    // And the tokens must actually be imported by the app entry.
+    const main = require('node:fs').readFileSync('src/main.tsx', 'utf8');
+    expect(main).toContain('brand/brand.tokens.css');
+  });
+});
+
+describe('type stack is wired, not just declared', () => {
+  it('the body actually uses the brand UI face', () => {
+    // This is the bug this test exists for: the fonts were loaded, the tokens
+    // existed, and body still said 'Inter' — a family that is not in the
+    // build. Nothing failed, every page just rendered in system-ui.
+    const css = require('node:fs').readFileSync('src/index.css', 'utf8');
+    const body = css.slice(css.indexOf('  body {'));
+    expect(body.slice(0, 400)).toContain('--nn-font-ui');
+    expect(css).not.toMatch(/font-family:\s*'Inter'/);
+  });
+
+  it('every brand face has a @font-face that resolves to a real file', () => {
+    const css = require('node:fs').readFileSync('src/styles/niknote-fonts.css', 'utf8');
+    for (const [family, file] of [
+      ['Manrope', 'manrope-latin.woff2'],
+      ['Fraunces', 'fraunces-latin.woff2'],
+      ['JetBrains Mono', 'jetbrains-mono-latin.woff2'],
+    ]) {
+      const block = css.slice(css.indexOf(`font-family: '${family}'`));
+      expect(block.slice(0, 400), `${family} @font-face`).toContain(file);
+      expect(
+        require('node:fs').existsSync(`public/fonts/niknote/${file}`),
+        `${family} file on disk`,
+      ).toBe(true);
+    }
+  });
+
+  it('the display face is scoped to headings, not to labels', () => {
+    const css = require('node:fs').readFileSync('src/index.css', 'utf8');
+    const rule = css.slice(css.indexOf('h1, .font-display'));
+    // Fraunces on a 12px uppercase label would read as a mistake; the rule
+    // must be the heading selector, nothing broader.
+    expect(rule.slice(0, 200)).toContain('--nn-font-display');
+    expect(rule.slice(0, 200)).not.toContain('body');
+  });
+});

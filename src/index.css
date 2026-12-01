@@ -50,7 +50,7 @@
 .nik-auth-field-icon { position: absolute; left: 14px; top: 15px; color: hsl(var(--muted-foreground)); pointer-events: none; }
 .nik-auth-submit { background: linear-gradient(105deg, hsl(var(--auth-coral)), hsl(var(--auth-blue))); color: hsl(var(--primary-foreground)); box-shadow: 0 6px 18px hsl(var(--primary) / .18); }
 .nik-auth-success { min-height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
-.nik-auth-success-mark { position: relative; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: 8px; border-radius: 28px; background: hsl(var(--accent) / .1); color: hsl(var(--accent)); }
+.nik-auth-success-mark { position: relative; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: 8px; border-radius: var(--nn-radius-xl); background: hsl(var(--accent) / .1); color: hsl(var(--accent)); }
 .nik-auth-spark { position: absolute; width: 6px; height: 6px; border-radius: 2px; background: hsl(var(--auth-pink)); animation: nik-auth-spark .9s ease-out both; }
 .nik-auth-spark-0 { --sx: -65px; --sy: -48px; }.nik-auth-spark-1 { --sx: 0px; --sy: -70px; }.nik-auth-spark-2 { --sx: 65px; --sy: -42px; }.nik-auth-spark-3 { --sx: 80px; --sy: 8px; }.nik-auth-spark-4 { --sx: 58px; --sy: 52px; }.nik-auth-spark-5 { --sx: 0px; --sy: 72px; }.nik-auth-spark-6 { --sx: -57px; --sy: 48px; }.nik-auth-spark-7 { --sx: -78px; --sy: 0px; }
 @keyframes nik-auth-drift { from { background-position: 0% 20%; transform: translateY(-1%); } to { background-position: 100% 80%; transform: translateY(1%); } }
@@ -212,8 +212,23 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', sans-serif;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    /* Brand Bible v1.1: Manrope is the application face. This used to name
+       Inter, which was never in the font set — so every page was silently
+       falling back to the system UI font. cv02/cv03/cv04/cv11 are Inter-only
+       feature tags; Manrope's useful tag is ss01 (single-storey l). */
+    font-family: var(--nn-font-ui, 'Manrope', system-ui, sans-serif);
+    font-feature-settings: 'ss01' 1;
+  }
+
+  /* Display type earns its own voice: Fraunces only where a heading is
+     announcing a page, never on UI labels. */
+  h1, .font-display {
+    font-family: var(--nn-font-display, 'Fraunces', Georgia, serif);
+    font-optical-sizing: auto;
+  }
+
+  code, pre, kbd, samp, .font-mono {
+    font-family: var(--nn-font-code, 'JetBrains Mono', ui-monospace, monospace);
   }
 
   /* Smooth scrolling */
@@ -325,7 +340,7 @@
 
   /* Roman (Latin) fonts — Clean typed look for professional notes */
   .font-roman-regular {
-    font-family: 'Inter', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--nn-font-ui), 'Manrope', system-ui, sans-serif;
     font-size: 1em;
     letter-spacing: 0.01em;
   }
@@ -1542,10 +1557,14 @@
   box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 3px hsl(var(--brand-coral) / .65);
 }
 
-/* Playful brand display face is limited to marketing/dashboard headings; note text stays Inter. */
+/* Editorial display face is limited to marketing/dashboard headings; note
+   text stays in the UI face. This used Fredoka/Plus Jakarta, neither of which
+   is in the brand font set — so the landing pages were the one place still
+   speaking a different type language than the product. */
 .nn-landing :is(h1, h2),
 .nn-premium-landing :is(h1, h2) {
-  font-family: 'Fredoka', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-family: var(--nn-font-display), 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
 }
 .dark .ai-formatted :is(h3, h4) { color: #a9caff; }
 .dark .ai-formatted code { color: #e7efff; background: #213454; }

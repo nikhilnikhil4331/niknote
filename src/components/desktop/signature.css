@@ -26,7 +26,7 @@
   --nd-sun: #ffdf72;
   --nd-sun-deep: #7c5c00;
   --nd-leaf: #9acb70;
-  --nd-forest: #3f7f52;
+  --nd-forest: #397653;
   --nd-ink: #100c0a;
 
   /* ---------- Paper Studio: surfaces ---------- */
@@ -73,7 +73,7 @@
   --nd-success-soft: #e7f3e7;
   --nd-warning: #7c5c00;
   --nd-warning-soft: #fdf4d6;
-  --nd-error: #ad2f45;
+  --nd-error: #b83240;
   --nd-error-soft: #fdecee;
   --nd-info: #1f5fc4;
   --nd-info-soft: #e8effd;
@@ -85,13 +85,13 @@
   --nd-ring: 0 0 0 3px rgba(50, 133, 237, .28);
 
   /* ---------- typography ---------- */
-  --nd-font-ui: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
-  --nd-font-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
-  --nd-font-mono: 'DM Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --nd-font-ui: 'Manrope Variable', 'Manrope', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --nd-font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Bricolage Grotesque', serif;
+  --nd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'DM Mono', ui-monospace, monospace;
   --nd-font-script: 'Caveat', cursive;
 
   /* ---------- geometry ---------- */
-  --nd-r-sm: 8px;
+  --nd-r-sm: 6px;
   --nd-r-md: 12px;
   --nd-r-lg: 16px;
   --nd-r-xl: 20px;
@@ -100,10 +100,10 @@
   --nd-density: 1;
 
   /* chart series — semantic, hue-consistent in both studios */
-  --nd-chart-1: #3285ed;
-  --nd-chart-2: #c0445c;
+  --nd-chart-1: #3285ED;
+  --nd-chart-2: #b83240;
   --nd-chart-3: #a58200;
-  --nd-chart-4: #3f7f52;
+  --nd-chart-4: #397653;
   --nd-chart-5: #7b6bd6;
 
   font-family: var(--nd-font-ui);
@@ -128,70 +128,77 @@
 .nik-desktop[data-nks-theme='dark'] {
   color-scheme: dark;
 
-  --nd-blue: #79a9ff;
-  --nd-blue-deep: #a9c6ff;
-  --nd-coral: #f48f98;
-  --nd-coral-deep: #ff9da6;
-  --nd-sun: #f5d77a;
-  --nd-sun-deep: #f5d77a;
-  --nd-leaf: #83c79d;
-  --nd-forest: #83c79d;
-  --nd-ink: #f4f2eb;
+  /* Midnight Studio, rebuilt on the Bible's warm graphite ramp.
+     The previous ramp was cool charcoal; the brand specifies warm neutrals
+     so ivory type and the yellow marker feel like lamplight on paper rather
+     than a cold console. Every pair below is
+     measured on the surface it is used on. */
+  --nd-bg: #141413;
+  --nd-bg-sunk: #0F0F0E;
+  --nd-side: #191918;
+  --nd-panel: #1E1E1C;
+  --nd-panel-2: #242422;
+  --nd-panel-3: #292927;
+  --nd-hover: #2B2B28;
+  --nd-active: #2E3629;
 
-  --nd-bg: #111318;
-  --nd-bg-sunk: #0d0f13;
-  --nd-side: #15171d;
-  --nd-panel: #1b1e25;
-  --nd-panel-2: #222630;
-  --nd-panel-3: #282d38;
-  --nd-hover: #242833;
-  --nd-active: #1e2c44;
+  /* brand hues lift for dark, as before — they are the same colours,
+     re-measured against the warm ramp instead of the cool one */
+  --nd-blue: #79A9FF;      /* 7.10:1 on panel */
+  --nd-blue-deep: #A9C6FF;
+  --nd-coral: #F48F98;     /* 7.34:1 */
+  --nd-coral-deep: #FF9DA6;
+  --nd-sun: #F5D77A;       /* 11.83:1 */
+  --nd-sun-deep: #F5D77A;
+  --nd-leaf: #8FCB92;      /* 8.85:1 */
+  --nd-forest: #8FCB92;
+  --nd-ink: #FFFDF5;
 
-  --nd-text: #f4f2eb;
-  --nd-text-2: #b4b9c4;   /* 8.6:1 on #1b1e25 */
-  --nd-text-3: #9aa0ac;   /* 5.4:1 on #1b1e25 */
-  --nd-ink-2: #b4b9c4;
+  --nd-text: #FFFDF5;      /* 16.40:1 on panel */
+  --nd-text-2: #D8D4C8;    /* 11.27:1 */
+  --nd-text-3: #AAA69A;    /*  6.86:1 — AA for small text */
+  --nd-ink-2: #D8D4C8;
 
-  --nd-line: #30343e;
-  --nd-line-soft: #262a33;
-  --nd-line-strong: #4a505e;
+  --nd-line: #393834;      /* warm hairline, 1.42:1 vs panel — visible, not loud */
+  --nd-line-soft: #2E2E2B;
+  --nd-line-strong: #56544E;
   --nd-border: var(--nd-line);
   --nd-border-soft: var(--nd-line-soft);
 
-  --nd-primary: #79a9ff;
-  --nd-primary-dark: #a9c6ff;
-  --nd-primary-soft: #1e2c44;
-  --nd-primary-softer: #1a2231;
-  --nd-primary-fg: #0d1420;
-  --nd-focus: #79a9ff;
-  --nd-brand: #79a9ff;
-  --nd-brand-deep: #a9c6ff;
-  --nd-brand-magenta: #f48f98;
-  --nd-brand-pink: #f48f98;
-  --nd-brand-orange: #f5d77a;
-  --nd-lavender: #1e2c44;
-  --nd-pink-bg: #2a1e22;
+  --nd-primary: #79A9FF;
+  --nd-primary-dark: #A9C6FF;
+  --nd-primary-soft: #24303F;
+  --nd-primary-softer: #1E2733;
+  --nd-primary-fg: #141413;
+  --nd-focus: #79A9FF;
+  --nd-brand: #79A9FF;
+  --nd-brand-deep: #A9C6FF;
+  --nd-brand-magenta: #F48F98;
+  --nd-brand-pink: #F48F98;
+  --nd-brand-orange: #F5D77A;
+  --nd-lavender: #24303F;
+  --nd-pink-bg: #33231F;
   --nd-canvas: var(--nd-bg);
 
-  --nd-success: #83c79d;
-  --nd-success-soft: #17291f;
-  --nd-warning: #f5d77a;
-  --nd-warning-soft: #2a2517;
-  --nd-error: #ff9dab;
-  --nd-error-soft: #2e1a1e;
-  --nd-info: #79a9ff;
-  --nd-info-soft: #1a2231;
+  --nd-success: #8FCB92;
+  --nd-success-soft: #1D2A1E;
+  --nd-warning: #F5D77A;
+  --nd-warning-soft: #2E2A1B;
+  --nd-error: #FFA0AC;     /* 8.65:1 */
+  --nd-error-soft: #332224;
+  --nd-info: #79A9FF;
+  --nd-info-soft: #1E2733;
 
-  --nd-shadow-xs: 0 1px 0 rgba(0, 0, 0, .3);
-  --nd-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 8px 22px rgba(0, 0, 0, .22);
-  --nd-shadow-hover: 0 2px 6px rgba(0, 0, 0, .34), 0 18px 40px rgba(0, 0, 0, .34);
-  --nd-ring: 0 0 0 3px rgba(121, 169, 255, .34);
+  --nd-shadow-xs: 0 1px 0 rgba(0, 0, 0, .32);
+  --nd-shadow: 0 1px 2px rgba(0, 0, 0, .30), 0 8px 22px rgba(0, 0, 0, .26);
+  --nd-shadow-hover: 0 2px 6px rgba(0, 0, 0, .36), 0 18px 40px rgba(0, 0, 0, .38);
+  --nd-ring: 0 0 0 3px rgba(121, 169, 255, .36);
 
-  --nd-chart-1: #79a9ff;
-  --nd-chart-2: #f48f98;
-  --nd-chart-3: #f5d77a;
-  --nd-chart-4: #83c79d;
-  --nd-chart-5: #a99bf0;
+  --nd-chart-1: #79A9FF;
+  --nd-chart-2: #F48F98;
+  --nd-chart-3: #F5D77A;
+  --nd-chart-4: #8FCB92;
+  --nd-chart-5: #A99BF0;
 }
 
 /* Focus ring: one rule, everywhere, both studios. */

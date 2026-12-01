@@ -115,7 +115,7 @@
   width: 100%;
   height: auto;
   border: 1.5px solid var(--nn-pay-ink);
-  border-radius: 14px;
+  border-radius: var(--nn-radius-lg);
   background: var(--nn-pay-paper);
   box-shadow: 3px 3px 0 var(--nn-pay-ink);
 }
@@ -261,7 +261,7 @@
 .nn-payment-button {
   min-height: 52px !important;
   border: 2px solid var(--nn-pay-ink) !important;
-  border-radius: 14px !important;
+  border-radius: var(--nn-radius-lg) !important;
   background: var(--nn-pay-blue) !important;
   color: #FFFFFF !important;
   box-shadow: 4px 4px 0 var(--nn-pay-ink) !important;
@@ -336,7 +336,7 @@
   width: min(100%, 420px);
   margin: 18px auto 20px;
   border: 1.5px solid var(--nn-pay-ink);
-  border-radius: 14px;
+  border-radius: var(--nn-radius-lg);
   background: var(--nn-pay-paper);
 }
 
