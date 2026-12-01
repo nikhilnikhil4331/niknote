@@ -330,7 +330,7 @@ const ROUTE_GUIDES = {
         ],
         items: [
           { href: '/handbook', label: 'Read the feature handbook' },
-          { href: '/tools/text-to-handwriting', label: 'Open the handwriting generator' },
+          { href: '/', label: 'Open the handwriting generator' },
         ],
       },
     ],
@@ -426,21 +426,28 @@ const ROUTE_GUIDES = {
 const RELATED_ROUTE_PATHS = {
   '/': ['/landing', '/ai', '/pdf-editor', '/pdf-tools', '/blog'],
   '/landing': ['/', '/ai', '/ai-solver', '/schools'],
-  '/ai': ['/ai-solver', '/documents', '/flashcards', '/blog'],
+  '/ai': ['/ai-solver', '/documents', '/flashcards', '/habit', '/blog'],
   '/ai-solver': ['/ai', '/documents', '/flashcards'],
   '/pdf-editor': ['/pdf-tools', '/scan-notes', '/'],
   '/pdf-tools': ['/pdf-editor', '/scan-notes', '/documents'],
   '/scan-notes': ['/pdf-tools', '/pdf-editor', '/'],
   '/documents': ['/ai', '/flashcards', '/blog'],
-  '/flashcards': ['/ai', '/ai-solver', '/blog'],
-  '/habit': ['/flashcards', '/blog', '/'],
+  '/flashcards': ['/ai', '/ai-solver', '/habit', '/blog'],
+  '/habit': ['/flashcards', '/blog', '/ai', '/'],
   '/schools': ['/', '/upgrade', '/handbook'],
   '/upgrade': ['/', '/landing', '/schools'],
-  '/handbook': ['/', '/blog', '/ai'],
-  '/blog': ['/', '/ai', '/flashcards', '/scan-notes'],
+  '/handbook': ['/', '/blog', '/ai', '/integrations'],
+  '/blog': ['/', '/ai', '/flashcards', '/scan-notes', '/habit'],
   '/privacy': ['/terms', '/refunds', '/'],
   '/terms': ['/privacy', '/refunds', '/'],
   '/refunds': ['/upgrade', '/privacy', '/terms'],
+  // These four were missing, which left /habit completely unreachable in the
+  // no-JS body and gave /workflows, /marketplace and /integrations a single
+  // inbound link each. The orphan test caught it; nothing else would have.
+  '/skills': ['/workflows', '/marketplace', '/ai', '/flashcards'],
+  '/workflows': ['/skills', '/marketplace', '/ai'],
+  '/marketplace': ['/skills', '/workflows', '/integrations'],
+  '/integrations': ['/marketplace', '/handbook', '/skills'],
 };
 
 function escapeHtml(value) {
