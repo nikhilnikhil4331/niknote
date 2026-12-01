@@ -38,6 +38,16 @@ import {
 } from '@/lib/nikaiNotesBridge';
 import apiHandler from '../../api/ai';
 
+// These tests mount the whole <App /> tree and drive real client-side routing,
+// which means lazy route chunks have to load and resolve before an assertion
+// can pass. The 1000 ms default `waitFor` timeout is fine on a developer
+// laptop but it is not a reliable budget on a shared CI runner: the merge of
+// #56 failed on exactly one of these assertions while the same commit passed
+// three consecutive local runs. Widen it rather than letting a green build go
+// red at random. Assertions still fail — they just give the router the same
+// second-and-a-half a user would.
+const ROUTE_TIMEOUT = { timeout: 8000 };
+
 // AuthProvider auto-guest is enabled in the app. Keep these UI tests isolated
 // from the configured Supabase project instead of making real anonymous-auth calls.
 beforeEach(() => {
@@ -233,7 +243,7 @@ describe('NikAI Brand Identity, Cross-Session Memory, Multi-Ink Smart Notes & Th
 
     await waitFor(() => {
       expect(screen.getByText(/Quadratic Equation Step-by-Step Solution/i)).toBeTruthy();
-    });
+    }, ROUTE_TIMEOUT);
 
     // 1-Tap Insert into active Editor Note
     fireEvent.click(screen.getByText('Insert in Note'));
@@ -245,7 +255,7 @@ describe('NikAI Brand Identity, Cross-Session Memory, Multi-Ink Smart Notes & Th
       const saved = JSON.parse(localStorage.getItem('niknote.notes.v1') || '[]');
       expect(saved.length).toBe(1);
       expect(saved[0].content).toContain('x₁ = 3');
-    });
+    }, ROUTE_TIMEOUT);
   });
 
   it('renders interactive playable MCQ cards and updates score on tap', () => {
@@ -326,7 +336,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
       // 2026 redesign: the homepage is a marketing page with a brand headline,
       // and it must not mount the app shell at either breakpoint.
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/make it yours/i);
-    });
+    }, ROUTE_TIMEOUT);
     expect(document.querySelector('.nik-desktop')).toBeNull();
     expect(document.querySelector('.nn-writing-workspace')).toBeNull();
 
@@ -337,7 +347,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       expect(window.location.pathname).toBe('/home');
       expect(document.querySelector('.nik-desktop')).not.toBeNull();
-    });
+    }, ROUTE_TIMEOUT);
     expect(document.querySelector('[data-nikai-root="true"]')).toBeNull();
 
     act(() => {
@@ -347,21 +357,21 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       expect(window.location.pathname).toBe('/editor/new');
       expect(document.querySelector('.nn-writing-workspace')).not.toBeNull();
-    });
+    }, ROUTE_TIMEOUT);
     expect(document.querySelector('.nik-desktop')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'NikNote workspace home' }));
     await waitFor(() => {
       expect(window.location.pathname).toBe('/home');
       expect(document.querySelector('.nik-desktop')).not.toBeNull();
-    });
+    }, ROUTE_TIMEOUT);
 
     const aiNav = await screen.findByText('AI Assistant', {}, { timeout: 5000 });
     fireEvent.click(aiNav);
     await waitFor(() => {
       expect(window.location.pathname).toBe('/ai');
       expect(document.querySelector('[data-nikai-root="true"]')).not.toBeNull();
-    });
+    }, ROUTE_TIMEOUT);
     window.history.pushState({}, '', '/');
   });
 
@@ -377,7 +387,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
       // 2026 redesign: the homepage is a marketing page with a brand headline,
       // and it must not mount the app shell at either breakpoint.
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/make it yours/i);
-    });
+    }, ROUTE_TIMEOUT);
     expect(document.querySelector('.nn-mobile')).toBeNull();
     expect(document.querySelector('.nn-writing-workspace')).toBeNull();
 
@@ -388,14 +398,14 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       expect(window.location.pathname).toBe('/home');
       expect(document.querySelector('.nn-mobile')).not.toBeNull();
-    });
+    }, ROUTE_TIMEOUT);
     expect(document.querySelector('.nn-writing-workspace')).toBeNull();
 
     act(() => {
       window.history.pushState({}, '', '/editor/new');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
-    await waitFor(() => expect(document.querySelector('.nn-writing-workspace.nn-writing-mobile')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.nn-writing-workspace.nn-writing-mobile')).not.toBeNull(), ROUTE_TIMEOUT);
     expect(document.querySelector('.nn-mobile')).toBeNull();
     expect(screen.queryByText('Operating System')).toBeNull();
     expect(screen.queryByText('Machine Learning')).toBeNull();
@@ -411,7 +421,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
 
     render(<App />);
 
-    await waitFor(() => expect(screen.getByLabelText('Document title')).toHaveValue('Imported document notes'));
+    await waitFor(() => expect(screen.getByLabelText('Document title')).toHaveValue('Imported document notes'), ROUTE_TIMEOUT);
     expect(document.querySelector('.nn-document-canvas textarea')).toHaveValue(importedText);
     expect(sessionStorage.getItem('niknote-mobile-open')).toBeNull();
   });
@@ -420,7 +430,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     render(<App />);
     await waitFor(() => {
       expect(document.body.textContent).toBeTruthy();
-    });
+    }, ROUTE_TIMEOUT);
   });
 
   it('renders MobileExperience Home with real notes and only the globally persisted Light/Dark modes', async () => {
@@ -439,7 +449,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       expect(document.querySelector('.nn-mobile')?.getAttribute('data-theme')).toBe('dark');
       expect(localStorage.getItem('theme')).toBe('dark');
-    });
+    }, ROUTE_TIMEOUT);
   });
 
   it('moves a mobile local note to Trash and restores its original folder', async () => {
@@ -468,10 +478,10 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       expect(readLocalNotesForOwner(ownerId)[0]).toMatchObject({ folder: '__trash__' });
       expect(readLocalNotesForOwner(ownerId)[0].trashedAt).toBeTruthy();
-    });
+    }, ROUTE_TIMEOUT);
 
     await user.click(screen.getByRole('button', { name: 'Trash' }));
-    await waitFor(() => expect(screen.getByTestId('mobile-route')).toHaveTextContent('/trash'));
+    await waitFor(() => expect(screen.getByTestId('mobile-route')).toHaveTextContent('/trash'), ROUTE_TIMEOUT);
     await screen.findByText('Mobile folder recovery note');
     await user.click(screen.getByRole('button', { name: 'Options for Mobile folder recovery note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Restore note' }));
@@ -479,9 +489,9 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       const restored = readLocalNotesForOwner(ownerId)[0];
       expect(restored).toMatchObject({ folder: 'Science', trashedAt: null });
-    });
+    }, ROUTE_TIMEOUT);
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    await waitFor(() => expect(screen.getByTestId('mobile-route')).toHaveTextContent('/notebooks'));
+    await waitFor(() => expect(screen.getByTestId('mobile-route')).toHaveTextContent('/notebooks'), ROUTE_TIMEOUT);
     expect(await screen.findByText('Mobile folder recovery note')).toBeTruthy();
   });
 
@@ -504,15 +514,15 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
 
   it('opens MoneyTracker, RoutineTracker, and Board immediately in guest device mode', async () => {
     const m = wrap(<MoneyTracker />, '/money');
-    await waitFor(() => expect(screen.getByText('Money')).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText('Money')).toBeTruthy(), ROUTE_TIMEOUT);
     m.unmount();
 
     const r = wrap(<RoutineTracker />, '/routine');
-    await waitFor(() => expect(screen.getByText('Daily Routine')).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText('Daily Routine')).toBeTruthy(), ROUTE_TIMEOUT);
     r.unmount();
 
     wrap(<BoardPage />, '/board');
-    await waitFor(() => expect(screen.getByText(/New board/i)).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText(/New board/i)).toBeTruthy(), ROUTE_TIMEOUT);
   });
 
   it('opens Guest Mode cleanly with zero errors on /login even when anonymous auth fails or device is offline', async () => {
@@ -535,7 +545,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     await waitFor(() => {
       expect(localStorage.getItem('niknote.offline.guest.v1')).toContain('Nikhil');
       expect(screen.queryByRole('alert')).toBeNull();
-    });
+    }, ROUTE_TIMEOUT);
 
     spyAnon.mockRestore();
     spyFunctionsGetter.mockRestore();
@@ -590,7 +600,7 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
         access_token: 'tok_live_access',
         refresh_token: 'tok_live_refresh',
       });
-    });
+    }, ROUTE_TIMEOUT);
     expect(screen.queryByRole('alert')).toBeNull();
 
     spyAnon.mockRestore();
