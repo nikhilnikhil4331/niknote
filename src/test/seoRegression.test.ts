@@ -277,3 +277,77 @@ describe('prerendered copy matches what users actually see', () => {
     expect(prerender).toContain("heading: 'Type it. Write it. Make it yours.'");
   });
 });
+
+describe.skipIf(!built)('structured data describes content the page actually shows', () => {
+  it('the homepage FAQPage schema matches the FAQ copy rendered in the body', () => {
+    // Emitting FAQPage without the visible questions is a policy violation,
+    // and the two drifting apart is the usual way it happens: someone edits
+    // the component and the prerender keeps the old text.
+    const html = read(`${DIST}/index.html`);
+
+    const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+      (m) => JSON.parse(m[1]),
+    );
+    const faq = ldBlocks.find((b) => b['@type'] === 'FAQPage');
+    expect(faq, 'no FAQPage JSON-LD on the homepage').toBeTruthy();
+
+    const questions: { name: string; text: string }[] = (faq.mainEntity ?? []).map(
+      (q: { name: string; acceptedAnswer: { text: string } }) => ({
+        name: q.name,
+        text: q.acceptedAnswer.text,
+      }),
+    );
+    expect(questions.length).toBeGreaterThanOrEqual(5);
+
+    // Every question and answer must appear in the visible body.
+    const body = html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    const missing: string[] = [];
+    for (const q of questions) {
+      const probe = q.name.replace(/\s+/g, ' ');
+      if (!body.includes(probe)) missing.push(`question not visible: ${q.name}`);
+      // Compare a distinctive slice of the answer, not the whole thing —
+      // entity escaping makes exact comparison brittle.
+      const slice = q.text.replace(/\s+/g, ' ').slice(0, 60);
+      if (!body.includes(slice)) missing.push(`answer not visible: ${q.name}`);
+    }
+
+    expect(missing, `schema/content mismatch:\n${missing.join('\n')}`).toEqual([]);
+  });
+
+  it('FAQPage appears on the homepage and nowhere else', () => {
+    // A FAQ block on a page with no FAQ is a mismatch even if the text exists
+    // elsewhere on the site.
+    const withFaq: string[] = [];
+    for (const route of publicRoutes) {
+      const file = distFileFor(route.path);
+      if (!existsSync(file)) continue;
+      if (read(file).includes('"@type":"FAQPage"')) withFaq.push(route.path);
+    }
+    expect(withFaq, `FAQPage found on: ${withFaq.join(', ')}`).toEqual(['/']);
+  });
+
+  it('emits no rating, review or aggregate-rating schema', () => {
+    // Standing rule: these would have to be invented. There is no review
+    // system in the product, so any such markup would be fabricated.
+    const offenders: string[] = [];
+    for (const route of publicRoutes) {
+      const file = distFileFor(route.path);
+      if (!existsSync(file)) continue;
+      const html = read(file);
+      // Check inside JSON-LD only. "Review" is also an ordinary English word
+      // ("Review study PDFs"), which is why the first version of this test
+      // flagged eight innocent pages.
+      const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map((m) => m[1])
+        .join('\n');
+      for (const type of ['AggregateRating', '"Review"', '"ratingValue"', '"reviewCount"']) {
+        if (ld.includes(type)) offenders.push(`${route.path}: ${type}`);
+      }
+    }
+    expect(offenders, `fabricated review markup:\n${offenders.join('\n')}`).toEqual([]);
+  });
+});

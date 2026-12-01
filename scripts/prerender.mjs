@@ -583,6 +583,7 @@ async function loadSeoModule() {
       contents: [
         "export * from './src/lib/seoConfig';",
         "export { blogPosts } from './src/content/blogPosts';",
+        "export { faqPageJsonLd, FAQ_ENTRIES } from './src/content/faq';",
       ].join('\n'),
       resolveDir: rootDir,
       loader: 'ts',
@@ -770,7 +771,7 @@ async function main() {
   }
 
   const seo = await loadSeoModule();
-  const { PUBLIC_INDEXABLE_ROUTES, NON_INDEXABLE_ROUTES, CANONICAL_ORIGIN, blogPosts } = seo;
+  const { PUBLIC_INDEXABLE_ROUTES, NON_INDEXABLE_ROUTES, CANONICAL_ORIGIN, blogPosts, faqPageJsonLd, FAQ_ENTRIES } = seo;
 
   const routes = PUBLIC_INDEXABLE_ROUTES.filter(
     (r) => r.inSitemap && r.robots === 'index, follow',
@@ -890,8 +891,28 @@ async function main() {
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       jsonLd,
     });
-    const content = renderPageArticle(home, blogPosts) + linkList(routes, '/');
-    html = html.replace('<div id="root"></div>', renderBody(content));
+
+    // FAQPage is emitted only on the homepage, because that is the only page
+    // that actually renders these questions. Structured data must describe
+    // content the page shows — a FAQ block on a page with no FAQ is exactly
+    // the kind of mismatch that gets a site penalised.
+    if (faqPageJsonLd && FAQ_ENTRIES?.length) {
+      const faqBlock = `  <script type="application/ld+json">${JSON.stringify(
+        faqPageJsonLd(canonical),
+      )}</script>\n  </head>`;
+      html = html.replace(/\s*<\/head>/i, `\n${faqBlock}`);
+    }
+
+    let content = renderPageArticle(home, blogPosts);
+    if (FAQ_ENTRIES?.length) {
+      // Visible counterpart to the schema, for crawlers that do not read JSON-LD.
+      content += '<section><h2>Questions</h2>';
+      for (const entry of FAQ_ENTRIES) {
+        content += `<h3>${escapeHtml(entry.question)}</h3><p>${escapeHtml(entry.answer)}</p>`;
+      }
+      content += '</section>';
+    }
+    html = html.replace('<div id="root"></div>', renderBody(content + linkList(routes, '/')));
     fs.writeFileSync(indexPath, html, 'utf8');
     written.push('/');
   }

@@ -102,10 +102,18 @@ describe('prerender output', () => {
       const html = readIfExists(fileForRoute(route));
       if (!html) continue;
       const blocks = jsonLdBlocks(html);
-      expect(blocks.length, `JSON-LD count on ${route}`).toBe(1);
-      const parsed = JSON.parse(blocks[0]);
-      expect(parsed['@context']).toBe('https://schema.org');
-      expect(typeof parsed['@type']).toBe('string');
+      // One primary block per page. The homepage legitimately carries two:
+      // WebApplication plus FAQPage, because it is the only page that renders
+      // the FAQ. Anything beyond that is a duplicate-graph bug.
+      const max = route === '/' ? 2 : 1;
+      expect(blocks.length, `JSON-LD count on ${route}`).toBeLessThanOrEqual(max);
+      expect(blocks.length, `JSON-LD missing on ${route}`).toBeGreaterThanOrEqual(1);
+
+      for (const block of blocks) {
+        const parsed = JSON.parse(block);
+        expect(parsed['@context'], `bad @context on ${route}`).toBe('https://schema.org');
+        expect(typeof parsed['@type'], `bad @type on ${route}`).toBe('string');
+      }
     }
   });
 
