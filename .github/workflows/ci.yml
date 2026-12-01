@@ -85,6 +85,38 @@ jobs:
         if: steps.tests.outcome == 'failure'
         run: exit 1
 
+      # ---- SEO / brand regression gate -------------------------------------------------
+      # These suites read the built output rather than the source, so they only
+      # work after `npm run build` above. They are part of `npm test`, but this
+      # runs them again by name to produce a clear annotation when one fails:
+      # a crawler regression is invisible in a list of 955 passing tests.
+      - name: SEO + brand regression
+        id: seo
+        continue-on-error: true
+        run: |
+          npx vitest run \
+            src/test/seoRegression.test.ts \
+            src/test/orphanPages.test.ts \
+            src/test/llmsTxt.test.ts \
+            src/test/brandConsistency.test.ts \
+            src/test/faqSourceOfTruth.test.ts \
+            --reporter=verbose
+
+      - name: Annotate SEO failures
+        if: steps.seo.outcome == 'failure'
+        run: |
+          echo "::error::An SEO or brand regression test failed. Read the step above."
+          echo "Common causes:"
+          echo "  - a route was added to seoConfig but not prerendered"
+          echo "  - a page lost its inbound links (orphanPages)"
+          echo "  - public/brand/niknote-mark.svg was edited without running"
+          echo "    node scripts/sync-brand-mark.mjs"
+          echo "  - a retired brand colour crept back in (hex, rgb() or hsl())"
+
+      - name: Fail if SEO regressions were found
+        if: steps.seo.outcome == 'failure'
+        run: exit 1
+
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:
