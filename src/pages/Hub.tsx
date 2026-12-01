@@ -67,7 +67,9 @@ export default function Hub() {
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,rgba(255, 223, 114,.23),transparent_28rem),linear-gradient(155deg,#fffdf5,#f6f9ff_68%,#fff0f0)] pb-12">
+    /* Warm ivory canvas with the sun in the top-right corner — the old mix
+       was cool blue into pink, which read as a different brand's hero. */
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,color-mix(in_srgb,var(--nn-yellow)_24%,transparent),transparent_30rem),linear-gradient(160deg,var(--nn-ivory),var(--nn-ivory)_62%,color-mix(in_srgb,var(--nn-coral)_9%,var(--nn-ivory)))] pb-12">
       <header className="mx-auto max-w-6xl px-6 pb-7 pt-8 md:px-10 md:pt-10">
         <div className="mb-8 flex items-center gap-3">
           <BrandMark size={40} />
