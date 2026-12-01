@@ -6,20 +6,20 @@
    ───────────────────────────────────────────────────────────── */
 .nn-habits {
   /* brand */
-  --nnh-violet: #2869d5;
-  --nnh-violet-deep: #1f56b4;
-  --nnh-electric: #347ff0;
+  --nnh-violet: #1F5FC4;
+  --nnh-violet-deep: #174B9C;
+  --nnh-electric: #3285ED;
   --nnh-pink: #c83f58;
-  --nnh-coral: #ff858f;
-  --nnh-yellow: #ffe45c;
+  --nnh-coral: #FF8884;
+  --nnh-yellow: #FFDF72;
   --nnh-lavender: #eef4ff;
   --nnh-pale-pink: #fff0f0;
   --nnh-sky: #77a8ef;
   --nnh-mint: #34d399;
 
   /* legacy aliases kept so existing screens keep resolving */
-  --nnh-purple: #2869d5;
-  --nnh-blue: #2869d5;
+  --nnh-purple: #1F5FC4;
+  --nnh-blue: #1F5FC4;
   --nnh-green: #22c55e;
   --nnh-orange: #f97316;
   --nnh-indigo: #4c83e5;
@@ -38,7 +38,7 @@
   --nnh-line: #e2e7f0;
   --nnh-line-strong: #cbd8ea;
   --nnh-nav: rgba(255, 253, 245, 0.88);
-  --nnh-nav-border: rgba(52, 127, 240, 0.14);
+  --nnh-nav-border: rgba(50, 133, 237, 0.14);
   --nnh-scrim: rgba(23, 19, 19, 0.34);
 
   /* elevation */
@@ -46,8 +46,8 @@
   --nnh-shadow-sm: 0 4px 14px -8px rgba(38, 78, 140, 0.18);
   --nnh-shadow: 0 14px 34px -18px rgba(38, 78, 140, 0.2), 0 2px 6px -3px rgba(23, 19, 19, 0.06);
   --nnh-shadow-lg: 0 26px 60px -28px rgba(38, 78, 140, 0.25), 0 4px 14px -8px rgba(23, 19, 19, 0.08);
-  --nnh-fab-shadow: 0 16px 30px -10px rgba(40, 105, 213, 0.34), 0 6px 12px -6px rgba(255, 133, 143, 0.28);
-  --nnh-ring: 0 0 0 2px var(--nnh-card), 0 0 0 4px rgba(52, 127, 240, 0.55);
+  --nnh-fab-shadow: 0 16px 30px -10px rgba(31, 95, 196, 0.34), 0 6px 12px -6px rgba(255, 136, 132, 0.28);
+  --nnh-ring: 0 0 0 2px var(--nnh-card), 0 0 0 4px rgba(50, 133, 237, 0.55);
 
   /* radius + rhythm */
   --nnh-r-xs: 10px;
@@ -105,7 +105,7 @@
   --nnh-shadow-sm: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
   --nnh-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.7), 0 2px 6px -3px rgba(0, 0, 0, 0.4);
   --nnh-shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, 0.8);
-  --nnh-fab-shadow: 0 16px 34px -12px rgba(52, 127, 240, 0.55);
+  --nnh-fab-shadow: 0 16px 34px -12px rgba(50, 133, 237, 0.55);
   --nnh-ring: 0 0 0 2px var(--nnh-card), 0 0 0 4px rgba(126, 170, 250, 0.6);
   background:
     radial-gradient(120% 55% at 0% 0%, #3d2735 0%, transparent 62%),
@@ -173,7 +173,7 @@
   color: transparent;
 }
 .nnh-gradient-btn {
-  background: linear-gradient(96deg, #2869d5 0%, #245dcc 100%);
+  background: linear-gradient(96deg, #1F5FC4 0%, #245dcc 100%);
   box-shadow: var(--nnh-fab-shadow);
   color: #fff;
 }
@@ -193,7 +193,7 @@
   -webkit-backdrop-filter: blur(14px) saturate(150%);
 }
 .nnh-fab {
-  background: linear-gradient(140deg, #2869d5 0%, #c83f58 100%);
+  background: linear-gradient(140deg, #1F5FC4 0%, #c83f58 100%);
   box-shadow: var(--nnh-fab-shadow);
   color: #fff;
 }
@@ -233,14 +233,14 @@
   transform-origin: center;
 }
 .nnh-fab[data-open] {
-  box-shadow: 0 18px 34px -8px rgba(52, 127, 240, 0.38), 0 8px 16px -8px rgba(255, 133, 143, 0.3),
-    0 0 0 6px rgba(52, 127, 240, 0.08);
+  box-shadow: 0 18px 34px -8px rgba(50, 133, 237, 0.38), 0 8px 16px -8px rgba(255, 136, 132, 0.3),
+    0 0 0 6px rgba(50, 133, 237, 0.08);
 }
 
 /* capsule responds softly while the fan is open */
 .nnh-nav[data-menu-open] {
-  box-shadow: 0 22px 50px -18px rgba(21, 55, 105, 0.55), 0 0 0 4px rgba(52, 127, 240, 0.08);
-  border-color: rgba(52, 127, 240, 0.18);
+  box-shadow: 0 22px 50px -18px rgba(21, 55, 105, 0.55), 0 0 0 4px rgba(50, 133, 237, 0.08);
+  border-color: rgba(50, 133, 237, 0.18);
 }
 
 @media (max-width: 359px) {

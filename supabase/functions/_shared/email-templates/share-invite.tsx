@@ -32,7 +32,7 @@ export const ShareInviteEmail = ({ siteName, inviterName, noteTitle, permission,
     <Text style={{ margin: '0 0 12px' }}>
       <strong>{inviterName}</strong> invited you to {permissionCopy[permission]} a note in {siteName}.
     </Text>
-    <Text style={{ margin: 0, padding: '13px 15px', border: '1.5px solid #090707', borderRadius: 12, backgroundColor: '#FFFDF5', fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 18, fontWeight: 700, lineHeight: 1.4, wordBreak: 'break-word' }}>
+    <Text style={{ margin: 0, padding: '13px 15px', border: '1.5px solid #100c0a', borderRadius: 12, backgroundColor: '#FFFDF5', fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 18, fontWeight: 700, lineHeight: 1.4, wordBreak: 'break-word' }}>
       {noteTitle}
     </Text>
   </NikNoteEmailShell>

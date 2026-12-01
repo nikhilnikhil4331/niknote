@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { BrandLockup } from '@/components/brand/BrandMark';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { haptic } from '@/hooks/useHaptics';
 
@@ -57,8 +58,7 @@ export function Splash({ onEnter, isBack }: { onEnter: () => void; isBack: boole
 
         <motion.div initial={reduced ? false : { opacity: 0, scale: 0.9, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ ...t, delay: 0.1 }} className="drop-shadow-[0_14px_34px_rgba(124,58,237,0.28)]">
-          <img src="/niknote-logo.png" alt="Niknote" draggable={false}
-            className="h-auto w-[248px] max-w-[72vw] select-none object-contain" />
+          <BrandLockup size={88} className="max-w-[72vw] select-none" />
         </motion.div>
 
         <motion.p initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...t, delay: 0.3 }}

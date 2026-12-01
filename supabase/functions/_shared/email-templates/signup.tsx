@@ -21,10 +21,10 @@ export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: S
     footer="If you didn’t create this account, you can safely ignore this message. No account changes will be made."
   >
     <Text style={{ margin: '0 0 12px' }}>
-      Thanks for joining <Link href={siteUrl} style={{ color: '#090707', fontWeight: 800 }}>{siteName}</Link>.
+      Thanks for joining <Link href={siteUrl} style={{ color: '#100c0a', fontWeight: 800 }}>{siteName}</Link>.
     </Text>
     <Text style={{ margin: 0 }}>
-      Confirm <Link href={`mailto:${recipient}`} style={{ color: '#090707', fontWeight: 700 }}>{recipient}</Link> to finish setting up your account and keep your notes close.
+      Confirm <Link href={`mailto:${recipient}`} style={{ color: '#100c0a', fontWeight: 700 }}>{recipient}</Link> to finish setting up your account and keep your notes close.
     </Text>
   </NikNoteEmailShell>
 )

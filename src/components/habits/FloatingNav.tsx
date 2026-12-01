@@ -21,7 +21,7 @@ const NAV_ITEMS: { id: TabId; label: string; icon: typeof Home }[] = [
 ];
 
 const QUICK_ACTIONS: { id: QuickId; label: string; icon: typeof Home; tint: string }[] = [
-  { id: 'habit', label: 'Add Habit', icon: ListPlus, tint: '#2869d5' },
+  { id: 'habit', label: 'Add Habit', icon: ListPlus, tint: '#1F5FC4' },
   { id: 'task', label: 'Add Task', icon: Target, tint: '#c83f58' },
   { id: 'activity', label: 'Log Activity', icon: Dumbbell, tint: '#34d399' },
   { id: 'focus', label: 'Focus Timer', icon: Timer, tint: '#f59e0b' },

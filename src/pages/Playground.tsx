@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -712,7 +713,7 @@ export default function PlaygroundPage() {
         <header className="pg-mobile-header">
           <Link to="/home" className="pg-back-link" aria-label="Back to Notes"><ChevronLeft size={20} /></Link>
           <div className="pg-mobile-brand">
-            <img src="/images/brand/niknote-primary-mark.png" alt="" aria-hidden="true" />
+            <BrandMark size={28} />
             <span>PLAYGROUND</span>
           </div>
           <button type="button" className="pg-mobile-export" onClick={() => downloadBoard(board)} aria-label="Export canvas as SVG" title="Export SVG">

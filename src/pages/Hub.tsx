@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { BrandMark, BrandWordmark } from '@/components/brand/BrandMark';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ComponentType } from 'react';
 import {
@@ -66,11 +67,11 @@ export default function Hub() {
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,rgba(255,228,92,.23),transparent_28rem),linear-gradient(155deg,#fffdf5,#f6f9ff_68%,#fff0f0)] pb-12">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,rgba(255, 223, 114,.23),transparent_28rem),linear-gradient(155deg,#fffdf5,#f6f9ff_68%,#fff0f0)] pb-12">
       <header className="mx-auto max-w-6xl px-6 pb-7 pt-8 md:px-10 md:pt-10">
         <div className="mb-8 flex items-center gap-3">
-          <img src="/images/brand/niknote-primary-mark.png" alt="" aria-hidden="true" className="h-10 w-10 object-contain" />
-          <img src="/images/brand/niknote-primary-wordmark.png" alt="NikNote" className="h-9 w-32 object-contain object-left" />
+          <BrandMark size={40} />
+          <BrandWordmark size={22} />
         </div>
         <motion.p
           initial={reducedMotion ? false : { opacity: 0, y: 6 }}
@@ -89,7 +90,7 @@ export default function Hub() {
             <h1 className="font-[Fredoka] text-3xl font-semibold tracking-tight text-[#171313] sm:text-4xl">Your tools, in one place.</h1>
             <p className="mt-1 max-w-xl text-sm text-[#68636c]">A little space to write, study, plan and play.</p>
           </div>
-          <Link to="/playground" onClick={() => haptic('light')} className="inline-flex items-center gap-2 rounded-xl border border-[#171313] bg-[#2869d5] px-4 py-2.5 text-sm font-bold text-white shadow-[0_3px_0_#171313] transition-transform hover:-translate-y-0.5">
+          <Link to="/playground" onClick={() => haptic('light')} className="inline-flex items-center gap-2 rounded-xl border border-[#171313] bg-[#1F5FC4] px-4 py-2.5 text-sm font-bold text-white shadow-[0_3px_0_#171313] transition-transform hover:-translate-y-0.5">
             <Shapes className="h-4 w-4" /> Open Playground
           </Link>
         </motion.div>
@@ -98,7 +99,7 @@ export default function Hub() {
         {GROUPS.map((group, groupIndex) => (
           <section key={group.title} aria-labelledby={`hub-${groupIndex}`}>
             <h2 id={`hub-${groupIndex}`} className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[#68636c]">
-              <span className="h-px w-5 bg-[#ff858f]" />{group.title}
+              <span className="h-px w-5 bg-[#FF8884]" />{group.title}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {group.items.map((item, itemIndex) => {
@@ -116,7 +117,7 @@ export default function Hub() {
                     <Link
                       to={item.to}
                       onClick={() => haptic('light')}
-                      className="group block h-full rounded-[19px] border border-[#e0e6f0] bg-white/85 p-4 shadow-[0_3px_10px_rgba(23,19,19,.035)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-[#9dbcf0] hover:shadow-[0_8px_20px_rgba(40,105,213,.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#347ff0]"
+                      className="group block h-full rounded-[19px] border border-[#e0e6f0] bg-white/85 p-4 shadow-[0_3px_10px_rgba(23,19,19,.035)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-[#9dbcf0] hover:shadow-[0_8px_20px_rgba(31, 95, 196,.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3285ED]"
                     >
                       <div
                         className="mb-3 grid h-11 w-11 place-items-center rounded-[14px] border"

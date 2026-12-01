@@ -31,7 +31,7 @@ const VIEWS: { id: View; label: string; icon: React.ElementType }[] = [
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
 ];
 
-const COVERS = ['#347FF0', '#FF858F', '#FFE45C', '#2869D5', '#FFD9DC', '#70BB9B', '#A6C5F4', '#FFF0F0'];
+const COVERS = ['#3285ED', '#FF8884', '#FFDF72', '#1F5FC4', '#FFD9DC', '#70BB9B', '#A6C5F4', '#FFF0F0'];
 
 const DesktopNotes: React.FC = () => {
   const navigate = useNavigate();

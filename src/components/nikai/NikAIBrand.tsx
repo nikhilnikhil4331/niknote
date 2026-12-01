@@ -65,14 +65,14 @@ export const NikAIStarConstellation: React.FC<{
     >
       <defs>
         <linearGradient id={`nikai-star-a-${uid}`} x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#2869D5" />
-          <stop offset="52%" stopColor="#FF858F" />
-          <stop offset="100%" stopColor="#FFE45C" />
+          <stop offset="0%" stopColor="#1F5FC4" />
+          <stop offset="52%" stopColor="#FF8884" />
+          <stop offset="100%" stopColor="#FFDF72" />
         </linearGradient>
         <linearGradient id={`nikai-star-b-${uid}`} x1="12" y1="4" x2="44" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#347FF0" />
-          <stop offset="60%" stopColor="#FF858F" />
-          <stop offset="100%" stopColor="#FFE45C" />
+          <stop offset="0%" stopColor="#3285ED" />
+          <stop offset="60%" stopColor="#FF8884" />
+          <stop offset="100%" stopColor="#FFDF72" />
         </linearGradient>
       </defs>
 
@@ -176,7 +176,7 @@ export const NikAIBrand: React.FC<NikAIBrandProps> = ({
         />
         <span className="sr-only">NikAI</span>
         {badge && (
-          <span className="mt-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-[#EEF4FF] text-[#1F56B4] border border-[#C7D9F5]">
+          <span className="mt-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-[#EEF4FF] text-[#174B9C] border border-[#C7D9F5]">
             {badge}
           </span>
         )}
@@ -207,7 +207,7 @@ export const NikAIBrand: React.FC<NikAIBrandProps> = ({
         />
         <span className="sr-only">NikAI</span>
         {badge && (
-          <span className="ml-0.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-[#EEF4FF] text-[#1F56B4] border border-[#C7D9F5]">
+          <span className="ml-0.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-[#EEF4FF] text-[#174B9C] border border-[#C7D9F5]">
             {badge}
           </span>
         )}
@@ -241,7 +241,7 @@ export const NikAILoader: React.FC<{ label?: string }> = ({
           className="w-24 h-24 rounded-full p-[2px]"
           style={{
             background:
-              'conic-gradient(from 0deg, #2869D5, #FF858F, #FFE45C, #FFE45C, #2869D5)',
+              'conic-gradient(from 0deg, #1F5FC4, #FF8884, #FFDF72, #FFDF72, #1F5FC4)',
           }}
         >
           <div className="w-full h-full rounded-full bg-white" />
@@ -265,7 +265,7 @@ export const NikAILoader: React.FC<{ label?: string }> = ({
           transition={{ duration: 1.15, repeat: reducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           className="w-full h-full rounded-full"
           style={{
-            background: 'linear-gradient(90deg, #2869D5, #FF858F, #FFE45C)',
+            background: 'linear-gradient(90deg, #1F5FC4, #FF8884, #FFDF72)',
           }}
         />
       </div>

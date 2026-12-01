@@ -253,7 +253,7 @@ export default function OnboardingPage() {
             {/* STEP 4: Handwriting */}
             {step === "handwriting" && (
               <div className="space-y-6 text-center">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#ff858f] to-[#c83f58] flex items-center justify-center shadow-lg">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#FF8884] to-[#c83f58] flex items-center justify-center shadow-lg">
                   <Camera className="w-8 h-8 text-white" />
                 </div>
                 <div>
@@ -299,7 +299,7 @@ export default function OnboardingPage() {
             {/* STEP 5: AI Demo */}
             {step === "ai-demo" && (
               <div className="space-y-6 text-center">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#347ff0] to-[#245dcc] flex items-center justify-center shadow-lg">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#3285ED] to-[#245dcc] flex items-center justify-center shadow-lg">
                   <Wand2 className="w-8 h-8 text-white" />
                 </div>
                 <div>
@@ -317,7 +317,7 @@ export default function OnboardingPage() {
                 <Button
                   onClick={handleAIDemo}
                   disabled={loading || !aiTopic.trim()}
-                  className="w-full h-14 rounded-2xl text-base font-semibold bg-gradient-to-r from-[#347ff0] to-[#245dcc] text-white shadow-lg"
+                  className="w-full h-14 rounded-2xl text-base font-semibold bg-gradient-to-r from-[#3285ED] to-[#245dcc] text-white shadow-lg"
                 >
                   {loading ? (
                     <>

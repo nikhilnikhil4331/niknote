@@ -33,7 +33,11 @@ const SOCIAL_IMAGE_ALT = 'NikNote — handwritten-style notes and study tools';
 
 const ROUTE_GUIDES = {
   '/': {
-    heading: 'Turn typed text into handwritten notes',
+    // Matches the h1 the React hero actually renders (SiteHero.tsx). The
+    // prerendered body used to say something different from the hydrated page,
+    // which is a real inconsistency: a no-JS crawler read a headline no user
+    // ever sees.
+    heading: 'Type it. Write it. Make it yours.',
     sections: [
       {
         heading: 'Create a handwritten-style page',
@@ -206,26 +210,244 @@ const ROUTE_GUIDES = {
       },
     ],
   },
+
+  // ---- Added to close a thin-prerender gap ------------------------------
+  // These routes fell back to "<h1> + description + 3 links" (~385 chars) in
+  // the no-JS body, which is exactly the shape Google treats as thin. Every
+  // paragraph below states only what the page itself offers or what the
+  // product does today; none of it asserts a result, ranking, price change or
+  // capability the app does not have.
+  '/workflows': {
+    heading: 'Design an AI workflow on a visual canvas',
+    sections: [
+      {
+        heading: 'Connect prompts, OCR, conditions and loops',
+        paragraphs: [
+          'A workflow is a set of connected steps: a prompt, an OCR pass, a condition that chooses a branch, or a loop that repeats over a list. Each step declares what it reads and what it produces, so the graph can be checked before it runs.',
+          'The builder validates the graph as you edit and reports the reason a workflow cannot run rather than failing silently at request time.',
+        ],
+        items: [
+          { href: '/skills', label: 'Author a reusable AI skill' },
+          { href: '/handbook', label: 'Read the product handbook' },
+        ],
+      },
+      {
+        heading: 'Check the graph before sending a request',
+        paragraphs: [
+          'Validation is a static pass over the graph: unreachable steps, an unconnected start node and a missing required input are all reported on the canvas. A workflow that fails validation does not run.',
+        ],
+      },
+    ],
+  },
+  '/skills': {
+    heading: 'Write a reusable AI skill for your notes',
+    sections: [
+      {
+        heading: 'Save a prompt once, run it on any note',
+        paragraphs: [
+          'A skill is a named prompt you can run against the note you are working on. Write it once, then reuse it for summarising, building flashcards or drafting practice questions instead of retyping the same instructions.',
+          'Each skill declares the tools it is allowed to use, so you can see what it may read or change before you run it.',
+        ],
+        items: [
+          { href: '/workflows', label: 'Chain skills into a workflow' },
+          { href: '/flashcards', label: 'Turn output into revision cards' },
+        ],
+      },
+    ],
+  },
+  '/marketplace': {
+    heading: 'Browse the built-in skills, plugins and agents',
+    sections: [
+      {
+        heading: 'Every entry states what it actually does',
+        paragraphs: [
+          'This catalogue lists the skills, plugins, agents and workflows that ship with NikNote. Nothing is listed as available unless it runs today; anything still in progress says so on its own card instead of appearing finished.',
+          'You can open an entry to read what it does and what tools it uses before you add it to your workspace.',
+        ],
+        items: [
+          { href: '/skills', label: 'Build a skill of your own' },
+          { href: '/integrations', label: 'Check which integrations work today' },
+        ],
+      },
+    ],
+  },
+  '/integrations': {
+    heading: 'Connect outside tools to NikNote',
+    sections: [
+      {
+        heading: 'What is connected today, and what is not',
+        paragraphs: [
+          'GitHub works today: you supply your own personal access token and control its scope yourself. Notion, Slack, Gmail and Google Drive are listed with a note on what is still missing, rather than a connect button that does nothing.',
+          'Tokens are used only to talk to the provider you chose. Treat any access token as a password and revoke it from the provider if you no longer need the connection.',
+        ],
+        items: [
+          { href: '/marketplace', label: 'See the related skills and plugins' },
+          { href: '/handbook', label: 'Read the integration notes' },
+        ],
+      },
+    ],
+  },
+  '/habit': {
+    heading: 'Plan a study routine and keep track of it',
+    sections: [
+      {
+        heading: 'Set a target, log the session, review the streak',
+        paragraphs: [
+          'Choose what you want to study regularly and how often, then log a session when you finish one. The tracker keeps the history so you can see which weeks you actually studied instead of estimating.',
+          'A streak measures consistency in the app. It is a record of sessions you logged, not a prediction that your marks will improve.',
+        ],
+        items: [
+          { href: '/flashcards', label: 'Add active recall to the routine' },
+          { href: '/ai', label: 'Ask NikAI a study question' },
+        ],
+      },
+    ],
+  },
+  '/handbook': {
+    heading: 'NikNote user guide',
+    sections: [
+      {
+        heading: 'Find the instructions for each feature',
+        paragraphs: [
+          'The handbook covers the parts of NikNote you will use most: the handwriting editor, notebooks and folders, the AI study tools, the PDF utilities and the settings that affect your account.',
+          'If a feature behaves differently from what is described here, the in-app screen is the current source of truth — the handbook is updated alongside it.',
+        ],
+        items: [
+          { href: '/blog', label: 'Read practical study guides' },
+          { href: '/upgrade', label: 'Compare the plans' },
+        ],
+      },
+    ],
+  },
+  '/blog': {
+    heading: 'Guides for studying and taking better notes',
+    sections: [
+      {
+        heading: 'Practical write-ups, not listicles',
+        paragraphs: [
+          'Articles here walk through a specific job: turning typed text into handwriting that looks natural on an answer sheet, organising notes before an exam, or using OCR on a photographed page.',
+          'Each guide links to the tool it describes so you can try the step while you read it.',
+        ],
+        items: [
+          { href: '/handbook', label: 'Read the feature handbook' },
+          { href: '/', label: 'Open the handwriting generator' },
+        ],
+      },
+    ],
+  },
+  '/privacy': {
+    heading: 'How NikNote handles your data',
+    sections: [
+      {
+        heading: 'What is collected and why',
+        paragraphs: [
+          'The policy sets out what the app stores about your account, what happens to the notes and prompts you write, how payments are processed, and which analytics are loaded — including that analytics are only loaded after you give consent.',
+          'Your notebooks are private to your account. Private pages are not listed in the sitemap and are marked noindex; robots.txt is not used as a privacy mechanism because it is only a request to well-behaved crawlers.',
+        ],
+        items: [
+          { href: '/terms', label: 'Read the Terms of Use' },
+          { href: '/refunds', label: 'Read the Refund Policy' },
+        ],
+      },
+      {
+        heading: 'Your choices',
+        paragraphs: [
+          'You can decline analytics, and you can ask for your account data to be deleted. The policy explains how to make that request and what happens to your notes when you do.',
+        ],
+      },
+    ],
+  },
+  '/terms': {
+    heading: 'The terms that apply when you use NikNote',
+    sections: [
+      {
+        heading: 'Your account and your content',
+        paragraphs: [
+          'You are responsible for what you upload and for keeping your sign-in secure. You keep ownership of the notes you write; the terms describe the limited permission NikNote needs to store and display them to you.',
+          'Acceptable use is set out plainly: no attempts to break the service, no uploading content you have no right to, and no using the AI tools to impersonate someone else.',
+        ],
+        items: [
+          { href: '/privacy', label: 'Read the Privacy Policy' },
+          { href: '/refunds', label: 'Read the Refund Policy' },
+        ],
+      },
+    ],
+  },
+  '/refunds': {
+    heading: 'Payments, billing periods and refunds',
+    sections: [
+      {
+        heading: 'One-time passes, no automatic renewal',
+        paragraphs: [
+          'Paid access is sold as a one-time pass for a fixed number of days — ₹49 for 7 days or ₹99 for 30 days — and it does not renew on its own. When the period ends, the account returns to the free features; you are not charged again unless you buy another pass.',
+          'The policy explains what to do about a duplicate charge or a payment that failed but was still debited, and how to reach support with the details needed to trace it.',
+        ],
+        items: [
+          { href: '/upgrade', label: 'Compare the plans' },
+          { href: '/terms', label: 'Read the Terms of Use' },
+        ],
+      },
+    ],
+  },
+  '/upgrade': {
+    heading: 'Free features and one-time passes',
+    sections: [
+      {
+        heading: 'What the free plan includes',
+        paragraphs: [
+          'The handwriting editor, the note tools and a set of AI assists are usable without paying. The paid passes extend limits and unlock the heavier features for a fixed number of days.',
+          'Prices are shown in Indian rupees on the pricing page and are charged through Razorpay. There is no automatic renewal, so a pass simply expires.',
+        ],
+        items: [
+          { href: '/refunds', label: 'Read the refund policy before paying' },
+          { href: '/handbook', label: 'See what each feature does' },
+        ],
+      },
+    ],
+  },
+  '/landing': {
+    heading: 'Everything NikNote does, in one place',
+    sections: [
+      {
+        heading: 'Handwriting, note-taking, AI study tools and PDF utilities',
+        paragraphs: [
+          'This page is the feature tour: the text-to-handwriting studio, notebooks and folders, OCR scanning, the PDF editor and PDF tools, the AI study assistant and step-by-step solver, flashcards, and the study habit tracker.',
+          'Each block links to the page that covers that feature in detail, so you can go straight to the one you need.',
+        ],
+        items: [
+          { href: '/', label: 'Try the text-to-handwriting generator' },
+          { href: '/upgrade', label: 'Compare the plans' },
+        ],
+      },
+    ],
+  },
 };
 
 const RELATED_ROUTE_PATHS = {
   '/': ['/landing', '/ai', '/pdf-editor', '/pdf-tools', '/blog'],
   '/landing': ['/', '/ai', '/ai-solver', '/schools'],
-  '/ai': ['/ai-solver', '/documents', '/flashcards', '/blog'],
+  '/ai': ['/ai-solver', '/documents', '/flashcards', '/habit', '/blog'],
   '/ai-solver': ['/ai', '/documents', '/flashcards'],
   '/pdf-editor': ['/pdf-tools', '/scan-notes', '/'],
   '/pdf-tools': ['/pdf-editor', '/scan-notes', '/documents'],
   '/scan-notes': ['/pdf-tools', '/pdf-editor', '/'],
   '/documents': ['/ai', '/flashcards', '/blog'],
-  '/flashcards': ['/ai', '/ai-solver', '/blog'],
-  '/habit': ['/flashcards', '/blog', '/'],
+  '/flashcards': ['/ai', '/ai-solver', '/habit', '/blog'],
+  '/habit': ['/flashcards', '/blog', '/ai', '/'],
   '/schools': ['/', '/upgrade', '/handbook'],
   '/upgrade': ['/', '/landing', '/schools'],
-  '/handbook': ['/', '/blog', '/ai'],
-  '/blog': ['/', '/ai', '/flashcards', '/scan-notes'],
+  '/handbook': ['/', '/blog', '/ai', '/integrations'],
+  '/blog': ['/', '/ai', '/flashcards', '/scan-notes', '/habit'],
   '/privacy': ['/terms', '/refunds', '/'],
   '/terms': ['/privacy', '/refunds', '/'],
   '/refunds': ['/upgrade', '/privacy', '/terms'],
+  // These four were missing, which left /habit completely unreachable in the
+  // no-JS body and gave /workflows, /marketplace and /integrations a single
+  // inbound link each. The orphan test caught it; nothing else would have.
+  '/skills': ['/workflows', '/marketplace', '/ai', '/flashcards'],
+  '/workflows': ['/skills', '/marketplace', '/ai'],
+  '/marketplace': ['/skills', '/workflows', '/integrations'],
+  '/integrations': ['/marketplace', '/handbook', '/skills'],
 };
 
 function escapeHtml(value) {
@@ -361,6 +583,7 @@ async function loadSeoModule() {
       contents: [
         "export * from './src/lib/seoConfig';",
         "export { blogPosts } from './src/content/blogPosts';",
+        "export { faqPageJsonLd, FAQ_ENTRIES } from './src/content/faq';",
       ].join('\n'),
       resolveDir: rootDir,
       loader: 'ts',
@@ -548,7 +771,7 @@ async function main() {
   }
 
   const seo = await loadSeoModule();
-  const { PUBLIC_INDEXABLE_ROUTES, CANONICAL_ORIGIN, blogPosts } = seo;
+  const { PUBLIC_INDEXABLE_ROUTES, NON_INDEXABLE_ROUTES, CANONICAL_ORIGIN, blogPosts, faqPageJsonLd, FAQ_ENTRIES } = seo;
 
   const routes = PUBLIC_INDEXABLE_ROUTES.filter(
     (r) => r.inSitemap && r.robots === 'index, follow',
@@ -668,10 +891,60 @@ async function main() {
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       jsonLd,
     });
-    const content = renderPageArticle(home, blogPosts) + linkList(routes, '/');
-    html = html.replace('<div id="root"></div>', renderBody(content));
+
+    // FAQPage is emitted only on the homepage, because that is the only page
+    // that actually renders these questions. Structured data must describe
+    // content the page shows — a FAQ block on a page with no FAQ is exactly
+    // the kind of mismatch that gets a site penalised.
+    if (faqPageJsonLd && FAQ_ENTRIES?.length) {
+      const faqBlock = `  <script type="application/ld+json">${JSON.stringify(
+        faqPageJsonLd(canonical),
+      )}</script>\n  </head>`;
+      html = html.replace(/\s*<\/head>/i, `\n${faqBlock}`);
+    }
+
+    let content = renderPageArticle(home, blogPosts);
+    if (FAQ_ENTRIES?.length) {
+      // Visible counterpart to the schema, for crawlers that do not read JSON-LD.
+      content += '<section><h2>Questions</h2>';
+      for (const entry of FAQ_ENTRIES) {
+        content += `<h3>${escapeHtml(entry.question)}</h3><p>${escapeHtml(entry.answer)}</p>`;
+      }
+      content += '</section>';
+    }
+    html = html.replace('<div id="root"></div>', renderBody(content + linkList(routes, '/')));
     fs.writeFileSync(indexPath, html, 'utf8');
     written.push('/');
+  }
+
+  // 4. Private / utility routes get a real noindex document.
+  //
+  // Without this they fall through to the SPA fallback, which serves the
+  // homepage's `index, follow` shell — that is how an admin or account screen
+  // becomes crawlable by accident. The page still runs identically because
+  // React mounts into #root; only the head differs. robots.txt is not relied
+  // on for this, since it only asks well-behaved crawlers to stay out.
+  if (NON_INDEXABLE_ROUTES) {
+    let privateCount = 0;
+    for (const [routePath, route] of Object.entries(NON_INDEXABLE_ROUTES)) {
+      // Built HTML is static output; a dynamic path like /blog/:slug cannot
+      // be emitted as a literal file and is handled by the resolver instead.
+      if (routePath.includes(':')) continue;
+
+      const canonical = `${CANONICAL_ORIGIN}${route.canonicalPath === '/' ? '/' : route.canonicalPath}`;
+      const html = applyHead(baseHtml, {
+        title: route.title,
+        description: route.description,
+        canonical,
+        robots: 'noindex, nofollow',
+        jsonLd: null,
+      });
+      writeRoute(routePath, html);
+      privateCount += 1;
+    }
+    if (privateCount) {
+      console.log(`prerender: wrote ${privateCount} noindex documents for private routes`);
+    }
   }
 
   const unique = [...new Set(written)];

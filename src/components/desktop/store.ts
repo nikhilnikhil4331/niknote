@@ -94,7 +94,7 @@ export type TaskStatus = 'todo' | 'doing' | 'done';
 export type TaskPriority = 'low' | 'normal' | 'high';
 
 export const TASK_TAGS: { name: string; color: string }[] = [
-  { name: 'Study', color: '#2869d5' },
+  { name: 'Study', color: '#1F5FC4' },
   { name: 'Learning', color: '#b92d48' },
   { name: 'Work', color: '#247957' },
   { name: 'Health', color: '#368567' },
@@ -252,15 +252,15 @@ export interface NikSpace {
 
 export const DEFAULT_SPACES: NikSpace[] = [
   { name: 'Personal', color: '#c83f58' },
-  { name: 'College', color: '#2869d5' },
+  { name: 'College', color: '#1F5FC4' },
   { name: 'Work', color: '#247957' },
   { name: 'Projects', color: '#b92d48' },
-  { name: 'Ideas', color: '#347ff0' },
+  { name: 'Ideas', color: '#3285ED' },
   { name: 'Archive', color: '#89838c' },
 ];
 
 const SPACES_KEY = 'niknote.desktop.spaces.v1';
-const SPACE_COLORS = ['#2869d5', '#c83f58', '#ffe45c', '#347ff0', '#247957', '#b92d48', '#8db2ef', '#836108'];
+const SPACE_COLORS = ['#1F5FC4', '#c83f58', '#FFDF72', '#3285ED', '#247957', '#b92d48', '#8db2ef', '#836108'];
 
 export function useSpaces(extraFolders: string[] = []) {
   const [custom, setCustom] = useLocalStore<NikSpace[]>(SPACES_KEY, []);
@@ -511,7 +511,7 @@ export interface PersistedTimer {
 
 /** Focus-session categories with brand accents (Study/Work/Reading/Personal/Other). */
 export const FOCUS_CATEGORIES: { name: string; color: string }[] = [
-  { name: 'Study', color: '#2869d5' },
+  { name: 'Study', color: '#1F5FC4' },
   { name: 'Work', color: '#247957' },
   { name: 'Reading', color: '#836108' },
   { name: 'Personal', color: '#c83f58' },

@@ -22,7 +22,7 @@ interface AIWritingAssistantProps {
 
 type AssistMode = 'expand' | 'summarize' | 'improve' | 'generate' | 'graph';
 
-const GRAPH_COLORS = ['#2869D5', '#C83F58', '#2E7D32', '#D4A900', '#171313'];
+const GRAPH_COLORS = ['#1F5FC4', '#C83F58', '#2E7D32', '#D4A900', '#171313'];
 
 export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
   onInsertText,
@@ -217,12 +217,12 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
               className={
                 `
                 flex min-h-[72px] items-start gap-3 rounded-xl border p-3 text-left transition-colors
-                ${selectedMode === mode.id ? 'border-[#2869D5] bg-[#EAF2FF] shadow-sm' : 'border-[#E2E7F0] bg-white hover:border-[#AFC8F1] hover:bg-[#F6F9FF]'}
+                ${selectedMode === mode.id ? 'border-[#1F5FC4] bg-[#EAF2FF] shadow-sm' : 'border-[#E2E7F0] bg-white hover:border-[#AFC8F1] hover:bg-[#F6F9FF]'}
               `
               }
             >
               <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E7F0] bg-[#FFFDF5]">
-                <mode.icon className="h-4 w-4 text-[#1F56B4]" />
+                <mode.icon className="h-4 w-4 text-[#174B9C]" />
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-foreground">{mode.label}</span>
@@ -243,7 +243,7 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
                     key={p.id}
                     type="button"
                     onClick={() => pickPreset(p)}
-                    className={`min-h-12 rounded-lg border px-2 py-1.5 text-left transition-colors ${graphPreset.id === p.id ? 'border-[#2869D5] bg-[#EAF2FF]' : 'border-[#E2E7F0] bg-white hover:bg-[#F6F9FF]'}`}
+                    className={`min-h-12 rounded-lg border px-2 py-1.5 text-left transition-colors ${graphPreset.id === p.id ? 'border-[#1F5FC4] bg-[#EAF2FF]' : 'border-[#E2E7F0] bg-white hover:bg-[#F6F9FF]'}`}
                   >
                     <span className="block text-xs font-semibold">{p.label}</span>
                     <span className="block text-[10px] text-muted-foreground font-mono">{p.formula}</span>
@@ -263,7 +263,7 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
                     inputMode="decimal"
                     value={f.value}
                     onChange={e => f.set(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-lg border border-[#E2E7F0] bg-white px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2869D5]"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#E2E7F0] bg-white px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5FC4]"
                   />
                 </label>
               ))}
@@ -292,7 +292,7 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Example: Explain photosynthesis in simple bullet points"
-                  className="min-h-[110px] resize-none border-[#E2E7F0] bg-white text-sm placeholder:text-[#89838C] focus-visible:ring-[#2869D5]"
+                  className="min-h-[110px] resize-none border-[#E2E7F0] bg-white text-sm placeholder:text-[#89838C] focus-visible:ring-[#1F5FC4]"
                 />
               </>
             ) : (

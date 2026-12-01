@@ -104,34 +104,36 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 10% 8%;
 
-    /* Accessible deep blue / coral UI colors, with the brighter logo hues as accents. */
-    --primary: 217 68% 50%;
+    /* Brand-aligned: --primary is the logo blue #3285ED, --accent the coral #FF8884.
+       Both values come from src/components/desktop/signature.css so the marketing
+       site, the app shell and the icons cannot drift apart again. */
+    --primary: 214 84% 56%;
     --primary-foreground: 0 0% 100%;
     --secondary: 218 80% 97%;
     --secondary-foreground: 0 10% 8%;
     --muted: 218 60% 96%;
     --muted-foreground: 220 8% 40%;
-    --accent: 350 58% 52%;
+    --accent: 2 100% 76%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
     --border: 218 22% 89%;
     --input: 218 22% 89%;
-    --ring: 217 68% 50%;
+    --ring: 214 84% 56%;
     --radius: .95rem;
 
     --sidebar-background: 48 100% 98%;
     --sidebar-foreground: 0 10% 8%;
-    --sidebar-primary: 217 68% 50%;
+    --sidebar-primary: 214 84% 56%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 218 80% 97%;
     --sidebar-accent-foreground: 0 10% 8%;
     --sidebar-border: 218 22% 89%;
-    --sidebar-ring: 217 68% 50%;
+    --sidebar-ring: 214 84% 56%;
     --toolbar: 0 0% 100%;
     --toolbar-foreground: 0 10% 8%;
-    --gradient-start: 217 68% 50%;
-    --gradient-end: 350 58% 52%;
+    --gradient-start: 214 84% 56%;
+    --gradient-end: 2 100% 76%;
   }
 
   .dark {
@@ -174,32 +176,32 @@
     --card-foreground: 48 35% 96%;
     --popover: 230 20% 14%;
     --popover-foreground: 48 35% 96%;
-    --primary: 216 88% 68%;
+    --primary: 214 88% 66%;
     --primary-foreground: 230 22% 10%;
     --secondary: 230 18% 18%;
     --secondary-foreground: 48 35% 96%;
     --muted: 230 18% 18%;
     --muted-foreground: 220 12% 68%;
-    --accent: 350 78% 68%;
+    --accent: 2 100% 77%;
     --accent-foreground: 230 22% 10%;
     --destructive: 0 62% 55%;
     --destructive-foreground: 0 0% 100%;
     --border: 230 16% 24%;
     --input: 230 16% 24%;
-    --ring: 216 88% 68%;
+    --ring: 214 88% 66%;
 
     --sidebar-background: 230 22% 12%;
     --sidebar-foreground: 48 35% 96%;
-    --sidebar-primary: 216 88% 68%;
+    --sidebar-primary: 214 88% 66%;
     --sidebar-primary-foreground: 230 22% 10%;
     --sidebar-accent: 230 18% 18%;
     --sidebar-accent-foreground: 48 35% 96%;
     --sidebar-border: 230 16% 24%;
-    --sidebar-ring: 216 88% 68%;
+    --sidebar-ring: 214 88% 66%;
     --toolbar: 230 20% 14%;
     --toolbar-foreground: 48 35% 96%;
-    --gradient-start: 216 88% 68%;
-    --gradient-end: 350 78% 68%;
+    --gradient-start: 214 88% 66%;
+    --gradient-end: 2 100% 77%;
   }
 }
 
@@ -344,7 +346,7 @@
   .ai-formatted strong { font-weight: 700; color: #17365e; }
   .ai-formatted em { font-style: italic; }
   .ai-formatted h3 { font-size: 1rem; font-weight: 700; margin-top: 0.75rem; margin-bottom: 0.25rem; color: #214c85; }
-  .ai-formatted h4 { font-size: 0.875rem; font-weight: 600; margin-top: 0.5rem; margin-bottom: 0.25rem; color: #2869d5; }
+  .ai-formatted h4 { font-size: 0.875rem; font-weight: 600; margin-top: 0.5rem; margin-bottom: 0.25rem; color: #1F5FC4; }
   .ai-formatted code { font-family: 'JetBrains Mono', monospace; background: #eaf2ff; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.8em; }
 
   /* ============================================================
@@ -352,8 +354,8 @@
      ============================================================ */
   .ai-response-box {
     animation: aiSlideIn 0.4s ease-out;
-    border: 1px solid rgba(40, 105, 213, 0.22);
-    background: linear-gradient(135deg, rgba(52, 127, 240, 0.035), rgba(255, 133, 143, 0.045), rgba(255, 228, 92, 0.035));
+    border: 1px solid rgba(31, 95, 196, 0.22);
+    background: linear-gradient(135deg, rgba(50, 133, 237, 0.035), rgba(255, 136, 132, 0.045), rgba(255, 223, 114, 0.035));
     position: relative;
     overflow: hidden;
   }
@@ -364,13 +366,13 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #2869d5, #ff858f, #ffe45c, #ff858f, #2869d5);
+    background: linear-gradient(90deg, #1F5FC4, #FF8884, #FFDF72, #FF8884, #1F5FC4);
     background-size: 200% 100%;
     animation: shimmerBar 2s linear infinite;
   }
   .ai-response-header {
-    background: linear-gradient(135deg, rgba(52, 127, 240, 0.08), rgba(255, 133, 143, 0.06));
-    border-bottom: 1px solid rgba(52, 127, 240, 0.12);
+    background: linear-gradient(135deg, rgba(50, 133, 237, 0.08), rgba(255, 136, 132, 0.06));
+    border-bottom: 1px solid rgba(50, 133, 237, 0.12);
   }
   .ai-response-content {
     animation: aiFadeIn 0.5s ease-out 0.2s both;
@@ -395,14 +397,14 @@
     50% { opacity: 1; }
   }
   .ai-badge {
-    background: linear-gradient(135deg, #2869d5, #c83f58);
-    box-shadow: 0 2px 8px rgba(52, 127, 240, 0.3);
+    background: linear-gradient(135deg, #1F5FC4, #c83f58);
+    box-shadow: 0 2px 8px rgba(50, 133, 237, 0.3);
   }
   .ai-action-btn {
     transition: all 0.15s ease;
   }
   .ai-action-btn:hover {
-    background: rgba(52, 127, 240, 0.15);
+    background: rgba(50, 133, 237, 0.15);
     transform: scale(1.05);
   }
   .ai-action-btn:active {
@@ -411,7 +413,7 @@
 
   /* Handwriting preview card */
   .preview-card {
-    border: 1px solid rgba(52, 127, 240, 0.16);
+    border: 1px solid rgba(50, 133, 237, 0.16);
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
@@ -423,7 +425,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(52, 127, 240, 0.12);
+    border-bottom: 1px solid rgba(50, 133, 237, 0.12);
   }
 
   /* Notebook-style background for editor */

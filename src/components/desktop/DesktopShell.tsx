@@ -33,6 +33,7 @@ import { isGuestUser, useDesktopNotes } from './notes';
 import { useWorkspaceTheme } from './useWorkspaceTheme';
 import { useWorkspacePreferences } from './useWorkspacePreferences';
 import { SunCompass, MoonStar, SystemDisplay, CompassStar } from './brand-icons';
+import { BrandLockup } from '@/components/brand/BrandMark';
 import { cn } from '@/lib/utils';
 import './desktop.css';
 import './desktop-brand.css';
@@ -313,21 +314,8 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
             title="NikNote Home"
             aria-label="NikNote Home"
           >
-            <span className="nd-logo-lockup" aria-hidden="true">
-              {/* Collapsed: the mark alone. Expanded: the full lockup. */}
-              <img
-                src={theme === 'dark' ? '/images/brand/niknote-primary-mark.png' : '/images/brand/niknote-primary-mark.png'}
-                alt=""
-                className={cn('nd-logo-full', collapsed ? 'nd-logo-mark-only' : 'nd-logo-mark-only-hidden')}
-                style={{ height: 26 }}
-              />
-              <img
-                src={theme === 'dark' ? '/images/brand/niknote-primary-lockup-dark.png' : '/images/brand/niknote-primary-lockup.png'}
-                alt=""
-                className={cn('nd-logo-full', collapsed && 'nd-logo-full-hidden')}
-                style={{ height: 28 }}
-              />
-            </span>
+            {/* One inline SVG instead of up to 391 KB of PNG per render. */}
+            <BrandLockup size={26} wordmark={!collapsed} onDark={theme === 'dark'} />
           </button>
           {!collapsed && (
             <button

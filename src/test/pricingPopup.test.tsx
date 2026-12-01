@@ -205,8 +205,17 @@ describe('PricingPopup', () => {
     const { container } = renderAt();
     await waitForPopup();
 
-    expect(container.querySelector('img[src="/images/brand/niknote-primary-mark.png"]')).toBeTruthy();
-    expect(container.querySelector('img[src="/images/brand/niknote-primary-wordmark.png"]')).toBeTruthy();
+    // The mark is now an inline SVG (BrandMark), not a 136 KB PNG. Assert the
+    // thing that actually matters: a real brand mark renders, and it is vector.
+    // Do not pin the viewBox numbers — the trace's resolution is an
+    // implementation detail (it moved from 1024 to 2048 when the artwork was
+    // re-traced to fix large-size corner rounding). Pin that the mark is the
+    // multi-path trace drawn in the brand fills instead.
+    const mark = container.querySelector('svg[viewBox]');
+    expect(mark).toBeTruthy();
+    expect(mark?.getAttribute('viewBox')).toMatch(/^0 0 \d+ \d+$/);
+    expect(mark?.querySelector('path[fill="#ff8884"]')).toBeTruthy();
+    expect(container.textContent).toContain('NikNote');
     const dialog = screen.getByRole('dialog');
     expect(dialog.className).toContain('bg-[#FFFDF5]');
     expect(dialog.className).toContain('max-h-[calc(100dvh-8px)]');

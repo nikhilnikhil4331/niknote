@@ -274,8 +274,8 @@ describe('mailflareClient pure helpers', () => {
     expect(html).toContain(RETRO_EMAIL_ART_URL);
     expect(html).toContain('Hello {{name}} &lt;friend&gt;');
     expect(html).toContain('Your &lt;ideas&gt; matter');
-    expect(html).toContain('#FFE17A');
-    expect(html).toContain('#3285F4');
+    expect(html).toContain('#FFDF72');
+    expect(html).toContain('#3285ED');
     expect(html).toContain('href="https://www.niknote.online"');
     expect(html).not.toContain('linear-gradient');
     expect(buildNikNoteEmailHtml({ style: 'retro', bodyText: 'Hello', ctaLabel: 'Open', ctaUrl: 'javascript:alert(1)' })).not.toContain('javascript:');

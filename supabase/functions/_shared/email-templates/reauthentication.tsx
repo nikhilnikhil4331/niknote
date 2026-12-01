@@ -16,7 +16,7 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
     footer="This code expires shortly and works once. If you didn’t ask for it, ignore this email and secure your account."
   >
     <Text style={{ margin: '0 0 12px' }}>Enter this one-time verification code in NikNote:</Text>
-    <Text style={{ margin: 0, padding: '18px 15px', border: '2px solid #090707', borderRadius: 14, backgroundColor: '#FFFDF5', boxShadow: '3px 3px 0 #090707', color: '#090707', fontFamily: "'Courier New', Courier, monospace", fontSize: 30, fontWeight: 800, letterSpacing: '5px', lineHeight: 1.3, textAlign: 'center' }}>
+    <Text style={{ margin: 0, padding: '18px 15px', border: '2px solid #100c0a', borderRadius: 14, backgroundColor: '#FFFDF5', boxShadow: '3px 3px 0 #100c0a', color: '#100c0a', fontFamily: "'Courier New', Courier, monospace", fontSize: 30, fontWeight: 800, letterSpacing: '5px', lineHeight: 1.3, textAlign: 'center' }}>
       {token}
     </Text>
   </NikNoteEmailShell>

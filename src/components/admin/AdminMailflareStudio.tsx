@@ -2246,7 +2246,7 @@ export const AdminMailflareStudio: React.FC<AdminMailflareStudioProps> = ({
                         }}
                         className={`text-left p-2.5 rounded-lg border transition-all ${
                           useBrandedWrapper && emailStyle === 'retro'
-                            ? 'border-[#090707] bg-[#FFE17A] text-[#090707] ring-1 ring-[#090707]'
+                            ? 'border-[#100c0a] bg-[#FFDF72] text-[#100c0a] ring-1 ring-[#100c0a]'
                             : 'bg-background hover:bg-muted/60'
                         }`}
                       >

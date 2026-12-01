@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BrandLockup } from '@/components/brand/BrandMark';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { haptic } from '@/hooks/useHaptics';
@@ -210,7 +211,7 @@ function Frame({ children, dark }: { children: React.ReactNode; dark?: boolean }
       }}
     >
       <div className="hidden max-w-[300px] flex-col gap-5 xl:flex">
-        <img src="/niknote-logo.png" alt="Niknote" className="w-[210px] select-none" draggable={false} />
+        <BrandLockup size={54} className="select-none" />
         <p className="text-[27px] font-semibold leading-tight" style={{ color: brandInk, fontFamily: "'Space Grotesk', sans-serif" }}>
           Better Habits,<br />A Brighter You.
         </p>

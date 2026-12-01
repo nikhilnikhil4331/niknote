@@ -162,13 +162,13 @@ export function buildPaymentConfirmationEmail(details: PaymentConfirmationDetail
         <table role="presentation" class="nn-email-shell" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; border-collapse:collapse;">
           <tr>
             <td align="center" style="padding:0 0 20px;">
-              <a href="${SITE_URL}/" style="display:inline-block; color:#090707; text-decoration:none;">
-                <img src="${WORDMARK_URL}" width="124" alt="NikNote" style="display:block; width:124px; max-width:100%; height:auto; border:0; color:#090707; font-family:${DISPLAY_FONT}; font-size:28px; font-weight:900;">
+              <a href="${SITE_URL}/" style="display:inline-block; color:#100c0a; text-decoration:none;">
+                <img src="${WORDMARK_URL}" width="124" alt="NikNote" style="display:block; width:124px; max-width:100%; height:auto; border:0; color:#100c0a; font-family:${DISPLAY_FONT}; font-size:28px; font-weight:900;">
               </a>
             </td>
           </tr>
           <tr>
-            <td class="nn-email-card" style="padding:32px 36px 28px; background-color:#FFFFFF; border:1px solid #DCE4F0; border-top:5px solid #3285F4; border-radius:22px; box-shadow:0 14px 38px rgba(20,32,55,.08);">
+            <td class="nn-email-card" style="padding:32px 36px 28px; background-color:#FFFFFF; border:1px solid #DCE4F0; border-top:5px solid #3285ED; border-radius:22px; box-shadow:0 14px 38px rgba(20,32,55,.08);">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse;">
                 <tr>
                   <td align="center" style="padding:0 0 16px;">
@@ -195,7 +195,7 @@ export function buildPaymentConfirmationEmail(details: PaymentConfirmationDetail
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding:0 0 13px; color:#2869D5; font-family:${BODY_FONT}; font-size:12px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase;">Your payment receipt</td>
+                  <td style="padding:0 0 13px; color:#1F5FC4; font-family:${BODY_FONT}; font-size:12px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase;">Your payment receipt</td>
                 </tr>
                 <tr>
                   <td class="nn-email-receipt" style="padding:20px; border:1px solid #DCE4F0; border-radius:16px; background-color:#F8FAFC;">
@@ -218,7 +218,7 @@ export function buildPaymentConfirmationEmail(details: PaymentConfirmationDetail
                       </tr>
                       <tr>
                         <td style="padding:13px 0 0; border-top:2px solid #D5DEEB; color:#526076; font-family:${BODY_FONT}; font-size:12px; font-weight:800; letter-spacing:.7px; text-transform:uppercase;">Amount paid</td>
-                        <td align="right" style="padding:13px 0 0; border-top:2px solid #D5DEEB; color:#2869D5; font-family:${DISPLAY_FONT}; font-size:22px; font-weight:700;">${escapeHtml(formattedAmount)}</td>
+                        <td align="right" style="padding:13px 0 0; border-top:2px solid #D5DEEB; color:#1F5FC4; font-family:${DISPLAY_FONT}; font-size:22px; font-weight:700;">${escapeHtml(formattedAmount)}</td>
                       </tr>
                     </table>
                   </td>
@@ -227,7 +227,7 @@ export function buildPaymentConfirmationEmail(details: PaymentConfirmationDetail
                   <td align="center" style="padding:23px 0 0;">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
                       <tr>
-                        <td align="center" bgcolor="#3285F4" style="border:1px solid #182235; border-radius:12px; background-color:#3285F4; box-shadow:0 4px 0 #182235;">
+                        <td align="center" bgcolor="#3285ED" style="border:1px solid #182235; border-radius:12px; background-color:#3285ED; box-shadow:0 4px 0 #182235;">
                           <a class="nn-email-cta" href="${SITE_URL}/" style="display:inline-block; padding:16px 30px; border-radius:10px; color:#FFFFFF; font-family:${DISPLAY_FONT}; font-size:14px; font-weight:700; letter-spacing:.5px; line-height:1.3; text-align:center; text-decoration:none;">OPEN MY NIKNOTE</a>
                         </td>
                       </tr>
@@ -242,7 +242,7 @@ export function buildPaymentConfirmationEmail(details: PaymentConfirmationDetail
           </tr>
           <tr>
             <td align="center" style="padding:23px 15px 0; color:#64748B; font-family:${BODY_FONT}; font-size:12px; line-height:1.7;">
-              Need a hand? <a href="mailto:support@niknote.online" style="color:#2869D5; font-weight:700; text-decoration:underline;">support@niknote.online</a><br>
+              Need a hand? <a href="mailto:support@niknote.online" style="color:#1F5FC4; font-weight:700; text-decoration:underline;">support@niknote.online</a><br>
               Made for your next bright idea.<br>
               <span style="color:#334155; font-weight:800;">NikNote</span> · <a href="${SITE_URL}/" style="color:#526076; text-decoration:underline;">niknote.online</a>
             </td>

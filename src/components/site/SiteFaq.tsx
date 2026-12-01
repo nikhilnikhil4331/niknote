@@ -8,95 +8,30 @@
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FAQ_ENTRIES } from '@/content/faq';
 
 export interface FaqItem { id: string; question: string; answer: React.ReactNode }
 
-export const FAQ_ITEMS: FaqItem[] = [
-  {
-    id: 'styles',
-    question: 'How many handwriting styles and papers are there?',
-    answer: (
+export const FAQ_ITEMS: FaqItem[] = FAQ_ENTRIES.map((entry) => {
+  // The answer is rendered from the same plain string the FAQPage JSON-LD
+  // uses. If the copy changes it changes in one place — structured data that
+  // drifts from visible content is a policy violation, not a stale detail.
+  let answer: React.ReactNode = entry.answer;
+  if (entry.link) {
+    const [before, after] = entry.answer.split(entry.link.label);
+    answer = (
       <>
-        Sixteen handwriting families ship in the editor, from Caveat and Kalam to formal
-        cursive. Pages can be plain, ruled, wide-ruled, college-ruled, graph, dotted,
-        legal, kraft, blueprint and several notebook formats, with twelve ink colours.
-        The <Link to="/playground" className="nks-underline">style playground</Link> lets
-        you compare them without signing in.
+        {before}
+        <Link to={entry.link.to} className="nks-underline">
+          {entry.link.label}
+        </Link>
+        {after}
       </>
-    ),
-  },
-  {
-    id: 'export',
-    question: 'What can I export, and at what quality?',
-    answer: (
-      <>
-        Notes export as print-ready PDFs or as PNG/JPEG images. On a desktop browser the
-        render runs at roughly 300 DPI; phones use a lighter scale so the export stays
-        quick. Export happens in the browser — the page is not uploaded to a server to
-        become a PDF.
-      </>
-    ),
-  },
-  {
-    id: 'devices',
-    question: 'Which devices does NikNote work on?',
-    answer: (
-      <>
-        Any modern phone or desktop browser (Chrome, Edge, Safari, Firefox). NikNote can
-        be installed as a Progressive Web App and is available as an Android app. Core
-        editing, the handwriting preview and the client-side PDF tools keep working
-        offline once loaded; cloud AI needs a connection.
-      </>
-    ),
-  },
-  {
-    id: 'account',
-    question: 'Do I need an account?',
-    answer: (
-      <>
-        No. Opening the editor creates a private guest workspace straight away, and the
-        notes stay tied to that device until you choose to sign in. There is no paywall in
-        front of the editor or the exports.
-      </>
-    ),
-  },
-  {
-    id: 'ai',
-    question: 'What do the AI features actually do?',
-    answer: (
-      <>
-        NikAI answers study questions in Hindi, English or Hinglish and returns
-        structured notes, quizzes and flashcards. The AI writing assistant, voice
-        dictation, the handwriting style matcher and handwriting import are the four
-        tools that need a Student Pro or Premium pass.
-      </>
-    ),
-  },
-  {
-    id: 'plans',
-    question: 'How do the paid passes work?',
-    answer: (
-      <>
-        Student Pro is ₹49 for 7 days and Premium is ₹99 for 30 days. Both are one-time
-        payments through Razorpay in INR — there is no automatic renewal and no
-        subscription to cancel. When the period ends, whichever tools you unlocked lock
-        again and everything free continues to work.
-      </>
-    ),
-  },
-  {
-    id: 'privacy',
-    question: 'Where do my notes live?',
-    answer: (
-      <>
-        Guest notes are stored on your device and mirrored to your own workspace when you
-        sign in. Cloud AI requests are sent to NikNote&apos;s own API routes; provider keys
-        never reach the browser. The details are in the{' '}
-        <Link to="/privacy" className="nks-underline">privacy policy</Link>.
-      </>
-    ),
-  },
-];
+    );
+  }
+  return { id: entry.id, question: entry.question, answer };
+});
+
 
 export const SiteFaq: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);

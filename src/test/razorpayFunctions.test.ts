@@ -217,7 +217,7 @@ describe('payment confirmation email presentation', () => {
     expect(html).toContain('family=Inter:wght');
     expect(html).toContain("font-family:'Fredoka', 'Inter', 'Aptos', 'Segoe UI', Arial, sans-serif");
     expect(html).toContain("font-family:'Inter', 'Aptos', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif");
-    expect(html).toContain('border-top:5px solid #3285F4');
+    expect(html).toContain('border-top:5px solid #3285ED');
     expect(html).toContain('nn-email-title');
     expect(text).toContain('Payment ID: pay_FontStyle1');
   });

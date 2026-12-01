@@ -338,7 +338,7 @@ describe('design tokens', () => {
   it('keeps the brand palette exactly as specified', () => {
     expect(lightTheme.bg).toBe('#FFFDF5');
     expect(darkTheme.bg).toBe('#101114');
-    expect(lightTheme.marker).toBe('#FFE17A');
+    expect(lightTheme.marker).toBe('#FFDF72');
     expect(darkTheme.text).toBe('#F5F3ED');
     expect(darkTheme.surface).toBe('#191B20');
   });

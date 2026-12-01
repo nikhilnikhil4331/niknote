@@ -140,7 +140,7 @@ const Flashcards: React.FC = () => {
           </button>
           <div className="flex-1">
             <h1 className="text-base font-bold text-[#171313] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#347ff0]" /> Flashcards
+              <Sparkles className="w-4 h-4 text-[#3285ED]" /> Flashcards
             </h1>
             <p className="text-[11px] text-gray-500">
               {cards.length} total · {cards.filter(c => srs.isDue(c.id)).length} due
@@ -162,7 +162,7 @@ const Flashcards: React.FC = () => {
             <BookOpen className="w-12 h-12 text-[#8db2ef] mx-auto mb-3" />
             <h2 className="text-lg font-bold text-[#171313]">No flashcards yet</h2>
             <p className="text-sm text-gray-500 mt-1 mb-4">Type <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 text-gray-800 rounded font-mono">/flashcard</kbd> inside any note to create one.</p>
-            <button onClick={() => navigate('/editor/new')} className="px-4 py-2 rounded-lg bg-[#2869d5] text-white text-sm font-semibold hover:bg-[#1f56b4]">
+            <button onClick={() => navigate('/editor/new')} className="px-4 py-2 rounded-lg bg-[#1F5FC4] text-white text-sm font-semibold hover:bg-[#174B9C]">
               Open editor
             </button>
           </div>
@@ -176,7 +176,7 @@ const Flashcards: React.FC = () => {
             <div className="flex gap-2 justify-center mt-6">
               <button
                 onClick={() => { setIdx(0); setSessionStats({ again: 0, hard: 0, good: 0, easy: 0 }); setFlipped(false); }}
-                className="px-4 py-2 rounded-lg bg-[#2869d5] text-white text-sm font-semibold hover:bg-[#1f56b4]"
+                className="px-4 py-2 rounded-lg bg-[#1F5FC4] text-white text-sm font-semibold hover:bg-[#174B9C]"
               >
                 Review again
               </button>
@@ -222,7 +222,7 @@ const Flashcards: React.FC = () => {
                     again: 'bg-red-500 hover:bg-red-600',
                     hard: 'bg-amber-500 hover:bg-amber-600',
                     good: 'bg-emerald-600 hover:bg-emerald-700',
-                    easy: 'bg-[#2869d5] hover:bg-[#1f56b4]',
+                    easy: 'bg-[#1F5FC4] hover:bg-[#174B9C]',
                   };
                   return (
                     <button

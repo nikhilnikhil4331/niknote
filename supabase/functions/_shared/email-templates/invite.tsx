@@ -20,7 +20,7 @@ export const InviteEmail = ({ siteName, siteUrl, confirmationUrl }: InviteEmailP
     footer="If you weren’t expecting this invite, you can ignore this email. The invitation link is personal—please don’t forward it."
   >
     <Text style={{ margin: '0 0 12px' }}>
-      You’ve been invited to create an account at <Link href={siteUrl} style={{ color: '#090707', fontWeight: 800 }}>{siteName}</Link>.
+      You’ve been invited to create an account at <Link href={siteUrl} style={{ color: '#100c0a', fontWeight: 800 }}>{siteName}</Link>.
     </Text>
     <Text style={{ margin: 0 }}>
       Accept the invitation to set up your account and open your own space for notes, ideas, and plans.
