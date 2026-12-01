@@ -25,6 +25,8 @@ import {
   FolderOpen, Flame, ChevronRight, MoreHorizontal, ArrowUpRight,
 } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
+import { NikNoteWheel } from '@/components/brand/NikNoteWheel';
+import { workspaceWheel } from '@/content/wheels';
 import { PaperPreview } from '@/components/desktop/widgets';
 import { RightRail } from '@/components/desktop/RightRail';
 /**
@@ -241,12 +243,17 @@ const DesktopHome: React.FC = () => {
                 )}
               </div>
             </div>
-            <img
-              className="nk-greet-art"
-              src="/images/brand/niknote-write-it-down.png"
-              alt=""
-              aria-hidden="true"
-            />
+            {/* The signature wheel. Its ring action list is the accessible
+                alternative, so this is a shortcut and never the only route to
+                an action — everything it offers is also in the rail. */}
+            <div className="nk-greet-wheel">
+              <NikNoteWheel
+                label={workspaceWheel.name}
+                purpose={workspaceWheel.purpose}
+                segments={workspaceWheel.segments}
+                size={196}
+              />
+            </div>
           </section>
 
           {/* ---------- quick actions strip ---------- */}
