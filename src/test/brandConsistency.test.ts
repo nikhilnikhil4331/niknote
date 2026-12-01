@@ -232,10 +232,16 @@ describe('the vector file and the React component stay in sync', () => {
       expect(component.toLowerCase(), `component missing ${hex}`).toContain(hex);
     }
 
-    // The star is the signature element: eight points, so the traced path
-    // data must carry a substantial number of curve commands.
+    // The mark is a traced multi-path artwork, not a handful of primitives.
+    // Guard the two properties that made the first trace visibly wrong at
+    // large sizes: the artwork must carry real geometry (a hollow outline
+    // means the trace collapsed), and every one of the five brand fills must
+    // be present so no layer was dropped in a re-trace.
     expect(svg.length).toBeGreaterThan(8000);
-    expect((svg.match(/Q/g) || []).length).toBeGreaterThan(120);
+    expect((svg.match(/<path\b/g) || []).length).toBeGreaterThanOrEqual(10);
+    for (const hex of ['#3285ed', '#ff8884', '#ffdf72', '#100c0a', '#fffdf5']) {
+      expect(svg.toLowerCase(), `svg missing ${hex}`).toContain(hex);
+    }
   });
 
   it('markPaths.ts is an exact copy of the shipped SVG (run the sync script)', () => {
@@ -256,6 +262,58 @@ describe('the vector file and the React component stay in sync', () => {
       tsPaths,
       'markPaths.ts is out of sync with the SVG — run: node scripts/sync-brand-mark.mjs',
     ).toEqual(svgPaths);
+  });
+
+  it('the traced artwork keeps the four corners of the page outline sharp', () => {
+    // Regression for the first trace (de580b4): it smoothed the mark with a
+    // blur + offset shadow before tracing, which rounded the page's
+    // bottom-right corner off entirely and blunted the star's points. That
+    // defect is invisible at 22-48 px and obvious at 512 px, so it survived a
+    // small-size review. The fix is tracing straight polylines and letting
+    // even-odd fill keep the holes, which leaves the corner as a real vertex.
+    //
+    // Assert on geometry, not on the renderer: the outermost ink path must
+    // contain a vertex in the bottom-right quadrant whose two neighbours leave
+    // it at a genuine angle rather than a shallow curve.
+    const svg = read('public/brand/niknote-mark.svg');
+    const vb = (svg.match(/viewBox="0 0 (\d+) (\d+)"/) || []).slice(1).map(Number);
+    expect(vb.length, 'mark svg needs a square viewBox').toBe(2);
+    const [w, h] = vb;
+    expect(w).toBe(h);
+
+    const ink = [...svg.matchAll(/<path fill="#100c0a"[^>]*d="([^"]+)"/g)].map((m) => m[1]);
+    expect(ink.length, 'the ink outline must be traced').toBeGreaterThan(0);
+
+    const toPoints = (d: string) =>
+      [...d.matchAll(/([ML])(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[2]), Number(m[3])]);
+
+    // The page outline is the largest ink path.
+    const outline = ink.map(toPoints).sort((a, b) => b.length - a.length)[0];
+    expect(outline.length).toBeGreaterThan(100);
+
+    // Walk it and collect corners in the bottom-right quadrant (the clipped
+    // page corner sits around 78% across, 82% down on the master artwork).
+    const corners: Array<{ x: number; y: number; turn: number }> = [];
+    for (let i = 0; i < outline.length; i++) {
+      const p0 = outline[(i - 1 + outline.length) % outline.length];
+      const p1 = outline[i];
+      const p2 = outline[(i + 1) % outline.length];
+      const a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+      const b = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+      let turn = Math.abs((b - a) * (180 / Math.PI));
+      if (turn > 180) turn = 360 - turn;
+      corners.push({ x: p1[0] / w, y: p1[1] / h, turn });
+    }
+
+    const bottomRight = corners.filter((c) => c.x > 0.62 && c.x < 0.95 && c.y > 0.68 && c.y < 0.95);
+    const sharp = bottomRight.filter((c) => c.turn > 55);
+    expect(
+      sharp.length,
+      `no sharp vertex in the page's bottom-right corner — the trace rounded it off ` +
+        `(found ${bottomRight.length} vertices there, turns: ${bottomRight
+          .map((c) => c.turn.toFixed(0))
+          .join(', ')})`,
+    ).toBeGreaterThan(0);
   });
 
   it('the SVG is valid, parseable XML', async () => {

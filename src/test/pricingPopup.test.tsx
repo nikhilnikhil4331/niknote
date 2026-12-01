@@ -207,8 +207,13 @@ describe('PricingPopup', () => {
 
     // The mark is now an inline SVG (BrandMark), not a 136 KB PNG. Assert the
     // thing that actually matters: a real brand mark renders, and it is vector.
-    const mark = container.querySelector('svg[viewBox="0 0 1024 1024"]');
+    // Do not pin the viewBox numbers — the trace's resolution is an
+    // implementation detail (it moved from 1024 to 2048 when the artwork was
+    // re-traced to fix large-size corner rounding). Pin that the mark is the
+    // multi-path trace drawn in the brand fills instead.
+    const mark = container.querySelector('svg[viewBox]');
     expect(mark).toBeTruthy();
+    expect(mark?.getAttribute('viewBox')).toMatch(/^0 0 \d+ \d+$/);
     expect(mark?.querySelector('path[fill="#ff8884"]')).toBeTruthy();
     expect(container.textContent).toContain('NikNote');
     const dialog = screen.getByRole('dialog');
