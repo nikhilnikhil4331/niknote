@@ -213,8 +213,12 @@ prerendered no-JS body already emits a "Related tools and guides" nav from
 `RELATED_ROUTE_PATHS` in `scripts/prerender.mjs`, so links exist for crawlers
 even before React hydrates.
 
-Current link graph is validated by `src/test/seoRegression.test.ts` for
-existence, but **orphan detection is not yet automated** — see §7 item 3.
+Link graph integrity is now enforced automatically by
+`src/test/orphanPages.test.ts`, which crawls the built HTML and requires at
+least two inbound links per public page. Its first run found a genuinely
+orphaned page (`/habit` — in the sitemap, indexable, and linked from nowhere),
+four routes missing from the related-links map, and one dead link I had written
+into a guide. All three are fixed.
 
 ---
 
@@ -240,8 +244,9 @@ In priority order. None of these can be done from this repo.
 1. **No India flashcard data.** Cluster D is US-only. `/flashcards` therefore
    has no volume-backed target.
 2. **No keyword difficulty.** Requires a paid tool or account.
-3. **Orphan detection is not automated.** The link graph is manual and can
-   regress silently.
+3. ~~Orphan detection is not automated.~~ **Closed.** `orphanPages.test.ts`
+   crawls `dist/` and fails on any page with fewer than two inbound links,
+   any dead end, any self-link, or any link to an unknown or private path.
 4. **Cluster E pages have no numeric target at all.** They are mapped by intent
    only. If a future review finds those pages underperforming, the honest
    response is to merge or retire them, not to invent a volume to justify them.
