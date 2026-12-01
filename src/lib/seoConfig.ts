@@ -98,9 +98,12 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   },
   {
     path: '/pdf-tools',
-    title: 'Free PDF Tools: Merge, Split & Compress | NikNote',
+    // "jpg to pdf" is 7.48M/mo in India (docs/SEO-KEYWORD-MAP.md §1.2) and the
+    // Images → PDF panel already ships — but the old title said only "Merge,
+    // Split & Compress", so the page never matched the query it can serve.
+    title: 'Free PDF Tools: JPG to PDF, Merge, Split, Compress | NikNote',
     description:
-      'Merge or split PDFs, compress files, add page numbers, run OCR and use other PDF utilities in your browser with NikNote.',
+      'Convert JPG and PNG images to PDF, merge or split PDFs, compress files, add page numbers and run OCR in your browser. No upload to a server.',
     canonicalPath: '/pdf-tools',
     robots: 'index, follow',
     pageType: 'feature',

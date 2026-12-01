@@ -84,10 +84,16 @@ are not winnable for a new domain and chasing them would waste the crawl
 budget. The realistic play is the *tool* pages ranking for long-tail
 modifiers and converting visitors who then discover the handwriting studio.
 
-**Important product gap found while mapping.** `jpg to pdf` — the single
-highest-volume term in the entire dataset at 7.48M — is **not** currently a
-listed capability on `/pdf-tools`. Adding JPG/PNG→PDF is a small engineering
-task with a very large verified query behind it. Flagged, not yet built.
+**Correction — the capability already exists.** An earlier draft of this
+document called `jpg to pdf` (7.48M/mo, the highest-volume term in the whole
+dataset) a product gap. That was wrong: `src/components/pdf-tools/PdfTools.tsx`
+already ships an **Images → PDF** panel — client-side, multi-file, PNG and JPG
+detected by magic bytes, paper size and margin options. I asserted a gap
+without reading the component. The real finding is the opposite and more
+useful: the 7.48M query is served by working software that is **not targeting
+it** — the page title says "Merge, Split & Compress" and never mentions images
+or JPG. That is a metadata problem, not an engineering one, and it is the
+cheapest fix in this entire document.
 
 ### 1.3 Cluster C — AI homework / maths solver
 
@@ -198,7 +204,7 @@ product surface behind it, and no existing page competing for it.
 |---|---|---|---|
 | `/tools/text-to-handwriting` | Free standalone tool, no signup | Cluster A applies | A focused tool page converts better than a homepage for "free tool" modifiers, and gives the homepage a non-competing child. Distinct because it is a *single-purpose* surface. |
 | `/tools/merge-pdf` | Single-purpose merge | 3.35M (`merge pdf`) | `/pdf-tools` is a hub; a dedicated merge surface matches the query exactly. |
-| `/tools/jpg-to-pdf` | Single-purpose convert | 7.48M (`jpg to pdf`) | Largest verified query in the dataset. **Blocked:** capability does not exist yet (see §1.2). |
+| `/tools/jpg-to-pdf` | Single-purpose convert | 7.48M (`jpg to pdf`) | Largest verified query in the dataset, and the capability **already ships** inside `/pdf-tools` (see the correction in §1.2). Build this surface only if the hub page proves it cannot rank for the term. |
 | `/compare/notion` | Comparison content | no verified volume | Editorial, not a landing page. Must be substantive or not built. |
 
 Everything else in the 14-article list belongs under `/blog/:slug`, which

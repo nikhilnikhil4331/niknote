@@ -20,7 +20,7 @@ _What NikNote is, what it costs, and the top-level feature tour._
 _Text-to-handwriting, PDF editing, scanning, and note organization._
 
 - [Free Online PDF Editor & Annotator | NikNote](https://www.niknote.online/pdf-editor): Open PDFs in your browser to annotate, highlight, draw, add notes and export. Edit supported text and organize pages with NikNote.
-- [Free PDF Tools: Merge, Split & Compress | NikNote](https://www.niknote.online/pdf-tools): Merge or split PDFs, compress files, add page numbers, run OCR and use other PDF utilities in your browser with NikNote.
+- [Free PDF Tools: JPG to PDF, Merge, Split, Compress | NikNote](https://www.niknote.online/pdf-tools): Convert JPG and PNG images to PDF, merge or split PDFs, compress files, add page numbers and run OCR in your browser. No upload to a server.
 - [Scan Handwritten Notes to Text | OCR | NikNote](https://www.niknote.online/scan-notes): Upload or capture a note image and use OCR to turn readable printed or handwritten text into editable notes. English and Hindi support.
 - [AI PDF Summarizer for Study Notes | NikNote](https://www.niknote.online/documents): Review study PDFs and class handouts with NikNote Document Intelligence to extract summaries and key ideas for revision.
 - [Handwritten Worksheet Maker for Teachers | NikNote](https://www.niknote.online/schools): Prepare handwritten-style worksheets and export them to PDF. Try the editor free, then contact NikNote about your institution’s needs.
