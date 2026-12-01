@@ -15,6 +15,7 @@
 // ============================================================
 
 import { cn } from '@/lib/utils';
+import { MARK_PATHS, MARK_VIEWBOX } from './markPaths';
 
 export type BrandMarkVariant = 'full' | 'compact';
 
@@ -32,8 +33,9 @@ interface BrandMarkProps {
 
 /**
  * The mark itself. Two shapes, one palette
- * (coral #F47F82 · blue #3285F4 · sun #FFE17A · ink #090707 · ivory #FFFDF5),
- * taken from the design tokens in src/components/desktop/signature.css.
+ * (coral #FF8884 · blue #3285ED · sun #FFDF72 · ink #100C0A · ivory #FFFDF5),
+ * sampled from the master logo artwork and mirrored in
+ * src/components/desktop/signature.css.
  */
 export function BrandMark({ variant = 'full', size = 28, onDark = false, className, title }: BrandMarkProps) {
   const paper = onDark ? '#1B1E25' : '#FFFDF5';
@@ -52,11 +54,11 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
         focusable="false"
       >
         {labelled && <title>{title}</title>}
-        <circle cx="32" cy="32" r="29" fill="#F47F82" stroke="#090707" strokeWidth="6" />
+        <circle cx="32" cy="32" r="29" fill="#FF8884" stroke="#100C0A" strokeWidth="6" />
         <path
           d="M20 42 L25 24 L32 40 L39 24 L44 42"
           fill="none"
-          stroke="#3285F4"
+          stroke="#3285ED"
           strokeWidth="7"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -67,7 +69,7 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
 
   return (
     <svg
-      viewBox="0 0 720 720"
+      viewBox={MARK_VIEWBOX}
       width={size}
       height={size}
       className={cn('flex-none', className)}
@@ -77,69 +79,20 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
       focusable="false"
     >
       {labelled && <title>{title}</title>}
-
-      {/* scroll */}
-      <g>
+      {/* Same path data as public/brand/niknote-mark.svg — see markPaths.ts.
+          Draw order is baked into the array: paper base, colour fills, then
+          the ink outline last so it always reads as an outline. */}
+      {MARK_PATHS.map((path, i) => (
         <path
-          d="M120 236 C120 214 137 197 159 197 L520 197 C544 197 561 216 557 240 L516 556 C513 577 496 592 475 590 L152 567 C128 565 113 546 116 522 Z"
-          fill={paper}
-          stroke="#090707"
-          strokeWidth="18"
-          strokeLinejoin="round"
+          key={i}
+          d={path.d}
+          fill={path.fill === '#fffdf5' && onDark ? '#1B1E25' : path.fill}
+          fillRule="evenodd"
         />
-        <path
-          d="M120 236 C113 207 132 182 159 182 L520 182 C548 182 566 205 559 233 L552 258 C548 236 533 224 512 224 L168 224 C147 224 132 236 127 258 Z"
-          fill={paper}
-          stroke="#090707"
-          strokeWidth="18"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M127 258 C106 262 94 284 101 305 C108 326 130 337 151 330 C167 324 176 307 172 290"
-          fill={paper}
-          stroke="#090707"
-          strokeWidth="18"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-
-      {/* disc + N */}
-      <g>
-        <circle cx="268" cy="392" r="132" fill="#F47F82" stroke="#090707" strokeWidth="18" />
-        <path
-          d="M196 444 L228 330 L268 428 L308 330 L340 444"
-          fill="none"
-          stroke="#3285F4"
-          strokeWidth="36"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-
-      {/* eight-point compass star */}
-      <g stroke="#090707" strokeWidth="13" strokeLinejoin="round">
-        <path d="M430 250 L378.4 191.5 L430 78 Z" fill="#FFE17A" />
-        <path d="M430 250 L430 78 L481.6 191.5 Z" fill="#E0B93F" />
-        <path d="M430 250 L481.6 308.5 L430 422 Z" fill="#FFE17A" />
-        <path d="M430 250 L430 422 L378.4 308.5 Z" fill="#E0B93F" />
-        <path d="M430 250 L488.5 198.4 L602 250 Z" fill="#3285F4" />
-        <path d="M430 250 L602 250 L488.5 301.6 Z" fill="#1F5FC4" />
-        <path d="M430 250 L371.5 198.4 L258 250 Z" fill="#3285F4" />
-        <path d="M430 250 L258 250 L371.5 301.6 Z" fill="#1F5FC4" />
-        <path d="M430 250 L397.2 227.2 L430 154 Z" fill="#3285F4" />
-        <path d="M430 250 L430 154 L462.8 227.2 Z" fill="#1F5FC4" />
-        <path d="M430 250 L452.8 282.8 L430 346 Z" fill="#FFE17A" />
-        <path d="M430 250 L430 346 L397.2 282.8 Z" fill="#E0B93F" />
-        <path d="M430 250 L462.8 217.2 L526 250 Z" fill="#FFE17A" />
-        <path d="M430 250 L526 250 L462.8 282.8 Z" fill="#E0B93F" />
-        <path d="M430 250 L397.2 217.2 L334 250 Z" fill="#3285F4" />
-        <path d="M430 250 L334 250 L397.2 282.8 Z" fill="#1F5FC4" />
-      </g>
-      <circle cx="430" cy="250" r="19" fill="#090707" />
-      <circle cx="430" cy="250" r="8" fill={paper} />
+      ))}
     </svg>
   );
+
 }
 
 /**

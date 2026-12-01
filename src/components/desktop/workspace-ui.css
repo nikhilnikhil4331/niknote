@@ -483,7 +483,7 @@
   background: var(--nd-panel);
   border: 1px solid var(--nd-line);
   border-radius: var(--nd-r-lg);
-  box-shadow: 0 30px 80px rgba(9, 7, 7, .35);
+  box-shadow: 0 30px 80px rgba(16, 12, 10, .35);
 }
 .nd-cmd-input-row { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--nd-line); color: var(--nd-text-2); }
 .nd-cmd-input { flex: 1; background: transparent; border: 0; outline: none; font-size: 14px; color: var(--nd-text); font-family: var(--nd-font-ui); }

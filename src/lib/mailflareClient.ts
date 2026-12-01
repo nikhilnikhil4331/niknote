@@ -482,7 +482,7 @@ export function bodyTextToHtmlBlocks(
   if (!normalized) return '';
 
   const isHandwritten = style === 'handwritten';
-  const textColor = style === 'retro' ? '#090707' : '#334155';
+  const textColor = style === 'retro' ? '#100c0a' : '#334155';
   const lines = normalized.split('\n');
   const htmlParts: string[] = [];
   let listItems: string[] = [];
@@ -580,29 +580,29 @@ export function buildNikNoteEmailHtml(options: {
   if (style === 'retro') {
     const noteTag = escapeEmailHtml(options.noteTag?.trim() || 'A LITTLE NOTE FROM NIKNOTE');
     const heading = options.heading?.trim()
-      ? `<h1 style="margin:0 0 18px;font-family:'Cooper Black',Georgia,serif;font-size:36px;line-height:1.1;font-weight:900;color:#090707;">${escapeEmailHtml(options.heading.trim())}</h1>`
+      ? `<h1 style="margin:0 0 18px;font-family:'Cooper Black',Georgia,serif;font-size:36px;line-height:1.1;font-weight:900;color:#100c0a;">${escapeEmailHtml(options.heading.trim())}</h1>`
       : '';
     const button = safeCtaUrl && safeCtaLabel
-      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px;"><tr><td bgcolor="#090707" style="padding:0 4px 4px 0;"><a href="${safeCtaUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FFE17A;border:3px solid #090707;padding:12px 22px;color:#090707;font-family:Georgia,serif;font-weight:bold;font-size:16px;text-decoration:none;">${safeCtaLabel}</a></td></tr></table>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px;"><tr><td bgcolor="#100c0a" style="padding:0 4px 4px 0;"><a href="${safeCtaUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FFDF72;border:3px solid #100c0a;padding:12px 22px;color:#100c0a;font-family:Georgia,serif;font-weight:bold;font-size:16px;text-decoration:none;">${safeCtaLabel}</a></td></tr></table>`
       : '';
     return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
-<body style="margin:0;padding:24px 12px;background:#FFFDF5;color:#090707;font-family:Arial,sans-serif;">
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:620px;margin:0 auto;background:#090707;"><tr><td style="padding:0 5px 5px 0;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#FFFFFF;border:3px solid #090707;">
-      <tr><td style="padding:18px 24px;background:#FFE17A;border-bottom:3px solid #090707;">
-        <a href="https://www.niknote.online" style="color:#090707;text-decoration:none;font-family:'Cooper Black',Georgia,serif;font-weight:900;font-size:24px;">NikNote</a>
-        <span style="float:right;font-family:Arial,sans-serif;font-weight:bold;font-size:11px;letter-spacing:1px;color:#090707;">${noteTag}</span>
+<body style="margin:0;padding:24px 12px;background:#FFFDF5;color:#100c0a;font-family:Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:620px;margin:0 auto;background:#100c0a;"><tr><td style="padding:0 5px 5px 0;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#FFFFFF;border:3px solid #100c0a;">
+      <tr><td style="padding:18px 24px;background:#FFDF72;border-bottom:3px solid #100c0a;">
+        <a href="https://www.niknote.online" style="color:#100c0a;text-decoration:none;font-family:'Cooper Black',Georgia,serif;font-weight:900;font-size:24px;">NikNote</a>
+        <span style="float:right;font-family:Arial,sans-serif;font-weight:bold;font-size:11px;letter-spacing:1px;color:#100c0a;">${noteTag}</span>
       </td></tr>
-      <tr><td style="background:#FFFDF5;border-bottom:3px solid #090707;text-align:center;">
+      <tr><td style="background:#FFFDF5;border-bottom:3px solid #100c0a;text-align:center;">
         <img src="${RETRO_EMAIL_ART_URL}" alt="A cheerful envelope delivering a letter" width="614" style="display:block;width:100%;max-width:614px;height:auto;border:0;" />
       </td></tr>
-      <tr><td style="padding:28px 28px 30px;background:#FFFFFF;color:#090707;">
+      <tr><td style="padding:28px 28px 30px;background:#FFFFFF;color:#100c0a;">
         ${heading}
         ${bodyTextToHtmlBlocks(options.bodyText, 'retro')}
         ${button}
       </td></tr>
-      <tr><td style="padding:16px 24px;background:#3285F4;border-top:3px solid #090707;color:#090707;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;">
+      <tr><td style="padding:16px 24px;background:#3285ED;border-top:3px solid #100c0a;color:#100c0a;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;">
         <strong>${senderBadge}</strong><br />${footerNote}
       </td></tr>
     </table>

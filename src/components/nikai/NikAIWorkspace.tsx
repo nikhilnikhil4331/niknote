@@ -291,7 +291,7 @@ const SingleFourPointSparkle: React.FC<{ size?: number }> = ({ size = 15 }) => (
     <defs>
       <linearGradient id="nikai-pill-sparkle" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stopColor="#1F5FC4" />
-        <stop offset="100%" stopColor="#F47F82" />
+        <stop offset="100%" stopColor="#FF8884" />
       </linearGradient>
     </defs>
     <path
@@ -1089,7 +1089,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
         <button
           type="button"
           onClick={() => startNewChat('auto')}
-          className="w-full h-11 rounded-full text-white font-semibold text-[14.5px] flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(31, 95, 196,0.26)] hover:shadow-[0_10px_28px_rgba(244, 127, 130,0.34)] active:scale-[0.985] transition-all shrink-0 mb-4"
+          className="w-full h-11 rounded-full text-white font-semibold text-[14.5px] flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(31, 95, 196,0.26)] hover:shadow-[0_10px_28px_rgba(255, 136, 132,0.34)] active:scale-[0.985] transition-all shrink-0 mb-4"
           style={{
             background:
               'linear-gradient(90deg, #1F5FC4 0%, #174B9C 55%, #C83F58 100%)',
@@ -1485,7 +1485,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       }}
                       className="w-full px-3 py-2.5 rounded-xl text-left font-medium text-[#5E5961] hover:bg-[#F6F9FF] flex items-center gap-2.5"
                     >
-                      <Gamepad2 className="w-3.5 h-3.5 text-[#F47F82]" />
+                      <Gamepad2 className="w-3.5 h-3.5 text-[#FF8884]" />
                       <span>Thinking Mini-Game</span>
                     </button>
                     <button
@@ -1547,7 +1547,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 <span
                   style={{
                     background:
-                      'linear-gradient(90deg, #1F5FC4 0%, #F47F82 58%, #FFE17A 100%)',
+                      'linear-gradient(90deg, #1F5FC4 0%, #FF8884 58%, #FFDF72 100%)',
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
                     color: 'transparent',
@@ -1575,8 +1575,8 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                   <defs>
                     <linearGradient id="nikai-card-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stopColor="#1F5FC4" />
-                      <stop offset="65%" stopColor="#F47F82" />
-                      <stop offset="100%" stopColor="#F47F82" />
+                      <stop offset="65%" stopColor="#FF8884" />
+                      <stop offset="100%" stopColor="#FF8884" />
                     </linearGradient>
                   </defs>
                 </svg>
@@ -1837,7 +1837,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                               key={fIdx}
                               type="button"
                               onClick={() => sendPrompt(f)}
-                              className="text-left text-xs px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#174B9C] border border-[#C7D9F5] hover:border-[#FFE17A] font-medium transition-all active:scale-95"
+                              className="text-left text-xs px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#174B9C] border border-[#C7D9F5] hover:border-[#FFDF72] font-medium transition-all active:scale-95"
                             >
                               {f} →
                             </button>
@@ -1865,7 +1865,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       type="button"
                       onClick={() => setAttachedNote(null)}
                       aria-label="Detach note"
-                      className="ml-0.5 text-[#3285F4] hover:text-[#174B9C]"
+                      className="ml-0.5 text-[#3285ED] hover:text-[#174B9C]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1963,7 +1963,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                           }}
                           className="w-full px-3 py-2 rounded-xl text-left font-medium text-[#171313] hover:bg-[#F6F9FF] flex items-center gap-2"
                         >
-                          <FileText className="w-4 h-4 text-[#F47F82]" />
+                          <FileText className="w-4 h-4 text-[#FF8884]" />
                           <span>Attach NikNote Page</span>
                         </button>
                       </div>

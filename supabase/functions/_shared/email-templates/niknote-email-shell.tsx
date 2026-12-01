@@ -36,13 +36,13 @@ const BODY_FONT = "'Inter', 'Aptos', 'Segoe UI', Roboto, 'Helvetica Neue', Arial
 const DISPLAY_FONT = "'Fredoka', 'Inter', 'Aptos', 'Segoe UI', Arial, sans-serif"
 
 const EMAIL_THEMES: Record<NikNoteEmailKind, { accent: string; label: string }> = {
-  signup: { accent: '#3285F4', label: 'WELCOME TO YOUR NEXT CHAPTER' },
-  invite: { accent: '#F47F82', label: 'A NOTE FROM A FRIEND' },
-  magiclink: { accent: '#3285F4', label: 'SECURE SIGN-IN' },
-  recovery: { accent: '#FFE17A', label: 'ACCOUNT SECURITY' },
-  emailChange: { accent: '#F47F82', label: 'ACCOUNT UPDATE' },
+  signup: { accent: '#3285ED', label: 'WELCOME TO YOUR NEXT CHAPTER' },
+  invite: { accent: '#FF8884', label: 'A NOTE FROM A FRIEND' },
+  magiclink: { accent: '#3285ED', label: 'SECURE SIGN-IN' },
+  recovery: { accent: '#FFDF72', label: 'ACCOUNT SECURITY' },
+  emailChange: { accent: '#FF8884', label: 'ACCOUNT UPDATE' },
   reauthentication: { accent: '#9ACB70', label: 'IDENTITY CHECK' },
-  shareInvite: { accent: '#FFE17A', label: 'A NOTE IS WAITING FOR YOU' },
+  shareInvite: { accent: '#FFDF72', label: 'A NOTE IS WAITING FOR YOU' },
   referralInvite: { accent: '#9ACB70', label: 'A LITTLE SOMETHING FROM A FRIEND' },
 }
 
@@ -77,8 +77,8 @@ export function NikNoteEmailShell({
   footer,
 }: NikNoteEmailShellProps) {
   const theme = EMAIL_THEMES[kind]
-  const buttonBackground = theme.accent === '#FFE17A' ? '#3285F4' : theme.accent
-  const buttonColor = buttonBackground === '#3285F4' ? '#FFFFFF' : '#090707'
+  const buttonBackground = theme.accent === '#FFDF72' ? '#3285ED' : theme.accent
+  const buttonColor = buttonBackground === '#3285ED' ? '#FFFFFF' : '#100c0a'
 
   return (
     <Html lang="en" dir="ltr">

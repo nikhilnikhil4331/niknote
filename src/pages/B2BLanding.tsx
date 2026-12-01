@@ -23,7 +23,7 @@ const institutionPlans = [
     period: "",
     seats: "For individual teachers and students",
     icon: School,
-    color: "from-[#3285F4] to-[#174B9C]",
+    color: "from-[#3285ED] to-[#174B9C]",
     action: "editor",
     features: [
       "Create handwritten worksheets and notes",
@@ -38,7 +38,7 @@ const institutionPlans = [
     seats: "For one account; ₹99 for 30 days is also available",
     icon: GraduationCap,
     highlighted: true,
-    color: "from-[#F47F82] to-[#c83f58]",
+    color: "from-[#FF8884] to-[#c83f58]",
     action: "premium",
     features: [
       "AI writing assistant and voice dictation",

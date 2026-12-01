@@ -67,7 +67,7 @@ export default function Hub() {
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,rgba(255, 225, 122,.23),transparent_28rem),linear-gradient(155deg,#fffdf5,#f6f9ff_68%,#fff0f0)] pb-12">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,rgba(255, 223, 114,.23),transparent_28rem),linear-gradient(155deg,#fffdf5,#f6f9ff_68%,#fff0f0)] pb-12">
       <header className="mx-auto max-w-6xl px-6 pb-7 pt-8 md:px-10 md:pt-10">
         <div className="mb-8 flex items-center gap-3">
           <BrandMark size={40} />
@@ -99,7 +99,7 @@ export default function Hub() {
         {GROUPS.map((group, groupIndex) => (
           <section key={group.title} aria-labelledby={`hub-${groupIndex}`}>
             <h2 id={`hub-${groupIndex}`} className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[#68636c]">
-              <span className="h-px w-5 bg-[#F47F82]" />{group.title}
+              <span className="h-px w-5 bg-[#FF8884]" />{group.title}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {group.items.map((item, itemIndex) => {
@@ -117,7 +117,7 @@ export default function Hub() {
                     <Link
                       to={item.to}
                       onClick={() => haptic('light')}
-                      className="group block h-full rounded-[19px] border border-[#e0e6f0] bg-white/85 p-4 shadow-[0_3px_10px_rgba(23,19,19,.035)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-[#9dbcf0] hover:shadow-[0_8px_20px_rgba(31, 95, 196,.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3285F4]"
+                      className="group block h-full rounded-[19px] border border-[#e0e6f0] bg-white/85 p-4 shadow-[0_3px_10px_rgba(23,19,19,.035)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-[#9dbcf0] hover:shadow-[0_8px_20px_rgba(31, 95, 196,.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3285ED]"
                     >
                       <div
                         className="mb-3 grid h-11 w-11 place-items-center rounded-[14px] border"

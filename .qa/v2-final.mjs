@@ -78,7 +78,7 @@ const seed = {
   ],
   'niknote.desktop.habits.v1': [
     { id: 'h1', name: 'Read 20 pages', emoji: '', color: '#3f7f52', target: 7, unit: 'days', days },
-    { id: 'h2', name: 'Deep work 1h', emoji: '', color: '#3285f4', target: 6, unit: 'days', days: Object.fromEntries(Object.entries(days).slice(0, 15)) },
+    { id: 'h2', name: 'Deep work 1h', emoji: '', color: '#3285ed', target: 6, unit: 'days', days: Object.fromEntries(Object.entries(days).slice(0, 15)) },
     { id: 'h3', name: 'Walk 5k', emoji: '', color: '#c0445c', target: 5, unit: 'days', days: Object.fromEntries(Object.entries(days).slice(2, 12)) },
     { id: 'h4', name: 'Journal', emoji: '', color: '#a58200', target: 7, unit: 'days', days: Object.fromEntries(Object.entries(days).slice(0, 9)) },
   ],

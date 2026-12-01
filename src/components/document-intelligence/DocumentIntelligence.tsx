@@ -314,7 +314,7 @@ export const DocumentIntelligence: React.FC = () => {
             <Button
               onClick={handleGenerateNotes}
               disabled={isGeneratingNotes}
-              className="flex-1 gap-2 bg-gradient-to-r from-[#3285F4] to-[#245dcc] text-white"
+              className="flex-1 gap-2 bg-gradient-to-r from-[#3285ED] to-[#245dcc] text-white"
             >
               {isGeneratingNotes ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

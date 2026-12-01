@@ -21,8 +21,8 @@ describe('NikNote payment confirmation email', () => {
 
     expect(rendered.subject).toContain('NikNote payment is confirmed');
     expect(rendered.html).toContain('background-color:#FFFDF5');
-    expect(rendered.html).toContain('background-color:#3285F4');
-    expect(rendered.html).toContain('background-color:#FFE17A');
+    expect(rendered.html).toContain('background-color:#3285ED');
+    expect(rendered.html).toContain('background-color:#FFDF72');
     expect(rendered.html).toContain('background-color:#9ACB70');
     expect(rendered.html).toContain('niknote-payment-confirmation-hero.jpg');
     expect(rendered.html).toContain('OPEN MY NIKNOTE');

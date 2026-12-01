@@ -19,15 +19,15 @@
   color-scheme: light;
 
   /* ---------- Paper Studio: brand palette ---------- */
-  --nd-blue: #3285f4;
+  --nd-blue: #3285ed;
   --nd-blue-deep: #1f5fc4;
-  --nd-coral: #f47f82;
+  --nd-coral: #ff8884;
   --nd-coral-deep: #b8364f;
-  --nd-sun: #ffe17a;
+  --nd-sun: #ffdf72;
   --nd-sun-deep: #7c5c00;
   --nd-leaf: #9acb70;
   --nd-forest: #3f7f52;
-  --nd-ink: #090707;
+  --nd-ink: #100c0a;
 
   /* ---------- Paper Studio: surfaces ---------- */
   --nd-bg: #fffdf5;
@@ -58,7 +58,7 @@
   --nd-primary-soft: #e8effd;
   --nd-primary-softer: #f4f7fe;
   --nd-primary-fg: #ffffff;
-  --nd-focus: #3285f4;
+  --nd-focus: #3285ed;
   --nd-brand: var(--nd-blue);
   --nd-brand-deep: var(--nd-primary);
   --nd-brand-magenta: var(--nd-coral-deep);
@@ -81,8 +81,8 @@
   /* ---------- elevation: paper, not glass ---------- */
   --nd-shadow-xs: 0 1px 0 rgba(23, 19, 15, .04);
   --nd-shadow: 0 1px 2px rgba(23, 19, 15, .04), 0 6px 18px rgba(23, 19, 15, .045);
-  --nd-shadow-hover: 0 2px 4px rgba(23, 19, 15, .05), 0 14px 32px rgba(50, 133, 244, .11);
-  --nd-ring: 0 0 0 3px rgba(50, 133, 244, .28);
+  --nd-shadow-hover: 0 2px 4px rgba(23, 19, 15, .05), 0 14px 32px rgba(50, 133, 237, .11);
+  --nd-ring: 0 0 0 3px rgba(50, 133, 237, .28);
 
   /* ---------- typography ---------- */
   --nd-font-ui: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
@@ -100,7 +100,7 @@
   --nd-density: 1;
 
   /* chart series — semantic, hue-consistent in both studios */
-  --nd-chart-1: #3285f4;
+  --nd-chart-1: #3285ed;
   --nd-chart-2: #c0445c;
   --nd-chart-3: #a58200;
   --nd-chart-4: #3f7f52;
@@ -398,7 +398,7 @@
 .nd-tabs button.nd-on {
   background: var(--nd-panel);
   color: var(--nd-text);
-  box-shadow: 0 1px 2px rgba(9, 7, 7, .08);
+  box-shadow: 0 1px 2px rgba(16, 12, 10, .08);
 }
 
 /* ---------- inputs ---------- */

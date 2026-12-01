@@ -273,8 +273,8 @@ export const PricingPopup: React.FC = () => {
             onClick={(event) => event.stopPropagation()}
           >
             {/* ── Header: NikNote mark, coral paper and ink outline ── */}
-            <div className="relative shrink-0 overflow-hidden border-b-2 border-[#171313] bg-[#F47F82] px-5 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-5">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-[#FFE17A]/55 blur-2xl" />
+            <div className="relative shrink-0 overflow-hidden border-b-2 border-[#171313] bg-[#FF8884] px-5 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-5">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-[#FFDF72]/55 blur-2xl" />
               <div aria-hidden="true" className="pointer-events-none absolute bottom-3 right-28 h-2 w-14 rotate-[-12deg] rounded-full bg-[#1F5FC4]/85" />
 
               <div className="relative flex items-start justify-between gap-3">
@@ -282,7 +282,7 @@ export const PricingPopup: React.FC = () => {
                   <div className="flex items-center gap-2.5">
                     <BrandMark size={36} className="shrink-0" />
                     <BrandWordmark size={22} />
-                    <span className="inline-flex items-center gap-1 rounded-lg border-2 border-[#171313] bg-[#FFE17A] px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.11em]">
+                    <span className="inline-flex items-center gap-1 rounded-lg border-2 border-[#171313] bg-[#FFDF72] px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.11em]">
                       <Crown className="h-3 w-3" /> Premium
                     </span>
                   </div>
@@ -302,7 +302,7 @@ export const PricingPopup: React.FC = () => {
                   type="button"
                   onClick={rememberAndClose}
                   aria-label="Close pricing popup"
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-[#171313] bg-[#FFFDF5] text-[#171313] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5FC4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F47F82]"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-[#171313] bg-[#FFFDF5] text-[#171313] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5FC4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FF8884]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -351,7 +351,7 @@ export const PricingPopup: React.FC = () => {
                     }
                   >
                     {plan.featured && (
-                      <span className="absolute -top-2 right-3 rounded-md border-2 border-[#171313] bg-[#FFE17A] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#171313]">
+                      <span className="absolute -top-2 right-3 rounded-md border-2 border-[#171313] bg-[#FFDF72] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#171313]">
                         Best value
                       </span>
                     )}

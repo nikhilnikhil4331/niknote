@@ -65,7 +65,7 @@ export function buildNikNoteWelcomeEmail(customerName: string): {
             </td>
           </tr>
           <tr>
-            <td class="nn-email-card" style="padding:34px 40px 32px; background-color:#FFFFFF; border:1px solid #DCE4F0; border-top:5px solid #3285F4; border-radius:22px; box-shadow:0 14px 38px rgba(20,32,55,.08);">
+            <td class="nn-email-card" style="padding:34px 40px 32px; background-color:#FFFFFF; border:1px solid #DCE4F0; border-top:5px solid #3285ED; border-radius:22px; box-shadow:0 14px 38px rgba(20,32,55,.08);">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse;">
                 <tr>
                   <td align="center" style="padding:0 0 18px;">
@@ -86,7 +86,7 @@ export function buildNikNoteWelcomeEmail(customerName: string): {
                 <tr>
                   <td align="center" style="padding:0 0 24px;">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                      <tr><td align="center" bgcolor="#3285F4" style="border:1px solid #182235; border-radius:12px; background-color:#3285F4; box-shadow:0 3px 0 #182235;">
+                      <tr><td align="center" bgcolor="#3285ED" style="border:1px solid #182235; border-radius:12px; background-color:#3285ED; box-shadow:0 3px 0 #182235;">
                         <a class="nn-email-cta" href="${SITE_URL}/" style="display:inline-block; padding:14px 25px; color:#FFFFFF; font-family:${BODY_FONT}; font-size:15px; font-weight:800; line-height:1.2; text-decoration:none;">OPEN NIKNOTE&nbsp; →</a>
                       </td></tr>
                     </table>

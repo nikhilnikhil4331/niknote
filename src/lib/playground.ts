@@ -9,8 +9,8 @@ export const PLAYGROUND_THEMES = [
 ] as const;
 
 export const PLAYGROUND_COLORS = [
-  { id: 'sun', label: 'Compass yellow', fill: '#FFE17A', ink: '#171313', border: '#171313' },
-  { id: 'sky', label: 'Notebook blue', fill: '#dceaff', ink: '#173a71', border: '#3285F4' },
+  { id: 'sun', label: 'Compass yellow', fill: '#FFDF72', ink: '#171313', border: '#171313' },
+  { id: 'sky', label: 'Notebook blue', fill: '#dceaff', ink: '#173a71', border: '#3285ED' },
   { id: 'coral', label: 'Coral pink', fill: '#fff0f0', ink: '#702938', border: '#c83f58' },
   { id: 'mint', label: 'Fresh mint', fill: '#e4f5eb', ink: '#165844', border: '#247957' },
   { id: 'paper', label: 'Paper white', fill: '#fffdf5', ink: '#171313', border: '#171313' },
@@ -269,9 +269,9 @@ function renderSvgItem(item: PlaygroundItem): string {
 export function createPlaygroundSvg(board: PlaygroundBoard): string {
   const background = PLAYGROUND_THEMES.find((theme) => theme.id === board.theme)?.background ?? '#fffdf5';
   const grid = board.theme === 'paper'
-    ? `<path d="M0 112H1400" stroke="#c83f58" stroke-opacity=".22" stroke-width="3"/><path d="M72 0V900" stroke="#c83f58" stroke-opacity=".25" stroke-width="3"/>${Array.from({ length: 24 }, (_, index) => `<path d="M0 ${160 + index * 30}H1400" stroke="#3285F4" stroke-opacity=".12" stroke-width="2"/>`).join('')}`
+    ? `<path d="M0 112H1400" stroke="#c83f58" stroke-opacity=".22" stroke-width="3"/><path d="M72 0V900" stroke="#c83f58" stroke-opacity=".25" stroke-width="3"/>${Array.from({ length: 24 }, (_, index) => `<path d="M0 ${160 + index * 30}H1400" stroke="#3285ED" stroke-opacity=".12" stroke-width="2"/>`).join('')}`
     : board.theme === 'sky'
-      ? `<path d="M80 0V900M160 0V900M240 0V900M320 0V900M400 0V900M480 0V900M560 0V900M640 0V900M720 0V900M800 0V900M880 0V900M960 0V900M1040 0V900M1120 0V900M1200 0V900M1280 0V900M1360 0V900M0 80H1400M0 160H1400M0 240H1400M0 320H1400M0 400H1400M0 480H1400M0 560H1400M0 640H1400M0 720H1400M0 800H1400M0 880H1400" stroke="#3285F4" stroke-opacity=".10" stroke-width="1.5"/>`
+      ? `<path d="M80 0V900M160 0V900M240 0V900M320 0V900M400 0V900M480 0V900M560 0V900M640 0V900M720 0V900M800 0V900M880 0V900M960 0V900M1040 0V900M1120 0V900M1200 0V900M1280 0V900M1360 0V900M0 80H1400M0 160H1400M0 240H1400M0 320H1400M0 400H1400M0 480H1400M0 560H1400M0 640H1400M0 720H1400M0 800H1400M0 880H1400" stroke="#3285ED" stroke-opacity=".10" stroke-width="1.5"/>`
       : board.theme === 'rose'
         ? Array.from({ length: 12 }, (_, row) => Array.from({ length: 18 }, (_, column) => `<circle cx="${40 + column * 80}" cy="${40 + row * 80}" r="2" fill="#c83f58" fill-opacity=".19"/>`).join('')).join('')
         : Array.from({ length: 15 }, (_, row) => Array.from({ length: 23 }, (_, column) => `<circle cx="${30 + column * 62}" cy="${30 + row * 62}" r="2" fill="#fffdf5" fill-opacity=".2"/>`).join('')).join('');

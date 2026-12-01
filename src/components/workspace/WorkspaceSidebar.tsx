@@ -191,7 +191,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
             </span>
             <span className="text-[13px] font-medium flex-1 truncate">{item.label}</span>
             {item.badge && (
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FFE17A] text-[#171313]">
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FFDF72] text-[#171313]">
                 {item.badge}
               </span>
             )}

@@ -5,7 +5,7 @@
 // different ways, which is exactly what makes a product look unfinished:
 //
 //   • logo loaded as four different PNGs (one 391 KB) at 20–28 px
-//   • three blues in circulation: #3285F4 (token), #347FF0, #2869D5
+//   • three blues in circulation: #3285ED (token), #347FF0, #2869D5
 //   • off-palette coral #FF858F and sun #FFE45C
 //   • manifest + meta theme colour pointing at an unused blue
 //
@@ -37,7 +37,9 @@ function allSources(): string[] {
 
 describe('brand palette is one palette', () => {
   // The five brand colours, as documented in signature.css.
-  const CANONICAL = ['#3285f4', '#f47f82', '#ffe17a', '#090707', '#fffdf5'];
+  // Exact colours sampled from the master logo artwork (NikNote-icon-HQ).
+  // Every asset, token and component must use these five, not near-misses.
+  const CANONICAL = ['#3285ed', '#ff8884', '#ffdf72', '#100c0a', '#fffdf5'];
 
   it('signature.css defines the documented palette', () => {
     const css = read('src/components/desktop/signature.css').toLowerCase();
@@ -51,7 +53,8 @@ describe('brand palette is one palette', () => {
     // off-palette tokens survived in rgb() notation and 6 more in the
     // bare-HSL token layer. A colour can be spelled three ways, so guard all
     // three — normalised to "r,g,b" and "h,s,l" with whitespace stripped.
-    const retiredHex = ['#347ff0', '#2869d5', '#ff858f', '#ffe45c', '#1f56b4'];
+    const retiredHex = ['#347ff0', '#2869d5', '#ff858f', '#ffe45c', '#1f56b4',
+      '#3285f4', '#f47f82', '#ffe17a', '#090707', '#e0b93f'];
 
     // Same colours expressed as rgb()/hsl() so the guard is encoding-agnostic.
     const retiredRgb = [
@@ -60,6 +63,13 @@ describe('brand palette is one palette', () => {
       '255,133,143',  // #FF858F
       '255,228,92',   // #FFE45C
       '31,86,180',    // #1F56B4
+      // The pre-final palette. These shipped as rgba() shadows and borders
+      // long after the hex greps came back clean, which is why the check is
+      // encoding-agnostic rather than hex-only.
+      '9,7,7',        // old ink #090707
+      '50,133,244',   // old blue #3285F4
+      '244,127,130',  // old coral #F47F82
+      '255,225,122',  // old sun #FFE17A
     ];
     const retiredHsl = [
       '217 68% 50%',  // old --primary  -> #2869D5
@@ -96,11 +106,11 @@ describe('brand palette is one palette', () => {
 
   it('manifest and theme-color use the brand blue, not an old one', () => {
     const manifest = JSON.parse(read('public/manifest.json'));
-    expect(manifest.theme_color.toLowerCase()).toBe('#3285f4');
+    expect(manifest.theme_color.toLowerCase()).toBe('#3285ed');
     expect(manifest.background_color.toLowerCase()).toBe('#fffdf5');
 
     const html = read('index.html').toLowerCase();
-    expect(html).toContain('<meta name="theme-color" content="#3285f4"');
+    expect(html).toMatch(/<meta\s+name="theme-color"\s+content="#3285ED"/i);
     expect(html).not.toContain('#347ff0');
   });
 });
@@ -200,21 +210,52 @@ describe('the vector file and the React component stay in sync', () => {
     const svg = read('public/brand/niknote-mark.svg').toLowerCase();
     const small = read('public/brand/niknote-mark-small.svg').toLowerCase();
     // The core three must appear in the file that ships as a standalone asset.
-    for (const hex of ['#f47f82', '#3285f4', '#ffe17a']) {
+    for (const hex of ['#ff8884', '#3285ed', '#ffdf72', '#100c0a']) {
       expect(svg, `mark svg missing ${hex}`).toContain(hex);
     }
     // The small variant is coral + blue only, by design.
-    expect(small).toContain('#f47f82');
-    expect(small).toContain('#3285f4');
+    expect(small).toContain('#ff8884');
+    expect(small).toContain('#3285ed');
   });
 
-  it('the component and the SVG agree on the coral disc radius', () => {
-    // If someone redraws the mark, both places must move together or the
-    // favicon will not match the in-app header.
+  it('the component renders the same artwork the SVG ships', () => {
+    // The mark is now a traced multi-path artwork rather than a handful of
+    // primitives, so there is no single radius to compare. What must stay
+    // true is that the React component draws precisely this file — otherwise
+    // the in-app header and the favicon drift apart.
     const svg = read('public/brand/niknote-mark.svg');
     const component = read('src/components/brand/BrandMark.tsx');
-    expect(svg).toContain('cx="268" cy="392" r="132"');
-    expect(component).toContain('cx="268" cy="392" r="132"');
+
+    // Every colour in the shipped SVG must also be present in the component.
+    for (const hex of ['#3285ed', '#ff8884', '#ffdf72', '#100c0a', '#fffdf5']) {
+      expect(svg.toLowerCase(), `svg missing ${hex}`).toContain(hex);
+      expect(component.toLowerCase(), `component missing ${hex}`).toContain(hex);
+    }
+
+    // The star is the signature element: eight points, so the traced path
+    // data must carry a substantial number of curve commands.
+    expect(svg.length).toBeGreaterThan(8000);
+    expect((svg.match(/Q/g) || []).length).toBeGreaterThan(120);
+  });
+
+  it('markPaths.ts is an exact copy of the shipped SVG (run the sync script)', () => {
+    // drift between these two is the failure mode that produces a header
+    // logo which does not match the favicon. Compare the path data itself.
+    const svg = read('public/brand/niknote-mark.svg');
+    const ts = read('src/components/brand/markPaths.ts');
+
+    const svgPaths = [...svg.matchAll(/<path\s+fill="(#[0-9a-fA-F]+)"[^>]*?d="([^"]+)"/g)].map(
+      (m) => `${m[1].toLowerCase()}|${m[2]}`,
+    );
+    const tsPaths = [...ts.matchAll(/\{ fill: '(#[0-9a-f]+)', d: '([^']+)' \}/g)].map(
+      (m) => `${m[1]}|${m[2]}`,
+    );
+
+    expect(svgPaths.length).toBeGreaterThan(0);
+    expect(
+      tsPaths,
+      'markPaths.ts is out of sync with the SVG — run: node scripts/sync-brand-mark.mjs',
+    ).toEqual(svgPaths);
   });
 
   it('the SVG is valid, parseable XML', async () => {

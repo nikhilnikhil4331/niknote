@@ -140,7 +140,7 @@ const Flashcards: React.FC = () => {
           </button>
           <div className="flex-1">
             <h1 className="text-base font-bold text-[#171313] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#3285F4]" /> Flashcards
+              <Sparkles className="w-4 h-4 text-[#3285ED]" /> Flashcards
             </h1>
             <p className="text-[11px] text-gray-500">
               {cards.length} total · {cards.filter(c => srs.isDue(c.id)).length} due

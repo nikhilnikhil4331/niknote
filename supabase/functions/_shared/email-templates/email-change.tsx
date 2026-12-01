@@ -28,9 +28,9 @@ export const EmailChangeEmail = ({ siteName, oldEmail, email, newEmail, confirma
       <Text style={{ margin: '0 0 12px' }}>
         A request was made to change the email on your {siteName} account:
       </Text>
-      <Text style={{ margin: 0, padding: '13px 15px', border: '1.5px solid #090707', borderRadius: 12, backgroundColor: '#FFFDF5', fontFamily: 'Verdana, Arial, sans-serif', fontSize: 13, lineHeight: 1.8, wordBreak: 'break-word' }}>
-        From: <Link href={`mailto:${oldEmail}`} style={{ color: '#090707', fontWeight: 700 }}>{oldEmail}</Link><br />
-        To: <Link href={`mailto:${targetEmail}`} style={{ color: '#090707', fontWeight: 700 }}>{targetEmail}</Link>
+      <Text style={{ margin: 0, padding: '13px 15px', border: '1.5px solid #100c0a', borderRadius: 12, backgroundColor: '#FFFDF5', fontFamily: 'Verdana, Arial, sans-serif', fontSize: 13, lineHeight: 1.8, wordBreak: 'break-word' }}>
+        From: <Link href={`mailto:${oldEmail}`} style={{ color: '#100c0a', fontWeight: 700 }}>{oldEmail}</Link><br />
+        To: <Link href={`mailto:${targetEmail}`} style={{ color: '#100c0a', fontWeight: 700 }}>{targetEmail}</Link>
       </Text>
     </NikNoteEmailShell>
   )

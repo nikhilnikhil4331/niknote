@@ -1,10 +1,10 @@
 /* Payment surfaces share the warm-paper, heavy-outline NikNote identity. */
 .nn-payment-page {
-  --nn-pay-blue: #3285f4;
-  --nn-pay-yellow: #ffe17a;
-  --nn-pay-coral: #f47f82;
+  --nn-pay-blue: #3285ed;
+  --nn-pay-yellow: #ffdf72;
+  --nn-pay-coral: #ff8884;
   --nn-pay-green: #9acb70;
-  --nn-pay-ink: #090707;
+  --nn-pay-ink: #100c0a;
   --nn-pay-paper: #FFFDF5;
   min-height: 100vh;
   background: var(--nn-pay-paper);
@@ -140,11 +140,11 @@
 
 .nn-payment-plan {
   min-width: 0;
-  border: 2px solid #090707;
+  border: 2px solid #100c0a;
   border-radius: 15px;
   background: #FFFFFF;
   color: var(--nn-pay-ink);
-  box-shadow: 2px 2px 0 rgba(9, 7, 7, .3);
+  box-shadow: 2px 2px 0 rgba(16, 12, 10, .3);
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
 }
 
@@ -152,7 +152,7 @@
 
 .nn-payment-plan[aria-pressed='true'] {
   border-color: var(--nn-pay-ink);
-  background: #FFE17A;
+  background: #FFDF72;
   box-shadow: 3px 3px 0 var(--nn-pay-ink);
 }
 
@@ -174,18 +174,18 @@
 .nn-payment-plan-duration {
   display: block;
   margin-top: 4px;
-  color: #090707;
+  color: #100c0a;
   font-size: 12px;
 }
 
 .nn-payment-note {
   margin: 13px 0 0;
-  color: #090707;
+  color: #100c0a;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.nn-payment-guest { background: #FFE17A; }
+.nn-payment-guest { background: #FFDF72; }
 
 .nn-payment-recovery-wrap { display: grid; gap: 7px; }
 .nn-payment-recovery {
@@ -200,7 +200,7 @@
 .nn-payment-recovery-note {
   margin: 0;
   text-align: center;
-  color: #090707;
+  color: #100c0a;
   font-size: 11px;
   line-height: 1.45;
 }
@@ -232,7 +232,7 @@
   gap: 8px;
   align-items: flex-start;
   margin: 16px 0 0;
-  color: #090707;
+  color: #100c0a;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -242,7 +242,7 @@
 .nn-payment-notice {
   border: 1.5px solid var(--nn-pay-ink);
   border-radius: 13px;
-  background: #FFE17A;
+  background: #FFDF72;
   color: var(--nn-pay-ink);
   box-shadow: 2px 2px 0 var(--nn-pay-ink);
 }
@@ -280,14 +280,14 @@
 .nn-payment-button:focus-visible,
 .nn-payment-page a:focus-visible,
 .nn-payment-page button:focus-visible {
-  outline: 3px solid #090707 !important;
+  outline: 3px solid #100c0a !important;
   outline-offset: 3px;
 }
 
 .nn-payment-caption {
   margin: 8px 0 0;
   text-align: center;
-  color: #090707;
+  color: #100c0a;
   font-size: 11px;
 }
 
@@ -329,7 +329,7 @@
   font-weight: 800 !important;
 }
 .nn-payment-state-card h1 { margin: 0 0 8px; font-size: clamp(28px, 6vw, 39px); line-height: 1.05; }
-.nn-payment-state-copy { margin: 0; color: #090707; font-size: 14px; line-height: 1.55; }
+.nn-payment-state-copy { margin: 0; color: #100c0a; font-size: 14px; line-height: 1.55; }
 
 .nn-payment-success-art {
   display: block;
@@ -351,7 +351,7 @@
 
 .nn-payment-receipt-mini p { margin: 4px 0; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .nn-payment-receipt-mini strong { font-weight: 800; }
-.nn-payment-support { margin: 15px 0 0; color: #090707; font-size: 12px; }
+.nn-payment-support { margin: 15px 0 0; color: #100c0a; font-size: 12px; }
 .nn-payment-support a { color: var(--nn-pay-ink); font-weight: 700; }
 
 @media (max-width: 560px) {

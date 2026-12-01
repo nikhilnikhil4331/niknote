@@ -41,7 +41,7 @@ const MoonIcon: React.FC = () => (
       d="M15.6 3.2a9 9 0 1 0 5.2 11.9A7.2 7.2 0 0 1 15.6 3.2Z"
       fill="currentColor"
     />
-    <polygon points="19.4,3.4 20.4,5.7 22.7,6.6 20.4,7.5 19.4,9.8 18.5,7.5 16.2,6.6 18.5,5.7" fill="#FFE17A" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round" />
+    <polygon points="19.4,3.4 20.4,5.7 22.7,6.6 20.4,7.5 19.4,9.8 18.5,7.5 16.2,6.6 18.5,5.7" fill="#FFDF72" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round" />
   </svg>
 );
 

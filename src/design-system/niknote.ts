@@ -20,13 +20,13 @@ import type { HandwritingFont, InkColor, SitePaperStyle } from '@/types/notes';
 
 export const brandColors = {
   /** Interaction, intelligence, productivity. */
-  blue: '#3285F4',
+  blue: '#3285ED',
   /** Creativity and personal expression. */
-  coral: '#F47F82',
+  coral: '#FF8884',
   /** Attention, highlighting, discovery. */
-  yellow: '#FFE17A',
+  yellow: '#FFDF72',
   /** Editorial clarity and structure. */
-  black: '#090707',
+  black: '#100c0a',
   /** Paper, calm, writing. */
   ivory: '#FFFDF5',
   white: '#FFFFFF',
@@ -120,9 +120,9 @@ export const lightTheme: ThemeRoles = {
   success: '#4E7A2E',
   warning: '#8A5A00',
   danger: '#B8352F',
-  lightBlue: 'rgba(50,133,244,0.16)',
-  lightCoral: 'rgba(244,127,130,0.20)',
-  lightYellow: 'rgba(255,225,122,0.24)',
+  lightBlue: 'rgba(50, 133, 237,0.16)',
+  lightCoral: 'rgba(255, 136, 132,0.20)',
+  lightYellow: 'rgba(255, 223, 114,0.24)',
   shadowSm: '0 1px 2px rgba(24,18,10,0.05), 0 1px 1px rgba(24,18,10,0.04)',
   shadowMd: '0 10px 24px -14px rgba(24,18,10,0.28), 0 2px 6px rgba(24,18,10,0.05)',
   shadowLg: '0 30px 60px -32px rgba(24,18,10,0.35), 0 6px 18px -10px rgba(24,18,10,0.16)',
@@ -147,15 +147,15 @@ export const darkTheme: ThemeRoles = {
   markerInk: '#101114',
   coralShape: '#E9707A',
   outline: '#F5F3ED',
-  focus: '#FFE17A',
+  focus: '#FFDF72',
   selectionBg: '#3A4B76',
   selectionInk: '#F5F3ED',
   success: '#A9D68A',
-  warning: '#FFE17A',
+  warning: '#FFDF72',
   danger: '#F2A0A3',
   lightBlue: 'rgba(88,140,235,0.20)',
   lightCoral: 'rgba(233,112,122,0.16)',
-  lightYellow: 'rgba(255,225,122,0.10)',
+  lightYellow: 'rgba(255, 223, 114,0.10)',
   shadowSm: '0 1px 2px rgba(0,0,0,0.5)',
   shadowMd: '0 12px 28px -16px rgba(0,0,0,0.75), 0 2px 8px rgba(0,0,0,0.35)',
   shadowLg: '0 34px 64px -30px rgba(0,0,0,0.85), 0 8px 20px -12px rgba(0,0,0,0.5)',

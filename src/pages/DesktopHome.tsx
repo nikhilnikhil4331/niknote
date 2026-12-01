@@ -58,7 +58,7 @@ const NOTES_TABS: { id: NotesTab; label: string }[] = [
   { id: 'favorites', label: 'Starred' },
 ];
 
-const FOLDER_COLORS = ['#3285f4', '#c0445c', '#a58200', '#3f7f52', '#7b6bd6', '#b8593f'];
+const FOLDER_COLORS = ['#3285ed', '#c0445c', '#a58200', '#3f7f52', '#7b6bd6', '#b8593f'];
 
 const DesktopHome: React.FC = () => {
   const navigate = useNavigate();

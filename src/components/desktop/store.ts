@@ -255,12 +255,12 @@ export const DEFAULT_SPACES: NikSpace[] = [
   { name: 'College', color: '#1F5FC4' },
   { name: 'Work', color: '#247957' },
   { name: 'Projects', color: '#b92d48' },
-  { name: 'Ideas', color: '#3285F4' },
+  { name: 'Ideas', color: '#3285ED' },
   { name: 'Archive', color: '#89838c' },
 ];
 
 const SPACES_KEY = 'niknote.desktop.spaces.v1';
-const SPACE_COLORS = ['#1F5FC4', '#c83f58', '#FFE17A', '#3285F4', '#247957', '#b92d48', '#8db2ef', '#836108'];
+const SPACE_COLORS = ['#1F5FC4', '#c83f58', '#FFDF72', '#3285ED', '#247957', '#b92d48', '#8db2ef', '#836108'];
 
 export function useSpaces(extraFolders: string[] = []) {
   const [custom, setCustom] = useLocalStore<NikSpace[]>(SPACES_KEY, []);

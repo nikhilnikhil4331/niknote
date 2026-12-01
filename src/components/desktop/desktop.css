@@ -402,7 +402,7 @@
   transition: background .14s, color .14s;
 }
 .nd-vtabs button:hover { color: var(--nd-text); }
-.nd-vtabs button.nd-on { background: var(--nd-panel); color: var(--nd-text); box-shadow: 0 1px 2px rgba(9, 7, 7, .1); }
+.nd-vtabs button.nd-on { background: var(--nd-panel); color: var(--nd-text); box-shadow: 0 1px 2px rgba(16, 12, 10, .1); }
 
 .nd-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--nd-panel-2); border-radius: 10px; padding: 2px; gap: 2px; border: 1px solid var(--nd-line-soft); }
 .nd-seg button {
@@ -420,7 +420,7 @@
   justify-content: center;
   gap: 5px;
 }
-.nd-seg button.nd-on { background: var(--nd-panel); color: var(--nd-text); font-weight: 700; box-shadow: 0 1px 2px rgba(9, 7, 7, .1); }
+.nd-seg button.nd-on { background: var(--nd-panel); color: var(--nd-text); font-weight: 700; box-shadow: 0 1px 2px rgba(16, 12, 10, .1); }
 
 /* ============================================================
    Buttons — the legacy names now resolve to Signature roles
@@ -559,7 +559,7 @@
   background: var(--nd-panel);
   border: 1px solid var(--nd-line);
   border-radius: var(--nd-r-xl);
-  box-shadow: 0 24px 70px rgba(9, 7, 7, .28);
+  box-shadow: 0 24px 70px rgba(16, 12, 10, .28);
   animation: nd-pop .22s cubic-bezier(.22, 1, .36, 1) both;
 }
 
@@ -619,8 +619,8 @@
   border-radius: var(--nd-r-sm) var(--nd-r-sm) 0 0;
   background-color: var(--nd-paper-bg, #fffdf5);
   background-image:
-    linear-gradient(90deg, transparent 26px, rgba(244, 127, 130, .28) 26px, rgba(244, 127, 130, .28) 27px, transparent 27px),
-    repeating-linear-gradient(to bottom, transparent 0 21px, rgba(50, 133, 244, .12) 21px 22px);
+    linear-gradient(90deg, transparent 26px, rgba(255, 136, 132, .28) 26px, rgba(255, 136, 132, .28) 27px, transparent 27px),
+    repeating-linear-gradient(to bottom, transparent 0 21px, rgba(50, 133, 237, .12) 21px 22px);
 }
 .dark .nik-desktop .nd-paper {
   --nd-paper-bg: #23262d;

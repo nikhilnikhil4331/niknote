@@ -191,7 +191,7 @@ export default function PaymentPage() {
         key: data.keyId, amount: data.amount, currency: 'INR', name: 'NikNote',
         description: `${plan.label} — ${plan.duration} of access`, order_id: data.orderId,
         prefill: { email: isGuest ? '' : (data.userEmail || user.email || ''), name: user.user_metadata?.full_name || '' },
-        theme: { color: '#3285F4' },
+        theme: { color: '#3285ED' },
         handler: async (response) => {
           setCheckoutOpen(false);
           const paymentId = typeof response.razorpay_payment_id === 'string' ? response.razorpay_payment_id : '';

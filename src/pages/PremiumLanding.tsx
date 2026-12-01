@@ -51,7 +51,7 @@ const PremiumLanding: React.FC = () => {
   };
 
   return (
-    <div className="nn-premium-landing min-h-screen bg-[#111827] text-white overflow-x-hidden selection:bg-[#3285F4]/30">
+    <div className="nn-premium-landing min-h-screen bg-[#111827] text-white overflow-x-hidden selection:bg-[#3285ED]/30">
       {/* ──── NAV ──── */}
       <nav className="fixed top-0 inset-x-0 z-50 backdrop-blur-xl bg-[#111827]/80 border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
@@ -78,9 +78,9 @@ const PremiumLanding: React.FC = () => {
       {/* ──── HERO ──── */}
       <header ref={heroRef} className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
         {/* Halo orbs */}
-        <GlowOrb className="w-[700px] h-[700px] bg-[#FFE17A]/16 -top-40 left-1/2 -translate-x-1/2" />
-        <GlowOrb className="w-[500px] h-[500px] bg-[#F47F82]/15 top-1/3 -left-40" />
-        <GlowOrb className="w-[500px] h-[500px] bg-[#3285F4]/15 top-1/4 -right-40" />
+        <GlowOrb className="w-[700px] h-[700px] bg-[#FFDF72]/16 -top-40 left-1/2 -translate-x-1/2" />
+        <GlowOrb className="w-[500px] h-[500px] bg-[#FF8884]/15 top-1/3 -left-40" />
+        <GlowOrb className="w-[500px] h-[500px] bg-[#3285ED]/15 top-1/4 -right-40" />
 
         <motion.div style={{ y: reduced ? 0 : heroY, opacity: reduced ? 1 : heroOpacity }} className="relative z-10 text-center max-w-4xl mx-auto px-6">
           {/* Logo Big */}
@@ -159,7 +159,7 @@ const PremiumLanding: React.FC = () => {
       <SectionWrapper className="py-20 md:py-28">
         <div className="relative z-10 max-w-5xl mx-auto">
           <div className="text-center mb-10">
-            <span className="text-sm font-semibold tracking-widest uppercase text-[#FFE17A]/85">Watch the magic</span>
+            <span className="text-sm font-semibold tracking-widest uppercase text-[#FFDF72]/85">Watch the magic</span>
             <h2 className="mt-3 text-3xl md:text-5xl font-extrabold text-white">
               See NikNote in{' '}
               <span className="bg-gradient-to-r from-[#8CB7FF] via-[#5F92E8] to-[#FF9FA7] bg-clip-text text-transparent">Action</span>
@@ -170,10 +170,10 @@ const PremiumLanding: React.FC = () => {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="relative rounded-2xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-[#3285F4]/10"
+            className="relative rounded-2xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-[#3285ED]/10"
           >
             {/* Glow behind video */}
-            <div className="absolute -inset-4 bg-gradient-to-r from-[#FFE17A]/10 via-[#F47F82]/10 to-[#3285F4]/10 blur-2xl rounded-3xl" />
+            <div className="absolute -inset-4 bg-gradient-to-r from-[#FFDF72]/10 via-[#FF8884]/10 to-[#3285ED]/10 blur-2xl rounded-3xl" />
             <video
               autoPlay
               loop
@@ -190,7 +190,7 @@ const PremiumLanding: React.FC = () => {
 
       {/* ──── FEATURE 1 — HANDWRITING ──── */}
       <SectionWrapper id="features" className="py-32 md:py-40">
-        <GlowOrb className="w-[600px] h-[600px] bg-[#F47F82]/10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <GlowOrb className="w-[600px] h-[600px] bg-[#FF8884]/10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 max-w-6xl mx-auto">
           <div className="text-center mb-16">
@@ -269,7 +269,7 @@ const PremiumLanding: React.FC = () => {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.5 }}
-            className="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-16 h-16 rounded-full bg-gradient-to-r from-[#1F5FC4] to-[#C83F58] items-center justify-center shadow-2xl shadow-[#F47F82]/30"
+            className="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-16 h-16 rounded-full bg-gradient-to-r from-[#1F5FC4] to-[#C83F58] items-center justify-center shadow-2xl shadow-[#FF8884]/30"
           >
             <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
           </motion.div>
@@ -278,8 +278,8 @@ const PremiumLanding: React.FC = () => {
 
       {/* ──── FEATURE 2 — AI SOLVER ──── */}
       <SectionWrapper id="solver" className="py-32 md:py-40">
-        <GlowOrb className="w-[500px] h-[500px] bg-[#3285F4]/10 top-0 right-0" />
-        <GlowOrb className="w-[400px] h-[400px] bg-[#FFE17A]/10 bottom-0 left-20" />
+        <GlowOrb className="w-[500px] h-[500px] bg-[#3285ED]/10 top-0 right-0" />
+        <GlowOrb className="w-[400px] h-[400px] bg-[#FFDF72]/10 bottom-0 left-20" />
 
         <div className="relative z-10 max-w-6xl mx-auto">
           <div className="text-center mb-16">
@@ -346,7 +346,7 @@ const PremiumLanding: React.FC = () => {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: s.delay }}
-                    className={`rounded-lg p-4 ${i === 2 ? 'bg-gradient-to-r from-[#3285F4]/10 to-[#F47F82]/10 border border-[#3285F4]/20' : 'bg-white/[0.03] border border-white/[0.06]'}`}
+                    className={`rounded-lg p-4 ${i === 2 ? 'bg-gradient-to-r from-[#3285ED]/10 to-[#FF8884]/10 border border-[#3285ED]/20' : 'bg-white/[0.03] border border-white/[0.06]'}`}
                   >
                     <span className={`text-xs font-semibold uppercase tracking-wider ${i === 2 ? 'text-green-400' : 'text-white/30'}`}>{s.step}</span>
                     <p className={`mt-1 font-mono ${i === 2 ? 'text-lg text-white font-bold' : 'text-white/60'}`}>{s.text}</p>
@@ -360,10 +360,10 @@ const PremiumLanding: React.FC = () => {
 
       {/* ──── FEATURE 3 — AI POWER ──── */}
       <SectionWrapper id="power" className="py-32 md:py-40">
-        <GlowOrb className="w-[800px] h-[800px] bg-[#FFE17A]/[0.07] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <GlowOrb className="w-[800px] h-[800px] bg-[#FFDF72]/[0.07] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 max-w-6xl mx-auto text-center">
-          <span className="text-sm font-semibold tracking-widest uppercase text-[#FFE17A]/85">Feature 03</span>
+          <span className="text-sm font-semibold tracking-widest uppercase text-[#FFDF72]/85">Feature 03</span>
           <h2 className="mt-4 text-4xl md:text-6xl font-extrabold">
             Study tools that{' '}
             <span className="bg-gradient-to-r from-[#8CB7FF] via-[#5F92E8] to-[#FF9FA7] bg-clip-text text-transparent">do the boring part.</span>
@@ -391,7 +391,7 @@ const PremiumLanding: React.FC = () => {
                 <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
                 <p className="text-white/40 leading-relaxed">{item.desc}</p>
                 {/* Bottom glow on hover */}
-                <div className="mt-6 h-px bg-gradient-to-r from-transparent via-[#FFE17A]/0 to-transparent group-hover:via-[#FFE17A]/40 transition-all duration-700" />
+                <div className="mt-6 h-px bg-gradient-to-r from-transparent via-[#FFDF72]/0 to-transparent group-hover:via-[#FFDF72]/40 transition-all duration-700" />
               </motion.div>
             ))}
           </div>
@@ -399,10 +399,10 @@ const PremiumLanding: React.FC = () => {
           {/* Floating connected orbs — abstract neural network visual */}
           <div className="relative mt-20 h-48 md:h-64">
             {[
-              { x: '15%', y: '30%', size: 80, color: 'from-[#FFE17A]/30 to-[#F47F82]/30', delay: 0 },
-              { x: '45%', y: '20%', size: 100, color: 'from-[#F47F82]/30 to-[#3285F4]/30', delay: 0.3 },
-              { x: '75%', y: '40%', size: 70, color: 'from-[#3285F4]/30 to-[#FFE17A]/30', delay: 0.6 },
-              { x: '30%', y: '70%', size: 60, color: 'from-[#FFE17A]/20 to-[#FF9FA7]/20', delay: 0.9 },
+              { x: '15%', y: '30%', size: 80, color: 'from-[#FFDF72]/30 to-[#FF8884]/30', delay: 0 },
+              { x: '45%', y: '20%', size: 100, color: 'from-[#FF8884]/30 to-[#3285ED]/30', delay: 0.3 },
+              { x: '75%', y: '40%', size: 70, color: 'from-[#3285ED]/30 to-[#FFDF72]/30', delay: 0.6 },
+              { x: '30%', y: '70%', size: 60, color: 'from-[#FFDF72]/20 to-[#FF9FA7]/20', delay: 0.9 },
               { x: '60%', y: '65%', size: 90, color: 'from-[#FF9FA7]/20 to-[#8CB7FF]/20', delay: 1.2 },
             ].map((orb, i) => (
               <motion.div
@@ -430,7 +430,7 @@ const PremiumLanding: React.FC = () => {
 
       {/* ──── CTA ──── */}
       <SectionWrapper className="py-32 md:py-40">
-        <GlowOrb className="w-[900px] h-[600px] bg-gradient-to-r from-[#FFE17A]/10 via-[#F47F82]/12 to-[#3285F4]/12 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <GlowOrb className="w-[900px] h-[600px] bg-gradient-to-r from-[#FFDF72]/10 via-[#FF8884]/12 to-[#3285ED]/12 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 text-center max-w-3xl mx-auto">
           <h2 className="text-4xl md:text-6xl font-extrabold leading-tight">
@@ -501,7 +501,7 @@ const TypewriterText: React.FC<{ text: string }> = ({ text }) => {
   return (
     <span ref={ref}>
       {displayed}
-      {!reduced && <motion.span animate={{ opacity: [1, 0] }} transition={{ repeat: Infinity, duration: 0.8 }} className="text-[#FFE17A]">|</motion.span>}
+      {!reduced && <motion.span animate={{ opacity: [1, 0] }} transition={{ repeat: Infinity, duration: 0.8 }} className="text-[#FFDF72]">|</motion.span>}
     </span>
   );
 };

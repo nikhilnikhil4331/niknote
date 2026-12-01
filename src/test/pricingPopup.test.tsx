@@ -207,9 +207,9 @@ describe('PricingPopup', () => {
 
     // The mark is now an inline SVG (BrandMark), not a 136 KB PNG. Assert the
     // thing that actually matters: a real brand mark renders, and it is vector.
-    const mark = container.querySelector('svg[viewBox="0 0 720 720"]');
+    const mark = container.querySelector('svg[viewBox="0 0 1024 1024"]');
     expect(mark).toBeTruthy();
-    expect(mark?.querySelector('circle[fill="#F47F82"]')).toBeTruthy();
+    expect(mark?.querySelector('path[fill="#ff8884"]')).toBeTruthy();
     expect(container.textContent).toContain('NikNote');
     const dialog = screen.getByRole('dialog');
     expect(dialog.className).toContain('bg-[#FFFDF5]');

@@ -37,7 +37,7 @@ export function getThemeCSS(theme: UITheme): React.CSSProperties {
   switch (theme) {
     case 'niknote-paper':
       return {
-        '--theme-bg': 'radial-gradient(circle at 94% 14%, rgba(255, 225, 122,.28) 0 8px, transparent 9px), linear-gradient(145deg, #f4ecd9 0%, #fff8e9 56%, #eaf2ff 100%)',
+        '--theme-bg': 'radial-gradient(circle at 94% 14%, rgba(255, 223, 114,.28) 0 8px, transparent 9px), linear-gradient(145deg, #f4ecd9 0%, #fff8e9 56%, #eaf2ff 100%)',
         '--theme-surface': '#fffaf0',
         '--theme-surface-border': 'rgba(41,39,37,.65)',
         '--theme-surface-shadow': '4px 4px 0 rgba(41,39,37,.82)',
@@ -47,7 +47,7 @@ export function getThemeCSS(theme: UITheme): React.CSSProperties {
         '--theme-radius': '18px',
         '--theme-outline': '#292725',
         '--theme-coral': '#c83f58',
-        '--theme-yellow': '#FFE17A',
+        '--theme-yellow': '#FFDF72',
         '--theme-display-font': "'Fredoka', 'Plus Jakarta Sans', sans-serif",
         '--theme-handwriting-font': "'Caveat', cursive",
         '--background': '44 100% 97%',
@@ -65,7 +65,7 @@ export function getThemeCSS(theme: UITheme): React.CSSProperties {
       return {
         '--theme-bg': 'linear-gradient(135deg, #fffdf5 0%, #eef4ff 62%, #fff0f0 100%)',
         '--theme-surface': 'rgba(255,255,255,0.72)',
-        '--theme-surface-border': 'rgba(50, 133, 244,0.16)',
+        '--theme-surface-border': 'rgba(50, 133, 237,0.16)',
         '--theme-surface-shadow': '0 8px 32px rgba(38,78,140,0.1)',
         '--theme-blur': '20px',
         '--theme-text': '#171313',
@@ -101,7 +101,7 @@ export function getThemeCSS(theme: UITheme): React.CSSProperties {
       return {
         '--theme-bg': '#eef4ff',
         '--theme-surface': '#fffdf5',
-        '--theme-surface-border': 'rgba(50, 133, 244,0.18)',
+        '--theme-surface-border': 'rgba(50, 133, 237,0.18)',
         '--theme-surface-shadow': '0 8px 24px rgba(38,78,140,0.14), inset 0 -4px 12px rgba(0,0,0,0.04), inset 0 4px 12px rgba(255,255,255,0.7)',
         '--theme-blur': '0px',
         '--theme-text': '#171313',
@@ -123,10 +123,10 @@ export function getThemeCSS(theme: UITheme): React.CSSProperties {
 
     case 'maximalism':
       return {
-        '--theme-bg': 'linear-gradient(45deg, #3285F4, #F47F82, #FFE17A, #fff0f0)',
+        '--theme-bg': 'linear-gradient(45deg, #3285ED, #FF8884, #FFDF72, #fff0f0)',
         '--theme-surface': 'rgba(255,255,255,0.9)',
-        '--theme-surface-border': 'rgba(244, 127, 130,0.34)',
-        '--theme-surface-shadow': '0 12px 40px rgba(31, 95, 196,0.2), 0 4px 16px rgba(244, 127, 130,0.15)',
+        '--theme-surface-border': 'rgba(255, 136, 132,0.34)',
+        '--theme-surface-shadow': '0 12px 40px rgba(31, 95, 196,0.2), 0 4px 16px rgba(255, 136, 132,0.15)',
         '--theme-blur': '12px',
         '--theme-text': '#171313',
         '--theme-accent': '#1F5FC4',
@@ -239,11 +239,11 @@ export function getThemeClasses(theme: UITheme): {
       return {
         ...base,
         wrapper: 'bg-[#eef4ff]',
-        header: 'bg-[#fffdf5] border-[rgba(50, 133, 244,0.18)] shadow-[0_8px_24px_rgba(31, 95, 196,0.18),inset_0_-4px_12px_rgba(0,0,0,0.05),inset_0_4px_12px_rgba(255,255,255,0.6)]',
-        surface: 'bg-[#fffdf5] border-[rgba(50, 133, 244,0.18)] shadow-[0_12px_32px_rgba(31, 95, 196,0.22),inset_0_-6px_16px_rgba(0,0,0,0.06),inset_0_6px_16px_rgba(255,255,255,0.7)]',
-        button: 'bg-[#dceaff] shadow-[0_6px_16px_rgba(31, 95, 196,0.24),inset_0_-3px_8px_rgba(0,0,0,0.08),inset_0_3px_8px_rgba(255,255,255,0.5)] border-[rgba(50, 133, 244,0.18)]',
+        header: 'bg-[#fffdf5] border-[rgba(50, 133, 237,0.18)] shadow-[0_8px_24px_rgba(31, 95, 196,0.18),inset_0_-4px_12px_rgba(0,0,0,0.05),inset_0_4px_12px_rgba(255,255,255,0.6)]',
+        surface: 'bg-[#fffdf5] border-[rgba(50, 133, 237,0.18)] shadow-[0_12px_32px_rgba(31, 95, 196,0.22),inset_0_-6px_16px_rgba(0,0,0,0.06),inset_0_6px_16px_rgba(255,255,255,0.7)]',
+        button: 'bg-[#dceaff] shadow-[0_6px_16px_rgba(31, 95, 196,0.24),inset_0_-3px_8px_rgba(0,0,0,0.08),inset_0_3px_8px_rgba(255,255,255,0.5)] border-[rgba(50, 133, 237,0.18)]',
         activeTab: 'bg-[#c83f58] text-white shadow-[0_4px_12px_rgba(200,63,88,0.32)]',
-        card: 'bg-[#fffdf5] border-[rgba(50, 133, 244,0.14)]',
+        card: 'bg-[#fffdf5] border-[rgba(50, 133, 237,0.14)]',
       };
 
     case 'minimalism':
@@ -261,9 +261,9 @@ export function getThemeClasses(theme: UITheme): {
       return {
         ...base,
         wrapper: 'bg-gradient-to-br from-[#fff0f0] via-[#eef4ff] to-[#fff8dc]',
-        header: 'bg-white/85 border-[#ffc0c5] shadow-[0_8px_32px_rgba(50, 133, 244,0.12)]',
-        surface: 'bg-white/90 border-[#ffc0c5] shadow-[0_12px_40px_rgba(50, 133, 244,0.14),0_4px_16px_rgba(244, 127, 130,0.1)]',
-        button: 'bg-gradient-to-r from-[#1F5FC4] to-[#c83f58] text-white border-none shadow-[0_4px_16px_rgba(50, 133, 244,0.24)]',
+        header: 'bg-white/85 border-[#ffc0c5] shadow-[0_8px_32px_rgba(50, 133, 237,0.12)]',
+        surface: 'bg-white/90 border-[#ffc0c5] shadow-[0_12px_40px_rgba(50, 133, 237,0.14),0_4px_16px_rgba(255, 136, 132,0.1)]',
+        button: 'bg-gradient-to-r from-[#1F5FC4] to-[#c83f58] text-white border-none shadow-[0_4px_16px_rgba(50, 133, 237,0.24)]',
         activeTab: 'bg-gradient-to-r from-[#1F5FC4] to-[#c83f58] text-white',
         card: 'bg-white/90 border-[#ffc0c5]',
       };
@@ -308,7 +308,7 @@ export function getThemeClasses(theme: UITheme): {
         header: 'bg-[rgba(51,65,85,0.6)] backdrop-blur-xl border-[rgba(148,163,184,0.15)] shadow-[0_24px_48px_rgba(0,0,0,0.3)]',
         surface: 'bg-[rgba(51,65,85,0.5)] backdrop-blur-xl border-[rgba(148,163,184,0.15)] shadow-[0_24px_48px_rgba(0,0,0,0.25),0_8px_16px_rgba(0,0,0,0.15),inset_0_1px_2px_rgba(255,255,255,0.08)]',
         button: 'bg-[rgba(51,65,85,0.6)] backdrop-blur-lg border-[rgba(148,163,184,0.2)] text-[#f1f5f9]',
-        activeTab: 'bg-[#3285F4]/20 text-[#b8d2ff] border-[#3285F4]/30',
+        activeTab: 'bg-[#3285ED]/20 text-[#b8d2ff] border-[#3285ED]/30',
         card: 'bg-[rgba(51,65,85,0.5)] backdrop-blur-xl border-[rgba(148,163,184,0.15)]',
       };
 

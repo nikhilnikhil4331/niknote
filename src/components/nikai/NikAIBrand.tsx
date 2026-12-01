@@ -66,13 +66,13 @@ export const NikAIStarConstellation: React.FC<{
       <defs>
         <linearGradient id={`nikai-star-a-${uid}`} x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#1F5FC4" />
-          <stop offset="52%" stopColor="#F47F82" />
-          <stop offset="100%" stopColor="#FFE17A" />
+          <stop offset="52%" stopColor="#FF8884" />
+          <stop offset="100%" stopColor="#FFDF72" />
         </linearGradient>
         <linearGradient id={`nikai-star-b-${uid}`} x1="12" y1="4" x2="44" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3285F4" />
-          <stop offset="60%" stopColor="#F47F82" />
-          <stop offset="100%" stopColor="#FFE17A" />
+          <stop offset="0%" stopColor="#3285ED" />
+          <stop offset="60%" stopColor="#FF8884" />
+          <stop offset="100%" stopColor="#FFDF72" />
         </linearGradient>
       </defs>
 
@@ -241,7 +241,7 @@ export const NikAILoader: React.FC<{ label?: string }> = ({
           className="w-24 h-24 rounded-full p-[2px]"
           style={{
             background:
-              'conic-gradient(from 0deg, #1F5FC4, #F47F82, #FFE17A, #FFE17A, #1F5FC4)',
+              'conic-gradient(from 0deg, #1F5FC4, #FF8884, #FFDF72, #FFDF72, #1F5FC4)',
           }}
         >
           <div className="w-full h-full rounded-full bg-white" />
@@ -265,7 +265,7 @@ export const NikAILoader: React.FC<{ label?: string }> = ({
           transition={{ duration: 1.15, repeat: reducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           className="w-full h-full rounded-full"
           style={{
-            background: 'linear-gradient(90deg, #1F5FC4, #F47F82, #FFE17A)',
+            background: 'linear-gradient(90deg, #1F5FC4, #FF8884, #FFDF72)',
           }}
         />
       </div>

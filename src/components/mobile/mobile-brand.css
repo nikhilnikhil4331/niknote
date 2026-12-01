@@ -1,9 +1,9 @@
 /* NikNote mobile identity: a purpose-built phone palette, not a scaled desktop skin. */
 .nn-mobile {
   --nn-accent: #1F5FC4;
-  --nn-accent-bright: #3285F4;
-  --nn-coral: #F47F82;
-  --nn-yellow: #FFE17A;
+  --nn-accent-bright: #3285ED;
+  --nn-coral: #FF8884;
+  --nn-yellow: #FFDF72;
   --primary: 214 90% 58%;
   --accent: 358 84% 73%;
   --nn-text: #171313;
@@ -18,8 +18,8 @@
   --border: 218 22% 89%;
   color: var(--nn-text);
   background:
-    radial-gradient(ellipse at 96% 46%, rgba(244, 127, 130, .13) 0, transparent 58%),
-    radial-gradient(ellipse at 5% 82%, rgba(50, 133, 244, .11) 0, transparent 56%),
+    radial-gradient(ellipse at 96% 46%, rgba(255, 136, 132, .13) 0, transparent 58%),
+    radial-gradient(ellipse at 5% 82%, rgba(50, 133, 237, .11) 0, transparent 56%),
     linear-gradient(150deg, #fffdf5, #fff8f3 58%, #eef4ff);
 }
 
@@ -65,8 +65,8 @@
   --input: 230 16% 24%;
   --border: 230 16% 24%;
   background:
-    radial-gradient(ellipse at 92% 34%, rgba(244, 127, 130, .12), transparent 58%),
-    radial-gradient(ellipse at 3% 80%, rgba(50, 133, 244, .16), transparent 55%),
+    radial-gradient(ellipse at 92% 34%, rgba(255, 136, 132, .12), transparent 58%),
+    radial-gradient(ellipse at 3% 80%, rgba(50, 133, 237, .16), transparent 55%),
     linear-gradient(145deg, #151b29, #191f32 60%, #111827);
 }
 .nn-mobile[data-theme=dark] .nn-editor-root {
@@ -76,9 +76,9 @@
 /* Soft notebook cover and quick actions are sized and spaced for touch. */
 .nn-mobile .nn-logo img { width: 156px; height: 70px; object-fit: contain; }
 .nn-mobile .nn-welcome {
-  border-color: rgba(50, 133, 244, .2);
+  border-color: rgba(50, 133, 237, .2);
   background:
-    radial-gradient(circle at 86% 22%, rgba(255, 225, 122, .62) 0 14px, transparent 15px),
+    radial-gradient(circle at 86% 22%, rgba(255, 223, 114, .62) 0 14px, transparent 15px),
     linear-gradient(118deg, #fff9f1 0%, #fff0f0 53%, #eef4ff 100%);
   box-shadow: 0 10px 25px rgba(38, 76, 133, .08);
 }
@@ -126,29 +126,29 @@
   background: linear-gradient(145deg, #245dcc, #173a71);
   box-shadow: 0 2px 4px rgba(31, 95, 196, .28);
 }
-.nn-mobile .nn-robot-head span { background: #ffb1b7; box-shadow: 0 0 5px rgba(244, 127, 130, .6); }
-.nn-mobile .nn-robot-head::after { background: #3285F4; }
+.nn-mobile .nn-robot-head span { background: #ffb1b7; box-shadow: 0 0 5px rgba(255, 136, 132, .6); }
+.nn-mobile .nn-robot-head::after { background: #3285ED; }
 .nn-mobile .nn-robot-body { background: linear-gradient(145deg, #ffffff, #eaf2ff); }
 
 /* Ruled paper remains a calm, readable writing surface on phones. */
 .nn-mobile.nn-editor-root {
   background:
-    radial-gradient(ellipse at 90% 35%, rgba(244, 127, 130, .1) 0, transparent 62%),
+    radial-gradient(ellipse at 90% 35%, rgba(255, 136, 132, .1) 0, transparent 62%),
     linear-gradient(155deg, #fffdf5, #eef4ff) !important;
 }
 .nn-mobile .nn-editor-canvas { background-color: rgba(255, 253, 245, .78); }
-.nn-mobile .nn-editor-canvas [data-nn-highlight=true] { background: rgba(255, 225, 122, .45); }
+.nn-mobile .nn-editor-canvas [data-nn-highlight=true] { background: rgba(255, 223, 114, .45); }
 .nn-mobile .nn-editor-toolbar { border-color: var(--nn-border); }
 .nn-mobile .nn-drawer-active { background: var(--nn-soft) !important; }
 .nn-mobile .nn-drawer-link:hover,
 .nn-mobile .nn-note-open:hover { background: var(--nn-soft) !important; color: var(--nn-text) !important; }
 .nn-mobile .nn-quick:hover,
 .nn-mobile .nn-ai-action:hover { box-shadow: 0 8px 22px rgba(31, 95, 196, .12); }
-.nn-mobile .nn-theme:nth-child(2) svg { color: #3285F4; }
+.nn-mobile .nn-theme:nth-child(2) svg { color: #3285ED; }
 .nn-mobile .nn-tags > span { background: #eaf2ff; color: #245dcc; }
 .nn-mobile .nn-tags > span:nth-child(2) { background: #fff0f0; color: #b92d48; }
 .nn-mobile .nn-avatar { background: linear-gradient(135deg, #eaf2ff, #fff0f0); color: #245dcc; border-color: rgba(255, 255, 255, .82); }
-.nn-mobile .nn-premium { border-color: rgba(50, 133, 244, .18); background: linear-gradient(120deg, #eaf2ff, #fff0f0); color: #245dcc !important; }
+.nn-mobile .nn-premium { border-color: rgba(50, 133, 237, .18); background: linear-gradient(120deg, #eaf2ff, #fff0f0); color: #245dcc !important; }
 .nn-mobile .nn-template-preview { background: #fffdf5; border-color: #e2e7f0; color: #245dcc; }
 .nn-mobile .nn-template-preview i { background: #d9e2f1; }
 .nn-mobile .nn-chat-input { box-shadow: 0 6px 20px rgba(40, 67, 112, .08); }
@@ -254,8 +254,8 @@
   border: 1.5px solid #171313;
   border-radius: 21px;
   background:
-    radial-gradient(circle at 84% 18%, rgba(255, 225, 122, .72) 0 22px, transparent 23px),
-    radial-gradient(circle at 75% 85%, rgba(244, 127, 130, .16), transparent 27%),
+    radial-gradient(circle at 84% 18%, rgba(255, 223, 114, .72) 0 22px, transparent 23px),
+    radial-gradient(circle at 75% 85%, rgba(255, 136, 132, .16), transparent 27%),
     linear-gradient(118deg, #fffaf2 0%, #fff0f0 52%, #edf4ff 100%);
   box-shadow: 3px 4px 0 rgba(23, 19, 19, .82), 0 12px 24px rgba(42, 62, 96, .075);
 }
@@ -451,7 +451,7 @@
 .nn-mobile[data-theme="dark"] .nn-dashboard-hero {
   border-color: rgba(220, 229, 245, .34);
   background:
-    radial-gradient(circle at 84% 18%, rgba(255, 225, 122, .2) 0 22px, transparent 23px),
+    radial-gradient(circle at 84% 18%, rgba(255, 223, 114, .2) 0 22px, transparent 23px),
     linear-gradient(125deg, #253852, #25435f 66%, #2a3450);
   box-shadow: 2px 3px 0 rgba(0, 0, 0, .42), 0 12px 24px rgba(0, 0, 0, .2);
 }
@@ -461,7 +461,7 @@
 .nn-mobile[data-theme="dark"] .nn-hero-quote { color: #d5d9e2; }
 .nn-mobile[data-theme="dark"] .nn-hero-chip { border-color: rgba(220, 229, 245, .18); background: rgba(255, 255, 255, .1); color: #f7f4ee; }
 .nn-mobile[data-theme="dark"] .nn-hero-chip:first-child { background: rgba(141, 178, 239, .18); }
-.nn-mobile[data-theme="dark"] .nn-hero-chip:nth-child(2) { background: rgba(255, 225, 122, .13); color: #f9e99a; }
+.nn-mobile[data-theme="dark"] .nn-hero-chip:nth-child(2) { background: rgba(255, 223, 114, .13); color: #f9e99a; }
 .nn-mobile[data-theme="dark"] .nn-dashboard-hero .nn-hero-art { mix-blend-mode: screen; opacity: .8; }
 .nn-mobile[data-theme="dark"] .nn-home-toolbar .nn-themes { background: var(--nn-surface); }
 .nn-mobile[data-theme="dark"] .nn-home-toolbar .nn-theme:not(.nn-selected) { color: var(--nn-muted); }

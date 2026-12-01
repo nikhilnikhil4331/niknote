@@ -268,7 +268,7 @@ export default function AccountPage() {
                     <Button 
                       size="sm" 
                       onClick={() => navigate('/payment')}
-                      className="mt-3 gap-2 bg-gradient-to-r from-[#3285F4] via-[#1F5FC4] to-[#174B9C] hover:from-[#1F5FC4] hover:via-[#245dcc] hover:to-[#173a71] text-white font-bold shadow-lg shadow-blue-500/20"
+                      className="mt-3 gap-2 bg-gradient-to-r from-[#3285ED] via-[#1F5FC4] to-[#174B9C] hover:from-[#1F5FC4] hover:via-[#245dcc] hover:to-[#173a71] text-white font-bold shadow-lg shadow-blue-500/20"
                     >
                       <Crown className="w-4 h-4" />
                       Upgrade to Premium — ₹49/week
@@ -457,7 +457,7 @@ export default function AccountPage() {
           <Card className="border-2 overflow-hidden">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="w-5 h-5 text-[#3285F4]" />
+                <Sparkles className="w-5 h-5 text-[#3285ED]" />
                 AI Settings
               </CardTitle>
             </CardHeader>
@@ -474,12 +474,12 @@ export default function AccountPage() {
                     value={openaiKey}
                     onChange={(e) => setOpenaiKey(e.target.value)}
                     placeholder="sk-..."
-                    className="flex-1 h-10 px-3 rounded-xl bg-muted/30 border border-border/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#3285F4]/30"
+                    className="flex-1 h-10 px-3 rounded-xl bg-muted/30 border border-border/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#3285ED]/30"
                   />
                   <Button
                     size="sm"
                     onClick={handleSaveApiKey}
-                    className="rounded-xl bg-gradient-to-r from-[#3285F4] to-[#245dcc] text-white px-4"
+                    className="rounded-xl bg-gradient-to-r from-[#3285ED] to-[#245dcc] text-white px-4"
                   >
                     Save
                   </Button>

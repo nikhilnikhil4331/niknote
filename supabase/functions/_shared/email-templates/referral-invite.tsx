@@ -27,7 +27,7 @@ export const ReferralInviteEmail = ({ siteName, inviterName, referralCode, refer
       Enter referral code <strong style={{ fontFamily: "'Courier New', Courier, monospace", letterSpacing: '1px' }}>{referralCode}</strong> when you sign up.
     </Text>
     <Text style={{ margin: 0, fontSize: 12 }}>
-      Prefer to type the address? Visit <Link href={referralUrl} style={{ color: '#090707', fontWeight: 700 }}>niknote.online</Link> and enter the code above.
+      Prefer to type the address? Visit <Link href={referralUrl} style={{ color: '#100c0a', fontWeight: 700 }}>niknote.online</Link> and enter the code above.
     </Text>
   </NikNoteEmailShell>
 )
