@@ -1,0 +1,273 @@
+{
+  "$schema": "https://www.niknote.online/brand/brand.identity.schema.json",
+  "brand": {
+    "name": "NikNote",
+    "version": "1.1.0",
+    "tagline": "Make room for ideas.",
+    "category": "Creative productivity workspace",
+    "archetype": ["creator", "explorer"],
+    "philosophy": "Make thinking visible",
+    "personality": ["creative", "intelligent", "playful", "expressive", "minimal", "human"],
+    "design_style": [
+      "retro-modern",
+      "functional minimalism",
+      "editorial vector illustration",
+      "organic geometry"
+    ],
+    "voice": {
+      "tone": ["short", "human", "useful", "confident"],
+      "avoid": [
+        "unlock your limitless potential",
+        "revolutionize your productivity",
+        "game-changing",
+        "robotic microcopy",
+        "unnecessary emoji"
+      ],
+      "examples": {
+        "welcome": "Make room for your ideas.",
+        "empty_notes": "A blank page. Endless possibilities.",
+        "new_note": "Start with a thought.",
+        "focus_timer": "One thing at a time.",
+        "tasks_complete": "Look at you getting things done.",
+        "ai_assistant": "What are we creating today?",
+        "search": "Find your thoughts.",
+        "error": "Something went wrong. Try again.",
+        "offline": "You're offline. Keep writing.",
+        "save": "Saved to your workspace.",
+        "onboarding": "Your ideas deserve a space."
+      }
+    }
+  },
+
+  "logo": {
+    "source_of_truth": "brand/logos/original-master.png",
+    "symbol_source": "brand/logos/niknote-symbol.svg",
+    "wordmark_source": "brand/logos/niknote-wordmark.svg",
+    "preserve_original_wordmark": true,
+    "allow_ai_redesign": false,
+    "allow_recoloring": false,
+    "allow_distortion": false,
+    "wordmark_is_artwork_only": true,
+    "elements": [
+      "ivory paper scroll",
+      "coral circle",
+      "blue organic wave",
+      "eight-point blue-yellow compass star",
+      "black triangular pointer",
+      "hard offset shadow",
+      "custom retro black wordmark"
+    ],
+    "variants": {
+      "horizontal": "brand/logos/niknote-horizontal.svg",
+      "horizontal-monochrome-black": "brand/logos/niknote-horizontal-monochrome-black.svg",
+      "stacked": "brand/logos/niknote-stacked.svg",
+      "symbol": "brand/logos/niknote-symbol.svg",
+      "symbol-small": "brand/logos/niknote-symbol-small.svg",
+      "symbol-monochrome-black": "brand/logos/niknote-symbol-monochrome-black.svg",
+      "symbol-monochrome-white": "brand/logos/niknote-symbol-monochrome-white.svg"
+    },
+    "clear_space_ratio": 0.125,
+    "minimum_size": {
+      "horizontal_px": 140,
+      "detailed_symbol_px": 48,
+      "simplified_symbol_px": 24,
+      "favicon_px": 16,
+      "app_icon_px": 1024
+    }
+  },
+
+  "colors": {
+    "_authority": "Sampled from the master artwork, not typed from memory. Brand Bible v1.0 proposed #3285F4 / #FF8985 / #FFE17A / #100D0B; those are 1-7 units off per channel (yellow 20 off) and are intentionally NOT used. See brand/README.md.",
+    "primary": {
+      "blue": "#3285ED",
+      "coral": "#FF8884",
+      "yellow": "#FFDF72",
+      "ink": "#100C0A",
+      "ivory": "#FFFDF5"
+    },
+    "derived": {
+      "yellow_shade": "#E8C257"
+    },
+    "functional": {
+      "white": "#FFFFFF",
+      "leaf": "#9ACB70",
+      "forest": "#397653",
+      "error": "#B83240",
+      "blue_soft": "#E7F0FF",
+      "coral_soft": "#FFE8E5",
+      "yellow_soft": "#FFF4CC",
+      "graphite": "#343230",
+      "muted": "#706D68",
+      "border": "#E4E1D9",
+      "border_strong": "#C9C6BE"
+    },
+    "semantic_light": {
+      "background": "#FFFDF5",
+      "surface": "#FFFFFF",
+      "surface_secondary": "#F7F5EE",
+      "text_primary": "#100C0A",
+      "text_secondary": "#706D68",
+      "action_primary": "#175BC0",
+      "action_hover": "#124B9F",
+      "action_text": "#FFFFFF",
+      "text_blue": "#1F63C8",
+      "text_coral": "#B8352F",
+      "text_yellow_ink": "#8A5A00"
+    },
+    "semantic_dark": {
+      "background": "#141413",
+      "surface": "#1E1E1C",
+      "surface_secondary": "#292927",
+      "text_primary": "#FFFDF5",
+      "text_secondary": "#B3B0A9",
+      "action_primary": "#78ACFF",
+      "action_hover": "#9CC2FF",
+      "action_text": "#100C0A",
+      "border": "#3C3B37"
+    },
+    "distribution": {
+      "neutral": 70,
+      "ink_and_grey": 15,
+      "blue": 7,
+      "coral": 5,
+      "yellow": 3
+    },
+    "gradient_policy": "Flat colour by default. Subtle gradients only in marketing artwork and contextual transitions - never in the dashboard, editor or navigation."
+  },
+
+  "typography": {
+    "wordmark": "original artwork only - never re-type",
+    "display": "Fraunces",
+    "ui": "Manrope",
+    "body": "Manrope",
+    "code": "JetBrains Mono",
+    "handwriting_editor_only": "Caveat",
+    "weights": [400, 500, 600, 700, 800],
+    "self_hosted": true,
+    "files": {
+      "Fraunces": "public/fonts/niknote/fraunces-latin.woff2",
+      "Manrope": "public/fonts/niknote/manrope-latin.woff2",
+      "JetBrains Mono": "public/fonts/niknote/jetbrains-mono-latin.woff2"
+    },
+    "scale": {
+      "marketing_hero": "64-80px / 1.05",
+      "application_hero": "40-48px / 1.15",
+      "page_title": "28-32px / 1.25",
+      "section_heading": "20-24px / 1.35",
+      "card_heading": "16-18px / 1.4",
+      "body": "14-16px / 1.6",
+      "supporting_label": "12-13px / 1.5",
+      "timer": "48-72px / 1.0 tabular"
+    }
+  },
+
+  "geometry": {
+    "canvas_reference_px": 1024,
+    "artwork_aspect_approx": 1.9,
+    "symbol_to_wordmark": "horizontal",
+    "paper_rotation_deg": "5-7 counterclockwise",
+    "star_points": 8,
+    "star_interval_deg": 45,
+    "shadow_direction": "lower-right",
+    "primary_shapes": [
+      "circle",
+      "radial wheel",
+      "eight-point star",
+      "paper scroll",
+      "organic wave",
+      "triangle"
+    ],
+    "spacing": [4, 8, 12, 16, 20, 24, 32, 40, 48, 64],
+    "radius": {
+      "xs": 6,
+      "sm": 10,
+      "md": 12,
+      "lg": 16,
+      "xl": 20,
+      "modal": 24,
+      "pill": 999
+    },
+    "illustration_outline": "bold black",
+    "shadow_style": "restrained hard offset"
+  },
+
+  "icons": {
+    "functional_grid": 24,
+    "sizes": [16, 20, 24, 32],
+    "stroke_width": 1.75,
+    "linecap": "round",
+    "linejoin": "round",
+    "default_colour": "#100C0A",
+    "active_colour": "#3285ED",
+    "brand_style": "retro handcrafted vector"
+  },
+
+  "wheel": {
+    "inspired_by": "compass star",
+    "wheels": {
+      "workspace": "main quick actions",
+      "focus": "pomodoro and timer",
+      "calendar": "date navigation",
+      "habit": "weekly habit completion",
+      "colour": "editor colour selection",
+      "arena": "AI agent selection",
+      "productivity": "daily progress",
+      "command": "contextual actions",
+      "money": "expense breakdown",
+      "template": "template categories"
+    },
+    "workspace_segments": {
+      "north": { "action": "Write Note", "colour": "blue" },
+      "north-east": { "action": "AI Assistant", "colour": "yellow" },
+      "east": { "action": "Tasks", "colour": "coral" },
+      "south-east": { "action": "Calendar", "colour": "soft_blue" },
+      "south": { "action": "Focus Timer", "colour": "yellow" },
+      "south-west": { "action": "Habits", "colour": "green" },
+      "west": { "action": "Templates", "colour": "ivory" },
+      "north-west": { "action": "Upload", "colour": "coral" },
+      "centre": { "action": "NikNote symbol", "colour": "ivory" }
+    },
+    "input_methods": ["pointer", "touch", "keyboard"],
+    "accessible_alternative_required": true
+  },
+
+  "motion": {
+    "micro_feedback_ms": 120,
+    "selection_ms": 180,
+    "page_transition_ms": 200,
+    "wheel_transition_ms": 300,
+    "logo_reveal_ms": 1600,
+    "respect_reduced_motion": true,
+    "logo_reveal_sequence": [
+      "paper unfolds",
+      "coral circle appears",
+      "blue wave draws",
+      "compass star expands",
+      "black pointer enters",
+      "wordmark reveals"
+    ],
+    "final_frame_must_match_logo": true
+  },
+
+  "accessibility": {
+    "target": "WCAG 2.2 AA",
+    "minimum_touch_target_px": 44,
+    "keyboard_navigation": true,
+    "visible_focus": true,
+    "colour_only_indicators": false,
+    "reduced_motion": true
+  },
+
+  "prohibited_styles": [
+    "generic purple SaaS",
+    "excessive glassmorphism",
+    "neon glow",
+    "metallic 3D logo",
+    "random gradients",
+    "generic AI illustrations",
+    "replacement wordmark",
+    "unnecessary decorative animation",
+    "logo recolouring",
+    "logo distortion"
+  ]
+}

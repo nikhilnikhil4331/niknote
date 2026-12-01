@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="calendar">
+  <title>calendar</title>
+  <desc>Ivory calendar with a yellow star marking the day.</desc>
+  <path fill="#FFFDF5" stroke="#100C0A" stroke-width="3" stroke-linejoin="round" d="M16 24h64a4 4 0 0 1 4 4v52a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z"/>
+  <path fill="#3285ED" stroke="#100C0A" stroke-width="3" d="M12 28a4 4 0 0 1 4-4h64a4 4 0 0 1 4 4v12H12V28Z"/>
+  <path fill="none" stroke="#100C0A" stroke-width="3" stroke-linecap="round" d="M30 14v14M66 14v14"/>
+    <path fill="#3285ED" stroke="#100C0A" stroke-width="3" stroke-linejoin="round" d="M48.00 40.00L50.68 47.53L57.90 44.10L54.47 51.32L62.00 54.00L54.47 56.68L57.90 63.90L50.68 60.47L48.00 68.00L45.32 60.47L38.10 63.90L41.53 56.68L34.00 54.00L41.53 51.32L38.10 44.10L45.32 47.53Z"/>
+  <path fill="#FFDF72" fill-opacity=".95" d="M48 5448.00 40.00L50.68 47.53L57.90 44.10L54.47 51.32L62.00 54.00L54.47 56.68L57.90 63.90L50.68 60.47L48.00 68.00Z"/>
+  <path fill="none" stroke="#100C0A" stroke-width="3" stroke-linejoin="round" d="M48.00 40.00L50.68 47.53L57.90 44.10L54.47 51.32L62.00 54.00L54.47 56.68L57.90 63.90L50.68 60.47L48.00 68.00L45.32 60.47L38.10 63.90L41.53 56.68L34.00 54.00L41.53 51.32L38.10 44.10L45.32 47.53Z"/>
+</svg>

@@ -336,11 +336,16 @@ describe('design tokens', () => {
   }
 
   it('keeps the brand palette exactly as specified', () => {
+    // Light surfaces are the sampled artwork colours.
     expect(lightTheme.bg).toBe('#FFFDF5');
-    expect(darkTheme.bg).toBe('#101114');
     expect(lightTheme.marker).toBe('#FFDF72');
-    expect(darkTheme.text).toBe('#F5F3ED');
-    expect(darkTheme.surface).toBe('#191B20');
+    // Dark mode is its own warm-graphite environment per the Brand Bible
+    // (brand.tokens.css → [data-theme='dark']), not an inverted light theme
+    // and not the old cool-blue #101114/#191B20 pair.
+    expect(darkTheme.bg).toBe('#141413');
+    expect(darkTheme.surface).toBe('#1E1E1C');
+    expect(darkTheme.surfaceRaised).toBe('#292927');
+    expect(darkTheme.text).toBe('#FFFDF5');
   });
 
   it('ships the real editor catalogue in the site tokens', () => {

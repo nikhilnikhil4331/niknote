@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="focus-timer">
+  <title>focus-timer</title>
+  <desc>Circular dial split yellow and blue.</desc>
+  <circle cx="48" cy="50" r="32" fill="#FFFDF5" stroke="#100C0A" stroke-width="3"/>
+  <path fill="#FFDF72" stroke="#100C0A" stroke-width="3" d="M48 50V18a32 32 0 0 1 27.7 16Z"/>
+  <path fill="#3285ED" stroke="#100C0A" stroke-width="3" d="M48 50l-27.7 16A32 32 0 0 1 48 18Z"/>
+  <circle cx="48" cy="50" r="5" fill="#100C0A"/>
+  <path fill="none" stroke="#100C0A" stroke-width="3" stroke-linecap="round" d="M48 12V4M20 50H12M84 50h-8"/>
+</svg>

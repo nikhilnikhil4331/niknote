@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="notes">
+  <title>notes</title>
+  <desc>Rolled paper with a blue writing line.</desc>
+  <path fill="#FFFDF5" stroke="#100C0A" stroke-width="3" stroke-linejoin="round" d="M28 16h44a4 4 0 0 1 4 4v60a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z"/>
+  <path fill="#FF8884" stroke="#100C0A" stroke-width="3" d="M24 20a10 10 0 0 1 10-10h10v20H34a10 10 0 0 1-10-10Z"/>
+  <path fill="none" stroke="#3285ED" stroke-width="6" stroke-linecap="round" d="M36 44h24M36 56h16"/>
+</svg>
