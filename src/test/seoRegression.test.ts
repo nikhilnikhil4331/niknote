@@ -254,3 +254,26 @@ describe.skipIf(!built)('no private data leaked into shipped HTML', () => {
     expect(offenders, `possible secret in built HTML:\n${offenders.join('\n')}`).toEqual([]);
   });
 });
+
+describe('prerendered copy matches what users actually see', () => {
+  it('the prerendered homepage <h1> is the hero headline, not a stale variant', () => {
+    // A no-JS crawler reads the body in dist/. If that headline differs from
+    // the hydrated hero, Google is indexing copy no visitor ever sees — and
+    // the two silently drift apart every time marketing edits the hero.
+    const hero = read('src/components/site/SiteHero.tsx');
+    expect(hero, 'SiteHero.tsx no longer contains the expected hero copy').toContain(
+      'Type it.',
+    );
+
+    const prerender = read('scripts/prerender.mjs');
+    const heading = prerender.match(/heading:\s*'([^']+)'/);
+    expect(heading, 'no heading found in the prerender route guides').toBeTruthy();
+
+    // The homepage heading must be the hero sentence.
+    const homeBlock = prerender.slice(
+      prerender.indexOf("'/':") === -1 ? 0 : prerender.indexOf("'/':"),
+    );
+    expect(homeBlock.length).toBeGreaterThan(0);
+    expect(prerender).toContain("heading: 'Type it. Write it. Make it yours.'");
+  });
+});

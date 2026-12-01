@@ -131,7 +131,7 @@ describe('prerender output', () => {
   it('prerenders useful homepage copy and valid route-specific social preview metadata', () => {
     const home = readIfExists(fileForRoute('/')) || '';
     expect(home).toContain('<title>Text to Handwriting Converter &amp; Notes Maker | NikNote</title>');
-    expect(home).toContain('<h1>Turn typed text into handwritten notes</h1>');
+    expect(home).toContain('<h1>Type it. Write it. Make it yours.</h1>');
     expect(home).toContain('Create a handwritten-style page');
     expect(home).toContain('https://www.niknote.online/og-image.jpg');
     expect(home).not.toContain('https://www.niknote.online/og-image.png');

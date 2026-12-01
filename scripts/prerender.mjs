@@ -33,7 +33,11 @@ const SOCIAL_IMAGE_ALT = 'NikNote — handwritten-style notes and study tools';
 
 const ROUTE_GUIDES = {
   '/': {
-    heading: 'Turn typed text into handwritten notes',
+    // Matches the h1 the React hero actually renders (SiteHero.tsx). The
+    // prerendered body used to say something different from the hydrated page,
+    // which is a real inconsistency: a no-JS crawler read a headline no user
+    // ever sees.
+    heading: 'Type it. Write it. Make it yours.',
     sections: [
       {
         heading: 'Create a handwritten-style page',
