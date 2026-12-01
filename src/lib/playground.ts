@@ -9,8 +9,8 @@ export const PLAYGROUND_THEMES = [
 ] as const;
 
 export const PLAYGROUND_COLORS = [
-  { id: 'sun', label: 'Compass yellow', fill: '#ffe45c', ink: '#171313', border: '#171313' },
-  { id: 'sky', label: 'Notebook blue', fill: '#dceaff', ink: '#173a71', border: '#347ff0' },
+  { id: 'sun', label: 'Compass yellow', fill: '#FFE17A', ink: '#171313', border: '#171313' },
+  { id: 'sky', label: 'Notebook blue', fill: '#dceaff', ink: '#173a71', border: '#3285F4' },
   { id: 'coral', label: 'Coral pink', fill: '#fff0f0', ink: '#702938', border: '#c83f58' },
   { id: 'mint', label: 'Fresh mint', fill: '#e4f5eb', ink: '#165844', border: '#247957' },
   { id: 'paper', label: 'Paper white', fill: '#fffdf5', ink: '#171313', border: '#171313' },
@@ -259,7 +259,7 @@ function renderSvgItem(item: PlaygroundItem): string {
     ? wrapLines(item.text, 20, 4).map((line, index) => {
       const checked = item.checked?.[index] === true;
       const rowY = -19 + index * 35;
-      return `<circle cx="-116" cy="${rowY - 7}" r="8" fill="${checked ? '#2869d5' : 'none'}" stroke="${checked ? '#2869d5' : ink}" stroke-width="2.5"/>${checked ? `<path d="M-120 ${rowY - 7}l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}<text x="-96" y="${rowY}" fill="${ink}" font-family="Caveat,Kalam,cursive" font-size="22">${escapeSvgText(line)}</text>`;
+      return `<circle cx="-116" cy="${rowY - 7}" r="8" fill="${checked ? '#1F5FC4' : 'none'}" stroke="${checked ? '#1F5FC4' : ink}" stroke-width="2.5"/>${checked ? `<path d="M-120 ${rowY - 7}l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}<text x="-96" y="${rowY}" fill="${ink}" font-family="Caveat,Kalam,cursive" font-size="22">${escapeSvgText(line)}</text>`;
     }).join('')
     : svgLines(escapedText, -116, -17, ink, 29);
   const bubbleTail = item.kind === 'bubble' ? `<path d="M45 82l25 31-3-36" fill="${fill}" stroke="${color.border}" stroke-width="4" stroke-linejoin="round"/>` : '';
@@ -269,9 +269,9 @@ function renderSvgItem(item: PlaygroundItem): string {
 export function createPlaygroundSvg(board: PlaygroundBoard): string {
   const background = PLAYGROUND_THEMES.find((theme) => theme.id === board.theme)?.background ?? '#fffdf5';
   const grid = board.theme === 'paper'
-    ? `<path d="M0 112H1400" stroke="#c83f58" stroke-opacity=".22" stroke-width="3"/><path d="M72 0V900" stroke="#c83f58" stroke-opacity=".25" stroke-width="3"/>${Array.from({ length: 24 }, (_, index) => `<path d="M0 ${160 + index * 30}H1400" stroke="#347ff0" stroke-opacity=".12" stroke-width="2"/>`).join('')}`
+    ? `<path d="M0 112H1400" stroke="#c83f58" stroke-opacity=".22" stroke-width="3"/><path d="M72 0V900" stroke="#c83f58" stroke-opacity=".25" stroke-width="3"/>${Array.from({ length: 24 }, (_, index) => `<path d="M0 ${160 + index * 30}H1400" stroke="#3285F4" stroke-opacity=".12" stroke-width="2"/>`).join('')}`
     : board.theme === 'sky'
-      ? `<path d="M80 0V900M160 0V900M240 0V900M320 0V900M400 0V900M480 0V900M560 0V900M640 0V900M720 0V900M800 0V900M880 0V900M960 0V900M1040 0V900M1120 0V900M1200 0V900M1280 0V900M1360 0V900M0 80H1400M0 160H1400M0 240H1400M0 320H1400M0 400H1400M0 480H1400M0 560H1400M0 640H1400M0 720H1400M0 800H1400M0 880H1400" stroke="#347ff0" stroke-opacity=".10" stroke-width="1.5"/>`
+      ? `<path d="M80 0V900M160 0V900M240 0V900M320 0V900M400 0V900M480 0V900M560 0V900M640 0V900M720 0V900M800 0V900M880 0V900M960 0V900M1040 0V900M1120 0V900M1200 0V900M1280 0V900M1360 0V900M0 80H1400M0 160H1400M0 240H1400M0 320H1400M0 400H1400M0 480H1400M0 560H1400M0 640H1400M0 720H1400M0 800H1400M0 880H1400" stroke="#3285F4" stroke-opacity=".10" stroke-width="1.5"/>`
       : board.theme === 'rose'
         ? Array.from({ length: 12 }, (_, row) => Array.from({ length: 18 }, (_, column) => `<circle cx="${40 + column * 80}" cy="${40 + row * 80}" r="2" fill="#c83f58" fill-opacity=".19"/>`).join('')).join('')
         : Array.from({ length: 15 }, (_, row) => Array.from({ length: 23 }, (_, column) => `<circle cx="${30 + column * 62}" cy="${30 + row * 62}" r="2" fill="#fffdf5" fill-opacity=".2"/>`).join('')).join('');

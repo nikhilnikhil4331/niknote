@@ -7,9 +7,9 @@ describe('NikNote Compass & Paper brand preset', () => {
     expect(UI_THEMES.some((theme) => theme.value === 'niknote-paper' && theme.label === 'Compass & Paper')).toBe(true);
 
     const css = getThemeCSS('niknote-paper') as Record<string, string>;
-    expect(css['--theme-accent']).toBe('#2869d5');
+    expect(css['--theme-accent']).toBe('#1F5FC4');
     expect(css['--theme-coral']).toBe('#c83f58');
-    expect(css['--theme-yellow']).toBe('#ffe45c');
+    expect(css['--theme-yellow']).toBe('#FFE17A');
     expect(css['--theme-display-font']).toContain('Fredoka');
     expect(css['--theme-handwriting-font']).toContain('Caveat');
     expect(getThemeClasses('niknote-paper').wrapper).toContain('#fff8e9');

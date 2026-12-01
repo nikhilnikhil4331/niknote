@@ -69,14 +69,14 @@ export function buildNikNoteWelcomeEmail(customerName: string): {
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse;">
                 <tr>
                   <td align="center" style="padding:0 0 18px;">
-                    <span style="display:inline-block; padding:8px 13px; border:1px solid #DCE4F0; border-radius:999px; background-color:#F4F8FF; color:#2869D5; font-family:${BODY_FONT}; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase;">A little note from NikNote</span>
+                    <span style="display:inline-block; padding:8px 13px; border:1px solid #DCE4F0; border-radius:999px; background-color:#F4F8FF; color:#1F5FC4; font-family:${BODY_FONT}; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase;">A little note from NikNote</span>
                   </td>
                 </tr>
                 <tr>
                   <td align="center" style="padding:0 0 7px; color:#64748B; font-family:${BODY_FONT}; font-size:14px; line-height:1.5;">Hi ${escapeHtml(name)},</td>
                 </tr>
                 <tr>
-                  <td align="center" class="nn-email-title nn-email-display" style="padding:0 0 13px; color:#111827; font-family:${DISPLAY_FONT}; font-size:40px; font-weight:700; line-height:1.12;">Make room for<br><span style="color:#2869D5;">bright ideas.</span></td>
+                  <td align="center" class="nn-email-title nn-email-display" style="padding:0 0 13px; color:#111827; font-family:${DISPLAY_FONT}; font-size:40px; font-weight:700; line-height:1.12;">Make room for<br><span style="color:#1F5FC4;">bright ideas.</span></td>
                 </tr>
                 <tr>
                   <td align="center" style="padding:0 0 21px; color:#526076; font-family:${BODY_FONT}; font-size:16px; line-height:1.75;">
@@ -99,7 +99,7 @@ export function buildNikNoteWelcomeEmail(customerName: string): {
                 </tr>
                 <tr>
                   <td align="center" style="padding:24px 0 0; color:#64748B; font-family:${BODY_FONT}; font-size:13px; line-height:1.7;">
-                    Need a hand? <a href="mailto:support@niknote.online" style="color:#2869D5; font-weight:700; text-decoration:underline;">support@niknote.online</a><br>
+                    Need a hand? <a href="mailto:support@niknote.online" style="color:#1F5FC4; font-weight:700; text-decoration:underline;">support@niknote.online</a><br>
                     Made for your next bright idea.<br>
                     <span style="color:#334155; font-weight:800;">NikNote</span> · <a href="${SITE_URL}/" style="color:#526076; text-decoration:underline;">niknote.online</a>
                   </td>

@@ -115,7 +115,7 @@ export function NikNoteEmailShell({
                   {ctaLabel}
                 </Button>
                 <Text style={{ margin: '14px 0 0', color: '#64748B', fontFamily: BODY_FONT, fontSize: 11, lineHeight: 1.6, wordBreak: 'break-word' }}>
-                  If the button doesn’t open, copy this link: <Link href={confirmationUrl} style={{ color: '#2869D5', fontWeight: 700, textDecoration: 'underline' }}>open NikNote</Link>
+                  If the button doesn’t open, copy this link: <Link href={confirmationUrl} style={{ color: '#1F5FC4', fontWeight: 700, textDecoration: 'underline' }}>open NikNote</Link>
                 </Text>
               </Section>
             )}
@@ -126,7 +126,7 @@ export function NikNoteEmailShell({
             </Section>
           </Section>
           <Text style={{ margin: '18px 8px 0', color: '#64748B', fontFamily: BODY_FONT, fontSize: 11, lineHeight: 1.7, textAlign: 'center' }}>
-            Need a hand? <Link href="mailto:support@niknote.online" style={{ color: '#2869D5', fontWeight: 700, textDecoration: 'underline' }}>support@niknote.online</Link><br />
+            Need a hand? <Link href="mailto:support@niknote.online" style={{ color: '#1F5FC4', fontWeight: 700, textDecoration: 'underline' }}>support@niknote.online</Link><br />
             NikNote · <Link href={`${SITE_URL}/`} style={{ color: '#526076', textDecoration: 'underline' }}>niknote.online</Link>
           </Text>
         </Container>

@@ -77,7 +77,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { id: 'home', label: 'Go to Home', icon: <FileText className="w-4 h-4" />, category: 'page', action: () => navigate('/home') },
     { id: 'notes', label: 'My Notes', icon: <BookOpen className="w-4 h-4" />, category: 'page', action: () => navigate('/notebooks') },
     { id: 'ai', label: 'NikAI (Astra Core)', icon: <img src="/nikai-mark.png" alt="" aria-hidden="true" className="h-4 w-auto object-contain" />, category: 'page', action: () => navigate('/ai') },
-    { id: 'playground', label: 'Playground', description: 'Arrange notes, checklists and ideas on a canvas', icon: <Shapes className="w-4 h-4 text-[#347ff0]" />, category: 'page', action: () => navigate('/playground') },
+    { id: 'playground', label: 'Playground', description: 'Arrange notes, checklists and ideas on a canvas', icon: <Shapes className="w-4 h-4 text-[#3285F4]" />, category: 'page', action: () => navigate('/playground') },
     { id: 'calendar', label: 'Calendar', icon: <CalendarDays className="w-4 h-4" />, category: 'page', action: () => navigate('/calendar') },
     { id: 'tasks', label: 'Tasks', icon: <CheckSquare className="w-4 h-4" />, category: 'page', action: () => navigate('/tasks') },
     { id: 'focus', label: 'Focus Timer', icon: <Timer className="w-4 h-4" />, category: 'page', action: () => navigate('/focus') },
@@ -96,13 +96,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { id: 'toggle-sidebar', label: 'Toggle Sidebar', icon: <LayoutGrid className="w-4 h-4" />, shortcut: '⌘\\', category: 'action', action: () => onToggleSidebar?.() },
 
     // NikAI — every entry lands on a real screen
-    { id: 'ai-write', label: 'NikAI Smart Notes', description: 'Generate multi-ink notes & flashcards', icon: <Sparkles className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/ai') },
-    { id: 'ai-solve', label: 'NikAI Solver & Pro Reasoning', description: 'Solve math, science & coding step by step', icon: <Brain className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/ai-solver') },
+    { id: 'ai-write', label: 'NikAI Smart Notes', description: 'Generate multi-ink notes & flashcards', icon: <Sparkles className="w-4 h-4 text-[#3285F4]" />, category: 'ai', action: () => navigate('/ai') },
+    { id: 'ai-solve', label: 'NikAI Solver & Pro Reasoning', description: 'Solve math, science & coding step by step', icon: <Brain className="w-4 h-4 text-[#3285F4]" />, category: 'ai', action: () => navigate('/ai-solver') },
     { id: 'ai-flashcards', label: 'Flashcards', description: 'Study with generated cards', icon: <BookOpen className="w-4 h-4 text-blue-500" />, category: 'ai', action: () => navigate('/flashcards') },
     { id: 'ai-docs', label: 'Document Intelligence', description: 'Ask questions about documents', icon: <FileText className="w-4 h-4" />, category: 'ai', action: () => navigate('/documents') },
 
     // Extensibility surfaces — every entry opens a page that exists in this build
-    { id: 'skills', label: 'Skill Studio', description: 'Run, author and share reusable AI skills', icon: <Sparkles className="w-4 h-4 text-[#347ff0]" />, category: 'ai', action: () => navigate('/skills') },
+    { id: 'skills', label: 'Skill Studio', description: 'Run, author and share reusable AI skills', icon: <Sparkles className="w-4 h-4 text-[#3285F4]" />, category: 'ai', action: () => navigate('/skills') },
     { id: 'integrations', label: 'Connect', description: 'GitHub is live; other providers list what is missing', icon: <Plug className="w-4 h-4" />, category: 'action', action: () => navigate('/integrations') },
     { id: 'marketplace', label: 'Marketplace', description: 'Browse skills, plugins, agents and workflows', icon: <Store className="w-4 h-4" />, category: 'page', action: () => navigate('/marketplace') },
     { id: 'workflows', label: 'Workflow builder', description: 'Wire nodes on a canvas and run them', icon: <Workflow className="w-4 h-4" />, category: 'ai', action: () => navigate('/workflows') },
@@ -283,7 +283,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 <span className="flex items-center gap-1">↵ Select</span>
                 <span className="flex items-center gap-1">ESC Close</span>
               </div>
-              <span className="text-[#347ff0] font-medium">NikNote</span>
+              <span className="text-[#3285F4] font-medium">NikNote</span>
             </div>
           </motion.div>
         </>

@@ -46,7 +46,7 @@ export function ProfileScreen({ go }: { go: (s: { name: string; id?: string }) =
   return (
     <div className="pb-2">
       <TopBar title="Profile" icon={<span>👤</span>}
-        right={<Link to="/home" aria-label="Back to Niknote" className="grid h-11 w-11 place-items-center rounded-full nnh-card"><Settings size={17} /></Link>} />
+        right={<Link to="/home" aria-label="Back to NikNote" className="grid h-11 w-11 place-items-center rounded-full nnh-card"><Settings size={17} /></Link>} />
       <div className="space-y-4 px-4">
         {/* identity */}
         <section className="nnh-card relative overflow-hidden p-5">
@@ -114,10 +114,10 @@ export function ProfileScreen({ go }: { go: (s: { name: string; id?: string }) =
           Account settings
         </Link>
         <Link to="/home" className="block text-center text-[11px] font-bold" style={{ color: 'var(--nnh-sub)' }}>
-          ← Back to Niknote
+          ← Back to NikNote
         </Link>
         <p className="pb-2 text-center text-[10px] font-semibold" style={{ color: 'var(--nnh-sub)' }}>
-          Niknote Habits · Small habits. Big changes. ✨
+          NikNote Habits · Small habits. Big changes. ✨
         </p>
       </div>
 

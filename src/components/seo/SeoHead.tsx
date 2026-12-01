@@ -139,7 +139,7 @@ export function SeoHead() {
           url: CANONICAL_ORIGIN,
           logo: {
             '@type': 'ImageObject',
-            url: `${CANONICAL_ORIGIN}/niknote-logo.png`,
+            url: `${CANONICAL_ORIGIN}/brand/niknote-logo-512.png`,
           },
         },
         image: SOCIAL_IMAGE_URL,

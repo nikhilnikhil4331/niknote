@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BrandLockup } from '@/components/brand/BrandMark';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -221,20 +222,20 @@ export function NiknoteAuth({ mode = 'login' }: { mode?: 'login' | 'signup' }) {
         transition={{ duration: 0.45 }}
       >
         <header className="text-center mb-7">
-          <motion.img
-            src="/niknote-logo.png"
-            alt="Niknote"
+          <motion.div
             className="nik-auth-logo"
             initial={reduced ? false : { rotate: -8, scale: 0.88 }}
             animate={{ rotate: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 160, damping: 16 }}
-          />
+          >
+            <BrandLockup size={60} wordmark={false} />
+          </motion.div>
           <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
             {authTab === 'signup'
-              ? 'Create your Niknote account'
+              ? 'Create your NikNote account'
               : authTab === 'guest'
-                ? 'Welcome to Niknote'
-                : 'Sign in to Niknote'}
+                ? 'Welcome to NikNote'
+                : 'Sign in to NikNote'}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {authTab === 'signup'

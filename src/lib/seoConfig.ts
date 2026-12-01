@@ -144,7 +144,7 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
     path: '/integrations',
     title: 'Connect GitHub, Notion, Slack & More | NikNote',
     description:
-      'Connect outside tools to NikNote. GitHub search and issues work today with your own token; Notion, Slack, Gmail and Drive are listed with exactly what is still missing.',
+      'Connect outside tools to NikNote. GitHub works today with your own token; Notion, Slack, Gmail and Drive are listed with what is still missing.',
     canonicalPath: '/integrations',
     robots: 'index, follow',
     pageType: 'feature',
@@ -268,7 +268,13 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   },
 ];
 
-const NON_INDEXABLE_ROUTES: Record<string, Omit<RouteSeoEntry, 'path' | 'inSitemap'>> = {
+/**
+ * Private / utility routes. Exported so the build step can emit a real
+ * `noindex` HTML document for them instead of letting them fall through to
+ * the SPA shell — a fallback shell carries the homepage's `index, follow`
+ * meta, which is how a private page ends up indexable by accident.
+ */
+export const NON_INDEXABLE_ROUTES: Record<string, Omit<RouteSeoEntry, 'path' | 'inSitemap'>> = {
   // The old marketing URL now resolves to the canonical public homepage.
   '/welcome': {
     title: 'How NikNote Works — Handwriting Notes & Study Tools',
@@ -557,6 +563,13 @@ const NON_INDEXABLE_ROUTES: Record<string, Omit<RouteSeoEntry, 'path' | 'inSitem
     title: 'Admin Console — NikNote',
     description: 'Internal administration console.',
     canonicalPath: '/admin-panel-nikhil',
+    robots: 'noindex, nofollow',
+    pageType: 'admin',
+  },
+  '/admin/seo': {
+    title: 'SEO Health — NikNote Admin',
+    description: 'Internal search-visibility checks. Admin only.',
+    canonicalPath: '/admin/seo',
     robots: 'noindex, nofollow',
     pageType: 'admin',
   },

@@ -1,4 +1,5 @@
 import { GuestUpgradeCard } from '@/components/auth/GuestUpgradeCard';
+import { BrandMark, BrandWordmark } from '@/components/brand/BrandMark';
 import { MobileTrackerCards } from './MobileTrackerCards';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -334,8 +335,8 @@ export function MobileExperience() {
         <header className="nn-header">
           <IconButton icon={Menu} label="Open menu" onClick={() => setDrawer(true)} />
           <div className="nn-logo" aria-label="NikNote">
-            <img className="nn-logo-mark" src="/images/brand/niknote-primary-mark.png" alt="" aria-hidden="true" />
-            <img className="nn-logo-wordmark" src="/images/brand/niknote-primary-wordmark.png" alt="NikNote" />
+            <BrandMark variant="compact" size={22} className="nn-logo-mark" />
+            <BrandWordmark size={22} className="nn-logo-wordmark" />
           </div>
           <IconButton icon={Search} label="Search notes" onClick={() => navigate('/notebooks?search=1')} />
         </header>

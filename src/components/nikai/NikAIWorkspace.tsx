@@ -290,8 +290,8 @@ const SingleFourPointSparkle: React.FC<{ size?: number }> = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
     <defs>
       <linearGradient id="nikai-pill-sparkle" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#2869D5" />
-        <stop offset="100%" stopColor="#FF858F" />
+        <stop offset="0%" stopColor="#1F5FC4" />
+        <stop offset="100%" stopColor="#F47F82" />
       </linearGradient>
     </defs>
     <path
@@ -1089,10 +1089,10 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
         <button
           type="button"
           onClick={() => startNewChat('auto')}
-          className="w-full h-11 rounded-full text-white font-semibold text-[14.5px] flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(40,105,213,0.26)] hover:shadow-[0_10px_28px_rgba(255,133,143,0.34)] active:scale-[0.985] transition-all shrink-0 mb-4"
+          className="w-full h-11 rounded-full text-white font-semibold text-[14.5px] flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(31, 95, 196,0.26)] hover:shadow-[0_10px_28px_rgba(244, 127, 130,0.34)] active:scale-[0.985] transition-all shrink-0 mb-4"
           style={{
             background:
-              'linear-gradient(90deg, #2869D5 0%, #1F56B4 55%, #C83F58 100%)',
+              'linear-gradient(90deg, #1F5FC4 0%, #174B9C 55%, #C83F58 100%)',
           }}
         >
           <Plus className="w-4 h-4 stroke-[2.4]" />
@@ -1115,13 +1115,13 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 }}
                 className={`w-full px-3.5 py-2.5 rounded-2xl text-[14px] flex items-center gap-3 transition-all ${
                   isActive
-                    ? 'bg-[#EAF2FF] text-[#1F56B4] font-semibold'
+                    ? 'bg-[#EAF2FF] text-[#174B9C] font-semibold'
                     : 'text-[#5E5961] hover:bg-[#F6F9FF] font-medium'
                 }`}
               >
                 <Icon
                   className={`w-[18px] h-[18px] shrink-0 ${
-                    isActive ? 'text-[#2869D5]' : 'text-[#6B6570]'
+                    isActive ? 'text-[#1F5FC4]' : 'text-[#6B6570]'
                   }`}
                 />
                 <span>{item.label}</span>
@@ -1140,7 +1140,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
             type="button"
             onClick={() => searchInputRef.current?.focus()}
             aria-label="Search recent chats"
-            className="p-1 rounded-lg text-[#6B6570] hover:text-[#1F56B4] hover:bg-[#F6F9FF] transition-colors"
+            className="p-1 rounded-lg text-[#6B6570] hover:text-[#174B9C] hover:bg-[#F6F9FF] transition-colors"
           >
             <Search className="w-3.5 h-3.5" />
           </button>
@@ -1165,14 +1165,14 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 <div className="flex items-start gap-2.5 min-w-0">
                   <MessageSquare
                     className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      isSelected ? 'text-[#2869D5]' : 'text-[#6B6570]'
+                      isSelected ? 'text-[#1F5FC4]' : 'text-[#6B6570]'
                     }`}
                   />
                   <div className="min-w-0">
                     <div
                       className={`text-[13.5px] truncate leading-snug ${
                         isSelected
-                          ? 'font-semibold text-[#1F56B4]'
+                          ? 'font-semibold text-[#174B9C]'
                           : 'font-medium text-[#171313]'
                       }`}
                     >
@@ -1207,7 +1207,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 className="group flex items-start justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer hover:bg-[#F6F9FF] transition-colors"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <MessageSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#6B6570] group-hover:text-[#2869D5] transition-colors" />
+                  <MessageSquare className="w-4 h-4 mt-0.5 shrink-0 text-[#6B6570] group-hover:text-[#1F5FC4] transition-colors" />
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-medium text-[#171313] truncate leading-snug">
                       {seed.title}
@@ -1241,7 +1241,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
         <div className="flex items-center gap-3 min-w-0">
           <Crown className="w-5 h-5 text-[#F59E0B] fill-[#FBBF24] shrink-0" />
           <div className="min-w-0">
-            <div className="text-[13px] font-bold bg-gradient-to-r from-[#2869D5] via-[#C83F58] to-[#C83F58] bg-clip-text text-transparent truncate">
+            <div className="text-[13px] font-bold bg-gradient-to-r from-[#1F5FC4] via-[#C83F58] to-[#C83F58] bg-clip-text text-transparent truncate">
               Upgrade to NikAI Pro
             </div>
             <div className="text-[11.5px] text-[#6B6570] truncate">
@@ -1313,7 +1313,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 aria-label="Open NikAI sidebar"
                 className={`${
                   sidebarCollapsed ? 'inline-flex' : 'inline-flex lg:hidden'
-                } w-10 h-10 rounded-full bg-white/95 border border-[#E2E7F0] shadow-[0_2px_12px_rgba(23,19,19,0.05)] items-center justify-center text-[#5E5961] hover:text-[#1F56B4] transition-colors shrink-0`}
+                } w-10 h-10 rounded-full bg-white/95 border border-[#E2E7F0] shadow-[0_2px_12px_rgba(23,19,19,0.05)] items-center justify-center text-[#5E5961] hover:text-[#174B9C] transition-colors shrink-0`}
               >
                 {sidebarCollapsed ? (
                   <ChevronsRight className="w-4 h-4" />
@@ -1341,7 +1341,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="text-[#6B6570] hover:text-[#1F56B4]"
+                    className="text-[#6B6570] hover:text-[#174B9C]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1362,9 +1362,9 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
               data-testid="nikai-memory-btn"
               className="h-10 px-3.5 rounded-full bg-white/95 hover:bg-white border border-[#E2E7F0] shadow-[0_2px_12px_rgba(23,19,19,0.05)] flex items-center gap-2 transition-all"
             >
-              <Brain className="w-4 h-4 text-[#2869D5]" />
+              <Brain className="w-4 h-4 text-[#1F5FC4]" />
               <span className="text-[13.5px] font-semibold text-[#171313]">Memory</span>
-              <span className="min-w-[21px] h-[21px] px-1.5 rounded-full bg-[#2869D5] text-white text-[11.5px] font-bold flex items-center justify-center shadow-2xs">
+              <span className="min-w-[21px] h-[21px] px-1.5 rounded-full bg-[#1F5FC4] text-white text-[11.5px] font-bold flex items-center justify-center shadow-2xs">
                 {memoryCount}
               </span>
             </button>
@@ -1401,7 +1401,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                         }}
                         className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-xs transition-colors ${
                           modelChoice === opt.id
-                            ? 'bg-[#EAF2FF] text-[#1F56B4] font-bold'
+                            ? 'bg-[#EAF2FF] text-[#174B9C] font-bold'
                             : 'text-[#171313] hover:bg-[#F6F9FF] font-medium'
                         }`}
                       >
@@ -1412,7 +1412,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                           </div>
                         </div>
                         {modelChoice === opt.id && (
-                          <Check className="w-4 h-4 text-[#2869D5]" />
+                          <Check className="w-4 h-4 text-[#1F5FC4]" />
                         )}
                       </button>
                     ))}
@@ -1424,9 +1424,9 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                         setKeyTestStatus(null);
                         setKeysModalOpen(true);
                       }}
-                      className="w-full px-3 py-2 rounded-xl text-left text-xs font-medium text-[#1F56B4] hover:bg-[#F6F9FF] flex items-center gap-2"
+                      className="w-full px-3 py-2 rounded-xl text-left text-xs font-medium text-[#174B9C] hover:bg-[#F6F9FF] flex items-center gap-2"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-[#2869D5]" />
+                      <KeyRound className="w-3.5 h-3.5 text-[#1F5FC4]" />
                       <span>LarpRouter / Cloud API Keys…</span>
                     </button>
                   </div>
@@ -1452,7 +1452,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     setModelMenuOpen(false);
                   }}
                   aria-label="NikAI quick menu"
-                  className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-[0_2px_12px_rgba(40,105,213,0.12)] hover:scale-[1.03] transition-transform focus:outline-none"
+                  className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-[0_2px_12px_rgba(31, 95, 196,0.12)] hover:scale-[1.03] transition-transform focus:outline-none"
                 >
                   <img
                     src={userAvatarSrc}
@@ -1474,7 +1474,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       }}
                       className="w-full px-3 py-2.5 rounded-xl text-left font-semibold text-[#171313] hover:bg-[#EEF4FF] flex items-center gap-2.5"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5 text-[#2869D5]" />
+                      <ArrowLeft className="w-3.5 h-3.5 text-[#1F5FC4]" />
                       <span>Back to NikNote Studio</span>
                     </button>
                     <button
@@ -1485,7 +1485,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       }}
                       className="w-full px-3 py-2.5 rounded-xl text-left font-medium text-[#5E5961] hover:bg-[#F6F9FF] flex items-center gap-2.5"
                     >
-                      <Gamepad2 className="w-3.5 h-3.5 text-[#FF858F]" />
+                      <Gamepad2 className="w-3.5 h-3.5 text-[#F47F82]" />
                       <span>Thinking Mini-Game</span>
                     </button>
                     <button
@@ -1496,7 +1496,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       }}
                       className="w-full px-3 py-2.5 rounded-xl text-left font-medium text-[#5E5961] hover:bg-[#F6F9FF] flex items-center gap-2.5"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-[#2869D5]" />
+                      <KeyRound className="w-3.5 h-3.5 text-[#1F5FC4]" />
                       <span>Cloud & API Keys</span>
                     </button>
                     <button
@@ -1507,7 +1507,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       }}
                       className="w-full px-3 py-2.5 rounded-xl text-left font-medium text-[#5E5961] hover:bg-[#F6F9FF] flex items-center gap-2.5"
                     >
-                      <FileText className="w-3.5 h-3.5 text-[#2869D5]" />
+                      <FileText className="w-3.5 h-3.5 text-[#1F5FC4]" />
                       <span>My Saved Notebooks</span>
                     </button>
                   </div>
@@ -1532,7 +1532,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 initial={{ opacity: 0, scale: 0.92, y: 6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="h-14 sm:h-16 w-auto object-contain mb-3 select-none pointer-events-none drop-shadow-[0_6px_18px_rgba(40,105,213,0.16)]"
+                className="h-14 sm:h-16 w-auto object-contain mb-3 select-none pointer-events-none drop-shadow-[0_6px_18px_rgba(31, 95, 196,0.16)]"
               />
 
               {/* Headline */}
@@ -1547,7 +1547,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 <span
                   style={{
                     background:
-                      'linear-gradient(90deg, #2869D5 0%, #FF858F 58%, #FFE45C 100%)',
+                      'linear-gradient(90deg, #1F5FC4 0%, #F47F82 58%, #FFE17A 100%)',
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
                     color: 'transparent',
@@ -1574,9 +1574,9 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                 <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
                   <defs>
                     <linearGradient id="nikai-card-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#2869D5" />
-                      <stop offset="65%" stopColor="#FF858F" />
-                      <stop offset="100%" stopColor="#FF858F" />
+                      <stop offset="0%" stopColor="#1F5FC4" />
+                      <stop offset="65%" stopColor="#F47F82" />
+                      <stop offset="100%" stopColor="#F47F82" />
                     </linearGradient>
                   </defs>
                 </svg>
@@ -1595,7 +1595,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                         background: card.tintBg,
                         borderColor: card.borderTint,
                       }}
-                      className="group relative text-left rounded-[22px] border backdrop-blur-md px-5 pt-5 pb-4 min-h-[178px] flex flex-col justify-between shadow-[0_8px_28px_rgba(23,19,19,0.05)] hover:shadow-[0_14px_34px_rgba(40,105,213,0.12)] hover:-translate-y-0.5 active:scale-[0.99] transition-all"
+                      className="group relative text-left rounded-[22px] border backdrop-blur-md px-5 pt-5 pb-4 min-h-[178px] flex flex-col justify-between shadow-[0_8px_28px_rgba(23,19,19,0.05)] hover:shadow-[0_14px_34px_rgba(31, 95, 196,0.12)] hover:-translate-y-0.5 active:scale-[0.99] transition-all"
                     >
                       <div>
                         <div className="mb-3.5">
@@ -1615,7 +1615,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       </div>
 
                       <div className="mt-3 flex justify-end">
-                        <span className="w-8 h-8 rounded-full bg-white/95 border border-[#E2E7F0] text-[#1F56B4] group-hover:text-[#2869D5] group-hover:translate-x-0.5 flex items-center justify-center shadow-2xs transition-all">
+                        <span className="w-8 h-8 rounded-full bg-white/95 border border-[#E2E7F0] text-[#174B9C] group-hover:text-[#1F5FC4] group-hover:translate-x-0.5 flex items-center justify-center shadow-2xs transition-all">
                           <ArrowRight className="w-4 h-4" />
                         </span>
                       </div>
@@ -1638,7 +1638,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                         className="max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-tr-md px-4 py-3 text-white shadow-md shadow-blue-700/15"
                         style={{
                           background:
-                            'linear-gradient(115deg, #1F56B4 0%, #2869D5 52%, #C83F58 100%)',
+                            'linear-gradient(115deg, #174B9C 0%, #1F5FC4 52%, #C83F58 100%)',
                         }}
                       >
                         {msg.images && msg.images.length > 0 && (
@@ -1674,7 +1674,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                       </div>
                       <span className="font-bold text-[15px] text-[#171313]">NikAI</span>
                       {msg.model && (
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 border border-[#E2E7F0] text-[#1F56B4]">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 border border-[#E2E7F0] text-[#174B9C]">
                           {msg.model}
                           {msg.latencyMs
                             ? ` · ${(msg.latencyMs / 1000).toFixed(1)}s`
@@ -1693,9 +1693,9 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     )}
 
                     {!isCurrentlyStreaming && msg.thinking && (
-                      <details className="rounded-xl bg-white/85 border border-[#C7D9F5] px-3.5 py-2 text-xs text-[#1F56B4]">
+                      <details className="rounded-xl bg-white/85 border border-[#C7D9F5] px-3.5 py-2 text-xs text-[#174B9C]">
                         <summary className="cursor-pointer font-semibold select-none flex items-center gap-1.5">
-                          <Brain className="w-3.5 h-3.5 text-[#2869D5]" />
+                          <Brain className="w-3.5 h-3.5 text-[#1F5FC4]" />
                           View Astra Thought Process
                         </summary>
                         <p className="mt-2 whitespace-pre-wrap text-[#5E5961] leading-relaxed">
@@ -1730,7 +1730,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                                 className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1 shadow-xs transition-all active:scale-95"
                                 style={{
                                   background:
-                                    'linear-gradient(90deg, #2869D5 0%, #1F56B4 58%, #C83F58 100%)',
+                                    'linear-gradient(90deg, #1F5FC4 0%, #174B9C 58%, #C83F58 100%)',
                                 }}
                               >
                                 <PlusCircle className="w-3.5 h-3.5" />
@@ -1746,7 +1746,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                               className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
                                 msg.savedNoteId
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-[#EEF4FF] text-[#1F56B4] hover:bg-[#EAF2FF] border border-[#C7D9F5]'
+                                  : 'bg-[#EEF4FF] text-[#174B9C] hover:bg-[#EAF2FF] border border-[#C7D9F5]'
                               }`}
                             >
                               <BookmarkPlus className="w-3.5 h-3.5" />
@@ -1837,7 +1837,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                               key={fIdx}
                               type="button"
                               onClick={() => sendPrompt(f)}
-                              className="text-left text-xs px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#1F56B4] border border-[#C7D9F5] hover:border-[#FFE45C] font-medium transition-all active:scale-95"
+                              className="text-left text-xs px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#174B9C] border border-[#C7D9F5] hover:border-[#FFE17A] font-medium transition-all active:scale-95"
                             >
                               {f} →
                             </button>
@@ -1858,14 +1858,14 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
             {(attachedNote || pendingImages.length > 0) && (
               <div className="flex flex-wrap items-center gap-2 mb-2 px-1">
                 {attachedNote && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-[#C7D9F5] text-xs font-semibold text-[#1F56B4] shadow-2xs">
-                    <FileText className="w-3.5 h-3.5 text-[#2869D5]" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-[#C7D9F5] text-xs font-semibold text-[#174B9C] shadow-2xs">
+                    <FileText className="w-3.5 h-3.5 text-[#1F5FC4]" />
                     <span className="max-w-[220px] truncate">{attachedNote.title}</span>
                     <button
                       type="button"
                       onClick={() => setAttachedNote(null)}
                       aria-label="Detach note"
-                      className="ml-0.5 text-[#347FF0] hover:text-[#1F56B4]"
+                      className="ml-0.5 text-[#3285F4] hover:text-[#174B9C]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1932,7 +1932,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     <button
                       type="button"
                       onClick={() => setAttachMenuOpen((v) => !v)}
-                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13.5px] font-medium text-[#5E5961] hover:text-[#1F56B4] hover:bg-[#F6F9FF] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13.5px] font-medium text-[#5E5961] hover:text-[#174B9C] hover:bg-[#F6F9FF] transition-colors"
                     >
                       <Paperclip className="w-4 h-4 text-[#5E5961]" />
                       <span>Attach</span>
@@ -1951,7 +1951,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                           }}
                           className="w-full px-3 py-2 rounded-xl text-left font-medium text-[#171313] hover:bg-[#F6F9FF] flex items-center gap-2"
                         >
-                          <ImageIcon className="w-4 h-4 text-[#2869D5]" />
+                          <ImageIcon className="w-4 h-4 text-[#1F5FC4]" />
                           <span>Upload Image / Diagram</span>
                         </button>
                         <button
@@ -1963,7 +1963,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                           }}
                           className="w-full px-3 py-2 rounded-xl text-left font-medium text-[#171313] hover:bg-[#F6F9FF] flex items-center gap-2"
                         >
-                          <FileText className="w-4 h-4 text-[#FF858F]" />
+                          <FileText className="w-4 h-4 text-[#F47F82]" />
                           <span>Attach NikNote Page</span>
                         </button>
                       </div>
@@ -1978,7 +1978,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13.5px] font-medium transition-colors ${
                       listening
                         ? 'bg-rose-50 text-rose-600 animate-pulse'
-                        : 'text-[#5E5961] hover:text-[#1F56B4] hover:bg-[#F6F9FF]'
+                        : 'text-[#5E5961] hover:text-[#174B9C] hover:bg-[#F6F9FF]'
                     }`}
                   >
                     {listening ? (
@@ -2017,7 +2017,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                             }}
                             className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between ${
                               modelChoice === opt.id
-                                ? 'bg-[#EAF2FF] text-[#1F56B4] font-bold'
+                                ? 'bg-[#EAF2FF] text-[#174B9C] font-bold'
                                 : 'text-[#171313] hover:bg-[#F6F9FF] font-medium'
                             }`}
                           >
@@ -2028,7 +2028,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                               </div>
                             </div>
                             {modelChoice === opt.id && (
-                              <Check className="w-3.5 h-3.5 text-[#2869D5]" />
+                              <Check className="w-3.5 h-3.5 text-[#1F5FC4]" />
                             )}
                           </button>
                         ))}
@@ -2040,9 +2040,9 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                             setKeyTestStatus(null);
                             setKeysModalOpen(true);
                           }}
-                          className="w-full px-3 py-2 rounded-xl text-left text-xs font-medium text-[#1F56B4] hover:bg-[#F6F9FF] flex items-center gap-2"
+                          className="w-full px-3 py-2 rounded-xl text-left text-xs font-medium text-[#174B9C] hover:bg-[#F6F9FF] flex items-center gap-2"
                         >
-                          <KeyRound className="w-3.5 h-3.5 text-[#2869D5]" />
+                          <KeyRound className="w-3.5 h-3.5 text-[#1F5FC4]" />
                           <span>LarpRouter / Cloud API Keys…</span>
                         </button>
                       </div>
@@ -2065,10 +2065,10 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                     onClick={() => sendPrompt()}
                     disabled={!input.trim() && pendingImages.length === 0}
                     aria-label="Send message to NikAI"
-                    className="w-11 h-11 rounded-full text-white flex items-center justify-center disabled:opacity-55 hover:scale-[1.03] active:scale-95 transition-all shrink-0 shadow-[0_8px_20px_rgba(40,105,213,0.34)]"
+                    className="w-11 h-11 rounded-full text-white flex items-center justify-center disabled:opacity-55 hover:scale-[1.03] active:scale-95 transition-all shrink-0 shadow-[0_8px_20px_rgba(31, 95, 196,0.34)]"
                     style={{
                       background:
-                        'linear-gradient(135deg, #2869D5 0%, #1F56B4 55%, #C83F58 100%)',
+                        'linear-gradient(135deg, #1F5FC4 0%, #174B9C 55%, #C83F58 100%)',
                     }}
                   >
                     <ArrowUp className="w-5 h-5 stroke-[2.4]" />
@@ -2094,7 +2094,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
               className="p-4 text-white flex items-center justify-between"
               style={{
                 background:
-                  'linear-gradient(95deg, #1F56B4 0%, #2869D5 52%, #C83F58 100%)',
+                  'linear-gradient(95deg, #174B9C 0%, #1F5FC4 52%, #C83F58 100%)',
               }}
             >
               <div className="flex items-center gap-2.5">
@@ -2138,7 +2138,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                   type="submit"
                   className="px-3.5 py-2 rounded-xl text-white font-bold text-xs shrink-0"
                   style={{
-                    background: 'linear-gradient(95deg, #2869D5, #C83F58)',
+                    background: 'linear-gradient(95deg, #1F5FC4, #C83F58)',
                   }}
                 >
                   Remember
@@ -2244,7 +2244,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-2 px-1">
-              <span className="text-xs font-bold text-[#1F56B4]">NikAI Focus Arcade</span>
+              <span className="text-xs font-bold text-[#174B9C]">NikAI Focus Arcade</span>
               <button
                 type="button"
                 onClick={() => setArcadeModalOpen(false)}
@@ -2513,7 +2513,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
                   }}
                   className="px-4 py-2 rounded-xl text-white text-xs font-bold"
                   style={{
-                    background: 'linear-gradient(95deg, #2869D5, #C83F58)',
+                    background: 'linear-gradient(95deg, #1F5FC4, #C83F58)',
                   }}
                 >
                   Save Keys

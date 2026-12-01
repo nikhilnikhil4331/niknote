@@ -205,8 +205,12 @@ describe('PricingPopup', () => {
     const { container } = renderAt();
     await waitForPopup();
 
-    expect(container.querySelector('img[src="/images/brand/niknote-primary-mark.png"]')).toBeTruthy();
-    expect(container.querySelector('img[src="/images/brand/niknote-primary-wordmark.png"]')).toBeTruthy();
+    // The mark is now an inline SVG (BrandMark), not a 136 KB PNG. Assert the
+    // thing that actually matters: a real brand mark renders, and it is vector.
+    const mark = container.querySelector('svg[viewBox="0 0 720 720"]');
+    expect(mark).toBeTruthy();
+    expect(mark?.querySelector('circle[fill="#F47F82"]')).toBeTruthy();
+    expect(container.textContent).toContain('NikNote');
     const dialog = screen.getByRole('dialog');
     expect(dialog.className).toContain('bg-[#FFFDF5]');
     expect(dialog.className).toContain('max-h-[calc(100dvh-8px)]');

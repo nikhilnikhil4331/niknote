@@ -732,7 +732,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
 
                 {/* Content */}
                 <div className="flex-1 relative min-w-0">
-                  {isTyping && <div className="absolute -top-1 -right-1 z-10"><div className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: inkData?.hex || '#2869d5' }} /></div>}
+                  {isTyping && <div className="absolute -top-1 -right-1 z-10"><div className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: inkData?.hex || '#1F5FC4' }} /></div>}
 
                   {!['table', 'chart'].includes(block.type) && (
                   <textarea
@@ -746,7 +746,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                     placeholder={isMobile && block.type === 'text' ? 'Write here…' : block.type === 'text' ? (textPlaceholder || config.placeholder) : config.placeholder}
                     rows={1}
                     className={cn("flex-1 bg-transparent border-0 outline-none resize-none py-1 px-1 leading-relaxed w-full overflow-hidden", isMobile ? "min-h-[48px] text-[16px] py-3 px-2 leading-7 text-gray-900" : "text-sm text-gray-900", block.checked && "line-through text-gray-400", config.textClass)}
-                    style={{ fontFamily: blockEditorFontFamily(settings?.font, settings?.customStyle?.baseFont), color: inkData?.hex || '#111827', caretColor: '#2869d5', WebkitUserSelect: 'text', userSelect: 'text', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
+                    style={{ fontFamily: blockEditorFontFamily(settings?.font, settings?.customStyle?.baseFont), color: inkData?.hex || '#111827', caretColor: '#1F5FC4', WebkitUserSelect: 'text', userSelect: 'text', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                     autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck={true}
                   />
                   )}

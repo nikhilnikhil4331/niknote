@@ -26,7 +26,7 @@ interface DataChartBlockProps {
   showDataTable?: boolean;
 }
 
-const CHART_COLORS = ['#2869D5', '#C83F58', '#2E7D32', '#D8894F', '#58A6B5', '#8872C8', '#D4A900'];
+const CHART_COLORS = ['#1F5FC4', '#C83F58', '#2E7D32', '#D8894F', '#58A6B5', '#8872C8', '#D4A900'];
 const EMPTY_SOURCE: EditableTableData = { headers: ['Label', 'Value'], rows: [], colCount: 2 };
 const CHART_TYPES: { value: ChartType; label: string }[] = [
   { value: 'bar', label: 'Bar' },

@@ -124,7 +124,7 @@ export default function MoneyTracker() {
         const due = billRows.filter((x: Bill) => billStatus(x) !== 'paid' && billStatus(x) !== 'later');
         if (due.length) {
           toast.warning(`${due.length} bill${due.length > 1 ? 's' : ''} due soon: ${due.map((x: Bill) => x.name).join(', ')}`);
-          if ('Notification' in window && Notification.permission === 'granted') new Notification('Niknote bill reminder', { body: due.map((x: Bill) => `${x.name} — due on ${x.due_day}`).join('\n') });
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('NikNote bill reminder', { body: due.map((x: Bill) => `${x.name} — due on ${x.due_day}`).join('\n') });
         }
       }
     })();
@@ -320,7 +320,7 @@ export default function MoneyTracker() {
 
   const exportPdf = () => {
     const doc = new jsPDF();
-    doc.setFontSize(18); doc.text(`Niknote Money Report (${range})`, 14, 18);
+    doc.setFontSize(18); doc.text(`NikNote Money Report (${range})`, 14, 18);
     doc.setFontSize(11);
     doc.text(`Income: ${formatMoney(income, currency)}   Expense: ${formatMoney(expense, currency)}   Net: ${formatMoney(income - expense, currency)}`, 14, 28);
     let y = 40;
@@ -343,7 +343,7 @@ export default function MoneyTracker() {
   return (
     <TrackerShell title="Money Tracker" subtitle="Income, budgets & savings goals">
       {loadError && <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm flex items-center gap-3">Could not load your entries — totals below may be incomplete.<button className="ml-auto underline font-medium" onClick={() => setReload(n => n + 1)}>Retry</button></div>}
-      <p className="text-xs text-muted-foreground">Niknote is a tracker, not a bank — your money stays in your real accounts. Transfers move money between your accounts and are not counted as income or spending.</p>
+      <p className="text-xs text-muted-foreground">NikNote is a tracker, not a bank — your money stays in your real accounts. Transfers move money between your accounts and are not counted as income or spending.</p>
       <section className="rounded-3xl border border-border bg-card p-4 flex items-center gap-4 shadow-sm overflow-hidden">
         <div className="flex-1 min-w-0">
           <p className="text-xs text-muted-foreground">This month</p>
@@ -660,7 +660,7 @@ export default function MoneyTracker() {
             { id: 'expense', label: 'Add expense', icon: TrendingDown, tint: '#e11d48', onSelect: () => { setForm(f => ({ ...f, kind: 'expense' })); focusPanel('panel-tx', amountRef); } },
             { id: 'income', label: 'Add income', icon: TrendingUp, tint: '#059669', onSelect: () => { setForm(f => ({ ...f, kind: 'income' })); focusPanel('panel-tx', amountRef); } },
             { id: 'receipt', label: 'Scan receipt', icon: Camera, tint: '#0ea5e9', onSelect: () => scanRef.current?.click() },
-            { id: 'budget', label: 'Budget', icon: PiggyBank, tint: '#2869d5', onSelect: () => focusPanel('panel-budget') },
+            { id: 'budget', label: 'Budget', icon: PiggyBank, tint: '#1F5FC4', onSelect: () => focusPanel('panel-budget') },
             { id: 'goals', label: 'Goals', icon: Target, tint: '#f59e0b', onSelect: () => focusPanel('panel-goals') },
             { id: 'bills', label: 'Bills', icon: ReceiptText, tint: '#64748b', onSelect: () => focusPanel('panel-bills') },
             { id: 'report', label: 'PDF report', icon: FileDown, tint: '#334155', onSelect: exportPdf },

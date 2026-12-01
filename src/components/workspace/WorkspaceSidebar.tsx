@@ -5,6 +5,7 @@
 // ============================================================
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -108,7 +109,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       <div className="nn-sidebar-workspace-header p-3 flex items-center justify-between border-b border-gray-100">
         <div className="flex items-center gap-2">
           <div className="nn-sidebar-workspace-mark w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center bg-[#EAF2FF] border border-[#C7D9F5] shadow-sm">
-            <img src="/images/brand/niknote-primary-mark.png" alt="" aria-hidden="true" className="w-5 h-5 object-contain" />
+            <BrandMark variant="compact" size={20} />
           </div>
           <div className="text-sm font-bold text-gray-900 leading-tight">Workspace</div>
         </div>
@@ -190,7 +191,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
             </span>
             <span className="text-[13px] font-medium flex-1 truncate">{item.label}</span>
             {item.badge && (
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FFE45C] text-[#171313]">
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FFE17A] text-[#171313]">
                 {item.badge}
               </span>
             )}
@@ -334,7 +335,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         {user ? (
           <div className="px-3 py-2 border-t border-gray-100">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#2869D5] to-[#1F56B4] flex items-center justify-center shadow-sm">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#1F5FC4] to-[#174B9C] flex items-center justify-center shadow-sm">
                 <span className="text-[10px] text-white font-bold">
                   {user.email?.[0]?.toUpperCase() || 'U'}
                 </span>

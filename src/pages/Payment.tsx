@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BrandWordmark } from '@/components/brand/BrandMark';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, CreditCard, Loader2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -314,7 +315,7 @@ export default function PaymentPage() {
       <header className="nn-payment-header">
         <div className="nn-payment-wrap nn-payment-header-inner">
           <Button variant="ghost" size="icon" className="nn-payment-back" onClick={() => navigate(-1)} aria-label="Go back"><ArrowLeft className="h-5 w-5" /></Button>
-          <img className="nn-payment-wordmark" src="/images/brand/niknote-primary-wordmark.png" alt="NikNote" />
+          <BrandWordmark size={22} />
           <span className="sr-only">Choose a Premium plan</span>
         </div>
       </header>

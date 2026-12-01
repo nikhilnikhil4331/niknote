@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BrandMark, BrandWordmark } from '@/components/brand/BrandMark';
 import {
   AlignLeft,
   ArrowLeft,
@@ -230,8 +231,8 @@ export const DirectWritingWorkspace: React.FC<DirectWritingWorkspaceProps> = ({
             <Menu />
           </Button>
           <button type="button" className="nn-brand-button" onClick={() => navigate('/home')} aria-label="NikNote workspace home">
-            <img className="nn-brand-mark" src="/images/brand/niknote-primary-mark.png" alt="" aria-hidden="true" />
-            <img className="nn-brand-wordmark" src="/images/brand/niknote-primary-wordmark.png" alt="NikNote" />
+            <BrandMark size={24} className="nn-brand-mark" />
+            <BrandWordmark size={22} />
           </button>
         </div>
 

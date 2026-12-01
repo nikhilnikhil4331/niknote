@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BrandLockup } from '@/components/brand/BrandMark';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, Loader2, LockKeyhole, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -79,7 +80,7 @@ export default function ResetPassword() {
       <Link to="/login" className="nik-auth-back text-muted-foreground"><ArrowLeft size={17} /> Sign in</Link>
       <section className="nik-auth-content">
         <header className="text-center mb-7">
-          <img src="/niknote-logo.png" alt="Niknote" className="nik-auth-logo" />
+          <BrandLockup size={64} className="nik-auth-logo" />
           <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">{stage === 'update' ? 'Set a new password' : 'Reset your password'}</h1>
         </header>
         <div className="nik-auth-form-surface space-y-4">

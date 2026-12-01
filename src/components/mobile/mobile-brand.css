@@ -1,11 +1,11 @@
 /* NikNote mobile identity: a purpose-built phone palette, not a scaled desktop skin. */
 .nn-mobile {
-  --nn-accent: #2869d5;
-  --nn-accent-bright: #347ff0;
-  --nn-coral: #ff858f;
-  --nn-yellow: #ffe45c;
-  --primary: 217 68% 50%;
-  --accent: 350 58% 52%;
+  --nn-accent: #1F5FC4;
+  --nn-accent-bright: #3285F4;
+  --nn-coral: #F47F82;
+  --nn-yellow: #FFE17A;
+  --primary: 214 90% 58%;
+  --accent: 358 84% 73%;
   --nn-text: #171313;
   --nn-muted: #68636c;
   --nn-surface: rgba(255, 255, 255, .84);
@@ -18,8 +18,8 @@
   --border: 218 22% 89%;
   color: var(--nn-text);
   background:
-    radial-gradient(ellipse at 96% 46%, rgba(255, 133, 143, .13) 0, transparent 58%),
-    radial-gradient(ellipse at 5% 82%, rgba(52, 127, 240, .11) 0, transparent 56%),
+    radial-gradient(ellipse at 96% 46%, rgba(244, 127, 130, .13) 0, transparent 58%),
+    radial-gradient(ellipse at 5% 82%, rgba(50, 133, 244, .11) 0, transparent 56%),
     linear-gradient(150deg, #fffdf5, #fff8f3 58%, #eef4ff);
 }
 
@@ -42,9 +42,9 @@
   }
 }
 
-.nn-mobile[data-color=blue] { --nn-accent: #2869d5; --primary: 217 68% 50%; --nn-soft: #eaf2ff; }
+.nn-mobile[data-color=blue] { --nn-accent: #1F5FC4; --primary: 214 90% 58%; --nn-soft: #eaf2ff; }
 .nn-mobile[data-color=purple] { --nn-accent: #7456d8; --primary: 254 60% 59%; --nn-soft: #f0ebff; }
-.nn-mobile[data-color=pink] { --nn-accent: #c83f58; --primary: 350 55% 52%; --nn-soft: #fff0f0; }
+.nn-mobile[data-color=pink] { --nn-accent: #c83f58; --primary: 358 70% 55%; --nn-soft: #fff0f0; }
 .nn-mobile[data-color=orange] { --nn-accent: #996a00; --primary: 42 100% 36%; --nn-soft: #fff8dc; }
 .nn-mobile[data-color=green] { --nn-accent: #087c62; --primary: 164 80% 30%; --nn-soft: #e1f6ee; }
 .nn-mobile[data-color=cyan] { --nn-accent: #087f99; --primary: 189 84% 34%; --nn-soft: #ddf7ff; }
@@ -57,16 +57,16 @@
   --nn-surface: rgba(29, 36, 55, .88);
   --nn-border: rgba(150, 178, 222, .18);
   --nn-soft: #263a5b;
-  --primary: 216 88% 68%;
-  --accent: 350 78% 68%;
+  --primary: 214 92% 68%;
+  --accent: 358 84% 74%;
   --background: 230 22% 10%;
   --foreground: 48 35% 96%;
   --muted-foreground: 220 12% 68%;
   --input: 230 16% 24%;
   --border: 230 16% 24%;
   background:
-    radial-gradient(ellipse at 92% 34%, rgba(255, 133, 143, .12), transparent 58%),
-    radial-gradient(ellipse at 3% 80%, rgba(52, 127, 240, .16), transparent 55%),
+    radial-gradient(ellipse at 92% 34%, rgba(244, 127, 130, .12), transparent 58%),
+    radial-gradient(ellipse at 3% 80%, rgba(50, 133, 244, .16), transparent 55%),
     linear-gradient(145deg, #151b29, #191f32 60%, #111827);
 }
 .nn-mobile[data-theme=dark] .nn-editor-root {
@@ -76,9 +76,9 @@
 /* Soft notebook cover and quick actions are sized and spaced for touch. */
 .nn-mobile .nn-logo img { width: 156px; height: 70px; object-fit: contain; }
 .nn-mobile .nn-welcome {
-  border-color: rgba(52, 127, 240, .2);
+  border-color: rgba(50, 133, 244, .2);
   background:
-    radial-gradient(circle at 86% 22%, rgba(255, 228, 92, .62) 0 14px, transparent 15px),
+    radial-gradient(circle at 86% 22%, rgba(255, 225, 122, .62) 0 14px, transparent 15px),
     linear-gradient(118deg, #fff9f1 0%, #fff0f0 53%, #eef4ff 100%);
   box-shadow: 0 10px 25px rgba(38, 76, 133, .08);
 }
@@ -87,17 +87,17 @@
 .nn-mobile .nn-section-heading h2 { font-family: 'Fredoka', 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
 .nn-mobile .nn-welcome h2 { letter-spacing: 0; }
 .nn-mobile .nn-welcome-logo { width: 126px; height: 54px; object-fit: contain; object-position: left center; margin: -12px -7px; }
-.nn-mobile .nn-ink-blue { color: #2869d5 !important; }
+.nn-mobile .nn-ink-blue { color: #1F5FC4 !important; }
 .nn-mobile .nn-ink-pink { color: #b92d48 !important; }
 .nn-mobile .nn-book-visual { filter: drop-shadow(0 9px 9px rgba(52, 90, 150, .2)); }
 .nn-mobile .nn-book-visual > svg:first-child { stroke: #6b92d5; fill: #f7faff; }
 .nn-mobile .nn-book-visual > svg:nth-child(2) { stroke: #c83f58; }
 .nn-mobile .nn-book-visual span { color: #d7a900; }
 .nn-mobile .nn-theme.nn-selected {
-  background: linear-gradient(135deg, #2869d5, #245dcc);
+  background: linear-gradient(135deg, #1F5FC4, #245dcc);
   color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 5px 13px rgba(40, 105, 213, .2);
+  box-shadow: 0 5px 13px rgba(31, 95, 196, .2);
 }
 .nn-mobile .nn-theme.nn-selected svg { color: #ffffff; }
 .nn-mobile .nn-quick,
@@ -106,16 +106,16 @@
   border-color: var(--nn-border);
   box-shadow: 0 5px 16px rgba(31, 54, 91, .055);
 }
-.nn-mobile .nn-note-icon { background-color: #eaf2ff; color: #2869d5; }
+.nn-mobile .nn-note-icon { background-color: #eaf2ff; color: #1F5FC4; }
 .nn-mobile .nn-tone-pink { background: #fff0f0; color: #b92d48; }
 .nn-mobile .nn-tone-gold,
 .nn-mobile .nn-tone-orange { background: #fff8dc; color: #836108; }
 .nn-mobile .nn-navigation-swift .nn-create,
 .nn-mobile .nn-create,
 .nn-mobile .nn-fab {
-  background: linear-gradient(145deg, #2869d5, #245dcc) !important;
+  background: linear-gradient(145deg, #1F5FC4, #245dcc) !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 19px rgba(40, 105, 213, .28);
+  box-shadow: 0 8px 19px rgba(31, 95, 196, .28);
 }
 .nn-mobile .nn-nav-item.nn-active { color: var(--nn-accent) !important; }
 .nn-mobile .nn-pill.nn-selected { background: var(--nn-accent); color: #ffffff !important; }
@@ -124,31 +124,31 @@
 .nn-mobile .nn-robot-head { background: linear-gradient(145deg, #ffffff, #fff0f0); border-color: #ffffff; }
 .nn-mobile .nn-robot-head::before {
   background: linear-gradient(145deg, #245dcc, #173a71);
-  box-shadow: 0 2px 4px rgba(40, 105, 213, .28);
+  box-shadow: 0 2px 4px rgba(31, 95, 196, .28);
 }
-.nn-mobile .nn-robot-head span { background: #ffb1b7; box-shadow: 0 0 5px rgba(255, 133, 143, .6); }
-.nn-mobile .nn-robot-head::after { background: #347ff0; }
+.nn-mobile .nn-robot-head span { background: #ffb1b7; box-shadow: 0 0 5px rgba(244, 127, 130, .6); }
+.nn-mobile .nn-robot-head::after { background: #3285F4; }
 .nn-mobile .nn-robot-body { background: linear-gradient(145deg, #ffffff, #eaf2ff); }
 
 /* Ruled paper remains a calm, readable writing surface on phones. */
 .nn-mobile.nn-editor-root {
   background:
-    radial-gradient(ellipse at 90% 35%, rgba(255, 133, 143, .1) 0, transparent 62%),
+    radial-gradient(ellipse at 90% 35%, rgba(244, 127, 130, .1) 0, transparent 62%),
     linear-gradient(155deg, #fffdf5, #eef4ff) !important;
 }
 .nn-mobile .nn-editor-canvas { background-color: rgba(255, 253, 245, .78); }
-.nn-mobile .nn-editor-canvas [data-nn-highlight=true] { background: rgba(255, 228, 92, .45); }
+.nn-mobile .nn-editor-canvas [data-nn-highlight=true] { background: rgba(255, 225, 122, .45); }
 .nn-mobile .nn-editor-toolbar { border-color: var(--nn-border); }
 .nn-mobile .nn-drawer-active { background: var(--nn-soft) !important; }
 .nn-mobile .nn-drawer-link:hover,
 .nn-mobile .nn-note-open:hover { background: var(--nn-soft) !important; color: var(--nn-text) !important; }
 .nn-mobile .nn-quick:hover,
-.nn-mobile .nn-ai-action:hover { box-shadow: 0 8px 22px rgba(40, 105, 213, .12); }
-.nn-mobile .nn-theme:nth-child(2) svg { color: #347ff0; }
+.nn-mobile .nn-ai-action:hover { box-shadow: 0 8px 22px rgba(31, 95, 196, .12); }
+.nn-mobile .nn-theme:nth-child(2) svg { color: #3285F4; }
 .nn-mobile .nn-tags > span { background: #eaf2ff; color: #245dcc; }
 .nn-mobile .nn-tags > span:nth-child(2) { background: #fff0f0; color: #b92d48; }
 .nn-mobile .nn-avatar { background: linear-gradient(135deg, #eaf2ff, #fff0f0); color: #245dcc; border-color: rgba(255, 255, 255, .82); }
-.nn-mobile .nn-premium { border-color: rgba(52, 127, 240, .18); background: linear-gradient(120deg, #eaf2ff, #fff0f0); color: #245dcc !important; }
+.nn-mobile .nn-premium { border-color: rgba(50, 133, 244, .18); background: linear-gradient(120deg, #eaf2ff, #fff0f0); color: #245dcc !important; }
 .nn-mobile .nn-template-preview { background: #fffdf5; border-color: #e2e7f0; color: #245dcc; }
 .nn-mobile .nn-template-preview i { background: #d9e2f1; }
 .nn-mobile .nn-chat-input { box-shadow: 0 6px 20px rgba(40, 67, 112, .08); }
@@ -181,7 +181,7 @@
 }
 .nn-mobile .nn-logo { gap: 6px; }
 .nn-mobile .nn-logo img.nn-logo-mark { width: 26px; height: 28px; object-fit: contain; }
-.nn-mobile .nn-logo img.nn-logo-wordmark { width: 104px; height: 27px; object-fit: contain; }
+.nn-mobile .nn-logo .nn-logo-wordmark { line-height: 1; }
 .nn-mobile .nn-header .nn-icon {
   width: 42px !important;
   height: 42px !important;
@@ -254,8 +254,8 @@
   border: 1.5px solid #171313;
   border-radius: 21px;
   background:
-    radial-gradient(circle at 84% 18%, rgba(255, 228, 92, .72) 0 22px, transparent 23px),
-    radial-gradient(circle at 75% 85%, rgba(255, 133, 143, .16), transparent 27%),
+    radial-gradient(circle at 84% 18%, rgba(255, 225, 122, .72) 0 22px, transparent 23px),
+    radial-gradient(circle at 75% 85%, rgba(244, 127, 130, .16), transparent 27%),
     linear-gradient(118deg, #fffaf2 0%, #fff0f0 52%, #edf4ff 100%);
   box-shadow: 3px 4px 0 rgba(23, 19, 19, .82), 0 12px 24px rgba(42, 62, 96, .075);
 }
@@ -282,7 +282,7 @@
   letter-spacing: -.045em;
   line-height: 1.08;
 }
-.nn-mobile .nn-dashboard-hero h1 > span:first-of-type { color: #1f56b4; }
+.nn-mobile .nn-dashboard-hero h1 > span:first-of-type { color: #174B9C; }
 .nn-mobile .nn-hero-quote {
   max-width: 225px;
   margin: 7px 0 0;
@@ -445,13 +445,13 @@
 .nn-mobile .nn-nav-item.nn-active { color: var(--nn-accent) !important; font-weight: 750; }
 .nn-mobile .nn-navigation .nn-create {
   border: 2px solid #171313;
-  box-shadow: 0 3px 0 #171313, 0 7px 16px rgba(40, 105, 213, .2);
+  box-shadow: 0 3px 0 #171313, 0 7px 16px rgba(31, 95, 196, .2);
 }
 
 .nn-mobile[data-theme="dark"] .nn-dashboard-hero {
   border-color: rgba(220, 229, 245, .34);
   background:
-    radial-gradient(circle at 84% 18%, rgba(255, 228, 92, .2) 0 22px, transparent 23px),
+    radial-gradient(circle at 84% 18%, rgba(255, 225, 122, .2) 0 22px, transparent 23px),
     linear-gradient(125deg, #253852, #25435f 66%, #2a3450);
   box-shadow: 2px 3px 0 rgba(0, 0, 0, .42), 0 12px 24px rgba(0, 0, 0, .2);
 }
@@ -461,7 +461,7 @@
 .nn-mobile[data-theme="dark"] .nn-hero-quote { color: #d5d9e2; }
 .nn-mobile[data-theme="dark"] .nn-hero-chip { border-color: rgba(220, 229, 245, .18); background: rgba(255, 255, 255, .1); color: #f7f4ee; }
 .nn-mobile[data-theme="dark"] .nn-hero-chip:first-child { background: rgba(141, 178, 239, .18); }
-.nn-mobile[data-theme="dark"] .nn-hero-chip:nth-child(2) { background: rgba(255, 228, 92, .13); color: #f9e99a; }
+.nn-mobile[data-theme="dark"] .nn-hero-chip:nth-child(2) { background: rgba(255, 225, 122, .13); color: #f9e99a; }
 .nn-mobile[data-theme="dark"] .nn-dashboard-hero .nn-hero-art { mix-blend-mode: screen; opacity: .8; }
 .nn-mobile[data-theme="dark"] .nn-home-toolbar .nn-themes { background: var(--nn-surface); }
 .nn-mobile[data-theme="dark"] .nn-home-toolbar .nn-theme:not(.nn-selected) { color: var(--nn-muted); }

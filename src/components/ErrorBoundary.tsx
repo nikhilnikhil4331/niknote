@@ -217,7 +217,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </button>
               <button
                 onClick={this.handleReload}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#2869d5] to-[#1f56b4] text-white text-sm font-medium hover:from-[#245dcc] hover:to-[#173a71] transition-all shadow-md"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1F5FC4] to-[#174B9C] text-white text-sm font-medium hover:from-[#245dcc] hover:to-[#173a71] transition-all shadow-md"
               >
                 <RefreshCw className="w-4 h-4" />
                 Reload
