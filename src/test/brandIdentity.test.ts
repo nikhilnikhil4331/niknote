@@ -272,3 +272,73 @@ describe('type stack is wired, not just declared', () => {
     expect(rule.slice(0, 200)).not.toContain('body');
   });
 });
+
+describe('dark theme keeps brand shapes visible', () => {
+  const tokens = require('node:fs').readFileSync('brand/brand.tokens.css', 'utf8');
+
+  it('every structural border inverts with the page', () => {
+    // The bug: --nn-border-brand was 2px solid var(--nn-ink) and the dark
+    // block never overrode it, so an ivory hub on a dark page got a
+    // near-black outline — the shape's edge vanished exactly where the
+    // offset shadow made it matter most.
+    const dark = tokens.slice(tokens.indexOf("[data-theme='dark']"));
+    for (const name of ['--nn-border-brand', '--nn-border-illustration', '--nn-stroke-ink']) {
+      expect(dark, `${name} must be redefined for dark`).toContain(name);
+    }
+  });
+
+  it('the wheel takes its segment outline from the inverting token', () => {
+    const wheel = require('node:fs').readFileSync('src/components/brand/NikNoteWheel.tsx', 'utf8');
+    expect(wheel).toContain('stroke="var(--nn-stroke-ink)"');
+    expect(wheel).not.toContain('stroke="var(--nn-ink)"');
+    // Labels sit on brand fills in both themes, so they keep ink.
+    expect(wheel).toContain("coral: 'var(--nn-ink)'");
+  });
+
+  it('dark brand fills are unchanged — only the surround moves', () => {
+    // A dark theme that re-mixes the logo colours is a different brand.
+    const dark = tokens.slice(tokens.indexOf("[data-theme='dark']"));
+    expect(dark).not.toMatch(/--nn-blue:\s*#/);
+    expect(dark).not.toMatch(/--nn-coral:\s*#/);
+  });
+});
+
+describe('the wheel hub meets its ring', () => {
+  // The bug this pins: geometry puts the ring's inner radius at 42% of the
+  // dial, the hub was sized by its own content, and the mismatch left a band
+  // of page background between hub and segments. Invisible on ivory; a hard
+  // black annulus on graphite. Caught by rendering it, not by reading it.
+  const svg = require('node:fs').readFileSync('src/components/brand/NikNoteWheel.tsx', 'utf8');
+  const css = require('node:fs').readFileSync('src/components/brand/wheel.css', 'utf8');
+
+  it('the ring inner radius and the hub diameter agree', () => {
+    const fromGeometry = Number(/const inner = outer \* ([\d.]+)/.exec(svg)?.[1]);
+    expect(fromGeometry, 'inner radius factor').toBe(0.42);
+    // Hub is a diameter, so it must be slightly MORE than twice the radius
+    // factor — the segment stroke is centred and eats half a pixel inward.
+    const hubWidth = Number(/\.nn-wheel-hub \{[\s\S]*?width: ([\d.]+)%/.exec(css)?.[1]);
+    expect(hubWidth, 'hub as % of dial').toBeGreaterThan(fromGeometry * 100);
+    expect(hubWidth - fromGeometry * 100, 'overlap must be small and deliberate').toBeLessThanOrEqual(4);
+  });
+
+  it('the hub keeps a square box so it cannot stretch into an ellipse', () => {
+    expect(/\.nn-wheel-hub \{[\s\S]*?aspect-ratio: 1/.test(css)).toBe(true);
+  });
+});
+
+describe('mobile dark follows the same room as desktop dark', () => {
+  const css = require('node:fs').readFileSync('src/components/mobile/mobile.css', 'utf8');
+
+  it('carries none of the retired cool-navy ramp', () => {
+    // Mobile dark was authored independently and drifted into a cold blue
+    // environment. Two dark themes in one product is two brands.
+    for (const dead of ['#151b29', '#191f32', '#202d42', '#394b67', '#253852', '#25435f']) {
+      expect(css.toLowerCase(), `${dead} is retired`).not.toContain(dead);
+    }
+  });
+
+  it('uses the warm graphite background for the dark phone', () => {
+    expect(css).toContain('#141413');
+    expect(css).toContain('#1E1E1C');
+  });
+});

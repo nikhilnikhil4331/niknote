@@ -146,6 +146,10 @@
   --nn-border-functional: 1px solid var(--nn-border-strong);
   --nn-border-brand: 2px solid var(--nn-ink);
   --nn-border-illustration: 3px solid var(--nn-ink);
+  /* SVG strokes cannot use the border shorthand, and ink-on-ink would erase
+     a shape's edge in dark. Brand fills keep their ink labels; only the
+     outline around them inverts. */
+  --nn-stroke-ink: var(--nn-ink);
 
   /* ---------- DEPTH ---------- */
   --nn-shadow-none: none;
@@ -202,6 +206,14 @@
   --nn-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.65);
   --nn-shadow-brand: 3px 3px 0 #FFFDF5;
   --nn-shadow-illustration: 6px 6px 0 #FFFDF5;
+
+  /* Structural borders invert with the page. Without these, a brand
+     illustration keeps a near-black outline on a background that is also
+     near-black — the shape loses its edge exactly where the offset shadow
+     is most visible. */
+  --nn-border-brand: 2px solid #FFFDF5;
+  --nn-border-illustration: 3px solid #FFFDF5;
+  --nn-stroke-ink: #FFFDF5;
 }
 
 /* ---------- REDUCED MOTION ----------

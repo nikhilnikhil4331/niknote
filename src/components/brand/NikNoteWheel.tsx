@@ -156,7 +156,7 @@ export function NikNoteWheel({
                   key={segment.id}
                   d={paths[i]}
                   fill={TONE_FILL[segment.tone]}
-                  stroke="var(--nn-ink)"
+                  stroke="var(--nn-stroke-ink)"
                   strokeWidth={isActive || isSelected ? 3.5 : 2}
                   opacity={open ? 1 : 0}
                   className="nn-wheel-segment"

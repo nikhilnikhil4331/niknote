@@ -54,12 +54,19 @@
   pointer-events: none;
 }
 
-/* The hub is the brand symbol on paper, with the signature hard offset. */
+/* The hub is the brand symbol on paper, with the signature hard offset.
+   Its box must be the ring's real inner diameter: geometry puts `inner` at
+   42% of the dial, so the CSS has to agree or a band of page background
+   shows between the hub and the segments — invisible on ivory, a hard black
+   annulus on graphite. Slightly oversized in dark because the stroke is
+   drawn centred, so half of it falls inside the hole. */
 .nn-wheel-hub {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 12% 0 0;
+  width: 44%;
+  aspect-ratio: 1;
+  padding: 10% 0 0;
   border-radius: var(--nn-radius-circle);
   background: var(--nn-ivory);
   border: var(--nn-border-brand);
