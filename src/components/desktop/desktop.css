@@ -723,7 +723,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--nd-font-display);
+  font-family: var(--nd-font-heading);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -.01em;
