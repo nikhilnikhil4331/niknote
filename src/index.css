@@ -222,8 +222,11 @@
 
   /* Display type earns its own voice: Fraunces only where a heading is
      announcing a page, never on UI labels. */
+  /* Display type now speaks in the logo's own lettering. Body stays in the
+     UI face — the display face's closed counters are a feature at poster size
+     and a cost at 14px. */
   h1, .font-display {
-    font-family: var(--nn-font-display, 'Fraunces', Georgia, serif);
+    font-family: var(--nn-font-display, 'NikNote Display', 'Fraunces', Georgia, serif);
     font-optical-sizing: auto;
   }
 

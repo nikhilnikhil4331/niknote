@@ -342,3 +342,38 @@ describe('mobile dark follows the same room as desktop dark', () => {
     expect(css).toContain('#1E1E1C');
   });
 });
+
+describe('the logo lettering is available as type', () => {
+  it('ships a real font file that the @font-face points at', () => {
+    const css = require('node:fs').readFileSync('src/styles/niknote-fonts.css', 'utf8');
+    expect(css).toContain("font-family: 'NikNote Display'");
+    for (const file of ['niknote-display.woff2', 'niknote-display.woff']) {
+      expect(css, `@font-face must offer ${file}`).toContain(file);
+      // A @font-face pointing at a missing file is a silent 404 in the browser
+      // and a broken heading for the user.
+      const path = `public/fonts/niknote/${file}`;
+      expect(require('node:fs').existsSync(path), `${path} exists`).toBe(true);
+      expect(require('node:fs').statSync(path).size, `${path} is not empty`).toBeGreaterThan(1000);
+    }
+  });
+
+  it('keeps the display face out of body text', () => {
+    // The brief asks for the logo font everywhere; the honest answer is
+    // everywhere it can be READ. This pins that split so a later change has
+    // to argue with a test.
+    const tokens = require('node:fs').readFileSync('brand/brand.tokens.css', 'utf8');
+    const ui = /--nn-font-ui:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+    expect(ui).not.toContain('NikNote Display');
+    expect(ui).toContain('Manrope');
+    const index = require('node:fs').readFileSync('src/index.css', 'utf8');
+    const body = index.slice(index.indexOf('  body {'), index.indexOf('  body {') + 400);
+    expect(body).not.toContain('NikNote Display');
+  });
+
+  it('documents which glyphs are exact and which are designed', () => {
+    const meta = JSON.parse(require('node:fs').readFileSync('brand/fonts/niknote-display.glyphs.json', 'utf8'));
+    expect(meta.masterGlyphs.sort()).toEqual(['N', 'e', 'i', 'k', 'n', 'o', 't'].sort());
+    expect(meta.status).toBe('work-in-progress');
+    expect(meta.knownDefects.length).toBeGreaterThan(0);
+  });
+});

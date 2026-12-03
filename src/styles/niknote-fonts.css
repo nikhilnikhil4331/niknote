@@ -29,6 +29,22 @@
 @font-face { font-family: 'Reenie Beanie'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/niknote/reenie-beanie-400.woff2') format('woff2'); }
 
 /* ============================================================
+   NIKNOTE DISPLAY — the logo's own lettering, as type
+   Traced from brand/logos/niknote-wordmark.svg. The seven characters the
+   wordmark contains (N i k n o t e) are exact outlines; the rest of the set
+   is designed in the same language. See brand/fonts/README.md for the
+   per-glyph status and the list of glyphs still being refined.
+   ============================================================ */
+@font-face {
+  font-family: 'NikNote Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/niknote/niknote-display.woff2') format('woff2'),
+       url('/fonts/niknote/niknote-display.woff') format('woff');
+}
+
+/* ============================================================
    BRAND SYSTEM FONTS — Brand Bible v1.1
    Manrope is the application face, Fraunces is the editorial display
    face, JetBrains Mono is the technical face. All three are SIL OFL 1.1

@@ -86,7 +86,10 @@
   /* ---------- TYPOGRAPHY ----------
      The wordmark is ARTWORK ONLY (brand/logos/niknote-wordmark.svg).
      Never re-type it in any font. */
-  --nn-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* The logo's lettering. Use for display only — at body sizes the heavy
+     weight and closed counters cost more legibility than they add character. */
+  --nn-font-logo: 'NikNote Display', 'Fraunces', Georgia, serif;
+  --nn-font-display: 'NikNote Display', 'Fraunces', Georgia, 'Times New Roman', serif;
   --nn-font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --nn-font-body: var(--nn-font-ui);
   --nn-font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
