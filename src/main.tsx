@@ -11,6 +11,7 @@ import "./styles/niknote-paper-theme.css";
 import "./styles/niknote-payment.css";
 import "./components/brand/wheel.css";
 import "./components/desktop/home-hero.css";
+import "./components/desktop/calendar-widget.css";
 
 // Defer non-critical handwriting font families until after initial paint (CSP-safe, no inline handlers)
 const SECONDARY_HANDWRITING_FONTS_URL =

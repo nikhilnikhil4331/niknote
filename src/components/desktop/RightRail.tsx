@@ -19,6 +19,7 @@ import {
   Check, Plus, Play, Timer, ListChecks, HeartPulse, CalendarDays, ChevronRight, Sparkles,
 } from 'lucide-react';
 import { FocusTimerPanel } from './focus/FocusTimerPanel';
+import { CalendarWidget } from './CalendarWidget';
 import { MiniMonthCalendar } from './MiniMonthCalendar';
 import {
   useTasks, useDesktopHabits, useLinkedTask, habitWeekTotal, todayKey,
@@ -95,6 +96,16 @@ export const RightRail: React.FC<{ notes: DNote[] }> = ({ notes }) => {
         </div>
         <FocusTimerPanel tasks={tasks} compact />
       </section>
+
+      {/* ---------- Month calendar ----------
+          Scopes the task list below it. Picking a date here is the same
+          selectedDate the rail already filters by, so there is one source of
+          truth for "which day am I looking at". */}
+      <CalendarWidget
+        tasks={tasks}
+        selectedDate={selectedDate}
+        onSelectDate={setSelectedDate}
+      />
 
       {/* ---------- Today's tasks ---------- */}
       <section className="nd-widget" aria-label="Tasks">

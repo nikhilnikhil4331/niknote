@@ -1,0 +1,187 @@
+/* ============================================================
+   Month calendar — a page from a planner, not a data grid.
+   Brand rules: ivory paper, ink hairlines, the selected day is a coral
+   circle (the logo's own shape), today is a yellow marker underneath.
+   ============================================================ */
+
+.nn-cal {
+  background: var(--nn-surface, #FFFFFF);
+  border: 1px solid var(--nn-border, #E4E1D9);
+  border-radius: var(--nn-radius-lg, 16px);
+  padding: 14px 14px 12px;
+}
+
+.nn-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nn-cal-title {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--nn-ink);
+}
+
+.nn-cal-title span {
+  font-weight: 500;
+  color: var(--nn-text-secondary, #706D68);
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-cal-nav {
+  display: flex;
+  gap: 2px;
+}
+
+.nn-cal-arrow {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nn-text-secondary, #706D68);
+  cursor: pointer;
+  transition: background var(--nn-motion-fast, 120ms) ease;
+}
+
+.nn-cal-arrow:hover {
+  background: var(--nn-surface-secondary, #F6F3EA);
+  color: var(--nn-ink);
+}
+
+.nn-cal-grid {
+  outline: none;
+  border-radius: 10px;
+}
+
+.nn-cal-grid:focus-visible {
+  outline: 2.5px solid var(--nn-focus-ring, #3285ED);
+  outline-offset: 3px;
+}
+
+.nn-cal-week,
+.nn-cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.nn-cal-week {
+  margin-bottom: 4px;
+}
+
+.nn-cal-week span {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--nn-text-secondary, #706D68);
+}
+
+.nn-cal-pad {
+  height: 32px;
+}
+
+.nn-cal-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nn-ink);
+  font-family: var(--nn-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background var(--nn-motion-fast, 120ms) ease,
+    color var(--nn-motion-fast, 120ms) ease;
+}
+
+.nn-cal-num {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+/* Today: the yellow highlighter the brand already uses for "now". */
+.nn-cal-day.is-today::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nn-yellow) 62%, transparent);
+}
+
+/* Selected: a coral disc, because a circle is the logo's shape and this is
+   the one element on the widget that is fully "chosen". */
+.nn-cal-day.is-selected {
+  background: var(--nn-coral);
+  color: var(--nn-ink);
+  font-weight: 800;
+}
+
+.nn-cal-day.is-selected::before {
+  content: none;
+}
+
+.nn-cal-day:hover:not(.is-selected) {
+  background: var(--nn-surface-secondary, #F6F3EA);
+}
+
+.nn-cal-day:focus-visible {
+  outline: 2.5px solid var(--nn-focus-ring, #3285ED);
+  outline-offset: 1px;
+}
+
+/* Load dots: open work in blue, completed in ink. */
+.nn-cal-dots {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+}
+
+.nn-cal-dots i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  display: block;
+}
+
+.nn-cal-dots .is-open {
+  background: var(--nn-blue);
+}
+
+.nn-cal-dots .is-done {
+  background: var(--nn-ink);
+  opacity: 0.35;
+}
+
+.nn-cal-day.is-selected .nn-cal-dots .is-open {
+  background: var(--nn-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-cal-arrow,
+  .nn-cal-day {
+    transition: none;
+  }
+}
