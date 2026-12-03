@@ -2,6 +2,62 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 
 /**
+ * Codepoints a TTF maps, read without any external tool.
+ *
+ * Only the tables needed to answer "does this character render" are walked:
+ * cmap format 4 (the BMP subtable every browser uses) and format 12. A font
+ * only needs one of them, and both are common in practice.
+ */
+function cmapCodepoints(buf: Buffer): Set<number> {
+  const u16 = (o: number) => buf.readUInt16BE(o);
+  const u32 = (o: number) => buf.readUInt32BE(o);
+  const u8 = (o: number) => buf.readUInt8(o);
+
+  const numTables = u16(4);
+  let cmapOffset = -1;
+  for (let i = 0; i < numTables; i++) {
+    const rec = 12 + i * 16;
+    const tag = buf.toString('ascii', rec, rec + 4);
+    if (tag === 'cmap') cmapOffset = u32(rec + 8);
+  }
+  if (cmapOffset < 0) throw new Error('no cmap table');
+
+  const out = new Set<number>();
+  const subtableCount = u16(cmapOffset + 2);
+  for (let i = 0; i < subtableCount; i++) {
+    const platform = u16(cmapOffset + 4 + i * 8);
+    const encoding = u16(cmapOffset + 6 + i * 8);
+    const sub = cmapOffset + u32(cmapOffset + 8 + i * 8);
+    // Windows Unicode BMP / full, and Unicode-platform subtables.
+    const wanted =
+      (platform === 3 && (encoding === 1 || encoding === 10)) ||
+      (platform === 0 && (encoding === 3 || encoding === 4));
+    if (!wanted) continue;
+
+    const format = u16(sub);
+    if (format === 4) {
+      const segX2 = u16(sub + 6);
+      const ends = sub + 14;
+      const starts = ends + segX2 + 2;
+      for (let s = 0; s < segX2; s += 2) {
+        const end = u16(ends + s);
+        const start = u16(starts + s);
+        for (let c = start; c <= end && c !== 0xffff; c++) out.add(c);
+      }
+    } else if (format === 12) {
+      const groups = u32(sub + 12);
+      for (let g = 0; g < groups; g++) {
+        const rec = sub + 16 + g * 12;
+        const start = u32(rec);
+        const end = u32(rec + 4);
+        for (let c = start; c <= end; c++) out.add(c);
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * These guard the boundary between the two optical sizes. The Display face is
  * a poster face: measured renders show its o and e have no counter at all and
  * "Good morning" reads "Oxool morxixg" at 20px. The Text face exists so the
@@ -43,16 +99,19 @@ describe('two optical sizes, two jobs', () => {
   });
 
   it('carries the full alphabet, not just the seven master letters', () => {
-    // The Text face is what the phone actually renders, so a missing or broken
-    // glyph is a missing character in the app. Every printable ASCII letter and
-    // figure has to be mapped.
-    const { execSync } = require('node:child_process');
-    const out = execSync(
-      'python3 -c "from fontTools.ttLib import TTFont; f=TTFont(\'brand/fonts/NikNoteText.ttf\'); c=f.getBestCmap(); print(len([chr(i) for i in range(33,127) if i in c]))"',
-      { encoding: 'utf8' },
-    );
-    const mapped = parseInt(out.trim(), 10);
-    expect(mapped).toBeGreaterThanOrEqual(94);
+    // Read the cmap straight out of the TTF, with no shell and no Python.
+    // The first version of this test shelled out to fontTools, which passed
+    // locally and failed on CI because the runner has no Python packages —
+    // a test that fails for its own missing dependency is worse than no test.
+    for (const file of ['niknote-text.ttf', 'niknote-display.ttf']) {
+      const buf = fs.readFileSync(`public/fonts/niknote/${file}`);
+      const mapped = cmapCodepoints(buf);
+      const missing: string[] = [];
+      for (let c = 33; c < 127; c++) {
+        if (!mapped.has(c)) missing.push(String.fromCharCode(c));
+      }
+      expect(missing, `${file} is missing ${missing.join(' ')}`).toEqual([]);
+    }
   });
 
   it('documents both faces and no longer claims s is broken', () => {
