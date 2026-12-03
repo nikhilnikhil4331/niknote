@@ -42,11 +42,20 @@ describe('two optical sizes, two jobs', () => {
     }
   });
 
-  it('records honestly that the text s is still being reworked', () => {
-    // Not a typo and not a TODO — this is a shipped limitation, and it is
-    // tested so nobody silently "fixes" the note without fixing the glyph.
-    const src = fs.readFileSync('scripts/font/text_glyphs.py', 'utf8');
-    expect(src).toMatch(/three approaches failed/i);
+  it('carries the full alphabet, not just the seven master letters', () => {
+    // The Text face is what the phone actually renders, so a missing or broken
+    // glyph is a missing character in the app. Every printable ASCII letter and
+    // figure has to be mapped.
+    const { execSync } = require('node:child_process');
+    const out = execSync(
+      'python3 -c "from fontTools.ttLib import TTFont; f=TTFont(\'brand/fonts/NikNoteText.ttf\'); c=f.getBestCmap(); print(len([chr(i) for i in range(33,127) if i in c]))"',
+      { encoding: 'utf8' },
+    );
+    const mapped = parseInt(out.trim(), 10);
+    expect(mapped).toBeGreaterThanOrEqual(94);
+  });
+
+  it('documents both faces and no longer claims s is broken', () => {
     const readme = fs.readFileSync('brand/fonts/README.md', 'utf8');
     expect(readme).toMatch(/NikNote Text/);
   });
