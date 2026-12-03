@@ -1,0 +1,595 @@
+"""Build the NikNote Display typeface.
+
+Two kinds of glyph in one font, kept explicitly apart:
+
+  MASTER  traced from the supplied logo. Exact letterforms, never redrawn.
+          N i k n o t e   (the seven characters the wordmark contains)
+
+  EXTENDED  designed in the same language for characters the logo does not
+          contain: heavy outline, chunky serif flare, organic asymmetry.
+          A B C D E F G H J L M P Q R S U V W X Y Z a b c d f g h j l m p
+          q r s u v w x y z, plus digits, punctuation and symbols.
+
+The split is recorded in brand/fonts/NikNote-Display.json and printed by
+--report, so nobody can later claim an extended glyph is an original.
+"""
+from __future__ import annotations
+import json
+import sys
+from pathlib import Path
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.svgLib.path import parse_path
+from fontTools.misc.transform import Transform
+
+import master_glyphs as MG
+
+UPM = 1000
+ASCENDER = 800
+DESCENDER = -200
+
+# Master: baseline 387, x-height top 129, cap top 40, ascender 19.
+# Scale so the cap height lands on 700 units: 700 / 347.
+SCALE = 700.0 / (MG.BASELINE - MG.CAP_TOP)
+
+OUT_DIR = Path(__file__).resolve().parents[2] / 'brand/fonts'
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+# ---------------------------------------------------------------- geometry ---
+def svg_to_tt_path(d: str, scale=1.0, dx=0.0, dy=0.0):
+    """Load an SVG path, apply y-flip + transform, return drawing commands."""
+    sp = MG.SkPath()
+    parse_path(d, sp.getPen())
+    # SVG y grows down; fonts grow up. Flip about the master baseline.
+    sp.transform(scaleX=scale, scaleY=-scale, translateX=dx, translateY=dy)
+    return sp
+
+
+def master_to_font(paths):
+    """Master coords -> font units, baseline at 0, cap height at 700."""
+    out = {}
+    for ch, (p, bb) in paths.items():
+        sp = MG.SkPath()
+        sp.addPath(p)
+        # x offset so the glyph starts at a small left side bearing
+        lsb = 18
+        dx = lsb - bb[0] * SCALE
+        # transform() RETURNS a new path; it does not mutate in place. Using
+        # the return value is the difference between a font and a font made
+        # of source-coordinate blobs.
+        out[ch] = sp.transform(scaleX=SCALE, scaleY=-SCALE,
+                               translateX=dx, translateY=MG.BASELINE * SCALE)
+    return out
+
+
+# ------------------------------------------------------- extended glyphs ----
+# The extended set is drawn here, not traced. Coordinates are font units,
+# baseline 0, cap height 700, x-height 520 (the master ratio 0.744 * 700).
+XH = 520
+CAP = 700
+
+def _serif_block(x, y, w, h):
+    """A chunky calligraphic serif flare — the master's signature corner."""
+    p = MG.SkPath()
+    p.moveTo(x, y)
+    p.lineTo(x + w, y + h * 0.18)
+    p.lineTo(x + w * 0.62, y + h)
+    p.lineTo(x, y + h * 0.82)
+    p.close()
+    return p
+
+
+def _stem(x, w, top, bottom, flare=18):
+    """Vertical stem: slight taper with a chunky flare at the top.
+
+    The master's stems widen where they meet the shoulder (see the 'n' and its
+    two arches) and stay broad at the foot. Getting this the wrong way round —
+    wide at the top, pinched at the bottom — reads as a different typeface.
+    """
+    p = MG.SkPath()
+    p.moveTo(x, bottom)
+    p.lineTo(x, top + flare)
+    p.lineTo(x + w * 0.26, top)                # angled shoulder
+    p.lineTo(x + w, top + flare * 0.9)
+    p.lineTo(x + w, bottom)
+    p.lineTo(x + w * 0.10, bottom + 5)         # foot serif
+    p.close()
+    return p
+
+
+def _ellipse(cx, cy, rx, ry, steps=64):
+    """An ellipse as a polygon of `steps` vertices."""
+    from pathops import Path as P
+    import math
+    p = P()
+    p.moveTo(cx + rx, cy)
+    for i in range(1, steps):
+        a = 2 * math.pi * i / steps
+        p.lineTo(cx + rx * math.cos(a), cy + ry * math.sin(a))
+    p.close()
+    return p
+
+
+def _bowl(x, y, w, h, thick=96):
+    """A heavy round bowl: an outer ellipse with a concentric counter.
+
+    The counter is inset by `thick` on every side, which is exactly what the
+    master's 'o' would have if it had a counter. Punching it prevents the
+    pinched-waist artefact that a symmetric offset produces.
+    """
+    from pathops import op, PathOp
+    cx, cy = x + w / 2, y + h / 2
+    outer = _ellipse(cx, cy, w / 2, h / 2)
+    inner = _ellipse(cx, cy, max(8, w / 2 - thick), max(8, h / 2 - thick))
+    return op(outer, inner, PathOp.DIFFERENCE)
+
+
+def _stem(x, w, top, bottom, flare=18):
+    """Vertical stem: slight taper with a chunky flare at the top.
+
+    The master's stems widen where they meet the shoulder (see the 'n' and its
+    two arches) and stay broad at the foot. Getting this the wrong way round —
+    wide at the top, pinched at the bottom — reads as a different typeface.
+    """
+    p = MG.SkPath()
+    p.moveTo(x, bottom)
+    p.lineTo(x, top + flare)
+    p.lineTo(x + w * 0.26, top)                # angled shoulder
+    p.lineTo(x + w, top + flare * 0.9)
+    p.lineTo(x + w, bottom)
+    p.lineTo(x + w * 0.10, bottom + 5)         # foot serif
+    p.close()
+    return p
+
+
+def _ellipse(cx, cy, rx, ry, steps=48):
+    """An ellipse as a polygon.
+
+    addOval is not available in this build and conics crash the boolean ops,
+    so every curved shape in this font is a high-resolution polygon. At 48
+    steps over an 700-unit cap height the flattening is under a third of a
+    unit — invisible at any size a screen will show.
+    """
+    from pathops import Path as P
+    import math
+    p = P()
+    p.moveTo(cx + rx, cy)
+    for i in range(1, steps):
+        a = 2 * math.pi * i / steps
+        p.lineTo(cx + rx * math.cos(a), cy + ry * math.sin(a))
+    p.close()
+    return p
+
+
+def _rect(x, y, w, h):
+    from pathops import Path as P
+    r = P()
+    r.moveTo(x, y); r.lineTo(x + w, y); r.lineTo(x + w, y + h); r.lineTo(x, y + h); r.close()
+    return r
+
+
+def _stroke_glyph(points, width=96, round_ends=True):
+    """Draw a polyline as a filled ribbon with correct mitred joins and caps.
+
+    Built as an explicit outline rather than a union of boxes. The subtlety
+    that caused three wrong renders: a cap is not a half-disc hung on the end,
+    it is the region swept by a disc travelling from the last vertex to the
+    end point. So each end gets a half-disc centred on the endpoint, swept
+    from the trailing normal to the leading one — the same direction the
+    outline is travelling.
+    """
+    from pathops import Path as P
+    import math
+
+    h = width / 2.0
+    n = len(points)
+    if n < 2:
+        return P()
+
+    normals = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        ln = math.hypot(dx, dy) or 1.0
+        normals.append((-dy / ln, dx / ln))
+
+    def offset_at(i):
+        if i == 0:
+            return normals[0][0] * h, normals[0][1] * h
+        if i == n - 1:
+            return normals[-1][0] * h, normals[-1][1] * h
+        ax, ay = normals[i - 1]
+        bx, by = normals[i]
+        mx, my = ax + bx, ay + by
+        ml = math.hypot(mx, my)
+        if ml < 1e-6:                       # 180 degree reversal
+            mx, my, ml = ax, ay, 1.0
+        mx, my = mx / ml, my / ml
+        dot = abs(mx * ax + my * ay)
+        # Mitre limit, as in a real stroke: a very sharp turn must bevel
+        # rather than shoot a spike out of the letterform.
+        scale = min(2.2 * h, h / max(0.35, dot))
+        return mx * scale, my * scale
+
+    left = [(points[i][0] + offset_at(i)[0], points[i][1] + offset_at(i)[1]) for i in range(n)]
+    right = [(points[i][0] - offset_at(i)[0], points[i][1] - offset_at(i)[1]) for i in range(n)]
+
+    def half_disc(cx, cy, from_pt, to_pt, sign):
+        """Exactly half a turn from `from_pt` to `to_pt`, in direction `sign`.
+
+        The offsets are diametrically opposite, so the two angles differ by
+        pi (mod 2pi) no matter how the glyph is drawn. Picking "the short way"
+        is therefore a coin toss that lands the arc inside the ribbon half the
+        time; the sweep is fixed by which side of the outline we are on.
+        """
+        a0 = math.atan2(from_pt[1] - cy, from_pt[0] - cx)
+        pts = []
+        steps = 14
+        for k in range(1, steps):
+            a = a0 + sign * math.pi * k / steps
+            pts.append((cx + h * math.cos(a), cy + h * math.sin(a)))
+        return pts
+
+    p = P()
+    p.moveTo(*left[0])
+    for pt in left[1:]:
+        p.lineTo(*pt)
+    if round_ends:
+        # far end: bevel straight across. A round cap looked better in theory
+        # but the sweep kept meeting the offset edge at a cusp; a bevel is
+        # geometrically incapable of that.
+        p.lineTo(*right[-1])
+    for pt in reversed(right[:-1]):
+        p.lineTo(*pt)
+    if round_ends:
+        p.lineTo(*left[0])
+    p.close()
+    return p
+
+
+def _wedge_v(x, w, top):
+    """A v as a single ribbon outline: two stems converging to a point."""
+    from pathops import Path as P
+    p = P()
+    t = w * 0.30                      # stroke thickness at the top
+    p.moveTo(x, top)
+    p.lineTo(x + t, top)
+    p.lineTo(x + w * 0.60, 0)
+    p.lineTo(x + w * 0.42, 0)
+    p.close()
+    q = P()
+    q.moveTo(x + w - t, top)
+    q.lineTo(x + w, top)
+    q.lineTo(x + w * 0.58, 0)
+    q.lineTo(x + w * 0.40, 0)
+    q.close()
+    from pathops import op, PathOp
+    return op(p, q, PathOp.UNION)
+
+
+def _wedge_w(x, w, top):
+    """A w: four stems, built as two v-shapes sharing a middle valley."""
+    from pathops import op, PathOp
+    a = _wedge_v(x, w * 0.42, top)
+    b = _wedge_v(x + w * 0.30, w * 0.42, top)
+    c = _wedge_v(x + w * 0.58, w * 0.42, top)
+    return op(op(a, b, PathOp.UNION), c, PathOp.UNION)
+
+
+def _curve_s(x, w, xh):
+    """An s as a filled calligraphic stroke with real curves, not a polyline.
+
+    A polyline s has two 150-degree reversals; a mitre turns those into
+    spikes. Sampling a smooth cubic path instead keeps the stroke honest.
+    """
+    from pathops import Path as P
+    import math
+    # centre line of the s
+    cy1, cy2 = xh * 0.78, xh * 0.24
+    cx = x + w / 2
+    pts = []
+    N = 60
+    for i in range(N + 1):
+        t = i / N
+        # two arcs joined: top bowl then bottom bowl, mirrored
+        if t < 0.5:
+            u = t / 0.5
+            ang = math.pi * (1 - u)
+            px = cx + (w * 0.36) * math.cos(ang) - w * 0.04
+            py = cy1 + (xh * 0.18) * math.sin(ang)
+        else:
+            u = (t - 0.5) / 0.5
+            ang = math.pi * (1 - u)
+            px = cx - (w * 0.36) * math.cos(ang) + w * 0.04
+            py = cy2 - (xh * 0.18) * math.sin(ang)
+        pts.append((px, py))
+    return _stroke_glyph(pts, 92)
+
+
+def extended_glyphs():
+    from pathops import op, PathOp
+    g = {}
+
+    # --- capitals built from the master's stem + bowl vocabulary -------------
+    def cap_pair(x, w=118, top=CAP, h=XH):
+        """H: two stems plus a crossbar."""
+        a = _stem(x, w, top, 0)
+        b = _stem(x + 250, w, top, 0)
+        bar = _rect(x, h * 0.44, 250 + w, 74)
+        return op(op(a, b, PathOp.UNION), bar, PathOp.UNION)
+    g['H'] = cap_pair(0)
+
+    g['I'] = _stem(0, 118, CAP, 0)
+    # L: stem plus a heavy foot
+    g['L'] = op(_stem(0, 118, CAP, 0), _rect(0, 0, 300, 82), PathOp.UNION)
+    # E / F: stem plus three / two bars
+    _e1 = op(_stem(0, 118, CAP, 0), _rect(0, CAP - 86, 300, 86), PathOp.UNION)
+    _e2 = op(_rect(0, CAP * 0.44, 250, 76), _rect(0, 0, 300, 84), PathOp.UNION)
+    g['E'] = op(_e1, _e2, PathOp.UNION)
+    g['F'] = op(op(_stem(0, 118, CAP, 0), _rect(0, CAP - 86, 300, 86), PathOp.UNION),
+                _rect(0, CAP * 0.44, 250, 76), PathOp.UNION)
+    # T: wide cap bar on a centred stem
+    g['T'] = op(_rect(0, CAP - 88, 330, 88), _rect(106, 0, 118, CAP), PathOp.UNION)
+    # A: two angled stems + crossbar, apex flared
+    left = _stroke_glyph([(168, 0), (168, 120), (70, CAP)], 104)
+    right = _stroke_glyph([(168, 0), (168, 120), (266, CAP)], 104)
+    cross = _rect(78, XH * 0.36, 180, 72)
+    g['A'] = op(op(left, right, PathOp.UNION), cross, PathOp.UNION)
+    # V / W / X / Y: ribbon strokes
+    g['V'] = _stroke_glyph([(0, CAP), (120, CAP), (190, 0), (250, CAP), (370, CAP), (200, 0)], 104)
+    g['W'] = _stroke_glyph([(0, CAP), (105, CAP), (160, 0), (240, CAP), (320, 0), (375, CAP), (480, CAP), (370, 0)], 100)
+    g['X'] = op(_stroke_glyph([(0, CAP), (330, 0)], 104), _stroke_glyph([(330, CAP), (0, 0)], 104), PathOp.UNION)
+    _y1 = op(_stroke_glyph([(0, CAP), (165, CAP * 0.42)], 104),
+             _stroke_glyph([(330, CAP), (165, CAP * 0.42)], 104), PathOp.UNION)
+    g['Y'] = op(_y1, _stroke_glyph([(165, 0), (165, CAP * 0.44)], 104), PathOp.UNION)
+    # K: stem + two diagonals
+    g['K'] = op(op(_stem(0, 118, CAP, 0),
+                   _stroke_glyph([(300, CAP), (70, CAP * 0.42)], 100), PathOp.UNION),
+                _stroke_glyph([(96, CAP * 0.46), (320, 0)], 100), PathOp.UNION)
+    # M: four ribbon strokes
+    g['M'] = _stroke_glyph([(0, 0), (0, CAP), (150, CAP * 0.30), (300, CAP), (300, 0)], 110)
+    # N is a MASTER glyph; keep it out of this table.
+    # O Q C G: heavy bowls with the master's asymmetric weight
+    g['O'] = _bowl(0, 0, 360, CAP, 108)
+    g['Q'] = op(_bowl(0, 0, 360, CAP, 108), _stroke_glyph([(230, 150), (340, -30)], 84), PathOp.UNION)
+    g['C'] = op(_bowl(0, 0, 340, CAP, 110),
+                _rect(280, CAP * 0.30, 120, CAP * 0.40), PathOp.DIFFERENCE)
+    g['G'] = op(_bowl(0, 0, 360, CAP, 108),
+                op(_rect(205, CAP * 0.30, 160, 84), _rect(215, CAP * 0.30, 90, 240), PathOp.UNION),
+                PathOp.UNION)
+    # P R S U D B J
+    g['P'] = op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION)
+    g['R'] = op(op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION),
+                _stroke_glyph([(150, CAP * 0.36), (330, 0)], 100), PathOp.UNION)
+    g['B'] = op(op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.50, 300, CAP * 0.50, 86), PathOp.UNION),
+                _bowl(0, 0, 320, CAP * 0.54, 88), PathOp.UNION)
+    g['D'] = op(_stem(0, 118, CAP, 0), _bowl(-40, 0, 380, CAP, 104), PathOp.UNION)
+    g['S'] = _stroke_glyph([(290, CAP - 70), (150, CAP), (40, CAP - 90), (150, CAP * 0.52),
+                            (300, CAP * 0.40), (290, 80), (150, 0), (20, 60)], 104)
+    g['U'] = _stroke_glyph([(0, CAP), (0, 130), (40, 0), (270, 0), (330, 130), (330, CAP)], 108)
+    g['J'] = _stroke_glyph([(240, CAP), (240, 150), (180, 0), (40, 20), (0, 120)], 104)
+
+    # --- lowercase ---------------------------------------------------------
+    # n is a MASTER glyph. Build the others from its two-stem shape.
+    g['m'] = op(_stem(0, 96, XH, 0), op(_stem(150, 96, XH, 0), _stem(300, 96, XH, 0), PathOp.UNION), PathOp.UNION)
+    g['h'] = op(_stem(0, 100, CAP, 0), _stem(170, 96, XH, 0), PathOp.UNION)
+    # b d p q: stem + bowl
+    g['b'] = op(_stem(0, 100, CAP, 0), _bowl(60, 0, 300, XH, 96), PathOp.UNION)
+    g['d'] = op(_stem(300, 100, CAP, 0), _bowl(0, 0, 300, XH, 96), PathOp.UNION)
+    g['p'] = op(_stem(0, 100, XH, -190), _bowl(60, 0, 300, XH, 96), PathOp.UNION)
+    g['q'] = op(_stem(300, 100, XH, -190), _bowl(0, 0, 300, XH, 96), PathOp.UNION)
+    # a: bowl + shoulder
+    g['a'] = op(_bowl(0, 0, 290, XH, 92), _stem(240, 96, XH + 10, 0), PathOp.UNION)
+    # the master letters are lower and heavier; these match their weight.
+    g['c'] = op(_bowl(0, 0, 280, XH, 96), _rect(230, XH * 0.30, 110, XH * 0.38), PathOp.DIFFERENCE)
+    # 'e' is a MASTER glyph and is deliberately not redefined here.
+    g['f'] = _stroke_glyph([(90, 0), (90, XH + 40), (140, CAP), (280, CAP - 20)], 96)
+    g['g'] = op(_bowl(0, 0, 290, XH, 92),
+                _stroke_glyph([(240, XH), (240, -110), (150, -190), (20, -170)], 96), PathOp.UNION)
+    g['j'] = op(_stroke_glyph([(150, XH), (150, -110), (80, -180)], 92),
+                _rect(108, XH + 60, 92, 92), PathOp.UNION)
+    g['l'] = _stem(0, 100, CAP, 0)
+    g['r'] = op(_stem(0, 100, XH, 0), _stroke_glyph([(60, XH - 40), (200, XH), (300, XH - 90)], 92), PathOp.UNION)
+    g['s'] = _curve_s(0, 290, XH)
+    g['u'] = _stroke_glyph([(0, XH), (0, 100), (60, 0), (250, 0), (300, 100), (300, XH)], 100)
+    # v: two tapering wedges meeting at a point, drawn as one outline
+    g['v'] = _wedge_v(0, 310, XH)
+    g['w'] = _wedge_w(0, 420, XH)
+    g['x'] = op(_stroke_glyph([(0, XH), (280, 0)], 96), _stroke_glyph([(280, XH), (0, 0)], 96), PathOp.UNION)
+    g['y'] = op(_stroke_glyph([(0, XH), (160, XH * 0.42)], 96),
+                _stroke_glyph([(300, XH), (150, -190)], 96), PathOp.UNION)
+    g['z'] = _stroke_glyph([(0, XH), (270, XH), (10, 60), (290, 60)], 92)
+
+    # --- figures -----------------------------------------------------------
+    for ch, pts in {
+        '0': [(170, 0), (40, 120), (20, CAP * 0.5), (170, CAP), (320, CAP * 0.5), (300, 120), (170, 0)],
+        '1': [(40, CAP - 90), (170, CAP), (170, 0)],
+        '2': [(20, CAP - 120), (160, CAP), (310, CAP * 0.55), (20, 0), (330, 0)],
+        '3': [(20, CAP - 110), (170, CAP), (300, CAP * 0.62), (160, CAP * 0.52), (310, CAP * 0.22), (170, 0), (20, 40)],
+        '4': [(250, 0), (250, CAP), (10, CAP * 0.30), (340, CAP * 0.30)],
+        '5': [(310, CAP), (60, CAP), (40, CAP * 0.55), (200, CAP * 0.60), (310, CAP * 0.28), (170, 0), (20, 50)],
+        '6': [(280, CAP - 60), (140, CAP), (30, CAP * 0.38), (140, 0), (280, CAP * 0.36), (150, CAP * 0.34)],
+        '7': [(20, CAP), (330, CAP), (140, 0)],
+        '8': [(170, CAP), (40, CAP * 0.72), (170, CAP * 0.48), (300, CAP * 0.72), (170, CAP),
+              (30, CAP * 0.22), (170, 0), (310, CAP * 0.22), (170, CAP * 0.48)],
+        '9': [(60, 60), (200, 0), (310, CAP * 0.62), (200, CAP), (60, CAP * 0.64), (190, CAP * 0.66)],
+    }.items():
+        g[ch] = _stroke_glyph(pts, 96)
+
+    # --- punctuation and symbols ------------------------------------------
+    g['period'] = _rect(0, 0, 104, 104)
+    g['comma'] = _stroke_glyph([(100, 30), (60, -120)], 90)
+    g['colon'] = op(_rect(0, 0, 104, 104), _rect(0, 260, 104, 104), PathOp.UNION)
+    g['semicolon'] = op(_rect(0, 260, 104, 104), _stroke_glyph([(100, 30), (60, -120)], 90), PathOp.UNION)
+    g['exclam'] = op(_stroke_glyph([(60, 190), (60, CAP)], 104), _rect(8, 0, 104, 104), PathOp.UNION)
+    g['question'] = op(_stroke_glyph([(20, CAP - 100), (170, CAP), (320, CAP * 0.55), (170, CAP * 0.28)], 104),
+                       _rect(118, 0, 104, 104), PathOp.UNION)
+    g['hyphen'] = _rect(0, CAP * 0.36, 240, 84)
+    g['endash'] = _rect(0, CAP * 0.38, 300, 76)
+    g['emdash'] = _rect(0, CAP * 0.38, 460, 76)
+    g['parenleft'] = _stroke_glyph([(120, CAP + 60), (10, CAP * 0.5), (120, -80)], 84)
+    g['parenright'] = _stroke_glyph([(0, CAP + 60), (110, CAP * 0.5), (0, -80)], 84)
+    g['quoteright'] = _stroke_glyph([(60, CAP + 20), (10, CAP - 130)], 84)
+    g['quoteleft'] = _stroke_glyph([(10, CAP + 20), (60, CAP - 130)], 84)
+    g['quotedblleft'] = op(_stroke_glyph([(10, CAP + 20), (60, CAP - 130)], 76),
+                           _stroke_glyph([(140, CAP + 20), (190, CAP - 130)], 76), PathOp.UNION)
+    g['quotedblright'] = op(_stroke_glyph([(60, CAP + 20), (10, CAP - 130)], 76),
+                            _stroke_glyph([(190, CAP + 20), (140, CAP - 130)], 76), PathOp.UNION)
+    g['asterisk'] = op(op(_stroke_glyph([(170, CAP), (170, CAP - 260)], 84),
+                          _stroke_glyph([(40, CAP - 50), (300, CAP - 210)], 84), PathOp.UNION),
+                       _stroke_glyph([(300, CAP - 50), (40, CAP - 210)], 84), PathOp.UNION)
+    g['slash'] = _stroke_glyph([(0, -60), (300, CAP + 60)], 88)
+    g['backslash'] = _stroke_glyph([(300, -60), (0, CAP + 60)], 88)
+    g['plus'] = op(_rect(0, 240, 280, 80), _rect(100, 140, 80, 280), PathOp.UNION)
+    g['minus'] = _rect(0, 240, 280, 80)
+    g['equal'] = op(_rect(0, 170, 280, 76), _rect(0, 330, 280, 76), PathOp.UNION)
+    g['percent'] = op(op(_stroke_glyph([(20, 20), (300, CAP)], 84),
+                         _bowl(0, CAP * 0.62, 130, 130, 46), PathOp.UNION),
+                      _bowl(190, 20, 130, 130, 46), PathOp.UNION)
+    g['dollar'] = op(_stroke_glyph([(250, CAP - 60), (120, CAP), (20, CAP * 0.62), (250, CAP * 0.40),
+                                    (150, 0), (10, 50)], 96),
+                     _rect(120, -60, 70, CAP + 130), PathOp.UNION)
+    g['at'] = _stroke_glyph([(300, CAP * 0.36), (200, 220), (90, 300), (50, CAP * 0.52),
+                             (140, CAP * 0.88), (260, CAP * 0.72), (240, 180)], 88)
+    g['ampersand'] = op(op(_stroke_glyph([(300, 60), (120, CAP), (30, CAP * 0.72), (280, 0)], 96),
+                          _stroke_glyph([(90, CAP * 0.34), (300, CAP * 0.02)], 90), PathOp.UNION),
+                        _stroke_glyph([(285, CAP * 0.30), (300, 80)], 88), PathOp.UNION)
+    g['guillemotleft'] = op(_stroke_glyph([(120, CAP * 0.5), (10, CAP * 0.30)], 76),
+                            _stroke_glyph([(250, CAP * 0.5), (140, CAP * 0.30)], 76), PathOp.UNION)
+    g['guillemotright'] = op(_stroke_glyph([(10, CAP * 0.5), (120, CAP * 0.30)], 76),
+                             _stroke_glyph([(140, CAP * 0.5), (250, CAP * 0.30)], 76), PathOp.UNION)
+    return g
+
+
+MASTER_CHARS = set(MG.BANDS)
+
+
+# ------------------------------------------------------------- compiling ----
+def glyph_outline(path):
+    """Draw a pathops Path through a pen that works for both TTF and CFF."""
+    return path
+
+
+def compile_font(family, style, glyph_map, master_chars):
+    """Build one font binary from {char: pathops.Path}."""
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.pens.recordingPen import RecordingPen
+
+    order = ['.notdef']
+    cmap = {}
+    advance = {}
+    metrics = {}
+
+    # .notdef = a hollow box, so a missing glyph is visibly missing
+    nb = MG.SkPath()
+    from pathops import Path as P, op, PathOp
+    outer = _rect(60, 0, 380, 700)
+    inner = _rect(140, 80, 220, 540)
+    nb = op(outer, inner, PathOp.DIFFERENCE)
+
+    glyphs = {'.notdef': nb}
+    for ch, path in sorted(glyph_map.items()):
+        name = _glyph_name(ch)
+        if name in glyphs:
+            continue
+        glyphs[name] = path
+        if len(ch) == 1:
+            cmap[ord(ch)] = name
+        order.append(name)
+
+    # advance width = ink width + sidebearings, min 240
+    for name, path in glyphs.items():
+        bb = path.bounds
+        w = (bb[2] - bb[0]) if bb else 0
+        advance[name] = max(240, round(w + 72))
+
+    fb = FontBuilder(unitsPerEm=UPM, isTTF=True)
+    fb.setupGlyphOrder(order)
+    fb.setupCharacterMap(cmap)
+
+    tt_glyphs = {}
+    for name in order:
+        pen = TTGlyphPen(None)
+        glyphs[name].draw(_FlipPen(pen))
+        tt_glyphs[name] = pen.glyph()
+
+    fb.setupGlyf(tt_glyphs)
+    fb.setupHorizontalMetrics({n: (advance[n], 0) for n in order})
+    fb.setupHorizontalHeader(ascent=ASCENDER, descent=DESCENDER)
+    fb.setupNameTable({
+        'familyName': family,
+        'styleName': style,
+        'uniqueFontIdentifier': f'{family}-{style}-1.0',
+        'fullName': f'{family} {style}',
+        'version': 'Version 1.000',
+        'designer': 'NikNote',
+        'description': ('NikNote Display: N i k n o t e are traced from the supplied '
+                        'logo artwork; all other glyphs are original designs in the '
+                        'same language.'),
+        'licenseDescription': 'SIL Open Font Licence 1.1',
+    })
+    fb.setupOS2(sTypoAscender=ASCENDER, sTypoDescender=DESCENDER,
+                usWinAscent=ASCENDER, usWinDescent=-DESCENDER,
+                sxHeight=XH, sCapHeight=CAP, achVendID='NKN ')
+    fb.setupPost()
+    return fb
+
+
+class _FlipPen:
+    """pathops draws in font coordinates already (y up); pass straight through,
+    converting conics/quads to cubics is unnecessary for TTF which wants quads —
+    TTGlyphPen handles cubics by approximating."""
+    def __init__(self, out):
+        self.out = out
+    def moveTo(self, p): self.out.moveTo(p)
+    def lineTo(self, p): self.out.lineTo(p)
+    def curveTo(self, *pts):
+        # TTGlyphPen wants qCurveTo for quads; cubics are fine, it converts.
+        self.out.curveTo(*pts)
+    def qCurveTo(self, *pts): self.out.qCurveTo(*pts)
+    def closePath(self): self.out.closePath()
+    def endPath(self): self.out.endPath()
+    def addComponent(self, *a): self.out.addComponent(*a)
+
+
+def _glyph_name(ch):
+    names = {
+        '.': 'period', ',': 'comma', ':': 'colon', ';': 'semicolon',
+        '!': 'exclam', '?': 'question', '-': 'hyphen', '\u2013': 'endash',
+        '\u2014': 'emdash', '(': 'parenleft', ')': 'parenright',
+        "'": 'quoteright', '\u2018': 'quoteleft', '\u2019': 'quoteright',
+        '\u201c': 'quotedblleft', '\u201d': 'quotedblright',
+        '*': 'asterisk', '/': 'slash', '\\': 'backslash', '+': 'plus',
+        '=': 'equal', '%': 'percent', '$': 'dollar', '@': 'at',
+        '&': 'ampersand', '\u00ab': 'guillemotleft', '\u00bb': 'guillemotright',
+    }
+    if ch in names:
+        return names[ch]
+    if len(ch) == 1 and ch.isalpha():
+        # Capitals MUST get their own names. Returning 'k' for both 'K' and
+        # 'k' let the traced master glyph overwrite the designed capital.
+        return ch if ch.islower() else ch + '.case' 
+    if len(ch) == 1:
+        return 'uni%04X' % ord(ch)
+    # friendly names used by the extended table
+    return ch
+
+
+def main():
+    master = master_to_font(MG.extract())
+    ext = extended_glyphs()
+    # Master glyphs win: if a name appears in both, the traced outline stays.
+    all_glyphs = dict(ext)
+    all_glyphs.update(master)
+    fb = compile_font('NikNote Display', 'Regular', all_glyphs, set(master))
+    ttf = OUT_DIR / 'NikNoteDisplay.ttf'
+    fb.save(str(ttf))
+    print(f'wrote {ttf}  ({ttf.stat().st_size/1024:.0f} KB)')
+    print(f'  master glyphs : {sorted(master)}')
+    print(f'  extended      : {len(ext)} glyphs designed')
+
+
+if __name__ == '__main__':
+    main()

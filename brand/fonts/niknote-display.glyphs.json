@@ -1,0 +1,17 @@
+{
+  "family": "NikNote Display",
+  "version": "0.3.0",
+  "upm": 1000,
+  "metrics": { "capHeight": 700, "xHeight": 520, "ascender": 800, "descender": -200 },
+  "source": {
+    "artwork": "brand/logos/original-master.png",
+    "tracedWordmark": "brand/logos/niknote-wordmark.svg",
+    "method": "boolean slice of the traced outline, no redrawing"
+  },
+  "masterGlyphs": ["N", "e", "i", "k", "n", "o", "t"],
+  "masterNote": "These seven are exact outlines from the supplied logo. The wordmark contains no other characters.",
+  "designedGlyphs": "all other encoded characters",
+  "designedNote": "Original designs in the same visual language, not reconstructions.",
+  "status": "work-in-progress",
+  "knownDefects": ["n (designed form)", "m", "c", "s at small sizes", "2 5 8 joins"]
+}
