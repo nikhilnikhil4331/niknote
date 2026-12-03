@@ -17,22 +17,24 @@
 // ============================================================
 
 import type { HandwritingFont, InkColor, SitePaperStyle } from '@/types/notes';
+import { brandFonts, brandPalette, semanticLight, semanticDark, radii as brandRadii } from '@/brand/identity';
 
 export const brandColors = {
   /** Interaction, intelligence, productivity. */
-  blue: '#3285ED',
+  blue: brandPalette.blue,
   /** Creativity and personal expression. */
-  coral: '#FF8884',
+  coral: brandPalette.coral,
   /** Attention, highlighting, discovery. */
-  yellow: '#FFDF72',
+  yellow: brandPalette.yellow,
   /** Editorial clarity and structure. */
-  black: '#100c0a',
+  black: brandPalette.ink,
   /** Paper, calm, writing. */
-  ivory: '#FFFDF5',
+  ivory: brandPalette.ivory,
   white: '#FFFFFF',
   /** Supporting: feature categories only. */
   leaf: '#9ACB70',
-  forest: '#58A16D',
+  /** Accessible success text (Brand Bible v1.1 functional palette). */
+  forest: '#397653',
 } as const;
 
 export type ThemeMode = 'light' | 'dark';
@@ -96,20 +98,20 @@ export interface ThemeRoles {
 }
 
 export const lightTheme: ThemeRoles = {
-  bg: brandColors.ivory,
+  bg: semanticLight.background,
   bgSunken: '#FBF7E9',
-  surface: brandColors.white,
+  surface: semanticLight.surface,
   surfaceRaised: '#FFFCF2',
-  text: brandColors.black,
+  text: semanticLight.textPrimary,
   textBody: '#2B2622',
-  textMuted: '#5B5650', // 7.13:1 on ivory
+  textMuted: semanticLight.textSecondary, // 7.13:1 on ivory
   border: '#EFE7D6',
   borderStrong: '#D9CDB4',
-  action: '#2B6BE0', // 4.90:1 with white label
-  actionInk: '#FFFFFF',
-  textBlue: '#2B6BE0', // 4.82:1 on ivory
-  textCoral: '#B8352F', // 5.75:1 on ivory
-  textYellowInk: '#8A5A00', // 5.82:1 on ivory
+  action: semanticLight.actionPrimary, // 6.4:1 with a white label
+  actionInk: semanticLight.actionText,
+  textBlue: semanticLight.textBlue,
+  textCoral: semanticLight.textCoral,
+  textYellowInk: semanticLight.textYellowInk,
   marker: brandColors.yellow,
   markerInk: brandColors.black,
   coralShape: brandColors.coral,
@@ -129,17 +131,17 @@ export const lightTheme: ThemeRoles = {
 };
 
 export const darkTheme: ThemeRoles = {
-  bg: '#101114',
+  bg: semanticDark.background,
   bgSunken: '#0B0C0F',
-  surface: '#191B20',
-  surfaceRaised: '#22252B',
-  text: '#F5F3ED',
+  surface: semanticDark.surface,
+  surfaceRaised: semanticDark.surfaceSecondary,
+  text: semanticDark.textPrimary,
   textBody: '#DAD8D1',
-  textMuted: '#A5A8B2', // 7.95:1 on #101114
-  border: '#30343C',
+  textMuted: semanticDark.textSecondary,
+  border: semanticDark.border,
   borderStrong: '#454A55',
-  action: '#7FB0FF', // 8.59:1 with dark label
-  actionInk: '#101114',
+  action: semanticDark.actionPrimary,
+  actionInk: semanticDark.actionText,
   textBlue: '#7FB0FF',
   textCoral: '#F2A0A3',
   textYellowInk: brandColors.yellow,
@@ -172,10 +174,14 @@ export const themes: Record<ThemeMode, ThemeRoles> = { light: lightTheme, dark: 
 // playground instead of introducing new ones.
 // ------------------------------------------------------------
 export const fontFamilies = {
-  display: "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif",
-  body: "'DM Sans', 'Inter', system-ui, sans-serif",
-  accent: "'Caveat', cursive",
-  label: "'DM Mono', ui-monospace, SFMono-Regular, monospace",
+  /** Editorial display face — used for marketing headlines, never dense UI. */
+  display: brandFonts.display,
+  /** Application and body face. */
+  body: brandFonts.body,
+  /** Handwriting is editor *content*, not chrome. */
+  accent: brandFonts.handwriting,
+  /** Technical surfaces, timers with tabular numerals, code. */
+  label: brandFonts.code,
 } as const;
 
 /** Fluid type scale (clamp min, preferred vw, max). */
@@ -199,13 +205,16 @@ export function fluidSize(token: keyof typeof typeScale): string {
 // ------------------------------------------------------------
 export const spacing = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128] as const;
 
+// The brand radius scale is deliberately tighter than the old one: it comes
+// from the paper-scroll geometry rather than "generic rounded SaaS".
 export const radii = {
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 28,
-  pill: 999,
+  xs: brandRadii.xs,
+  sm: brandRadii.sm,
+  md: brandRadii.md,
+  lg: brandRadii.lg,
+  xl: brandRadii.xl,
+  modal: brandRadii.modal,
+  pill: brandRadii.pill,
 } as const;
 
 export const layout = {
@@ -221,7 +230,7 @@ export const layout = {
 export const motion = {
   press: 120,
   hover: 180,
-  theme: 260,
+  theme: 250,
   enter: 340,
   stagger: 60,
   easing: {

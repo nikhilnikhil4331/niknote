@@ -1,0 +1,223 @@
+/* ============================================================
+   Home hero — the brand's own room.
+
+   Rules honoured: ivory canvas, the logo lettering only at display size,
+   brand shadows on brand surfaces (never on functional controls that already
+   have their own affordance), no gradient except one warm sun radial.
+   ============================================================ */
+
+.nn-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nn-space-8, 32px);
+  padding: clamp(28px, 4vw, 56px) clamp(20px, 3vw, 44px) clamp(32px, 5vw, 64px);
+  background:
+    radial-gradient(
+      ellipse at 92% 6%,
+      color-mix(in srgb, var(--nn-yellow) 26%, transparent) 0%,
+      transparent 34rem
+    );
+  border-radius: var(--nn-radius-2xl, 28px);
+  overflow: hidden;
+}
+
+@media (min-width: 1000px) {
+  .nn-hero {
+    grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 64px);
+  }
+}
+
+.nn-hero-copy {
+  min-width: 0;
+}
+
+/* Eyebrow: the only uppercase in the block, and it is tiny on purpose. */
+.nn-hero-eyebrow {
+  margin: 0 0 clamp(14px, 2vw, 22px);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--nn-text-secondary, #706D68);
+}
+
+/* The headline. NikNote Display at display size — this is the one place the
+   logo lettering is allowed to be loud. */
+.nn-hero-title {
+  margin: 0;
+  font-family: var(--nn-font-display);
+  font-size: clamp(44px, 7.2vw, 104px);
+  font-weight: 400;              /* the face has one weight; let it be it */
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: var(--nn-ink);
+  text-wrap: balance;
+}
+
+.nn-hero-line {
+  display: block;
+}
+
+.nn-hero-title em {
+  font-style: normal;
+  position: relative;
+  white-space: nowrap;
+}
+
+/* The yellow highlighter behind "ideas" — a marker stroke, not a block. */
+.nn-hero-title em::after {
+  content: '';
+  position: absolute;
+  left: -0.06em;
+  right: -0.06em;
+  bottom: 0.06em;
+  height: 0.34em;
+  background: var(--nn-yellow);
+  border-radius: 0.06em;
+  z-index: -1;
+  transform: rotate(-0.7deg);
+}
+
+.nn-hero-line {
+  display: block;
+}
+
+.nn-hero-title em {
+  isolation: isolate;
+}
+
+.nn-hero-lede {
+  margin: clamp(16px, 2.2vw, 26px) 0 0;
+  max-width: 34ch;
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.6;
+  color: var(--nn-text-secondary, #343230);
+}
+
+/* ---------- actions ---------- */
+.nn-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 18px);
+  margin-top: clamp(22px, 3vw, 34px);
+}
+
+.nn-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 26px;
+  border: 2.5px solid var(--nn-ink);
+  border-radius: 14px;
+  background: var(--nn-blue);
+  color: #FFFFFF;
+  font-family: var(--nn-font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--nn-shadow-brand);
+  transition:
+    transform var(--nn-motion-fast, 140ms) var(--nn-ease-standard, ease),
+    box-shadow var(--nn-motion-fast, 140ms) var(--nn-ease-standard, ease);
+}
+
+/* The press is physical: the button travels into its own shadow. */
+.nn-hero-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--nn-ink);
+}
+.nn-hero-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.nn-hero-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 2.5px solid var(--nn-ink);
+  border-radius: 50%;
+  background: var(--nn-coral);
+  color: var(--nn-ink);
+  cursor: pointer;
+  box-shadow: var(--nn-shadow-brand);
+  transition:
+    transform var(--nn-motion-fast, 140ms) var(--nn-ease-standard, ease),
+    box-shadow var(--nn-motion-fast, 140ms) var(--nn-ease-standard, ease);
+}
+.nn-hero-plus:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--nn-ink);
+}
+.nn-hero-plus:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.nn-hero-btn:focus-visible,
+.nn-hero-plus:focus-visible {
+  outline: 3px solid var(--nn-focus-ring, #3285ED);
+  outline-offset: 3px;
+}
+
+/* ---------- read-only facts ---------- */
+.nn-hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 3vw, 40px);
+  margin: clamp(26px, 3.4vw, 40px) 0 0;
+}
+
+.nn-hero-facts div {
+  min-width: 0;
+}
+
+.nn-hero-facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nn-text-secondary, #706D68);
+}
+
+.nn-hero-facts dd {
+  margin: 4px 0 0;
+  font-family: var(--nn-font-display);
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1;
+  color: var(--nn-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- wheel ---------- */
+.nn-hero-wheel {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* On a phone the wheel would push the actual work off screen; the ring's
+   action list is still in the DOM, and the rail carries the same links. */
+@media (max-width: 999px) {
+  .nn-hero-wheel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-hero-btn,
+  .nn-hero-plus {
+    transition: none;
+  }
+  .nn-hero-btn:hover,
+  .nn-hero-plus:hover {
+    transform: none;
+  }
+}

@@ -37,7 +37,7 @@ const DesktopFocus: React.FC = () => {
       <div className="mx-auto w-full max-w-[1060px] px-6 py-7">
         <div className="nd-anim">
           <h1 className="text-[24px] font-extrabold tracking-[-0.02em] flex items-center gap-2.5" style={{ color: 'var(--nd-ink)' }}>
-            <span className="grid place-items-center rounded-xl w-10 h-10" style={{ background: 'linear-gradient(135deg,#f5f0ff,#ffeaf4)', color: 'var(--nd-brand)' }}>
+            <span className="grid place-items-center rounded-xl w-10 h-10" style={{ background: 'var(--nd-primary-soft)', color: 'var(--nd-brand)' }}>
               <Timer size={19} />
             </span>
             Focus Timer

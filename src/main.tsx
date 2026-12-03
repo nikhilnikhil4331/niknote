@@ -2,9 +2,15 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import App from "./App.tsx";
 import "./index.css";
+// Brand tokens first: every other stylesheet may reference --nn-* custom
+// properties (brand/brand.tokens.css is the single source of colour, type,
+// spacing, radius, depth and motion).
+import "../brand/brand.tokens.css";
 import "./styles/niknote-fonts.css";
 import "./styles/niknote-paper-theme.css";
 import "./styles/niknote-payment.css";
+import "./components/brand/wheel.css";
+import "./components/desktop/home-hero.css";
 
 // Defer non-critical handwriting font families until after initial paint (CSP-safe, no inline handlers)
 const SECONDARY_HANDWRITING_FONTS_URL =

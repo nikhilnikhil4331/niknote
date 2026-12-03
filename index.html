@@ -144,8 +144,11 @@
          third-party font origin, no render-blocking stylesheet, and the
          installed app renders the same offline. Extra handwriting families
          beyond the ten shipped are still requested on idle by src/main.tsx. -->
-    <link rel="preload" href="/fonts/niknote/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/niknote/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Manrope is the application + body face, Fraunces the editorial
+         display face. Both are on the first screen, so both are preloaded;
+         JetBrains Mono is code-only and is not worth a preload. -->
+    <link rel="preload" href="/fonts/niknote/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/niknote/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Site theme: resolve the stored Paper Studio / Midnight Studio preference
          before first paint so the marketing page never flashes the wrong theme.
          Scoped to a data attribute on .nn-site; it never touches <html class>. -->

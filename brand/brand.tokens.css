@@ -1,0 +1,239 @@
+/* ============================================================
+   NIKNOTE — OFFICIAL BRAND TOKENS
+   brand/brand.tokens.css · version 1.1.0
+
+   One file every surface reads from: the marketing site, the logged-in
+   workspace, the AI studio, marketing artwork, and any agent that
+   generates something for NikNote.
+
+   -- Colour authority -----------------------------------------
+   The five core values are SAMPLED FROM THE MASTER ARTWORK, not typed
+   from memory. They are the modal colour of the large flat regions in
+   scripts/brand/niknote-master.png:
+
+       blue   #3285ED   coral  #FF8884   yellow #FFDF72
+       ink    #100C0A   ivory  #FFFDF5
+
+   The Brand Bible v1.0 proposed nearby values (#3285F4, #FF8985,
+   #FFE17A, #100D0B). Those sit 1-7 units away per channel and yellow is
+   20 units off, which is exactly the near-miss drift that once made a
+   palette look "almost right" beside the real logo. Master wins. See
+   brand/README.md for the measurements.
+
+   -- Rules baked in -------------------------------------------
+   * Brand hues are DISPLAY colours. Anything rendering normal-size text
+     uses a semantic token contrast-checked on its own surface (WCAG 2.2
+     AA, >= 4.5:1).
+   * Yellow and coral are never body-text colours on paper. Yellow is a
+     highlighter behind dark ink; coral is a shape.
+   * Colour never carries meaning alone: every state also has a label,
+     icon or shape.
+   * Hard offset shadows are for brand artwork and selected creative
+     actions. Functional surfaces use soft elevation.
+   ============================================================ */
+
+:root {
+  /* ---------- CORE BRAND (sampled from the master artwork) ---------- */
+  --nn-blue: #3285ED;
+  --nn-coral: #FF8884;
+  --nn-yellow: #FFDF72;
+  --nn-ink: #100C0A;
+  --nn-ivory: #FFFDF5;
+
+  /* The star's shaded facet, sampled from the artwork rather than invented. */
+  --nn-yellow-shade: #E8C257;
+
+  /* ---------- FUNCTIONAL / SEMANTIC COLOURS ---------- */
+  --nn-white: #FFFFFF;
+  --nn-leaf: #9ACB70;        /* habits, positive progress */
+  --nn-forest: #397653;      /* accessible success text */
+  --nn-error: #B83240;       /* errors, destructive actions */
+
+  --nn-blue-soft: #E7F0FF;
+  --nn-coral-soft: #FFE8E5;
+  --nn-yellow-soft: #FFF4CC;
+
+  --nn-graphite: #343230;    /* secondary typography */
+  --nn-muted: #706D68;       /* supporting labels */
+  --nn-border: #E4E1D9;
+  --nn-border-strong: #C9C6BE;
+
+  /* ---------- SEMANTIC ROLES (light) ---------- */
+  --nn-background: var(--nn-ivory);
+  --nn-surface: var(--nn-white);
+  --nn-surface-secondary: #F7F5EE;
+
+  --nn-text-primary: var(--nn-ink);
+  --nn-text-secondary: var(--nn-muted);
+
+  /* Interaction blue is darkened from the display blue so a white label
+     clears AA. #175BC0 is 6.4:1 with white; #3285ED only reaches 3.1:1. */
+  --nn-action-primary: #175BC0;
+  --nn-action-hover: #124B9F;
+  --nn-action-text: var(--nn-white);
+
+  --nn-text-blue: #1F63C8;       /* brand blue as readable text, 4.8:1 */
+  --nn-text-coral: #B8352F;      /* coral is a shape, never 14px text */
+  --nn-text-yellow-ink: #8A5A00; /* amber ink for eyebrow labels */
+
+  --nn-focus-ring: #175BC0;
+  --nn-selection-bg: #FFE9A6;
+
+  /* ---------- COLOUR DISTRIBUTION (guidance, not enforcement) ----------
+     neutral 70% / ink + grey 15% / blue 7% / coral 5% / yellow 3%
+     A screen does not have to be colourful. The logo is colourful. */
+
+  /* ---------- TYPOGRAPHY ----------
+     The wordmark is ARTWORK ONLY (brand/logos/niknote-wordmark.svg).
+     Never re-type it in any font. */
+  /* The logo's lettering. Use for display only — at body sizes the heavy
+     weight and closed counters cost more legibility than they add character. */
+  --nn-font-logo: 'NikNote Display', 'Fraunces', Georgia, serif;
+  --nn-font-display: 'NikNote Display', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --nn-font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nn-font-body: var(--nn-font-ui);
+  --nn-font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* The notes editor keeps its user-selectable handwriting families: they
+     are content, not chrome, and must not leak into the product UI. */
+  --nn-font-handwriting: 'Caveat', cursive;
+
+  --nn-weight-body: 400;
+  --nn-weight-medium: 500;
+  --nn-weight-semibold: 600;
+  --nn-weight-bold: 700;
+  --nn-weight-display: 800;
+
+  /* Type scale: each size token has a matching line-height token. */
+  --nn-text-hero: clamp(2.75rem, 6.4vw, 5rem);
+  --nn-text-hero-line: 1.05;
+  --nn-text-app-hero: clamp(2rem, 3.2vw, 3rem);
+  --nn-text-app-hero-line: 1.15;
+  --nn-text-page-title: clamp(1.75rem, 2.2vw, 2rem);
+  --nn-text-page-title-line: 1.25;
+  --nn-text-section: clamp(1.25rem, 1.5vw, 1.5rem);
+  --nn-text-section-line: 1.35;
+  --nn-text-card: 1.0625rem;
+  --nn-text-card-line: 1.4;
+  --nn-text-body: 0.9375rem;
+  --nn-text-body-line: 1.6;
+  --nn-text-label: 0.8125rem;
+  --nn-text-label-line: 1.5;
+  --nn-text-timer: clamp(3rem, 6vw, 4.5rem);
+  --nn-text-timer-line: 1;
+
+  /* ---------- SPACING ---------- */
+  --nn-space-1: 4px;
+  --nn-space-2: 8px;
+  --nn-space-3: 12px;
+  --nn-space-4: 16px;
+  --nn-space-5: 20px;
+  --nn-space-6: 24px;
+  --nn-space-8: 32px;
+  --nn-space-10: 40px;
+  --nn-space-12: 48px;
+  --nn-space-16: 64px;
+
+  /* ---------- SHAPE LANGUAGE ----------
+     Derived from the logo: paper rectangle, coral circle, compass wheel,
+     blue wave, triangular pointer. */
+  --nn-radius-xs: 6px;
+  --nn-radius-sm: 10px;
+  --nn-radius-md: 12px;
+  --nn-radius-lg: 16px;
+  --nn-radius-xl: 20px;
+  --nn-radius-modal: 24px;
+  --nn-radius-pill: 999px;
+  --nn-radius-circle: 50%;
+
+  --nn-border-subtle: 1px solid var(--nn-border);
+  --nn-border-functional: 1px solid var(--nn-border-strong);
+  --nn-border-brand: 2px solid var(--nn-ink);
+  --nn-border-illustration: 3px solid var(--nn-ink);
+  /* SVG strokes cannot use the border shorthand, and ink-on-ink would erase
+     a shape's edge in dark. Brand fills keep their ink labels; only the
+     outline around them inverts. */
+  --nn-stroke-ink: var(--nn-ink);
+
+  /* ---------- DEPTH ---------- */
+  --nn-shadow-none: none;
+  --nn-shadow-soft: 0 2px 8px rgba(16, 12, 10, 0.05);
+  --nn-shadow-panel: 0 8px 24px rgba(16, 12, 10, 0.08);
+  /* The hard offset is the logo's signature. Brand artwork and selected
+     creative actions only - never every card. */
+  --nn-shadow-brand: 3px 3px 0 var(--nn-ink);
+  --nn-shadow-illustration: 6px 6px 0 var(--nn-ink);
+
+  /* ---------- MOTION ---------- */
+  --nn-motion-fast: 120ms;
+  --nn-motion-normal: 180ms;
+  --nn-motion-page: 200ms;
+  --nn-motion-wheel: 300ms;
+  --nn-motion-reveal: 1600ms;
+
+  --nn-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nn-ease-expressive: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---------- LAYOUT ---------- */
+  --nn-max-width: 1200px;
+  --nn-gutter: 20px;
+  --nn-touch-target: 44px;
+}
+
+/* ---------- DARK THEME ----------
+   Its own environment: warm graphite, ivory text, controlled accents.
+   Not an inversion, and not neon. */
+[data-theme='dark'],
+.dark {
+  --nn-background: #141413;
+  --nn-surface: #1E1E1C;
+  --nn-surface-secondary: #292927;
+
+  --nn-text-primary: #FFFDF5;
+  --nn-text-secondary: #B3B0A9;
+
+  --nn-border: #3C3B37;
+  --nn-border-strong: #4C4A45;
+
+  --nn-action-primary: #78ACFF;
+  --nn-action-hover: #9CC2FF;
+  --nn-action-text: #100C0A;
+
+  --nn-text-blue: #8FBAFF;
+  --nn-text-coral: #F2A0A3;
+  --nn-text-yellow-ink: #FFDF72;
+
+  --nn-focus-ring: #FFDF72;
+  --nn-selection-bg: #3A4B76;
+
+  --nn-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --nn-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.65);
+  --nn-shadow-brand: 3px 3px 0 #FFFDF5;
+  --nn-shadow-illustration: 6px 6px 0 #FFFDF5;
+
+  /* Structural borders invert with the page. Without these, a brand
+     illustration keeps a near-black outline on a background that is also
+     near-black — the shape loses its edge exactly where the offset shadow
+     is most visible. */
+  --nn-border-brand: 2px solid #FFFDF5;
+  --nn-border-illustration: 3px solid #FFFDF5;
+  --nn-stroke-ink: #FFFDF5;
+}
+
+/* ---------- REDUCED MOTION ----------
+   Brand motion is decorative. Nothing functional may depend on it. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nn-motion-fast: 0ms;
+    --nn-motion-normal: 0ms;
+    --nn-motion-page: 0ms;
+    --nn-motion-wheel: 0ms;
+    --nn-motion-reveal: 0ms;
+  }
+}
+
+/* ---------- PROHIBITED ----------
+   No generic purple SaaS, excessive glassmorphism, neon glow, metallic 3D
+   logo, random gradients, replacement wordmark, or continuous decorative
+   animation. A new colour needs a documented reason, a contrast check and
+   an update to brand/brand.identity.json. The consistency suite fails on
+   off-palette colour in hex, rgb() or hsl() notation. */

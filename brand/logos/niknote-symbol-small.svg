@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NikNote">
+  <title>NikNote</title>
+  <desc>Compact NikNote mark for 16-32 px favicons: the coral disc and blue wave on ink, with the compass star reduced to a two-tone spark.</desc>
+  <circle cx="30" cy="36" r="21" fill="#ff8884" stroke="#100c0a" stroke-width="5"/>
+  <path d="M17 45 L23 25 L30 42 L38 25 L44 45" fill="none" stroke="#3285ed" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 11 L50 19 L58 22 L50 25 L47 33 L44 25 L36 22 L44 19 Z" fill="#3285ed"
+        stroke="#100c0a" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

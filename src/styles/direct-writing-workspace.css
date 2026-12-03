@@ -185,7 +185,7 @@
 .nn-page-actions button,.nn-page-tools > button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-color: var(--nn-border); color: var(--nn-ink); font-size: 9px; }
 .nn-page-actions button { flex: 1; }
 .nn-ai-panel { padding-top: 15px; }
-.nn-ai-panel-card { padding: 15px; border: 1px solid color-mix(in srgb, var(--nn-accent) 22%, var(--nn-border)); border-radius: 14px; background: linear-gradient(145deg, var(--nn-accent-soft), var(--nn-surface)); }
+.nn-ai-panel-card { padding: 15px; border: 1px solid color-mix(in srgb, var(--nn-accent) 22%, var(--nn-border)); border-radius: var(--nn-radius-lg); background: linear-gradient(145deg, var(--nn-accent-soft), var(--nn-surface)); }
 .nn-ai-panel-mark { display: grid; width: 33px; height: 33px; margin-bottom: 12px; place-items: center; border-radius: 10px; color: var(--nn-accent); background: var(--nn-surface); }
 .nn-ai-panel-card h2 { margin-top: 5px; font-size: 16px; }
 .nn-ai-panel-card > p:not(.nn-inspector-eyebrow) { margin: 8px 0 13px; color: var(--nn-muted); font-size: 10px; line-height: 1.55; }
@@ -766,7 +766,7 @@
   min-height: 65px;
   gap: 5px;
   border: 1px solid #d1cfca;
-  border-radius: 14px;
+  border-radius: var(--nn-radius-lg);
   background: #fffefa;
   font-size: 13px;
   font-weight: 600;

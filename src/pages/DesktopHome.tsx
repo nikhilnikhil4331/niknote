@@ -25,6 +25,7 @@ import {
   FolderOpen, Flame, ChevronRight, MoreHorizontal, ArrowUpRight,
 } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
+import { HomeHero } from '@/components/desktop/HomeHero';
 import { PaperPreview } from '@/components/desktop/widgets';
 import { RightRail } from '@/components/desktop/RightRail';
 /**
@@ -195,59 +196,15 @@ const DesktopHome: React.FC = () => {
       <div className="nk-dash">
         {/* ==================== MAIN ==================== */}
         <div className="nk-main">
-          {/* ---------- greeting / welcome ---------- */}
-          <section className="nk-greet nd-anim" aria-labelledby="nk-greet-title">
-            <div className="nk-greet-copy">
-              <div className="nk-greet-date">
-                <span>{dayLong}</span>
-                <span aria-hidden>·</span>
-                <strong>SIGNATURE WORKSPACE</strong>
-              </div>
-              <h1 id="nk-greet-title">
-                {greet.text}, <em>{displayName}</em>
-              </h1>
-              <p className="nk-greet-sub">
-                {todayOpenTasks.length > 0
-                  ? `${todayOpenTasks.length} task${todayOpenTasks.length === 1 ? '' : 's'} on today’s list — a little progress goes a long way.`
-                  : 'Your desk is clear. Start with a note, a task, or a focus session.'}
-              </p>
-              <div className="nk-greet-chips">
-                <span className="nd-pill nd-pill--sun" title="Consecutive active days">
-                  <Flame size={11} /> {streakDays} day streak
-                </span>
-                <span className="nd-pill nd-pill--blue">
-                  <NotebookPen size={11} /> {active.length} note{active.length === 1 ? '' : 's'}
-                </span>
-                <span className="nd-pill nd-pill--green">
-                  <Check size={11} /> {doneToday} done today
-                </span>
-                {overdue > 0 && (
-                  <button className="nd-pill nd-pill--coral" onClick={() => navigate('/tasks')} title="Review overdue work">
-                    <Flame size={11} /> {overdue} overdue
-                  </button>
-                )}
-              </div>
-              <div className="nk-greet-actions">
-                <button className="nd-b nd-b--primary" onClick={() => openNew()}>
-                  <PenLine size={14} /> Write a note
-                </button>
-                <button className="nd-b nd-b--secondary" onClick={() => setTaskModalOpen(true)}>
-                  <CheckSquare size={14} /> Add a task
-                </button>
-                {recentNote && (
-                  <button className="nd-b nd-b--ghost" onClick={() => openNote(recentNote)}>
-                    <ArrowUpRight size={14} /> Resume “{recentNote.title.slice(0, 26)}{recentNote.title.length > 26 ? '…' : ''}”
-                  </button>
-                )}
-              </div>
-            </div>
-            <img
-              className="nk-greet-art"
-              src="/images/brand/niknote-write-it-down.png"
-              alt=""
-              aria-hidden="true"
-            />
-          </section>
+          {/* ---------- hero ---------- */}
+          <HomeHero
+            name={displayName}
+            noteCount={active.length}
+            doneToday={doneToday}
+            streakDays={streakDays}
+            onWrite={() => openNew()}
+            onAddTask={() => setTaskModalOpen(true)}
+          />
 
           {/* ---------- quick actions strip ---------- */}
           <section aria-label="Quick actions" className="nd-anim nd-anim-1">

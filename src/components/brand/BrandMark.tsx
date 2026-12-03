@@ -38,7 +38,7 @@ interface BrandMarkProps {
  * src/components/desktop/signature.css.
  */
 export function BrandMark({ variant = 'full', size = 28, onDark = false, className, title }: BrandMarkProps) {
-  const paper = onDark ? '#1B1E25' : '#FFFDF5';
+  const paper = onDark ? 'var(--nn-surface, #1E1E1C)' : 'var(--nn-ivory, #FFFDF5)';
   const labelled = Boolean(title);
 
   if (variant === 'compact') {
@@ -86,7 +86,7 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
         <path
           key={i}
           d={path.d}
-          fill={path.fill === '#fffdf5' && onDark ? '#1B1E25' : path.fill}
+          fill={path.fill === '#fffdf5' && onDark ? 'var(--nn-surface, #1E1E1C)' : path.fill}
           fillRule="evenodd"
         />
       ))}

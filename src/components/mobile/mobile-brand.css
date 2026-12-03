@@ -1,9 +1,11 @@
 /* NikNote mobile identity: a purpose-built phone palette, not a scaled desktop skin. */
 .nn-mobile {
-  --nn-accent: #1F5FC4;
-  --nn-accent-bright: #3285ED;
-  --nn-coral: #FF8884;
-  --nn-yellow: #FFDF72;
+  /* Hue values come from the brand tokens so the phone palette cannot drift
+     from the desktop one; only the local names and the soft tints differ. */
+  --nn-accent: var(--nn-blue-deep, #1F5FC4);
+  --nn-accent-bright: var(--nn-blue, #3285ED);
+  --nn-coral: var(--nn-coral, #FF8884);
+  --nn-yellow: var(--nn-yellow, #FFDF72);
   --primary: 214 90% 58%;
   --accent: 358 84% 73%;
   --nn-text: #171313;

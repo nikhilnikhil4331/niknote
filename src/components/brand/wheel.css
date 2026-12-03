@@ -1,0 +1,168 @@
+/* ============================================================
+   NikNote — compass wheel
+   Geometry comes from the logo's eight-point star. Colours and motion come
+   from brand/brand.tokens.css; nothing here invents a value.
+   ============================================================ */
+
+.nn-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nn-space-2);
+}
+
+.nn-wheel-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: var(--nn-radius-circle);
+  /* Focus is drawn on the hub, not as a square ring around a circle. */
+  outline: none;
+}
+.nn-wheel-dial:focus-visible .nn-wheel-hub {
+  outline: 3px solid var(--nn-focus-ring);
+  outline-offset: 4px;
+}
+
+.nn-wheel-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.nn-wheel-segment {
+  cursor: pointer;
+}
+
+/* Labels sit over the segments. Pointer events pass through to the dial so
+   the pointer hit test in wheelGeometry.ts stays the single source of truth. */
+.nn-wheel-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nn-wheel-label {
+  position: absolute;
+  max-width: 74px;
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: var(--nn-weight-semibold);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+/* The hub is the brand symbol on paper, with the signature hard offset.
+   Its box must be the ring's real inner diameter: geometry puts `inner` at
+   42% of the dial, so the CSS has to agree or a band of page background
+   shows between the hub and the segments — invisible on ivory, a hard black
+   annulus on graphite. Slightly oversized in dark because the stroke is
+   drawn centred, so half of it falls inside the hole. */
+.nn-wheel-hub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44%;
+  aspect-ratio: 1;
+  padding: 10% 0 0;
+  border-radius: var(--nn-radius-circle);
+  background: var(--nn-ivory);
+  border: var(--nn-border-brand);
+  box-shadow: var(--nn-shadow-illustration);
+  transition: transform var(--nn-motion-fast) var(--nn-ease-standard),
+    box-shadow var(--nn-motion-fast) var(--nn-ease-standard);
+}
+.nn-wheel[data-open] .nn-wheel-hub {
+  transform: translate(2px, 2px);
+  box-shadow: var(--nn-shadow-brand);
+}
+.nn-wheel-dial:active .nn-wheel-hub {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.nn-wheel-caption {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: var(--nn-text-label);
+  line-height: var(--nn-text-label-line);
+  color: var(--nn-text-secondary);
+  text-align: center;
+}
+
+/* ---------- linear alternative ---------- */
+.nn-wheel-list {
+  width: 100%;
+  max-width: 320px;
+  font-family: var(--nn-font-ui);
+  font-size: var(--nn-text-label);
+  color: var(--nn-text-secondary);
+}
+.nn-wheel-list > summary {
+  cursor: pointer;
+  padding: var(--nn-space-2) var(--nn-space-3);
+  border-radius: var(--nn-radius-sm);
+  text-align: center;
+  list-style: none;
+}
+.nn-wheel-list > summary::-webkit-details-marker {
+  display: none;
+}
+.nn-wheel-list > summary:hover {
+  color: var(--nn-text-primary);
+  background: var(--nn-surface-secondary);
+}
+.nn-wheel-list > summary:focus-visible {
+  outline: 2px solid var(--nn-focus-ring);
+  outline-offset: 2px;
+}
+.nn-wheel-list ul {
+  display: grid;
+  gap: 2px;
+  margin: var(--nn-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nn-wheel-list li > a,
+.nn-wheel-list li > button {
+  display: block;
+  width: 100%;
+  padding: var(--nn-space-2) var(--nn-space-3);
+  border: 0;
+  border-radius: var(--nn-radius-sm);
+  background: transparent;
+  color: var(--nn-text-primary);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  /* 44px touch target per the accessibility target, without shouting. */
+  min-height: var(--nn-touch-target);
+  display: flex;
+  align-items: center;
+}
+.nn-wheel-list li > a:hover,
+.nn-wheel-list li > button:hover {
+  background: var(--nn-surface-secondary);
+}
+.nn-wheel-list li > a:focus-visible,
+.nn-wheel-list li > button:focus-visible {
+  outline: 2px solid var(--nn-focus-ring);
+  outline-offset: 1px;
+}
+.nn-wheel-list li > button[aria-pressed='true'] {
+  font-weight: var(--nn-weight-semibold);
+  background: var(--nn-blue-soft);
+}
+
+/* ---------- reduced motion ----------
+   The wheel still opens and works; it simply stops animating. */
+@media (prefers-reduced-motion: reduce) {
+  .nn-wheel-segment,
+  .nn-wheel-hub {
+    transition: none;
+  }
+}

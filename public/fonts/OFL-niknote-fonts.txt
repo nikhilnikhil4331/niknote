@@ -5,6 +5,9 @@ The WOFF2 files in public/fonts/niknote are unmodified subsets produced by
 Fontsource from the original upstream releases. Every family is licensed
 under the SIL Open Font Licence, Version 1.1:
 
+  Manrope              — Copyright 2018 The Manrope Project Authors
+  Fraunces             — Copyright 2018 The Fraunces Project Authors
+  JetBrains Mono       — Copyright 2020 The JetBrains Mono Project Authors
   Bricolage Grotesque  — Copyright 2022 The Bricolage Grotesque Project Authors
   DM Sans              — Copyright 2014 The DM Sans Project Authors
   DM Mono              — Copyright 2020 The DM Mono Project Authors
