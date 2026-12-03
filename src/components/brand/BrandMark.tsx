@@ -96,17 +96,41 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
 }
 
 /**
- * The wordmark, set in the product's display face rather than shipped as a
- * 54 KB image. `aria-hidden` because it sits beside the mark inside one link.
+ * The wordmark, set in NikNote Display — the logo's own lettering — rather
+ * than shipped as a 54 KB image.
+ *
+ * SIZE IS A LEGIBILITY CONSTRAINT, NOT A STYLE CHOICE.
+ * Rendered at the 19px the old lockup produced, the lettering collapsed into
+ * "NikN»te" — the i and k columns fused and the word stopped being a word.
+ * At 34px every glyph reads. So the wordmark has a floor of
+ * WORDMARK_FLOOR px and a lockup that would go below it gets the symbol
+ * alone; shrinking the mark instead would just make the text smaller than the
+ * picture, which looks like a rendering bug.
+ *
+ * `--nn-font-logo` resolves to NikNote Display first, so a browser that has
+ * not loaded the face yet falls back to Fraunces rather than a system serif.
+ * `aria-hidden` because it sits beside the mark inside one link, whose
+ * accessible name already says "NikNote".
  */
-export function BrandWordmark({ size = 18, className }: { size?: number; className?: string }) {
+export const WORDMARK_FLOOR = 30;
+
+export function BrandWordmark({ size = WORDMARK_FLOOR, className }: { size?: number; className?: string }) {
+  // Never let a caller set the lettering below the size it can be read at.
+  const resolved = Math.max(size, WORDMARK_FLOOR);
   return (
     <span
-      className={cn('truncate font-bold leading-none tracking-tight', className)}
+      className={cn('truncate leading-none', className)}
       style={{
-        fontFamily: 'var(--nd-font-display)',
-        fontSize: size,
-        color: 'var(--nd-ink)',
+        fontFamily: 'var(--nn-font-logo)',
+        fontSize: resolved,
+        fontWeight: 400,
+        letterSpacing: '-0.005em',
+        lineHeight: 1,
+        color: 'var(--nn-ink)',
+        // The face is narrow and tall; its cap sits high, so nudge it down to
+        // sit optically level with the symbol beside it.
+        display: 'inline-block',
+        transform: 'translateY(0.04em)',
       }}
       aria-hidden="true"
     >
@@ -127,10 +151,17 @@ export function BrandLockup({
   onDark?: boolean;
   className?: string;
 }) {
+  // The wordmark needs WORDMARK_FLOOR of its own; the symbol is sized so the
+  // two are optically matched (cap heights, not box heights), and the whole
+  // lockup is then as tall as the larger of them.
+  // Size the mark from the wordmark it sits beside, using the 0.72 ratio the
+  // lockup was drawn with, but never let it fall under the size its details
+  // need. The rendered height is the taller of the two, not their sum.
+  const markSize = Math.max(Math.round(WORDMARK_FLOOR / 0.72), size);
   return (
-    <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
-      <BrandMark size={size} onDark={onDark} />
-      {wordmark && <BrandWordmark size={Math.round(size * 0.72)} />}
+    <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
+      <BrandMark size={markSize} onDark={onDark} />
+      {wordmark && <BrandWordmark size={WORDMARK_FLOOR} className="flex-none" />}
     </span>
   );
 }

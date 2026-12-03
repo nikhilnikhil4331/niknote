@@ -85,9 +85,19 @@
   --nd-ring: 0 0 0 3px rgba(50, 133, 237, .28);
 
   /* ---------- typography ---------- */
-  --nd-font-ui: 'Manrope Variable', 'Manrope', 'DM Sans', system-ui, -apple-system, sans-serif;
-  --nd-font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Bricolage Grotesque', serif;
-  --nd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'DM Mono', ui-monospace, monospace;
+  /* Must match the @font-face family name exactly. */
+  --nd-font-ui: 'Manrope', 'DM Sans', system-ui, -apple-system, sans-serif;
+  /* Two display tiers, because the lettering has a floor.
+     Rendered at 14–16px it fuses ("Continue working" read "Cantinue warking"),
+     so it is only allowed where it is large enough to keep its counters:
+     the hero, section banners, big numbers. Everything smaller is a UI
+     heading and stays in the UI face. Pinned by brandIdentity.test.ts. */
+  --nd-font-display: 'NikNote Display', 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --nd-font-heading: var(--nd-font-ui);
+  /* Same trap as the UI token: the loaded family is 'JetBrains Mono', not
+     'JetBrains Mono Variable'. Timers and code blocks were falling back to the
+     system monospace. */
+  --nd-font-mono: 'JetBrains Mono', 'DM Mono', ui-monospace, monospace;
   --nd-font-script: 'Caveat', cursive;
 
   /* ---------- geometry ---------- */
@@ -252,7 +262,7 @@
 }
 
 .nd-widget-title {
-  font-family: var(--nd-font-display);
+  font-family: var(--nd-font-heading);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.01em;

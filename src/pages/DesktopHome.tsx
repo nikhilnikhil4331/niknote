@@ -130,6 +130,15 @@ const DesktopHome: React.FC = () => {
   const shownNotes = filteredNotes.slice(0, view === 'grid' ? 6 : 7);
   const recentNote = active[0];
 
+  /* In the plain "Continue working" grid, the newest note is the thing you
+     actually came back for, so it gets a wider card and the rest act as
+     reference. Any filter or search means the user is looking for something
+     specific, and then all cards deserve equal weight — hence the conditions. */
+  const leadId =
+    view === 'grid' && tab === 'all' && !noteQuery.trim() && shownNotes.length > 1
+      ? shownNotes[0].id
+      : null;
+
   // ---------- new task modal (also opened by Quick create) ----------
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
@@ -379,20 +388,40 @@ const DesktopHome: React.FC = () => {
               </div>
             ) : (
               <div className={view === 'grid' ? 'nk-continue-grid' : 'nk-continue-list'}>
+                {/* The lead note goes first so it lands top-left, then the
+                    create tile, then the reference notes. */}
+                {leadId &&
+                  shownNotes
+                    .filter((n) => n.id === leadId)
+                    .map((n) => (
+                      <HomeNoteItem
+                        key={n.id}
+                        note={n}
+                        lead
+                        fav={isFav(n.id)}
+                        pinned={isPinned(n.id)}
+                        onOpen={() => openNote(n)}
+                        onTogglePin={() => togglePinned(n.id)}
+                        onToggleFav={() => toggleFav(n.id)}
+                        onTrash={() => trashNote(n)}
+                      />
+                    ))}
                 {view === 'grid' && <CreateTile onClick={() => openNew()} />}
-                {shownNotes.map((n) => (
-                  <HomeNoteItem
-                    key={n.id}
-                    note={n}
-                    list={view === 'list'}
-                    fav={isFav(n.id)}
-                    pinned={isPinned(n.id)}
-                    onOpen={() => openNote(n)}
-                    onTogglePin={() => togglePinned(n.id)}
-                    onToggleFav={() => toggleFav(n.id)}
-                    onTrash={() => trashNote(n)}
-                  />
-                ))}
+                {shownNotes
+                  .filter((n) => n.id !== leadId)
+                  .map((n) => (
+                    <HomeNoteItem
+                      key={n.id}
+                      note={n}
+                      list={view === 'list'}
+                      fav={isFav(n.id)}
+                      pinned={isPinned(n.id)}
+                      onOpen={() => openNote(n)}
+                      onTogglePin={() => togglePinned(n.id)}
+                      onToggleFav={() => toggleFav(n.id)}
+                      onTrash={() => trashNote(n)}
+                    />
+                  ))}
                 {filteredNotes.length > shownNotes.length && (
                   <button className="nd-b nd-b--ghost nd-b--sm justify-center" onClick={() => navigate('/notebooks')}>
                     All {filteredNotes.length} notes <ChevronRight size={13} />
@@ -525,13 +554,14 @@ const CreateTile: React.FC<{ onClick: () => void }> = ({ onClick }) => (
 const HomeNoteItem: React.FC<{
   note: DNote;
   list?: boolean;
+  lead?: boolean;
   fav: boolean;
   pinned: boolean;
   onOpen: (n: DNote) => void;
   onTogglePin: () => void;
   onToggleFav: () => void;
   onTrash: () => void;
-}> = ({ note, list, fav, pinned, onOpen, onTogglePin, onToggleFav, onTrash }) => {
+}> = ({ note, list, lead, fav, pinned, onOpen, onTogglePin, onToggleFav, onTrash }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const menu = menuOpen && (
@@ -574,6 +604,50 @@ const HomeNoteItem: React.FC<{
           >
             <MoreHorizontal size={13} />
           </button>
+        </button>
+        {menu}
+      </div>
+    );
+  }
+
+  if (lead) {
+    // Horizontal: the paper preview is the same size as a note thumbnail was,
+    // but it sits beside the title and an honest "Open note" button, so the
+    // card reads as a document you are about to pick up rather than a tile
+    // with a caption under it. The whole card opens the note; the button is a
+    // visible affordance for the same action, not a second one.
+    return (
+      <div className="nk-note nk-note--lead" role="group">
+        <button
+          className="nk-lead-open"
+          onClick={() => onOpen(note)}
+          title={note.title}
+          aria-label={`Continue ${note.title}`}
+        >
+          <span className="nk-lead-paper">
+            <PaperPreview title={note.title} preview={note.preview} cover={note.cover} height={186} idSeed={note.id} />
+          </span>
+          <span className="nk-lead-body">
+            <span className="nk-lead-kicker">Pick up where you left off</span>
+            <span className="nk-lead-title">
+              <span className="nk-lead-mark">{note.title}</span>
+              {pinned && <Pin size={12} className="flex-none" style={{ color: 'var(--nd-primary)' }} />}
+              {fav && <Star size={12} className="flex-none" fill="var(--nd-warning)" style={{ color: 'var(--nd-warning)' }} />}
+            </span>
+            <span className="nk-lead-sub">
+              Edited {timeAgo(note.updatedAt)}{note.folder ? ` · ${note.folder}` : ''}
+            </span>
+            {note.preview && <span className="nk-lead-preview">{note.preview}</span>}
+            <span className="nk-lead-cta">Open note <ChevronRight size={14} /></span>
+          </span>
+        </button>
+        <button
+          className="nk-note-kebab"
+          aria-label={`Options for ${note.title}`}
+          aria-expanded={menuOpen}
+          onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
+        >
+          <MoreHorizontal size={13} />
         </button>
         {menu}
       </div>

@@ -25,6 +25,7 @@ from fontTools.svgLib.path import parse_path
 from fontTools.misc.transform import Transform
 
 import master_glyphs as MG
+import text_glyphs as TG
 
 UPM = 1000
 ASCENDER = 800
@@ -398,9 +399,19 @@ def extended_glyphs():
     cross = _rect(78, XH * 0.36, 180, 72)
     g['A'] = op(op(left, right, PathOp.UNION), cross, PathOp.UNION)
     # V / W / X / Y: ribbon strokes
-    g['V'] = _stroke_glyph([(0, CAP), (120, CAP), (190, 0), (250, CAP), (370, CAP), (200, 0)], 104)
-    g['W'] = _stroke_glyph([(0, CAP), (105, CAP), (160, 0), (240, CAP), (320, 0), (375, CAP), (480, CAP), (370, 0)], 100)
+    # V is one ribbon from the top-left to the apex to the top-right. The old
+    # point list walked the centreline twice, which drew the ribbon out and back
+    # and left a needle hanging below the apex.
+    g['V'] = _stroke_glyph([(0, CAP), (185, 0), (370, CAP)], 118)
+    # W is also one ribbon through its centreline. The previous eight-point path
+    # listed the outer edges, so three of its mitred joins collapsed into
+    # needles — visible as a shredded W.
+    g['W'] = _stroke_glyph([(0, CAP), (120, 0), (240, CAP * 0.72), (360, 0), (480, CAP)], 108)
     g['X'] = op(_stroke_glyph([(0, CAP), (330, 0)], 104), _stroke_glyph([(330, CAP), (0, 0)], 104), PathOp.UNION)
+    # Z: top bar, diagonal, bottom bar — drawn as a real Z rather than being
+    # left out. It was simply missing from the extended table, so every capital
+    # Z in the app silently fell back to .notdef.
+    g['Z'] = _stroke_glyph([(0, CAP - 52), (300, CAP - 52), (30, 52), (330, 52)], 104)
     _y1 = op(_stroke_glyph([(0, CAP), (165, CAP * 0.42)], 104),
              _stroke_glyph([(330, CAP), (165, CAP * 0.42)], 104), PathOp.UNION)
     g['Y'] = op(_y1, _stroke_glyph([(165, 0), (165, CAP * 0.44)], 104), PathOp.UNION)
@@ -409,16 +420,29 @@ def extended_glyphs():
                    _stroke_glyph([(300, CAP), (70, CAP * 0.42)], 100), PathOp.UNION),
                 _stroke_glyph([(96, CAP * 0.46), (320, 0)], 100), PathOp.UNION)
     # M: four ribbon strokes
-    g['M'] = _stroke_glyph([(0, 0), (0, CAP), (150, CAP * 0.30), (300, CAP), (300, 0)], 110)
+    # M: the old centreline put the middle vertex too high, so the two inner
+    # strokes met the stems at a point and the counters closed. Dropping the
+    # vertex and widening the letter keeps them open at UI size.
+    g['M'] = _stroke_glyph([(0, 0), (0, CAP), (175, CAP * 0.42), (350, CAP), (350, 0)], 104)
     # N is a MASTER glyph; keep it out of this table.
     # O Q C G: heavy bowls with the master's asymmetric weight
     g['O'] = _bowl(0, 0, 360, CAP, 108)
     g['Q'] = op(_bowl(0, 0, 360, CAP, 108), _stroke_glyph([(230, 150), (340, -30)], 84), PathOp.UNION)
     g['C'] = op(_bowl(0, 0, 340, CAP, 110),
                 _rect(280, CAP * 0.30, 120, CAP * 0.40), PathOp.DIFFERENCE)
-    g['G'] = op(_bowl(0, 0, 360, CAP, 108),
-                op(_rect(205, CAP * 0.30, 160, 84), _rect(215, CAP * 0.30, 90, 240), PathOp.UNION),
-                PathOp.UNION)
+    # G: a C with a jaw. The mouth is simply the gap between the top arm and
+    # the crossbar — no boolean subtraction at all, which is what kept eating
+    # the spur and leaving a plain O. The jaw is an L that grows INTO the
+    # counter and ends flush with the bowl's right edge, so it reads as the
+    # letter's closed corner rather than a mark stuck on the outside.
+    _g_bowl = _bowl(0, 0, 360, CAP, 108)
+    # The crossbar reaches just past the rim so the join is solid, and the jaw
+    # rises to CAP-108 where the bowl's shoulder is thick — a corner that ends
+    # inside the stroke would look like a notch.
+    _g_bar = _rect(212, 218, 168, 104)         # crossbar
+    _g_jaw = _rect(276, 218, 104, 236)         # rises into the counter
+    g['G'] = op(_g_bowl, op(_g_bar, _g_jaw, PathOp.UNION), PathOp.UNION)
+
     # P R S U D B J
     g['P'] = op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION)
     g['R'] = op(op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION),
@@ -486,15 +510,48 @@ def extended_glyphs():
         '3': [(20, CAP - 110), (170, CAP), (300, CAP * 0.62), (160, CAP * 0.52), (310, CAP * 0.22), (170, 0), (20, 40)],
         '4': [(250, 0), (250, CAP), (10, CAP * 0.30), (340, CAP * 0.30)],
         '5': [(310, CAP), (60, CAP), (40, CAP * 0.55), (200, CAP * 0.60), (310, CAP * 0.28), (170, 0), (20, 50)],
-        '6': [(280, CAP - 60), (140, CAP), (30, CAP * 0.38), (140, 0), (280, CAP * 0.36), (150, CAP * 0.34)],
+        # 6: one arc from the top terminal round the bowl. The old list walked
+        # the centreline out and back, so its middle join collapsed to a spike.
+        '6': [(300, CAP - 40), (200, CAP), (90, CAP * 0.72), (30, CAP * 0.34),
+              (60, 10), (170, 0), (280, CAP * 0.20), (170, CAP * 0.38)],
         '7': [(20, CAP), (330, CAP), (140, 0)],
         '8': [(170, CAP), (40, CAP * 0.72), (170, CAP * 0.48), (300, CAP * 0.72), (170, CAP),
               (30, CAP * 0.22), (170, 0), (310, CAP * 0.22), (170, CAP * 0.48)],
-        '9': [(60, 60), (200, 0), (310, CAP * 0.62), (200, CAP), (60, CAP * 0.64), (190, CAP * 0.66)],
+        # 9: the same construction, rotated — one continuous run, not two.
+        '9': [(30, 40), (130, 0), (240, CAP * 0.28), (300, CAP * 0.66),
+              (270, CAP - 10), (160, CAP), (50, CAP * 0.80), (160, CAP * 0.62)],
     }.items():
         g[ch] = _stroke_glyph(pts, 96)
 
+    g['"'] = op(_rect(0, CAP - 200, 60, 200), _rect(110, CAP - 200, 60, 200), PathOp.UNION)
+    g["'"] = _rect(20, CAP - 200, 60, 200)
+    g['#'] = op(op(_rect(40, 0, 56, CAP), _rect(180, 0, 56, CAP), PathOp.UNION),
+                op(_rect(0, 220, 300, 52), _rect(0, 420, 300, 52), PathOp.UNION), PathOp.UNION)
+    g['<'] = _stroke_glyph([(300, CAP * 0.86), (20, CAP * 0.48), (300, CAP * 0.10)], 84)
+    g['>'] = _stroke_glyph([(20, CAP * 0.86), (300, CAP * 0.48), (20, CAP * 0.10)], 84)
+    g['['] = op(op(_rect(0, -40, 64, CAP + 40), _rect(0, CAP - 40, 240, 56), PathOp.UNION),
+                _rect(0, -40, 240, 56), PathOp.UNION)
+    g[']'] = op(op(_rect(176, -40, 64, CAP + 40), _rect(0, CAP - 40, 240, 56), PathOp.UNION),
+                _rect(0, -40, 240, 56), PathOp.UNION)
+    g['^'] = _stroke_glyph([(0, CAP - 150), (150, CAP), (300, CAP - 150)], 76)
+    g['_'] = _rect(0, -110, 320, 56)
+    g['`'] = _stroke_glyph([(40, CAP), (200, CAP - 140)], 72)
+    g['{'] = op(op(_rect(90, -40, 60, CAP + 40), _rect(0, CAP - 40, 200, 54), PathOp.UNION),
+                _rect(0, -40, 200, 54), PathOp.UNION)
+    g['}'] = op(op(_rect(150, -40, 60, CAP + 40), _rect(0, CAP - 40, 200, 54), PathOp.UNION),
+                _rect(0, -40, 200, 54), PathOp.UNION)
+    g['|'] = _rect(40, -60, 60, CAP + 60)
+    g['~'] = _stroke_glyph([(0, CAP * 0.42), (80, CAP * 0.56), (220, CAP * 0.34), (300, CAP * 0.48)], 70)
+
     # --- punctuation and symbols ------------------------------------------
+    # NOTE: keys here are FRIENDLY NAMES (g['period'], g['dollar']) and get
+    # stored under those names on purpose — compile_font maps codepoints to
+    # glyphs, and it can only do that for keys that ARE characters. The reverse
+    # lookup below turns these names back into the characters they render.
+    # The rest of printable ASCII. These are UI marks — a quote in a note, a
+    # pipe in a table, a tilde in "~5 min" — so they are drawn simply and
+    # correctly rather than skipped. Every skipped character used to render as
+    # the .notdef box.
     g['period'] = _rect(0, 0, 104, 104)
     g['comma'] = _stroke_glyph([(100, 30), (60, -120)], 90)
     g['colon'] = op(_rect(0, 0, 104, 104), _rect(0, 260, 104, 104), PathOp.UNION)
@@ -567,7 +624,14 @@ def compile_font(family, style, glyph_map, master_chars):
 
     glyphs = {'.notdef': nb}
     for ch, path in sorted(glyph_map.items()):
-        name = _glyph_name(ch)
+        if len(ch) == 1 and ch in PUNCT_NAMES:
+            # Punctuation keeps its ASCII identity. A "friendly" glyph name is
+            # fine for humans but it has to still map to the codepoint, or the
+            # character renders as .notdef — which is why 33 ASCII characters
+            # were missing from both faces.
+            name = ch if ch.isalpha() and ch.islower() else 'uni%04X' % ord(ch)
+        else:
+            name = _glyph_name(ch)
         if name in glyphs:
             continue
         glyphs[name] = path
@@ -641,7 +705,22 @@ class _FlipPen:
     def addComponent(self, *a): self.out.addComponent(*a)
 
 
-def _glyph_name(ch):
+PUNCT_NAMES = {
+    '.', ',', ':', ';', '!', '?', '-', '\u2013', '\u2014', '(', ')',
+    "'", '\u2018', '\u2019', '\u201c', '\u201d', '*', '/', '\\', '+',
+    '=', '%', '$', '@', '&', '\u00ab', '\u00bb',
+}
+
+
+def _glyph_name(ch, for_cmap=False):
+    """Glyph name for a character.
+
+    Punctuation needs a gentle touch: a friendly name like 'period' is fine for
+    the glyph order, but if it is used for an ASCII character the cmap entry is
+    written with that name and the character stops rendering. So the friendly
+    table is only consulted when the caller says it wants a NAME, not when it
+    wants a mapping. Everything printable comes back as uniXXXX when unknown.
+    """
     names = {
         '.': 'period', ',': 'comma', ':': 'colon', ';': 'semicolon',
         '!': 'exclam', '?': 'question', '-': 'hyphen', '\u2013': 'endash',
@@ -652,7 +731,7 @@ def _glyph_name(ch):
         '=': 'equal', '%': 'percent', '$': 'dollar', '@': 'at',
         '&': 'ampersand', '\u00ab': 'guillemotleft', '\u00bb': 'guillemotright',
     }
-    if ch in names:
+    if ch in names and not for_cmap:
         return names[ch]
     if len(ch) == 1 and ch.isalpha():
         # Capitals MUST get their own names. Returning 'k' for both 'K' and
@@ -665,17 +744,84 @@ def _glyph_name(ch):
 
 
 def main():
+    """Build the Display face (poster) and the Text face (UI).
+
+    Two optical sizes, one design. The Display face keeps the exact traced
+    master outlines, because at poster size the composition is the point. The
+    Text face swaps the seven master letters for drawn versions at the same
+    weight and proportion, because measured at 14–20px the traced outlines
+    stop being letters (solid o and e, dissolved n, blobby k).
+
+    They share every other glyph, every metric and every sidebearing, so a
+    word set in one is the same word in the other.
+    """
     master = master_to_font(MG.extract())
     ext = extended_glyphs()
-    # Master glyphs win: if a name appears in both, the traced outline stays.
-    all_glyphs = dict(ext)
-    all_glyphs.update(master)
-    fb = compile_font('NikNote Display', 'Regular', all_glyphs, set(master))
+
+    # ---- Display: traced masters win over anything of the same name ----
+    display = _charify(ext)
+    display.update(master)
+    fb = compile_font('NikNote Display', 'Regular', display, set(master))
     ttf = OUT_DIR / 'NikNoteDisplay.ttf'
     fb.save(str(ttf))
     print(f'wrote {ttf}  ({ttf.stat().st_size/1024:.0f} KB)')
     print(f'  master glyphs : {sorted(master)}')
     print(f'  extended      : {len(ext)} glyphs designed')
+
+    # ---- Text: drawn optical versions of the seven master letters ----
+    text = _charify(ext)
+    text.update(TG.build())
+    fb2 = compile_font('NikNote Text', 'Regular', text, set())
+    ttf2 = OUT_DIR / 'NikNoteText.ttf'
+    fb2.save(str(ttf2))
+    print(f'wrote {ttf2}  ({ttf2.stat().st_size/1024:.0f} KB)')
+    print(f'  optical master replacements : {sorted(TG.TEXT_GLYPHS)}')
+    print(f'  extended (shared)           : {len(ext)} glyphs designed')
+
+    # Record what is exact in each face, so no claim can drift from reality.
+    split = {
+        'NikNote Display': {
+            'traced_from_master': sorted(master),
+            'designed': sorted(ext),
+            'use': 'poster sizes only; measured floor 24px for display, 30px for the wordmark',
+        },
+        'NikNote Text': {
+            'traced_from_master': [],
+            'drawn_in_master_style': sorted(TG.TEXT_GLYPHS),
+            'designed': sorted(ext),
+            'use': 'UI sizes; legs 14px and up',
+        },
+    }
+    (OUT_DIR / 'NikNote-Display.json').write_text(json.dumps(split, indent=2) + '\n')
+    print(f'wrote {OUT_DIR / "NikNote-Display.json"}')
+
+
+# Characters the punctuation table draws but stores under friendly names.
+# compile_font builds the cmap from characters, so without this map every
+# punctuation mark in the app rendered as .notdef — 33 of the 94 printable
+# ASCII characters were missing from a shipped font.
+NAME_TO_CHAR = {
+    'period': '.', 'comma': ',', 'colon': ':', 'semicolon': ';',
+    'exclam': '!', 'question': '?', 'hyphen': '-', 'endash': '\u2013',
+    'emdash': '\u2014', 'parenleft': '(', 'parenright': ')',
+    'quoteleft': '\u2018', 'quoteright': '\u2019',
+    'quotedblleft': '\u201c', 'quotedblright': '\u201d',
+    'asterisk': '*', 'slash': '/', 'backslash': '\\', 'plus': '+',
+    'equal': '=', 'percent': '%', 'dollar': '$', 'at': '@',
+    'ampersand': '&', 'guillemotleft': '\u00ab', 'guillemotright': '\u00bb',
+    'quotedbl': '"', 'numbersign': '#', 'less': '<', 'greater': '>',
+    'bracketleft': '[', 'bracketright': ']', 'asciicircum': '^',
+    'underscore': '_', 'grave': '`', 'braceleft': '{', 'braceright': '}',
+    'bar': '|', 'asciitilde': '~',
+}
+
+
+def _charify(glyph_map):
+    """Re-key punctuation stored under friendly names onto its character."""
+    out = {}
+    for k, v in glyph_map.items():
+        out[NAME_TO_CHAR.get(k, k)] = v
+    return out
 
 
 if __name__ == '__main__':

@@ -119,7 +119,7 @@
 }
 .nk-head h2 {
   margin: 0;
-  font-family: var(--nd-font-display);
+  font-family: var(--nd-font-heading);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -.015em;
@@ -173,7 +173,20 @@
   color: var(--nd-text-2);
 }
 .nk-qa-tile.is-primary .nk-qa-ico { background: color-mix(in srgb, var(--nd-primary-fg) 18%, transparent); color: inherit; }
-.nk-qa-label { display: block; font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-qa-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  /* The four quick actions are the smallest place the brand can speak: one
+     word each, always visible, never inside a paragraph. The Text optical size
+     is legible here (measured at 14px and up); the sub-line under it stays in
+     the UI face, because that IS being read. */
+  font-family: var(--nn-font-text);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .nk-qa-sub {
   display: block;
   font-size: 10.5px;
@@ -297,7 +310,7 @@
 }
 .nk-analytics-head h2 {
   margin: 0;
-  font-family: var(--nd-font-display);
+  font-family: var(--nd-font-heading);
   font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -.01em;
@@ -347,11 +360,15 @@
   font-variant-numeric: tabular-nums;
 }
 .nk-metric-value strong {
+  /* 21px is below the display face's legibility floor, so these are set in the
+     UI face with tabular figures — a statistic wants to be read at a glance,
+     not admire its serifs. */
   font-size: 21px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--nd-text);
-  font-family: var(--nd-font-display);
+  font-family: var(--nd-font-heading);
 }
 .nk-metric-unit { font-size: 11px; color: var(--nd-text-3); font-weight: 600; }
 
@@ -470,7 +487,7 @@
 
 .nk-cal { padding: 13px 13px 12px; }
 .nk-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.nk-cal-month { font-family: var(--nd-font-display); font-size: 12.5px; font-weight: 700; color: var(--nd-text); }
+.nk-cal-month { font-family: var(--nd-font-heading); font-size: 12.5px; font-weight: 700; color: var(--nd-text); }
 .nk-cal-selected { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--nd-line-soft); font-size: 11.5px; color: var(--nd-text-2); }
 .nk-cal-legend { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 .nk-cal-legend span { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--nd-text-3); }
@@ -1100,3 +1117,146 @@
 .nk-habit-day-label { color: var(--nd-text-2); opacity: 1; }
 .nk-habit-day.is-today .nk-habit-day-num,
 .nk-habit-day.is-today .nk-habit-day-label { color: var(--nd-text); }
+
+/* ---------- continue working: one lead note, the rest in support ----------
+   Six identical cards say "here are six things". A reader coming back to the
+   app has exactly one thing on their mind, so the newest note becomes a wide
+   horizontal card — paper preview on the left, its title and an explicit
+   "Open note" on the right — and the others shrink into a reference shelf.
+   The grid only splits when there is something to lead with; see leadId in
+   DesktopHome, which turns it off the moment a filter or search is active. */
+
+.nk-note--lead {
+  grid-column: span 2;
+  border-color: var(--nd-line-strong);
+  background: var(--nd-panel);
+}
+.nk-note--lead:hover { box-shadow: var(--nd-shadow-lg, var(--nd-shadow)); }
+
+.nk-lead-open {
+  display: grid;
+  grid-template-columns: minmax(150px, 44%) 1fr;
+  gap: 18px;
+  align-items: stretch;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The preview keeps the paper metaphor: a slight tilt, a clip at the top, and
+   a hairline edge. It is the only tilted element on the page. */
+.nk-lead-paper {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--nd-line);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--nd-line-soft), 0 6px 14px -10px rgba(16, 12, 10, .35);
+  transform: rotate(-1.1deg);
+  transition: transform .18s ease-out;
+}
+.nk-note--lead:hover .nk-lead-paper { transform: rotate(-0.3deg); }
+
+.nk-lead-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 6px 12px 0;
+}
+
+.nk-lead-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--nd-text-3);
+}
+
+.nk-lead-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--nd-font-heading);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--nd-text);
+  min-width: 0;
+}
+
+/* Highlighter swipe, tilted like a marker stroke, behind the first line. */
+.nk-lead-mark {
+  background-image: linear-gradient(100deg, transparent 1%, var(--nn-yellow, #FFDF72) 1% 99%, transparent 99%);
+  background-repeat: no-repeat;
+  background-size: 100% 44%;
+  background-position: 0 82%;
+  padding: 0 3px;
+  margin-left: -3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nk-lead-sub {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--nd-text-3);
+}
+
+.nk-lead-preview {
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--nd-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The one coral surface in the section, with the brand's hard offset shadow.
+   This is the card's single call to action and the section's only colour. */
+.nk-lead-cta {
+  margin-top: auto;
+  padding-top: 12px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 2px solid var(--nn-ink, #100C0A);
+  background: var(--nn-coral, #FF8884);
+  color: var(--nn-ink, #100C0A);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--nn-ink, #100C0A);
+  transition: transform .1s, box-shadow .1s;
+}
+.nk-note--lead:hover .nk-lead-cta { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--nn-ink, #100C0A); }
+.nk-note--lead:active .nk-lead-cta { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--nn-ink, #100C0A); }
+
+/* Below the two-column threshold the card stacks: paper on top, copy under it. */
+@media (max-width: 1180px) {
+  .nk-note--lead { grid-column: auto; }
+  .nk-lead-open { grid-template-columns: 1fr; gap: 12px; }
+  .nk-lead-body { padding: 0 4px 2px; }
+  .nk-lead-title { font-size: 16px; }
+  .nk-lead-preview { -webkit-line-clamp: 2; }
+}
+@media (max-width: 560px) {
+  .nk-lead-preview { display: none; }
+  .nk-lead-open { padding: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-lead-paper, .nk-lead-cta { transition: none; }
+  .nk-lead-paper { transform: none; }
+}

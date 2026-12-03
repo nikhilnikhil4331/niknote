@@ -90,6 +90,13 @@
      weight and closed counters cost more legibility than they add character. */
   --nn-font-logo: 'NikNote Display', 'Fraunces', Georgia, serif;
   --nn-font-display: 'NikNote Display', 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* Text optical size: same lettering, drawn for UI sizes. */
+  --nn-font-text: 'NikNote Text', 'NikNote Display', 'Fraunces', Georgia, serif;
+  /* 'Manrope' is the family name declared by @font-face in niknote-fonts.css.
+     The token used to ask for 'Manrope Variable' first — a family that is never
+     registered — so the browser skipped it and every body string in the app
+     rendered in whatever system-ui happened to be. That is why the UI face
+     looked different on macOS, Windows and Android. */
   --nn-font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --nn-font-body: var(--nn-font-ui);
   --nn-font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;

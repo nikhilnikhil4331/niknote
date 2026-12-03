@@ -377,3 +377,68 @@ describe('the logo lettering is available as type', () => {
     expect(meta.knownDefects.length).toBeGreaterThan(0);
   });
 });
+
+describe('the display face is used at display sizes only', () => {
+  // Rendered proof: at 20px the lettering read "Oxool morxixg" instead of
+  // "Good morning". The counters close up far below the size it was drawn for,
+  // so this is a legibility boundary, not a taste preference.
+  const files = [
+    'src/components/mobile/mobile-brand.css',
+    'src/components/mobile/mobile.css',
+  ];
+
+  it('never applies the logo face to a small UI heading', () => {
+    for (const file of files) {
+      const css = require('node:fs').readFileSync(file, 'utf8');
+      // a rule that sets the display family on a header/title/section heading
+      const bad = /(--nn-font-logo|--nn-font-display|NikNote Display)[^}]*\}/g;
+      const headings = css.match(/[^{}]*(h1|h2|h3|title|heading|label|nav-item)[^{]*\{[^}]*\}/g) ?? [];
+      for (const rule of headings) {
+        expect(rule, `${file}: small heading must not use the display face\n${rule}`)
+          .not.toMatch(/NikNote Display|--nn-font-logo|--nn-font-display/);
+      }
+      expect(bad).toBeDefined();
+    }
+  });
+
+  it('keeps the logo face off the body text everywhere', () => {
+    const tokens = require('node:fs').readFileSync('brand/brand.tokens.css', 'utf8');
+    for (const token of ['--nn-font-ui', '--nn-font-body']) {
+      const v = new RegExp(`${token}:\\s*([^;]+);`).exec(tokens)?.[1] ?? '';
+      expect(v, `${token} must not be the logo face`).not.toContain('NikNote Display');
+    }
+  });
+
+  it('gates the desktop logo face behind a minimum size', async () => {
+    const fs = require('node:fs');
+    const files = [
+      'src/components/desktop/signature.css',
+      'src/components/desktop/workspace-ui.css',
+      'src/components/desktop/desktop.css',
+    ];
+    // Rendered proof, not taste: at 14–16px "Continue working" read
+    // "Cantinue warking" and "Productivity" fused its t-i. Small type is a
+    // UI heading and must use the UI face.
+    const FLOOR = 24;
+    const failures: string[] = [];
+    for (const file of files) {
+      const css = fs.readFileSync(file, 'utf8');
+      const rules = css.split('}');
+      for (const rule of rules) {
+        if (!/font-family:\s*var\(--nd-font-display\)/.test(rule)) continue;
+        const size = /font-size:\s*([\d.]+)px/.exec(rule)?.[1];
+        if (size !== undefined && Number(size) < FLOOR) {
+          failures.push(`${file}: display face at ${size}px\n${rule.trim().slice(-160)}`);
+        }
+      }
+    }
+    expect(failures, failures.join('\n\n')).toEqual([]);
+  });
+
+  it('defines a separate heading token that is not the logo face', () => {
+    const css = require('node:fs').readFileSync('src/components/desktop/signature.css', 'utf8');
+    const v = /--nd-font-heading:\s*([^;]+);/.exec(css)?.[1] ?? '';
+    expect(v).toBeTruthy();
+    expect(v).not.toContain('NikNote Display');
+  });
+});

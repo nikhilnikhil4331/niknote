@@ -203,4 +203,27 @@ describe('DesktopHome — Signature Workspace dashboard (guest)', () => {
     const cleared = JSON.parse(localStorage.getItem('niknote.desktop.habits.v1') || '[]');
     expect(Object.keys(cleared[0].days).length).toBe(0);
   });
+
+  it('leads with the newest note, and stops leading when you filter', async () => {
+    localStorage.setItem(
+      'niknote.mobile.notebooks.v1',
+      JSON.stringify([
+        { id: 'a', title: 'Newest thinking', blocks: [], created_at: '2026-10-28T09:00:00.000Z', updated_at: '2026-10-28T09:00:00.000Z' },
+        { id: 'b', title: 'Older reference', blocks: [], created_at: '2026-10-27T09:00:00.000Z', updated_at: '2026-10-27T09:00:00.000Z' },
+        { id: 'c', title: 'Oldest reference', blocks: [], created_at: '2026-10-26T09:00:00.000Z', updated_at: '2026-10-26T09:00:00.000Z' },
+      ]),
+    );
+    const { container } = renderHome();
+    await act(async () => {});
+
+    // exactly one lead card, and it is the newest note
+    const leads = container.querySelectorAll('.nk-note--lead');
+    expect(leads).toHaveLength(1);
+    expect(leads[0].textContent).toContain('Newest thinking');
+    expect(screen.getAllByRole('button', { name: /continue newest thinking/i }).length).toBeGreaterThan(0);
+
+    // a search is a specific question — every card weighs the same again
+    fireEvent.change(screen.getByLabelText(/search within notes/i), { target: { value: 'reference' } });
+    expect(container.querySelectorAll('.nk-note--lead')).toHaveLength(0);
+  });
 });
