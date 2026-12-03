@@ -278,6 +278,65 @@ def _wedge_w(x, w, top):
     return op(op(a, b, PathOp.UNION), c, PathOp.UNION)
 
 
+def _rounded_rect(x, y, w, h, r):
+    """Rounded rectangle as a polygon — the base shape of every arch."""
+    from pathops import Path as P
+    import math
+    r = min(r, w / 2, h / 2)
+    p = P()
+    def corner(cx, cy, a0):
+        for k in range(1, 7):
+            a = a0 + (math.pi / 2) * k / 6
+            p.lineTo(cx + r * math.cos(a), cy + r * math.sin(a))
+    p.moveTo(x + r, y)
+    p.lineTo(x + w - r, y)
+    corner(x + w - r, y + r, -math.pi / 2)
+    p.lineTo(x + w, y + h - r)
+    corner(x + w - r, y + h - r, 0)
+    p.lineTo(x + r, y + h)
+    corner(x + r, y + h - r, math.pi / 2)
+    p.lineTo(x, y + r)
+    corner(x + r, y + r, math.pi)
+    p.close()
+    return p
+
+
+def _comb(x, stems, top, thick):
+    """An n/m/h: stems joined by arches at the top.
+
+    Built as a rounded block minus the slots between the stems. Drawing each
+    shoulder as its own curve produced glyphs where the three stems of an m
+    met at different heights; one subtraction cannot do that.
+    """
+    from pathops import op, PathOp
+    left = stems[0][0]
+    right = stems[-1][0] + stems[-1][1]
+    body = _rounded_rect(left, 0, right - left, top, thick * 0.92)
+    holes = None
+    for i in range(len(stems) - 1):
+        gx = stems[i][0] + stems[i][1]
+        gw = stems[i + 1][0] - gx
+        slot = _rounded_rect(gx, -20, gw, top - thick, thick * 0.80)
+        holes = slot if holes is None else op(holes, slot, PathOp.UNION)
+    return op(body, holes, PathOp.DIFFERENCE) if holes is not None else body
+
+
+def _arc_band(cx, cy, r_out, r_in, a0, a1, steps=40):
+    """A ring segment: what an s is made of, twice."""
+    from pathops import Path as P
+    import math
+    p = P()
+    p.moveTo(cx + r_out * math.cos(a0), cy + r_out * math.sin(a0))
+    for k in range(1, steps + 1):
+        a = a0 + (a1 - a0) * k / steps
+        p.lineTo(cx + r_out * math.cos(a), cy + r_out * math.sin(a))
+    for k in range(steps, -1, -1):
+        a = a0 + (a1 - a0) * k / steps
+        p.lineTo(cx + r_in * math.cos(a), cy + r_in * math.sin(a))
+    p.close()
+    return p
+
+
 def _curve_s(x, w, xh):
     """An s as a filled calligraphic stroke with real curves, not a polyline.
 
@@ -310,6 +369,7 @@ def _curve_s(x, w, xh):
 
 def extended_glyphs():
     from pathops import op, PathOp
+    import math
     g = {}
 
     # --- capitals built from the master's stem + bowl vocabulary -------------
@@ -373,26 +433,42 @@ def extended_glyphs():
 
     # --- lowercase ---------------------------------------------------------
     # n is a MASTER glyph. Build the others from its two-stem shape.
-    g['m'] = op(_stem(0, 96, XH, 0), op(_stem(150, 96, XH, 0), _stem(300, 96, XH, 0), PathOp.UNION), PathOp.UNION)
-    g['h'] = op(_stem(0, 100, CAP, 0), _stem(170, 96, XH, 0), PathOp.UNION)
+    g['m'] = _comb(0, [(0, 96), (152, 96), (304, 96)], XH, 92)
+    _h_arch = _comb(0, [(0, 100), (176, 96)], XH, 94)
+    g['h'] = op(_stem(0, 100, CAP, 0), _h_arch, PathOp.UNION)
     # b d p q: stem + bowl
     g['b'] = op(_stem(0, 100, CAP, 0), _bowl(60, 0, 300, XH, 96), PathOp.UNION)
     g['d'] = op(_stem(300, 100, CAP, 0), _bowl(0, 0, 300, XH, 96), PathOp.UNION)
     g['p'] = op(_stem(0, 100, XH, -190), _bowl(60, 0, 300, XH, 96), PathOp.UNION)
     g['q'] = op(_stem(300, 100, XH, -190), _bowl(0, 0, 300, XH, 96), PathOp.UNION)
     # a: bowl + shoulder
-    g['a'] = op(_bowl(0, 0, 290, XH, 92), _stem(240, 96, XH + 10, 0), PathOp.UNION)
+    # a: double-storey is what the reference lettering shows, and it reads far
+    # better at heading size than a bowl with a stick on it.
+    _a_bowl = _bowl(0, 0, 250, XH * 0.56, 84)
+    _a_arch = _arc_band(150, XH * 0.70, 150, 62, math.radians(4), math.radians(180))
+    _a_stem = _stem(238, 92, XH, 0)
+    g['a'] = op(op(_a_bowl, _a_arch, PathOp.UNION), _a_stem, PathOp.UNION)
     # the master letters are lower and heavier; these match their weight.
     g['c'] = op(_bowl(0, 0, 280, XH, 96), _rect(230, XH * 0.30, 110, XH * 0.38), PathOp.DIFFERENCE)
     # 'e' is a MASTER glyph and is deliberately not redefined here.
-    g['f'] = _stroke_glyph([(90, 0), (90, XH + 40), (140, CAP), (280, CAP - 20)], 96)
+    # f: stem rising past the x-height, with a hook and a crossbar
+    _f_stem = _stem(60, 94, CAP - 30, 0)
+    _f_hook = _arc_band(196, CAP - 78, 120, 40, math.radians(96), math.radians(196))
+    _f_bar = _rect(0, XH - 34, 250, 76)
+    g['f'] = op(op(_f_stem, _f_hook, PathOp.UNION), _f_bar, PathOp.UNION)
     g['g'] = op(_bowl(0, 0, 290, XH, 92),
                 _stroke_glyph([(240, XH), (240, -110), (150, -190), (20, -170)], 96), PathOp.UNION)
     g['j'] = op(_stroke_glyph([(150, XH), (150, -110), (80, -180)], 92),
                 _rect(108, XH + 60, 92, 92), PathOp.UNION)
     g['l'] = _stem(0, 100, CAP, 0)
-    g['r'] = op(_stem(0, 100, XH, 0), _stroke_glyph([(60, XH - 40), (200, XH), (300, XH - 90)], 92), PathOp.UNION)
-    g['s'] = _curve_s(0, 290, XH)
+    # r: stem plus a shoulder that terminates, no second stem
+    _r_arm = _arc_band(78, XH - 74, 128, 44, math.radians(-16), math.radians(96))
+    g['r'] = op(_stem(0, 96, XH, 0), _r_arm, PathOp.UNION)
+    # s: two ring segments meeting on the diagonal, which is what a
+    # heavy geometric s actually is.
+    _s_top = _arc_band(150, 380, 150, 62, math.radians(8), math.radians(205))
+    _s_bot = _arc_band(140, 145, 145, 60, math.radians(188), math.radians(385))
+    g['s'] = op(_s_top, _s_bot, PathOp.UNION)
     g['u'] = _stroke_glyph([(0, XH), (0, 100), (60, 0), (250, 0), (300, 100), (300, XH)], 100)
     # v: two tapering wedges meeting at a point, drawn as one outline
     g['v'] = _wedge_v(0, 310, XH)
@@ -499,11 +575,22 @@ def compile_font(family, style, glyph_map, master_chars):
             cmap[ord(ch)] = name
         order.append(name)
 
-    # advance width = ink width + sidebearings, min 240
+    # Advance = ink width + equal sidebearings on BOTH sides, and the glyph is
+    # shifted so its ink starts at the left sidebearing. Doing one without the
+    # other is what made "Make" read "ake": a negative xMin draws outside the
+    # glyph box and the next glyph overlaps it.
+    SB = 34
+    shifted = {}
     for name, path in glyphs.items():
         bb = path.bounds
-        w = (bb[2] - bb[0]) if bb else 0
-        advance[name] = max(240, round(w + 72))
+        if not bb:
+            advance[name] = 260
+            continue
+        x0, _, x1, _ = bb
+        moved = path.transform(translateX=SB - x0)
+        shifted[name] = moved
+        advance[name] = round((x1 - x0) + SB * 2)
+    glyphs = shifted
 
     fb = FontBuilder(unitsPerEm=UPM, isTTF=True)
     fb.setupGlyphOrder(order)

@@ -51,15 +51,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('DesktopHome — Signature Workspace dashboard (guest)', () => {
-  it('renders the greeting with the real date and live chips', () => {
+  it('opens on the hero, with the brand voice and real numbers', () => {
     renderHome();
-    expect(screen.getAllByText(/good (morning|afternoon|evening)/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/good (morning|afternoon|evening)/i);
-    // the date line is generated from the device clock, never hardcoded
-    const dateLine = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-    expect(screen.getAllByText(dateLine).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/\d+ day streak/i).length).toBeGreaterThan(0);
+    // The hero replaced the time-of-day greeting: the page now says what the
+    // product is rather than what hour it is. One h1, in the brand's voice.
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveTextContent(/make room for ideas/i);
+    // The lede is the brand line, not marketing gloss.
+    expect(screen.getAllByText(/capture thoughts, build better ideas/i).length).toBeGreaterThan(0);
+    // Numbers come from the stores. A guest has none, so they read zero
+    // rather than being hidden — a dashboard with no numbers is a brochure.
+    expect(screen.getAllByText(/^notes$/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/done today/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/day streak/i).length).toBeGreaterThan(0);
   });
 
   it('exposes every quick action and a working "more" menu', () => {

@@ -5,50 +5,36 @@ A typeface built from the supplied logo artwork.
 ## What is original
 
 `N i k n o t e` — the seven characters the wordmark contains — are **traced
-outlines from the master artwork**, cut with boolean operations, never
-redrawn. They are exact.
-
-Source: `brand/logos/niknote-wordmark.svg` (itself a trace of
-`brand/logos/original-master.png`).
+outlines cut from the master artwork**. They are exact.
 
 ## What is designed
 
-Every other character is an **original design in the same language**: heavy
-slabs, chunky calligraphic flares, warm asymmetry, generous counters. They are
-not claimed to be part of the original logo, because the logo does not contain
-them.
+Every other character is an **original design in the same language**.
 
-The full list is emitted to `niknote-display.glyphs.json` by the build.
+## The structural problem, stated plainly
+
+The wordmark is **one connected drawing**, not a set of letters. The `k`
+overlaps the `i`; the `o` is a solid mass with no counter because the pen
+never lifted. Those overlaps are part of the traced outlines.
+
+That works perfectly when the glyphs spell "NikNote", which is what the
+wordmark was drawn for. It does **not** work as a general typeface: typing
+`Make` re-draws the overlap between `k` and `e` that only made sense between
+`k` and `i`.
+
+Fixing it properly means re-cutting the master letters from separated
+skeletons rather than from the shared drawing. That is the next piece of work,
+and it cannot be done by nudging numbers.
 
 ## Status
 
-**Work in progress.** The master glyphs are exact. The designed glyphs are
-recognisably a family but several still need work before they are fit for
-body text — see "Known defects".
+**Work in progress, and honest about it.**
 
-Working today: `N i k n o t e`, `a b d g h j l p q r u z`, `v w x y`,
-`A B D E F H I J K L M O P Q R S T U V W X Y`, `0 1 3 4 6 7 9`,
-and the punctuation set.
-
-Known defects (documented, not hidden):
-
-| glyph | problem |
+| state | glyphs |
 |---|---|
-| `n` (designed) | shoulders flatten into the stem; master `n` is used instead |
-| `m` | three stems do not share a shoulder curve |
-| `c` | aperture is too small, reads as `o` |
-| `s` | curve is coarse at small sizes |
-| `2 5 8` | diagonal joins spike |
+| exact, from the master | `N i k n o t e` |
+| usable | `b d g h j l p q u z`, `v w x y`, `A B D E F H I J K L M O P Q R S T U V W X Y`, `0 1 3 4 6 7 9` |
+| needs re-cutting | `a c f k n o r s m` at display size, `2 5 8` |
 
-## Building
-
-```bash
-python3 scripts/font/build_font.py     # writes NikNoteDisplay.ttf
-python3 scripts/font/preview.py "Text"  # renders a proof SVG
-```
-
-Requires `fonttools` and `skia-pathops`.
-
-## Licence
-
-SIL Open Font Licence 1.1, matching the rest of the font set.
+The homepage uses the face for its headline because that is where it is
+strongest; body text stays in Manrope.
