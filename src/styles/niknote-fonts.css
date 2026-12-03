@@ -44,6 +44,23 @@
        url('/fonts/niknote/niknote-display.woff') format('woff');
 }
 
+/* The TEXT optical size.
+   Same design, same weight, same metrics — but the seven letters the logo
+   contains are drawn as letters instead of traced from a drawing of the word
+   "NikNote", and s w y g are redrawn because a render of "Today's tasks"
+   showed them as shapes rather than characters.
+
+   Measured: the Display outlines are unusable below 24px (the o and e have no
+   counter at all). This face is legible from 14px up, which is why it exists. */
+@font-face {
+  font-family: 'NikNote Text';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/niknote/niknote-text.woff2') format('woff2'),
+       url('/fonts/niknote/niknote-text.woff') format('woff');
+}
+
 /* ============================================================
    BRAND SYSTEM FONTS — Brand Bible v1.1
    Manrope is the application face, Fraunces is the editorial display

@@ -26,6 +26,45 @@ Fixing it properly means re-cutting the master letters from separated
 skeletons rather than from the shared drawing. That is the next piece of work,
 and it cannot be done by nudging numbers.
 
+## Two optical sizes
+
+| file | family | for | drawn from |
+|---|---|---|---|
+| `NikNoteDisplay.ttf` | NikNote Display | posters, the hero, the wordmark | `N i k n o t e` **traced** from the wordmark |
+| `NikNoteText.ttf` | NikNote Text | UI sizes, 14px and up | all seven letters **drawn** to the same design |
+
+### Why a second file
+
+Measured on renders, not guessed: the traced outlines only work at the size
+they were drawn for. Every one of the seven has a structural fault that the
+wordmark itself hides, because a reader already knows the word:
+
+| glyph | what the traced outline does | at 16px |
+|---|---|---|
+| `N` | diagonal thins to a sliver, 28 units of air at mid-height | reads as two columns |
+| `i` | one solid contour, no counter | reads as a hammer |
+| `k` | counter is an 11-unit spike; shares a contour with its neighbours | reads as a blob |
+| `n` | left stem is a separate contour that vanishes | reads as a shoulder |
+| `o` | solid, no counter | reads as a blob |
+| `t` | thin vertical, no crossbar | reads as `l` |
+| `e` | solid disc with one hairline slit | reads as a blob |
+
+So the Text face keeps the design — weight, flare, roundness, proportion are
+all measured off the masters — but draws the letters. `N i k n o t e k` were
+the first to be redrawn; `s w y g` joined them after a render of "Today’s
+tasks" and "Continue working" exposed them as shapes rather than characters.
+
+### What the Text face still gets wrong
+
+* **`s` is not finished.** It currently reads closer to a `2` than an `s`.
+  Six construction approaches are recorded in `scripts/font/text_glyphs.py`;
+  the two-bowl version is the closest but its terminals are closed, which is
+  what makes it look like a figure. Everything else in the face is legible
+  from 14px up.
+
+The split is also written to `NikNote-Display.json` by the build, so no claim
+about which glyphs are original can drift from the binaries.
+
 ## Minimum size — a measured limit, not a preference
 
 This face was drawn to be **large**. Below roughly 24px its counters close and

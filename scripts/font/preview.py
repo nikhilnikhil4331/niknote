@@ -9,7 +9,10 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 
 ROOT = Path(__file__).resolve().parents[2]
-FONT = ROOT / 'brand/fonts/NikNoteDisplay.ttf'
+# Which optical size to proof. `python3 preview.py "Text" out.svg 20 text`
+# renders the Text face; default is Display so existing proofs keep working.
+FACE = sys.argv[4] if len(sys.argv) > 4 else 'display'
+FONT = ROOT / ('brand/fonts/NikNoteText.ttf' if FACE == 'text' else 'brand/fonts/NikNoteDisplay.ttf')
 
 def render(text, size=120, fill='#100C0A', bg='#FFFDF5', track=0):
     f = TTFont(FONT)

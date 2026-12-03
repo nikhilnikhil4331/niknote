@@ -25,6 +25,7 @@ from fontTools.svgLib.path import parse_path
 from fontTools.misc.transform import Transform
 
 import master_glyphs as MG
+import text_glyphs as TG
 
 UPM = 1000
 ASCENDER = 800
@@ -416,9 +417,19 @@ def extended_glyphs():
     g['Q'] = op(_bowl(0, 0, 360, CAP, 108), _stroke_glyph([(230, 150), (340, -30)], 84), PathOp.UNION)
     g['C'] = op(_bowl(0, 0, 340, CAP, 110),
                 _rect(280, CAP * 0.30, 120, CAP * 0.40), PathOp.DIFFERENCE)
-    g['G'] = op(_bowl(0, 0, 360, CAP, 108),
-                op(_rect(205, CAP * 0.30, 160, 84), _rect(215, CAP * 0.30, 90, 240), PathOp.UNION),
-                PathOp.UNION)
+    # G: a C with a jaw. The mouth is simply the gap between the top arm and
+    # the crossbar — no boolean subtraction at all, which is what kept eating
+    # the spur and leaving a plain O. The jaw is an L that grows INTO the
+    # counter and ends flush with the bowl's right edge, so it reads as the
+    # letter's closed corner rather than a mark stuck on the outside.
+    _g_bowl = _bowl(0, 0, 360, CAP, 108)
+    # The crossbar reaches just past the rim so the join is solid, and the jaw
+    # rises to CAP-108 where the bowl's shoulder is thick — a corner that ends
+    # inside the stroke would look like a notch.
+    _g_bar = _rect(212, 218, 168, 104)         # crossbar
+    _g_jaw = _rect(276, 218, 104, 236)         # rises into the counter
+    g['G'] = op(_g_bowl, op(_g_bar, _g_jaw, PathOp.UNION), PathOp.UNION)
+
     # P R S U D B J
     g['P'] = op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION)
     g['R'] = op(op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION),
@@ -665,17 +676,56 @@ def _glyph_name(ch):
 
 
 def main():
+    """Build the Display face (poster) and the Text face (UI).
+
+    Two optical sizes, one design. The Display face keeps the exact traced
+    master outlines, because at poster size the composition is the point. The
+    Text face swaps the seven master letters for drawn versions at the same
+    weight and proportion, because measured at 14–20px the traced outlines
+    stop being letters (solid o and e, dissolved n, blobby k).
+
+    They share every other glyph, every metric and every sidebearing, so a
+    word set in one is the same word in the other.
+    """
     master = master_to_font(MG.extract())
     ext = extended_glyphs()
-    # Master glyphs win: if a name appears in both, the traced outline stays.
-    all_glyphs = dict(ext)
-    all_glyphs.update(master)
-    fb = compile_font('NikNote Display', 'Regular', all_glyphs, set(master))
+
+    # ---- Display: traced masters win over anything of the same name ----
+    display = dict(ext)
+    display.update(master)
+    fb = compile_font('NikNote Display', 'Regular', display, set(master))
     ttf = OUT_DIR / 'NikNoteDisplay.ttf'
     fb.save(str(ttf))
     print(f'wrote {ttf}  ({ttf.stat().st_size/1024:.0f} KB)')
     print(f'  master glyphs : {sorted(master)}')
     print(f'  extended      : {len(ext)} glyphs designed')
+
+    # ---- Text: drawn optical versions of the seven master letters ----
+    text = dict(ext)
+    text.update(TG.build())
+    fb2 = compile_font('NikNote Text', 'Regular', text, set())
+    ttf2 = OUT_DIR / 'NikNoteText.ttf'
+    fb2.save(str(ttf2))
+    print(f'wrote {ttf2}  ({ttf2.stat().st_size/1024:.0f} KB)')
+    print(f'  optical master replacements : {sorted(TG.TEXT_GLYPHS)}')
+    print(f'  extended (shared)           : {len(ext)} glyphs designed')
+
+    # Record what is exact in each face, so no claim can drift from reality.
+    split = {
+        'NikNote Display': {
+            'traced_from_master': sorted(master),
+            'designed': sorted(ext),
+            'use': 'poster sizes only; measured floor 24px for display, 30px for the wordmark',
+        },
+        'NikNote Text': {
+            'traced_from_master': [],
+            'drawn_in_master_style': sorted(TG.TEXT_GLYPHS),
+            'designed': sorted(ext),
+            'use': 'UI sizes; legs 14px and up',
+        },
+    }
+    (OUT_DIR / 'NikNote-Display.json').write_text(json.dumps(split, indent=2) + '\n')
+    print(f'wrote {OUT_DIR / "NikNote-Display.json"}')
 
 
 if __name__ == '__main__':

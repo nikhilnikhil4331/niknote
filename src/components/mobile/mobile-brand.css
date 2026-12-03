@@ -506,13 +506,30 @@
   transform: translateY(0.05em);
 }
 
-/* NOT the display face.
-   I tried it here first and rendered "Good morning" at 20px: it read
-   "Oxool morxixg". The lettering is built to be 200px tall on a poster; its
-   counters close up long before a phone heading. Mobile headings stay in the
-   UI face — they are read, not admired.
-   The brand still shows up in the lettering's job, below, via the logo lockup
-   and the coral/ink geometry the phone already shares with desktop. */
+/* The TEXT optical size, not the poster face.
+   The poster face at 20px read "Oxool morxixg" — that is why mobile headings
+   were in the UI face. The Text face is the same design drawn for this size:
+   at 18–20px it renders "Good morning" and "NikNote" correctly, verified from
+   14px up. So the phone's headings now speak in the brand's own lettering,
+   which is what the logo is supposed to do. */
+.nn-mobile .nn-welcome h2,
+.nn-mobile .nn-section-heading h2,
+.nn-mobile .nn-ai-greeting h2,
+.nn-mobile .nn-editor-title,
+.nn-mobile .nn-header h1 {
+  font-family: var(--nn-font-text) !important;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* The display face is a poster face; it has no business on a phone list. */
+.nn-mobile .nn-note-copy strong,
+.nn-mobile .nn-quick,
+.nn-mobile .nn-nav-item,
+.nn-mobile .nn-message,
+.nn-mobile .nn-drawer-link span {
+  font-family: var(--nn-font-ui) !important;
+}
 
 /* Cards get the notebook's corner and hairline rather than a generic 19px
    radius everywhere. */

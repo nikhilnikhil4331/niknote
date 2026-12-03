@@ -90,6 +90,8 @@
      weight and closed counters cost more legibility than they add character. */
   --nn-font-logo: 'NikNote Display', 'Fraunces', Georgia, serif;
   --nn-font-display: 'NikNote Display', 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* Text optical size: same lettering, drawn for UI sizes. */
+  --nn-font-text: 'NikNote Text', 'NikNote Display', 'Fraunces', Georgia, serif;
   --nn-font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --nn-font-body: var(--nn-font-ui);
   --nn-font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
