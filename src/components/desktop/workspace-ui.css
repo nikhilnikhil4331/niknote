@@ -173,7 +173,20 @@
   color: var(--nd-text-2);
 }
 .nk-qa-tile.is-primary .nk-qa-ico { background: color-mix(in srgb, var(--nd-primary-fg) 18%, transparent); color: inherit; }
-.nk-qa-label { display: block; font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nk-qa-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  /* The four quick actions are the smallest place the brand can speak: one
+     word each, always visible, never inside a paragraph. The Text optical size
+     is legible here (measured at 14px and up); the sub-line under it stays in
+     the UI face, because that IS being read. */
+  font-family: var(--nn-font-text);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .nk-qa-sub {
   display: block;
   font-size: 10.5px;

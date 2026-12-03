@@ -60,3 +60,34 @@ describe('two optical sizes, two jobs', () => {
     expect(readme).toMatch(/NikNote Text/);
   });
 });
+
+describe('font tokens name families that are actually loaded', () => {
+  it('declares every family the tokens ask for', () => {
+    // A token that names a family nobody declares does not fail loudly — the
+    // browser just falls through to the next name, and the UI subtly stops
+    // matching the design. This is how the app spent months rendering body
+    // text in system-ui instead of Manrope.
+    const faces = fs.readFileSync('src/styles/niknote-fonts.css', 'utf8');
+    const declared = new Set(
+      [...faces.matchAll(/font-family:\s*'([^']+)'/g)].map((m) => m[1]),
+    );
+    // families we intentionally fall back to the system for
+    const system = new Set(['system-ui', 'Georgia', 'serif', 'sans-serif']);
+
+    const sources = [
+      'brand/brand.tokens.css',
+      'src/components/desktop/signature.css',
+    ];
+    const missing: string[] = [];
+    for (const file of sources) {
+      const css = fs.readFileSync(file, 'utf8');
+      for (const m of css.matchAll(/--(?:nn|nd)-font-[a-z]+:\s*([^;]+);/g)) {
+        const first = m[1].split(',')[0].trim().replace(/^var\([^)]*\)$/, '');
+        if (!first || first.startsWith('var(') || system.has(first)) continue;
+        const name = first.replace(/^'|'$/g, '');
+        if (!declared.has(name)) missing.push(`${file}: '${name}' is not @font-face'd`);
+      }
+    }
+    expect(missing, missing.join('\n')).toEqual([]);
+  });
+});
