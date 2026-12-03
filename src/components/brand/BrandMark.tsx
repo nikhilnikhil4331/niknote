@@ -96,17 +96,28 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
 }
 
 /**
- * The wordmark, set in the product's display face rather than shipped as a
- * 54 KB image. `aria-hidden` because it sits beside the mark inside one link.
+ * The wordmark, set in NikNote Display — the logo's own lettering — rather
+ * than shipped as a 54 KB image.
+ *
+ * `--nn-font-logo` is the alias that resolves to NikNote Display first, so a
+ * browser that has not loaded the face yet falls back to Fraunces instead of
+ * to a system serif. `aria-hidden` because it sits beside the mark inside one
+ * link, whose accessible name already says "NikNote".
  */
 export function BrandWordmark({ size = 18, className }: { size?: number; className?: string }) {
   return (
     <span
-      className={cn('truncate font-bold leading-none tracking-tight', className)}
+      className={cn('truncate leading-none', className)}
       style={{
-        fontFamily: 'var(--nd-font-display)',
+        fontFamily: 'var(--nn-font-logo)',
         fontSize: size,
-        color: 'var(--nd-ink)',
+        fontWeight: 400,
+        letterSpacing: '-0.01em',
+        color: 'var(--nn-ink)',
+        // The face is narrow and tall; its cap sits high, so nudge it down to
+        // sit optically level with the symbol beside it.
+        display: 'inline-block',
+        transform: 'translateY(0.04em)',
       }}
       aria-hidden="true"
     >
