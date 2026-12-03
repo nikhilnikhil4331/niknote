@@ -561,3 +561,72 @@
 .nn-mobile .nn-nav-item {
   position: relative;
 }
+
+/* ---------- quick actions: four filled tiles, not six grey ones ----------
+   The phone has room for four things you would actually reach for. Tiles take
+   the brand's own colours as flat fills (blue, coral, yellow, ink), which is
+   how the logo itself works: a limited palette, used at full strength, with
+   black holding it together. The label and icon are both ink so contrast holds
+   on every fill. */
+.nn-mobile .nn-quick-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.nn-mobile .nn-quick {
+  position: relative;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 68px !important;
+  padding: 0 14px !important;
+  border-radius: 16px !important;
+  border: 2px solid var(--nn-ink, #100C0A) !important;
+  box-shadow: 2.5px 2.5px 0 var(--nn-ink, #100C0A);
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  color: var(--nn-ink, #100C0A) !important;
+  transition: transform .1s, box-shadow .1s;
+}
+
+.nn-mobile .nn-quick:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0.5px 0.5px 0 var(--nn-ink, #100C0A);
+}
+
+/* Cycle the fills so a 2×2 block reads as a palette, not a repetition. */
+.nn-mobile .nn-quick:nth-child(4n + 1) { background: var(--nn-blue, #3285ED) !important; }
+.nn-mobile .nn-quick:nth-child(4n + 2) { background: var(--nn-coral, #FF8884) !important; }
+.nn-mobile .nn-quick:nth-child(4n + 3) { background: var(--nn-yellow, #FFDF72) !important; }
+.nn-mobile .nn-quick:nth-child(4n + 4) { background: var(--nn-ink, #100C0A) !important; }
+.nn-mobile .nn-quick:nth-child(4n + 4) { color: var(--nn-ivory, #FFFDF5) !important; }
+
+/* The little well behind each icon becomes part of the tile rather than a
+   second colour: translucent ivory on the dark fill, ink at low opacity on the
+   light ones. */
+.nn-mobile .nn-quick-icon {
+  background: color-mix(in srgb, var(--nn-ink, #100C0A) 12%, transparent) !important;
+  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon {
+  background: color-mix(in srgb, var(--nn-ivory, #FFFDF5) 22%, transparent) !important;
+}
+
+/* The icon inherits the label's ink, so the tone classes used elsewhere do not
+   fight the fills. */
+.nn-mobile .nn-quick .nn-ink-blue,
+.nn-mobile .nn-quick .nn-ink-green,
+.nn-mobile .nn-quick .nn-ink-pink,
+.nn-mobile .nn-quick .nn-ink-gold {
+  color: inherit !important;
+}
+.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon img,
+.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon svg { filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-mobile .nn-quick { transition: none; }
+}

@@ -1107,62 +1107,143 @@
 
 /* ---------- continue working: one lead note, the rest in support ----------
    Six identical cards say "here are six things". A reader coming back to the
-   app has exactly one thing on their mind, so the newest note takes a wider
-   cell and a taller preview, and the others shrink into a reference shelf.
-   The grid only splits when there is something to lead with — see leadId in
-   DesktopHome, which turns this off the moment a filter or search is active. */
+   app has exactly one thing on their mind, so the newest note becomes a wide
+   horizontal card — paper preview on the left, its title and an explicit
+   "Open note" on the right — and the others shrink into a reference shelf.
+   The grid only splits when there is something to lead with; see leadId in
+   DesktopHome, which turns it off the moment a filter or search is active. */
 
-.nk-note.is-lead {
+.nk-note--lead {
   grid-column: span 2;
   border-color: var(--nd-line-strong);
+  background: var(--nd-panel);
 }
-.nk-note.is-lead .nk-note-paper { height: 168px; }
-.nk-note.is-lead:hover { box-shadow: var(--nd-shadow-lg, var(--nd-shadow)); }
+.nk-note--lead:hover { box-shadow: var(--nd-shadow-lg, var(--nd-shadow)); }
 
-.nk-note-meta--lead {
+.nk-lead-open {
+  display: grid;
+  grid-template-columns: minmax(150px, 44%) 1fr;
+  gap: 18px;
+  align-items: stretch;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The preview keeps the paper metaphor: a slight tilt, a clip at the top, and
+   a hairline edge. It is the only tilted element on the page. */
+.nk-lead-paper {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--nd-line);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--nd-line-soft), 0 6px 14px -10px rgba(16, 12, 10, .35);
+  transform: rotate(-1.1deg);
+  transition: transform .18s ease-out;
+}
+.nk-note--lead:hover .nk-lead-paper { transform: rotate(-0.3deg); }
+
+.nk-lead-body {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 6px 12px 0;
 }
-.nk-note-title--lead { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 
-/* A highlighter swipe, not a background colour: the brand's yellow drawn with
-   a slight tilt, sitting behind the first line of the title. */
+.nk-lead-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--nd-text-3);
+}
+
+.nk-lead-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--nd-font-heading);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--nd-text);
+  min-width: 0;
+}
+
+/* Highlighter swipe, tilted like a marker stroke, behind the first line. */
 .nk-lead-mark {
-  background-image: linear-gradient(100deg, transparent 2%, var(--nn-yellow, #FFDF72) 2% 98%, transparent 98%);
+  background-image: linear-gradient(100deg, transparent 1%, var(--nn-yellow, #FFDF72) 1% 99%, transparent 99%);
   background-repeat: no-repeat;
-  background-size: 100% 46%;
-  background-position: 0 78%;
-  padding: 0 2px;
+  background-size: 100% 44%;
+  background-position: 0 82%;
+  padding: 0 3px;
+  margin-left: -3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* The CTA stays quiet until the card is hovered or focused, so the card does
-   not read as a button with a label on it. */
+.nk-lead-sub {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--nd-text-3);
+}
+
+.nk-lead-preview {
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--nd-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The one coral surface in the section, with the brand's hard offset shadow.
+   This is the card's single call to action and the section's only colour. */
 .nk-lead-cta {
+  margin-top: auto;
+  padding-top: 12px;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  flex: none;
-  font-size: 11.5px;
-  font-weight: 650;
-  color: var(--nd-primary);
-  opacity: 0;
-  transform: translateX(-3px);
-  transition: opacity .15s, transform .15s;
+  gap: 4px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 2px solid var(--nn-ink, #100C0A);
+  background: var(--nn-coral, #FF8884);
+  color: var(--nn-ink, #100C0A);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--nn-ink, #100C0A);
+  transition: transform .1s, box-shadow .1s;
 }
-.nk-note.is-lead:hover .nk-lead-cta,
-.nk-note.is-lead:focus-within .nk-lead-cta { opacity: 1; transform: none; }
+.nk-note--lead:hover .nk-lead-cta { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--nn-ink, #100C0A); }
+.nk-note--lead:active .nk-lead-cta { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--nn-ink, #100C0A); }
 
-/* Two narrow columns cannot hold a lead card plus its neighbours; fall back to
-   equal cards before the layout starts squeezing text. */
+/* Below the two-column threshold the card stacks: paper on top, copy under it. */
 @media (max-width: 1180px) {
-  .nk-note.is-lead { grid-column: auto; }
-  .nk-note.is-lead .nk-note-paper { height: 92px; }
-  .nk-lead-cta { display: none; }
-  .nk-note-meta--lead { align-items: flex-start; }
+  .nk-note--lead { grid-column: auto; }
+  .nk-lead-open { grid-template-columns: 1fr; gap: 12px; }
+  .nk-lead-body { padding: 0 4px 2px; }
+  .nk-lead-title { font-size: 16px; }
+  .nk-lead-preview { -webkit-line-clamp: 2; }
+}
+@media (max-width: 560px) {
+  .nk-lead-preview { display: none; }
+  .nk-lead-open { padding: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nk-lead-cta { transform: none; transition: opacity .15s; }
+  .nk-lead-paper, .nk-lead-cta { transition: none; }
+  .nk-lead-paper { transform: none; }
 }

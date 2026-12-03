@@ -217,13 +217,13 @@ describe('DesktopHome — Signature Workspace dashboard (guest)', () => {
     await act(async () => {});
 
     // exactly one lead card, and it is the newest note
-    const leads = container.querySelectorAll('.nk-note.is-lead');
+    const leads = container.querySelectorAll('.nk-note--lead');
     expect(leads).toHaveLength(1);
     expect(leads[0].textContent).toContain('Newest thinking');
     expect(screen.getAllByRole('button', { name: /continue newest thinking/i }).length).toBeGreaterThan(0);
 
     // a search is a specific question — every card weighs the same again
     fireEvent.change(screen.getByLabelText(/search within notes/i), { target: { value: 'reference' } });
-    expect(container.querySelectorAll('.nk-note.is-lead')).toHaveLength(0);
+    expect(container.querySelectorAll('.nk-note--lead')).toHaveLength(0);
   });
 });

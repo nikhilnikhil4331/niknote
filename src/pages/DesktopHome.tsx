@@ -611,32 +611,35 @@ const HomeNoteItem: React.FC<{
   }
 
   if (lead) {
+    // Horizontal: the paper preview is the same size as a note thumbnail was,
+    // but it sits beside the title and an honest "Open note" button, so the
+    // card reads as a document you are about to pick up rather than a tile
+    // with a caption under it. The whole card opens the note; the button is a
+    // visible affordance for the same action, not a second one.
     return (
-      <div className={cn('nk-note', 'is-lead')} role="group">
+      <div className="nk-note nk-note--lead" role="group">
         <button
-          className="text-left w-full flex flex-col h-full"
+          className="nk-lead-open"
           onClick={() => onOpen(note)}
           title={note.title}
           aria-label={`Continue ${note.title}`}
         >
-          <div className="nk-note-paper">
-            <PaperPreview title={note.title} preview={note.preview} cover={note.cover} height={168} idSeed={note.id} />
-          </div>
-          <div className="nk-note-meta nk-note-meta--lead">
-            <div className="min-w-0">
-              <div className="nk-note-title nk-note-title--lead">
-                <span className="truncate"><span className="nk-lead-mark">{note.title}</span></span>
-                {pinned && <Pin size={11} className="flex-none" style={{ color: 'var(--nd-primary)' }} />}
-                {fav && <Star size={11} className="flex-none" fill="var(--nd-warning)" style={{ color: 'var(--nd-warning)' }} />}
-              </div>
-              <div className="nk-note-sub">
-                <span>Last edited {timeAgo(note.updatedAt)}{note.folder ? ` · ${note.folder}` : ''}</span>
-              </div>
-            </div>
-            <span className="nk-lead-cta" aria-hidden>
-              Continue <ChevronRight size={13} />
+          <span className="nk-lead-paper">
+            <PaperPreview title={note.title} preview={note.preview} cover={note.cover} height={186} idSeed={note.id} />
+          </span>
+          <span className="nk-lead-body">
+            <span className="nk-lead-kicker">Pick up where you left off</span>
+            <span className="nk-lead-title">
+              <span className="nk-lead-mark">{note.title}</span>
+              {pinned && <Pin size={12} className="flex-none" style={{ color: 'var(--nd-primary)' }} />}
+              {fav && <Star size={12} className="flex-none" fill="var(--nd-warning)" style={{ color: 'var(--nd-warning)' }} />}
             </span>
-          </div>
+            <span className="nk-lead-sub">
+              Edited {timeAgo(note.updatedAt)}{note.folder ? ` · ${note.folder}` : ''}
+            </span>
+            {note.preview && <span className="nk-lead-preview">{note.preview}</span>}
+            <span className="nk-lead-cta">Open note <ChevronRight size={14} /></span>
+          </span>
         </button>
         <button
           className="nk-note-kebab"
