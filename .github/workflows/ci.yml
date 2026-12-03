@@ -49,6 +49,12 @@ jobs:
           npm test -- --reporter=dot --reporter=json --outputFile=/tmp/vitest.json 2>&1 | tee /tmp/vitest.log
 
       - name: Summarise test failures
+        # continue-on-error: this step's whole purpose is to print annotations
+        # and exit non-zero so the next step fails the job. Without it, the
+        # exit(1) it always performs marks the STEP as failed, and a failed
+        # reporting step reads as "the suite broke" on the PR page even when
+        # every test passed. The real gate is one step below.
+        continue-on-error: true
         if: steps.tests.outcome == 'failure'
         run: |
           node -e '
@@ -83,7 +89,10 @@ jobs:
 
       - name: Fail if tests failed
         if: steps.tests.outcome == 'failure'
-        run: exit 1
+        run: |
+          echo "Unit tests outcome: ${{ steps.tests.outcome }}"
+          echo "Unit tests conclusion: ${{ steps.tests.conclusion }}"
+          exit 1
 
       # ---- SEO / brand regression gate -------------------------------------------------
       # These suites read the built output rather than the source, so they only
