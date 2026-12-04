@@ -55,26 +55,21 @@
 .nn-mobile[data-theme=focus] {
   background: radial-gradient(ellipse at 92% 10%, #fff0f0 0, transparent 44%), linear-gradient(160deg, #eef4ff, #f7f9ff 64%, #fffdf5);
 }
-.nn-mobile[data-theme=dark] {
-  --nn-text: #f7f4ee;
-  --nn-muted: #b3afbb;
-  --nn-surface: rgba(29, 36, 55, .88);
-  --nn-border: rgba(150, 178, 222, .18);
-  --nn-soft: #263a5b;
-  --primary: 214 92% 68%;
-  --accent: 358 84% 74%;
-  --background: 230 22% 10%;
-  --foreground: 48 35% 96%;
-  --muted-foreground: 220 12% 68%;
-  --input: 230 16% 24%;
-  --border: 230 16% 24%;
-  background:
-    radial-gradient(ellipse at 92% 34%, rgba(255, 136, 132, .12), transparent 58%),
-    radial-gradient(ellipse at 3% 80%, rgba(50, 133, 237, .16), transparent 55%),
-    linear-gradient(145deg, #151b29, #191f32 60%, #111827);
-}
+/* ---------- DARK IS WARM GRAPHITE, AND ONLY ONE RULE MAY SAY SO ----------
+   This block used to declare a SECOND dark palette: a cold navy (#151b29,
+   #191f32, #263a5b). Two dark themes in one product are two brands, and the
+   cold one arrived last in the cascade, so the phone's dark mode was navy —
+   which is what "mobile ui black bhot jada black hai" was looking at: a blue
+   black that reads as one flat hole, with no warmth from the ivory family and
+   almost no separation between surface and background.
+
+   The single source of truth for dark is mobile.css: warm graphite #141413 /
+   #1E1E1C, --nn-surface rgba(30,30,28,.88), --nn-border rgba(255,253,245,.14).
+   This file must not declare any of those tokens again. What it keeps is the
+   one thing mobile.css does not know about: the editor's own surface, which
+   needs the same graphite rather than a gradient of its own. */
 .nn-mobile[data-theme=dark] .nn-editor-root {
-  background: linear-gradient(145deg, #151b29, #191f32) !important;
+  background: var(--nn-background) !important;
 }
 
 /* Soft notebook cover and quick actions are sized and spaced for touch. */
@@ -155,12 +150,16 @@
 .nn-mobile .nn-template-preview { background: #fffdf5; border-color: #e2e7f0; color: #245dcc; }
 .nn-mobile .nn-template-preview i { background: #d9e2f1; }
 .nn-mobile .nn-chat-input { box-shadow: 0 6px 20px rgba(40, 67, 112, .08); }
+/* Night cards are the graphite family's raised surface, not a navy one.
+   The old gradient (#253852 -> #2a3450) was the coldest thing on the screen
+   and it sat directly under the greeting, which is why dark mode read as one
+   black hole with a blue hole in it. */
 .nn-mobile[data-theme=dark] .nn-welcome,
 .nn-mobile[data-theme=dark] .nn-premium {
-  border-color: rgba(145, 177, 231, .22);
-  background: linear-gradient(125deg, #253852, #25435f 66%, #2a3450);
+  border-color: var(--nn-border);
+  background: linear-gradient(125deg, #292927, #33322F 66%, #2A2A27);
 }
-.nn-mobile[data-theme=dark] .nn-template-preview { background: #202d42; border-color: #394b67; }
+.nn-mobile[data-theme=dark] .nn-template-preview { background: #242422; border-color: #3C3B37; }
 
 @media (max-width: 359px) {
 }
@@ -697,10 +696,13 @@
 /* Night: the ink tile would be invisible against the page, so it becomes the
    page's own raised surface — still the darkest tile, still distinct. */
 .nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) {
-  background: #101827 !important;
+  /* The fourth tile is the "ink" tile in light mode. At night it becomes the
+     deepest graphite in the set so it still reads as the odd one out, with the
+     ivory shadow the paper family uses. */
+  background: #0B0B0A !important;
   color: var(--nn-ivory, #FFFDF5) !important;
-  border-color: rgba(150, 178, 222, .38) !important;
-  box-shadow: 4px 4px 0 rgba(150, 178, 222, .22) !important;
+  border-color: rgba(255, 253, 245, .30) !important;
+  box-shadow: 4px 4px 0 rgba(255, 253, 245, .18) !important;
 }
 
 .nn-mobile[data-theme="dark"] .nn-quick {
@@ -841,12 +843,14 @@
 }
 
 .nn-mobile[data-theme="dark"] .nn-tracker {
-  background: #1b2233;
-  border-color: rgba(150, 178, 222, .22);
+  background: #1E1E1C;
+  border-color: rgba(255, 253, 245, .14);
 }
 
-.nn-mobile[data-theme="dark"] .nn-tracker-ring::after { background: #1b2233; }
-.nn-mobile[data-theme="dark"] .nn-tracker-ring { background-color: #2b2f3d; }
+/* The ring's inner disc must be the card colour, or a navy hole shows through
+   a graphite card. */
+.nn-mobile[data-theme="dark"] .nn-tracker-ring::after { background: #1E1E1C; }
+.nn-mobile[data-theme="dark"] .nn-tracker-ring { background-color: #33322F; }
 
 /* ---------- recent notes ---------- */
 .nn-mobile .nn-section-heading {
@@ -955,7 +959,7 @@
 
 .nn-mobile .nn-note:focus-within > .nn-icon { opacity: 1; pointer-events: auto; }
 
-.nn-mobile[data-theme="dark"] .nn-note { border-bottom-color: rgba(150, 178, 222, .16); }
+.nn-mobile[data-theme="dark"] .nn-note { border-bottom-color: rgba(255, 253, 245, .10); }
 
 /* ============================================================
    BOTTOM NAV — five items, one raised disc.
@@ -1018,8 +1022,10 @@
 .nn-mobile .nn-navigation .nn-create::after { display: none; }
 
 .nn-mobile[data-theme="dark"] .nn-navigation {
-  background: #171D2C;
-  border-top-color: rgba(150, 178, 222, .18);
+  /* The bar is the page's own top surface, lifted by a hairline — not a navy
+     slab bolted under a graphite screen. */
+  background: #141413;
+  border-top-color: rgba(255, 253, 245, .12);
 }
 
 /* ============================================================

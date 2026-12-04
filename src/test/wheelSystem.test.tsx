@@ -61,11 +61,29 @@ describe('wheel catalogue', () => {
     const links = WHEELS.flatMap((w) => w.segments).filter((s) => s.href);
     expect(links.length).toBeGreaterThan(0);
     for (const segment of links) {
+      // A segment may target a section of a page ("/features#tasks"), because
+      // the public page is where that tool is described to someone who is not
+      // signed in. The route is the part before the hash; the hash only has to
+      // be an id the target page renders.
+      const route = segment.href!.split('#')[0];
       expect(
-        known.has(segment.href!),
+        known.has(route),
         `wheel segment "${segment.label}" points at ${segment.href}, which is not a route`,
       ).toBe(true);
     }
+  });
+
+  it('sends every segment to a public page, never into the signed-in workspace', () => {
+    // The wheel is rendered on the public homepage. A segment that points at
+    // /tasks or /focus links a crawlable page at a noindex route and bounces a
+    // visitor into a login wall. The public page for each tool is where the
+    // wheel should send them.
+    const publicPaths = new Set(PUBLIC_INDEXABLE_ROUTES.map((r) => r.path));
+    const privateTargets = WHEELS.flatMap((w) => w.segments)
+      .filter((s) => s.href)
+      .filter((s) => !publicPaths.has(s.href!.split('#')[0]))
+      .map((s) => `${s.label} → ${s.href}`);
+    expect(privateTargets, 'wheel segments pointing at private routes').toEqual([]);
   });
 
   it('the workspace wheel matches the eight compass directions from the spec', () => {
@@ -111,7 +129,9 @@ describe('wheel interaction contract', () => {
   it('links to the segment href instead of firing a handler', () => {
     mount(<NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />);
     const link = screen.getByRole('link', { name: 'Write note' });
-    expect(link.getAttribute('href')).toBe('/notes');
+    // The destination is the public page that describes the tool, with an
+    // anchor to the tool itself — not the signed-in workspace.
+    expect(link.getAttribute('href')).toBe('/features#notes-editor');
   });
 
   it('calls onSelect for a segment without an href', () => {
@@ -155,11 +175,40 @@ describe('wheel interaction contract', () => {
     // which is the accessible redundancy the design asks for. Assert presence,
     // not uniqueness.
     expect(screen.getAllByText(wheel.segments[0].label).length).toBeGreaterThanOrEqual(2);
-    // Closed wheels show the purpose, which is the useful default.
-    const closed = mount(
+  });
+
+  it('draws the ring by default, because a wheel that opens closed hides itself', () => {
+    // THE HOME-PAGE BUG, PINNED.
+    //
+    // Every segment used to render with `opacity: 0` unless the wheel had been
+    // opened, and it defaulted to closed — so the page showed a brand symbol in
+    // an empty circle and eight actions were invisible. The caption said the
+    // purpose, which told nobody that there was anything to click.
+    const { container } = mount(
       <NikNoteWheel label="Focus wheel" purpose="Session length" segments={getWheel('focus')!.segments} />,
     );
-    expect(within(closed.container).getByText('Session length')).toBeTruthy();
+
+    // The ring is drawn: segments exist and none of them is marked hidden.
+    const segments = container.querySelectorAll('.nn-wheel-segment');
+    expect(segments.length).toBe(getWheel('focus')!.segments.length);
+    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(true);
+
+    // And the labels are in the DOM, not gated behind `open`.
+    const labels = [...container.querySelectorAll('.nn-wheel-label')].map((el) => el.textContent);
+    expect(labels).toEqual(getWheel('focus')!.segments.map((s) => s.label));
+  });
+
+  it('says how to open the ring when the visitor closes it', () => {
+    // Closed is no longer a dead symbol: the caption names the action.
+    const { container } = mount(
+      <NikNoteWheel label="Focus wheel" purpose="Session length" segments={getWheel('focus')!.segments} />,
+    );
+    const dial = container.querySelector('[data-nn-wheel-dial]') as HTMLElement;
+    fireEvent.keyDown(dial, { key: 'Enter', target: dial });
+    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(false);
+    expect(container.querySelector('.nn-wheel-caption')?.textContent).toBe(
+      `${getWheel('focus')!.segments.length} actions — open`,
+    );
   });
 
   it('marks the product-selected segment with aria-pressed in the list', () => {
@@ -189,5 +238,111 @@ describe('wheel interaction contract', () => {
     expect(hub).toBeTruthy();
     // The real mark carries the coral disc.
     expect(hub?.querySelector('path[fill="#ff8884"]')).toBeTruthy();
+  });
+});
+
+describe('wheel — clicking a painted option actually acts', () => {
+  /**
+   * THE REPORTED BUG: "option pe click ho" — clicking an option did nothing.
+   *
+   * The cause was ordering. `handlePointer` ran on `pointerDown`, computed the
+   * segment under the finger, and immediately activated it — but the wheel
+   * rendered its segments at `opacity: 0` while closed, so the first click a
+   * visitor made landed on a segment they could not see, navigated away, and
+   * looked like a mis-click. Once the ring is drawn, the same handler has to
+   * be checked for the thing that matters: a real pointer at a real angle
+   * activates the right segment.
+   */
+  const rect = { left: 0, top: 0, width: 260, height: 260 };
+
+  function dialOf(container: HTMLElement): HTMLElement {
+    return container.querySelector('[data-nn-wheel-dial]') as HTMLElement;
+  }
+
+  /**
+   * Dispatch a real pointer event at a point.
+   *
+   * `fireEvent.pointerDown(el, { clientX })` does not set clientX in jsdom —
+   * the property is dropped when the event is constructed, so every synthetic
+   * pointer landed at (0,0) and the hit test was a coin flip. Constructing the
+   * event and then assigning the coordinates is the only way to get a pointer
+   * that is actually where we say it is.
+   */
+  function pointerAt(el: HTMLElement, clientX: number, clientY: number) {
+    const event = new Event('pointerdown', { bubbles: true, cancelable: true }) as PointerEvent;
+    Object.defineProperty(event, 'clientX', { value: clientX });
+    Object.defineProperty(event, 'clientY', { value: clientY });
+    Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+    fireEvent(el, event);
+  }
+
+  /** A point inside segment `i`, in client coordinates, for a 260px dial. */
+  function pointIn(i: number, count: number, radius: number) {
+    const angle = (i * 360) / count - 90;
+    const rad = (angle * Math.PI) / 180;
+    return { x: 130 + Math.cos(rad) * radius, y: 130 + Math.sin(rad) * radius };
+  }
+
+  it('activates the segment under the pointer', () => {
+    const onSelect = vi.fn();
+    const w = getWheel('focus')!;
+    const { container } = mount(
+      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} onSelect={onSelect} />,
+    );
+    const dial = dialOf(container);
+    dial.getBoundingClientRect = () => rect as DOMRect;
+
+    // Segment 2 is a quarter-turn round the dial; 85px is between the hub
+    // (54.6px) and the outer edge (126px), so it is unambiguously segment.
+    const p = pointIn(2, w.segments.length, 85);
+    pointerAt(dial, p.x, p.y);
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0][0].id).toBe(w.segments[2].id);
+  });
+
+  it('does not activate when the pointer is in the hub', () => {
+    // The hub toggles the ring. Firing an action from the dead zone would mean
+    // the centre of the wheel is both "open/close" and "the first tool".
+    const onSelect = vi.fn();
+    const w = getWheel('focus')!;
+    const { container } = mount(
+      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} onSelect={onSelect} />,
+    );
+    const dial = dialOf(container);
+    dial.getBoundingClientRect = () => rect as DOMRect;
+
+    pointerAt(dial, 130, 130);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('opens the ring when a segment is clicked while closed', () => {
+    // A closed wheel must still answer a click: first click opens it, and the
+    // segment under the pointer is named in the caption.
+    const w = getWheel('focus')!;
+    const { container } = mount(
+      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} defaultOpen={false} />,
+    );
+    const dial = dialOf(container);
+    dial.getBoundingClientRect = () => rect as DOMRect;
+
+    // The focus wheel has four segments; index 3 is the last of them.
+    const p = pointIn(3, w.segments.length, 85);
+    pointerAt(dial, p.x, p.y);
+    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(true);
+    expect(container.querySelector('.nn-wheel-caption')?.textContent).toBe(w.segments[3].label);
+  });
+
+  it('names the hovered segment before the click', () => {
+    // Feedback has to come before the action, not after it.
+    const w = getWheel('focus')!;
+    const { container } = mount(
+      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} />,
+    );
+    const segments = container.querySelectorAll('.nn-wheel-segment');
+    fireEvent.pointerEnter(segments[3]);
+    expect(container.querySelector('.nn-wheel-caption')?.textContent).toBe(w.segments[3].label);
+    // And the segment is marked lit, which is what the CSS lifts.
+    expect(segments[3].hasAttribute('data-lit')).toBe(true);
   });
 });

@@ -174,6 +174,7 @@ const ROUTE_GUIDES = {
         items: [
           { href: '/ai', label: 'Ask NikAI about a concept' },
           { href: '/flashcards', label: 'Turn key ideas into revision cards' },
+          { href: '/study', label: 'Turn the summary into a narrated study video' },
         ],
       },
     ],
@@ -405,17 +406,53 @@ const ROUTE_GUIDES = {
       },
     ],
   },
+  // The AI study studio. This is the page that turns a chapter into a narrated
+  // video, and it had no guide at all — the no-JS body was the title repeated
+  // twice plus a link list. Somebody searching "PDF to video" deserves better
+  // than that, and so does the page.
+  '/study': {
+    heading: 'Turn a chapter into a narrated study video',
+    sections: [
+      {
+        heading: 'From PDF to walkthrough',
+        paragraphs: [
+          'Open a chapter, handout or class PDF in the study studio. NikNote reads its structure, groups the ideas, and writes a short script for each one.',
+          'The result plays as a video: scenes advance on a timeline, a voice reads the script, and each major idea is drawn as a diagram rather than described in a paragraph. You can pause, scrub backwards, slow the narration, or turn the voice off and read.',
+        ],
+        // No self-link: the page IS the studio. An earlier draft pointed at
+        // /study from /study, which the orphan test correctly calls out — a
+        // navigation link that goes nowhere is worse than no link.
+        items: [
+          { href: '/documents', label: 'Summarise a PDF into key ideas first' },
+          { href: '/features#study-video', label: 'See the study studio in the tool index' },
+        ],
+      },
+      {
+        heading: 'What the studio gives you',
+        paragraphs: [
+          'Alongside the video you get a structured summary, a list of key terms with the page each came from, and a readable script. The same material becomes flashcards, so one document can be read, watched and tested without retyping anything.',
+          'Everything is a draft to check. A generated explanation is a way into a chapter, not a replacement for reading it — compare anything you intend to submit against the original page.',
+        ],
+        items: [
+          { href: '/flashcards', label: 'Turn the summary into flashcards' },
+          { href: '/ai', label: 'Ask follow-up questions in Hindi or English' },
+        ],
+      },
+    ],
+  },
   '/landing': {
     heading: 'Everything NikNote does, in one place',
     sections: [
       {
         heading: 'Handwriting, note-taking, AI study tools and PDF utilities',
         paragraphs: [
-          'This page is the feature tour: the text-to-handwriting studio, notebooks and folders, OCR scanning, the PDF editor and PDF tools, the AI study assistant and step-by-step solver, flashcards, and the study habit tracker.',
+          'This page is the feature tour: the text-to-handwriting studio, notebooks and folders, OCR scanning, the PDF editor and PDF tools, a study studio that turns a chapter into a narrated video, the AI study assistant and step-by-step solver, flashcards, tasks, calendar, focus timer, habit tracking and the money tracker.',
           'Each block links to the page that covers that feature in detail, so you can go straight to the one you need.',
         ],
         items: [
           { href: '/', label: 'Try the text-to-handwriting generator' },
+          { href: '/features', label: 'See every tool on one page' },
+          { href: '/study', label: 'Turn a chapter into a narrated study video' },
           { href: '/upgrade', label: 'Compare the plans' },
         ],
       },
@@ -448,6 +485,11 @@ const RELATED_ROUTE_PATHS = {
   '/workflows': ['/skills', '/marketplace', '/ai'],
   '/marketplace': ['/skills', '/workflows', '/integrations'],
   '/integrations': ['/marketplace', '/handbook', '/skills'],
+  // The feature index is the hub every feature page should be reachable from,
+  // and every feature page should point back to. Without this it is an orphan
+  // in the no-JS body even though it is the most-crawled page after the home.
+  '/features': ['/', '/study', '/pdf-tools', '/pdf-editor', '/flashcards', '/upgrade'],
+  '/study': ['/features', '/documents', '/ai', '/flashcards', '/'],
 };
 
 function escapeHtml(value) {
@@ -584,6 +626,7 @@ async function loadSeoModule() {
         "export * from './src/lib/seoConfig';",
         "export { blogPosts } from './src/content/blogPosts';",
         "export { faqPageJsonLd, FAQ_ENTRIES } from './src/content/faq';",
+        "export { FEATURE_GROUPS, ALL_FEATURES, PRODUCT_ONE_LINER } from './src/content/features';",
       ].join('\n'),
       resolveDir: rootDir,
       loader: 'ts',
@@ -787,20 +830,137 @@ async function main() {
     written.push(routePath);
   };
 
-  // 1. Static routes from the SEO registry.
-  for (const route of routes) {
-    const canonical = `${CANONICAL_ORIGIN}${route.canonicalPath === '/' ? '/' : route.canonicalPath}`;
-    const content = renderPageArticle(route, blogPosts) + linkList(routes, route.canonicalPath);
+  /**
+   * The feature index, generated from the manifest.
+   *
+   * A hand-written version of this page would be forty paragraphs somebody has
+   * to keep in sync with the product, and it would drift the first week. The
+   * catalogue in src/content/features.ts is already the source of truth for
+   * the React page, so the crawler body is built from the same list: every
+   * feature name, its one-sentence description and a real <a href>. That means
+   * /features carries the words "PDF to video", "compress PDF", "habit
+   * tracker" in plain HTML on the first byte.
+   */
+  function renderFeatureIndex(publicPaths) {
+    const groups = seo.FEATURE_GROUPS || [];
+    /**
+     * Where a feature's public page is.
+     *
+     * Most tools live behind an account (/tasks, /focus, /money …). Those
+     * routes are deliberately noindex, and a public page must not put their
+     * URLs into crawlable HTML — the orphan test caught exactly that. But the
+     * feature still has to be *named*: a reader needs to know the tool exists,
+     * and a search engine needs the words "expense tracker" on the page.
+     *
+     * So: link when the target is public, describe when it is not. A bare
+     * private path in an <a href> is a crawl leak; the same path in prose
+     * would be a dead end for the reader. Neither is emitted.
+     */
+    const linkFor = (feature) => {
+      const path = feature.href.split('#')[0].replace(/\/+$/, '') || '/';
+      if (publicPaths.has(path)) {
+        const hash = feature.href.includes('#') ? `#${feature.href.split('#')[1]}` : '';
+        return `<a href="${escapeHtml(path + hash)}">${escapeHtml(feature.name)}</a>`;
+      }
+      return `<strong>${escapeHtml(feature.name)}</strong>`;
+    };
+    const parts = [];
+    parts.push(
+      `<p>${escapeHtml(
+        'NikNote is one browser workspace with the tools a student actually needs: a handwriting studio, a PDF studio, an AI study studio, and the planning tools around them. Every item below opens a working tool.',
+      )}</p>`,
+    );
+    let total = 0;
+    for (const group of groups) {
+      parts.push(`<h2>${escapeHtml(group.name)}</h2>`);
+      parts.push(`<p>${escapeHtml(group.blurb)}</p>`);
+      parts.push('<ul>');
+      for (const f of group.features) {
+        total += 1;
+        parts.push(
+          `<li><h3>${linkFor(f)}</h3>` +
+            `<p>${escapeHtml(f.summary)}</p>` +
+            `<p><small>Also searched as: ${escapeHtml(f.keywords.join(', '))}</small></p></li>`,
+        );
+      }
+      parts.push('</ul>');
+    }
+    parts.push(
+      `<p>${escapeHtml(
+        `That is ${total} tools in total. The handwriting editor and the PDF utilities work without an account; notes, tasks, calendar, focus and habits sync when you sign in.`,
+      )}</p>`,
+    );
+    return parts.join('\n');
+  }
 
-    const jsonLd = {
+  /**
+   * ItemList + WebApplication for the feature index.
+   *
+   * ItemList is what tells a search engine "this page is a list of things with
+   * URLs", which is what earns the sitelink-style treatment for a catalogue.
+   * The nested WebApplication carries the free-offer information so the page
+   * can be understood as a product, not a blog post.
+   */
+  function featureIndexJsonLd(route, canonical) {
+    const features = seo.ALL_FEATURES || [];
+    return {
       '@context': 'https://schema.org',
-      '@type': 'WebPage',
+      '@type': 'ItemList',
       name: route.title,
       description: route.description,
       url: canonical,
-      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: CANONICAL_ORIGIN },
-      publisher: { '@type': 'Organization', name: SITE_NAME, url: CANONICAL_ORIGIN },
+      numberOfItems: features.length,
+      itemListElement: features.map((f, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: f.name,
+        description: f.summary,
+        url: `${CANONICAL_ORIGIN}${f.href}`,
+      })),
+      mainEntity: {
+        '@type': 'WebApplication',
+        name: SITE_NAME,
+        url: CANONICAL_ORIGIN,
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Web',
+        featureList: features.map((f) => f.name),
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      },
     };
+  }
+
+  // Public paths, for deciding what a page is allowed to link at.
+  const publicPaths = new Set(routes.map((r) => r.canonicalPath.replace(/\/$/, '') || '/'));
+
+  // 1. Static routes from the SEO registry.
+  for (const route of routes) {
+    const canonical = `${CANONICAL_ORIGIN}${route.canonicalPath === '/' ? '/' : route.canonicalPath}`;
+    const isFeatureIndex = route.canonicalPath === '/features';
+    // Every guide opens with its own <h1> heading and every non-guide route
+    // has none, so the wrapper supplies the heading only when the body would
+    // otherwise have zero. Two <h1>s on one page is a real structural error.
+    const body =
+      (isFeatureIndex ? renderFeatureIndex(publicPaths) : renderPageArticle(route, blogPosts));
+    const hasOwnHeading = /<h1[\s>]/i.test(body);
+    const content =
+      `<article>` +
+      (hasOwnHeading ? '' : `<h1>${escapeHtml(route.title)}</h1>`) +
+      `<p><em>${escapeHtml(route.description)}</em></p>` +
+      body +
+      `</article>` +
+      linkList(routes, route.canonicalPath);
+
+    const jsonLd = isFeatureIndex
+      ? featureIndexJsonLd(route, canonical)
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: route.title,
+          description: route.description,
+          url: canonical,
+          isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: CANONICAL_ORIGIN },
+          publisher: { '@type': 'Organization', name: SITE_NAME, url: CANONICAL_ORIGIN },
+        };
 
     let html = applyHead(baseHtml, {
       title: route.title,
@@ -876,6 +1036,10 @@ async function main() {
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'Web, Android',
       description: home.description,
+      // The homepage claimed four capabilities in its <title> and, in its
+      // structured data, none. featureList is the machine-readable version of
+      // the categorical breadth the same manifest gives the /features page.
+      featureList: (seo.ALL_FEATURES || []).map((f) => f.name),
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -883,6 +1047,11 @@ async function main() {
         description: 'Free tier available; one-time Premium passes start at ₹49 for 7 days.',
       },
       author: { '@type': 'Person', name: AUTHOR },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: CANONICAL_ORIGIN,
+      },
     };
     let html = applyHead(baseHtml, {
       title: home.title,

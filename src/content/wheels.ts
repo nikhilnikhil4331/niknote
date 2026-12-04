@@ -33,13 +33,24 @@ export const workspaceWheel: WheelDefinition = {
   placement: 'global (command surface)',
   segments: [
     // Routes must exist in src/lib/seoConfig.ts; a test enforces that.
-    { id: 'write', label: 'Write note', tone: 'blue', href: '/notes' },
+    // WHERE EACH SEGMENT GOES.
+    //
+    // These used to point straight into the workspace (/notes, /tasks,
+    // /calendar, /focus), which is wrong twice over: those routes are
+    // `noindex`, so a wheel rendered into the home page's crawlable HTML was
+    // linking a public page at private ones, and a signed-out visitor who
+    // clicked was bounced to a login wall instead of being shown what the tool
+    // does. The public pages in each case describe the same feature with a
+    // clear way in, which is better for the reader and correct for the crawler.
+    { id: 'write', label: 'Write note', tone: 'blue', href: '/features#notes-editor' },
     { id: 'ai', label: 'AI assistant', tone: 'yellow', href: '/ai' },
-    { id: 'tasks', label: 'Tasks', tone: 'coral', href: '/tasks' },
-    { id: 'calendar', label: 'Calendar', tone: 'blueSoft', href: '/calendar' },
-    { id: 'focus', label: 'Focus timer', tone: 'yellow', href: '/focus' },
+    { id: 'tasks', label: 'Tasks', tone: 'coral', href: '/features#tasks' },
+    { id: 'calendar', label: 'Calendar', tone: 'blueSoft', href: '/features#calendar' },
+    { id: 'focus', label: 'Focus timer', tone: 'yellow', href: '/features#focus' },
     { id: 'habits', label: 'Habits', tone: 'leaf', href: '/habit' },
-    { id: 'templates', label: 'Templates', tone: 'ivory', href: '/templates' },
+    // /templates is the signed-in template picker, so it is noindex. The wheel
+    // is on the public homepage; it sends people to the public description.
+    { id: 'templates', label: 'Templates', tone: 'ivory', href: '/features#templates' },
     { id: 'upload', label: 'Upload', tone: 'coral', href: '/pdf-tools' },
   ],
 };

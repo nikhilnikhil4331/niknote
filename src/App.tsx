@@ -79,6 +79,7 @@ const FeedbackPage = lazy(() =>
   import("@/pages/Feedback").then(m => ({ default: m.default }))
 );
 const HandbookPage = lazy(() => import("@/pages/Handbook"));
+const FeaturesPage = lazy(() => import("@/pages/FeaturesPage"));
 const AgentConsolePage = lazy(() => import("@/pages/AgentConsole"));
 const AuditReportsPage = lazy(() => import("@/pages/AuditReports"));
 const FlashcardsPage = lazy(() => import("@/pages/Flashcards"));
@@ -290,6 +291,7 @@ const App = () => {
                         <Route path="/institutions" element={<Suspense fallback={<PageLoader />}><B2BPage /></Suspense>} />
                         <Route path="/feedback" element={<Suspense fallback={<PageLoader />}><FeedbackPage /></Suspense>} />
                         <Route path="/handbook" element={<HandbookPage />} />
+                        <Route path="/features" element={<Suspense fallback={<PageLoader />}><FeaturesPage /></Suspense>} />
                         <Route path="/agents" element={<AstaAIWorkspace />} />
                         <Route path="/audit" element={<AuditReportsPage />} />
                         <Route path="/flashcards" element={<FlashcardsPage />} />

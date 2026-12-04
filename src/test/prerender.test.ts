@@ -138,7 +138,18 @@ describe('prerender output', () => {
 
   it('prerenders useful homepage copy and valid route-specific social preview metadata', () => {
     const home = readIfExists(fileForRoute('/')) || '';
-    expect(home).toContain('<title>Text to Handwriting Converter &amp; Notes Maker | NikNote</title>');
+    // The exact wording belongs to the copywriter; the properties are the
+    // contract. The homepage used to be titled after one tool, which is why a
+    // search for "PDF to video" never reached it.
+    const homeTitle = home.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+    expect(homeTitle).toMatch(/handwriting/i);
+    expect(homeTitle).toMatch(/PDF/i);
+    expect(homeTitle).toMatch(/NikNote/);
+    expect(home).toContain('<meta name="description" content="');
+    // The description must name the video feature: it is the one capability
+    // the site could not previously answer a query for.
+    const homeDesc = home.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+    expect(homeDesc).toMatch(/video/i);
     expect(home).toContain('<h1>Type it. Write it. Make it yours.</h1>');
     expect(home).toContain('Create a handwritten-style page');
     expect(home).toContain('https://www.niknote.online/og-image.jpg');
