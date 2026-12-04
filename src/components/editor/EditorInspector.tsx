@@ -18,6 +18,7 @@ import {
   Music2,
   PanelTop,
   Plus,
+  StickyNote,
   ScanLine,
   Search,
   Sparkles,
@@ -45,6 +46,7 @@ interface EditorInspectorProps {
   onOpenAI: () => void;
   onOpenNikAI: () => void;
   onOpenScanner: () => void;
+  onOpenStickies: () => void;
   onOpenImport: () => void;
   onOpenPageStyle: () => void;
   pageNumber: number;
@@ -130,6 +132,7 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
   onOpenAI,
   onOpenNikAI,
   onOpenScanner,
+  onOpenStickies,
   onOpenImport,
   onOpenPageStyle,
   pageNumber,
@@ -214,6 +217,7 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
               <button type="button" onClick={onOpenAI}><WandSparkles aria-hidden="true" /><span>Work with this note</span></button>
               <button type="button" onClick={onOpenNikAI}><Sparkles aria-hidden="true" /><span>Open NikAI</span></button>
               <button type="button" onClick={onOpenImport}><FileUp aria-hidden="true" /><span>Import text or PDF</span></button>
+              <button type="button" onClick={onOpenStickies}><StickyNote aria-hidden="true" /><span>Sticky notes</span></button>
             </div>
           </details>
 

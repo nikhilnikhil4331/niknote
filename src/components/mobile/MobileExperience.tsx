@@ -1,6 +1,7 @@
 import { GuestUpgradeCard } from '@/components/auth/GuestUpgradeCard';
 import { BrandMark, BrandWordmark } from '@/components/brand/BrandMark';
 import { MobileTrackerCards } from './MobileTrackerCards';
+import { StickyWall } from '@/components/stickies/StickyWall';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -418,6 +419,10 @@ export function MobileExperience() {
               ))}
             </div>
             <MobileTrackerCards />
+            {/* The wall. Schedules and thoughts both live here, so a note
+                pinned from the editor or the playground is visible on the
+                screen the app opens on. */}
+            <StickyWall surface="home" onShowAll={() => navigate('/playground')} />
             <div className="nn-section-heading">
               <h2>Recent Notes</h2>
               <Button variant="ghost" className="nn-see-all" onClick={() => navigate('/notebooks')}>

@@ -29,6 +29,7 @@ import { useDesktopNotes } from '@/components/desktop/notes';
 import { useTasks, useDesktopHabits, greeting, type NikTask } from '@/components/desktop/store';
 import { useMoneyStore } from '@/components/desktop/useMoneyStore';
 import { useAccountName } from '@/hooks/useAccountName';
+import { StickyWall } from '@/components/stickies/StickyWall';
 import { NikNoteWheel } from '@/components/brand/NikNoteWheel';
 import { workspaceWheel } from '@/content/wheels';
 import { cn } from '@/lib/utils';
@@ -218,6 +219,12 @@ export default function DesktopHome() {
                 size={158}
               />
             </div>
+          </section>
+
+          {/* The wall, in the middle of the page. A sticky written here is the
+              same sticky the phone shows and the editor can pin. */}
+          <section className="hc-col hc-col-wall" aria-label="Sticky notes">
+            <StickyWall surface="home" />
           </section>
 
           {/* ------------------------------------------------ right: the month

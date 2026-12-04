@@ -1016,3 +1016,230 @@
   background: #171D2C;
   border-top-color: rgba(150, 178, 222, .18);
 }
+
+/* ============================================================
+   STICKY WALL
+   Six paper squares in a grid. Each is a real colour fill with the brand's
+   ink text, a slight hand-placed rotation (alternating, so it reads as paper
+   rather than as a broken grid), and a hard shadow like the action tiles.
+   ============================================================ */
+.nn-sticky-wall { margin: 18px 0 6px; }
+
+.nn-sticky-wall .nn-sticky-head,
+.nn-sticky-wall > .nn-sticky-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.nn-sticky-head h2 {
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--nn-text);
+}
+
+.nn-sticky-head-actions { display: flex; align-items: center; gap: 8px; }
+
+.nn-sticky-more,
+.nn-sticky-add {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--nn-border, #E7E3D9);
+  background: var(--nn-surface, #FFFDF5);
+  color: var(--nn-text);
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.nn-sticky-more { height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; }
+.nn-sticky-add { width: 30px; height: 30px; }
+
+.nn-sticky-add:hover { background: var(--nn-yellow, #FFDF72); border-color: var(--nn-tile-ink); }
+
+.nn-sticky-composer {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--nn-tile-ink, #100C0A);
+  background: var(--nn-surface, #FFFDF5);
+  box-shadow: 3px 3px 0 var(--nn-tile-ink, #100C0A);
+}
+
+.nn-sticky-input,
+.nn-sticky-edit {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font-family: var(--nn-font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nn-sticky-composer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nn-sticky-tones { display: flex; gap: 5px; }
+
+.nn-sticky-tone {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 19, 19, .18);
+  cursor: pointer;
+  padding: 0;
+}
+
+.nn-sticky-tone.is-on { box-shadow: 0 0 0 2px var(--nn-tile-ink, #100C0A); }
+
+.nn-sticky-when {
+  flex: 1;
+  min-width: 110px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--nn-border, #E7E3D9);
+  background: transparent;
+  color: var(--nn-text);
+  font-size: 11.5px;
+}
+
+.nn-sticky-save {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--nn-tile-ink, #100C0A);
+  color: var(--nn-ivory, #FFFDF5);
+  font-family: var(--nn-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nn-sticky-save:disabled { opacity: .38; cursor: not-allowed; }
+
+.nn-sticky-empty {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 16px 14px;
+  border: 1.5px dashed var(--nn-border, #E7E3D9);
+  border-radius: 13px;
+  background: transparent;
+  color: var(--nn-muted);
+  font-family: var(--nn-font-ui);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nn-sticky-empty:hover { border-color: var(--nn-tile-ink); color: var(--nn-text); }
+
+.nn-sticky-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nn-sticky {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 104px;
+  padding: 11px 12px 9px;
+  border-radius: 4px;
+  box-shadow: 2px 3px 0 rgba(23, 19, 19, .18);
+  transform: rotate(-0.7deg);
+}
+
+.nn-sticky:nth-child(even) { transform: rotate(0.9deg); }
+
+.nn-sticky.is-done { opacity: .55; }
+.nn-sticky.is-overdue { box-shadow: 2px 3px 0 rgba(200, 57, 43, .5); }
+
+.nn-sticky-text {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--nn-font-ui);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.nn-sticky.is-done .nn-sticky-text { text-decoration: line-through; }
+
+.nn-sticky-edit { font-size: 12.5px; }
+
+.nn-sticky-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.nn-sticky-when-label { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; opacity: .55; }
+
+.nn-sticky-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .55);
+  color: inherit;
+  font-family: var(--nn-font-ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nn-sticky-due.is-overdue { background: #C8392B; color: #fff; }
+.nn-sticky-due.is-done { text-decoration: line-through; opacity: .7; }
+
+.nn-sticky-remove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  opacity: .35;
+  cursor: pointer;
+}
+
+.nn-sticky-remove:hover { opacity: 1; background: rgba(255, 255, 255, .6); }
+
+/* Three across on anything wider than a phone. */
+@media (min-width: 640px) {
+  .nn-sticky-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.nn-mobile[data-theme="dark"] .nn-sticky {
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, .5);
+}

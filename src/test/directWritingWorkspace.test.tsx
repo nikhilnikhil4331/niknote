@@ -38,6 +38,7 @@ function renderMobileWorkspace() {
         onOpenAI={vi.fn()}
         onOpenNikAI={vi.fn()}
         onOpenScanner={vi.fn()}
+        onOpenStickies={vi.fn()}
         onOpenImport={vi.fn()}
         onInsertImage={vi.fn()}
         mobileTool="text"

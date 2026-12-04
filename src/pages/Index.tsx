@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { BookOpen, FileText, Loader2, Scan, Sparkles } from 'lucide-react';
+import { BookOpen, FileText, Loader2, Scan, Sparkles, StickyNote } from 'lucide-react';
 import '@/styles/direct-writing-workspace.css';
 import { useAuth, isGuestUser } from '@/contexts/AuthContext';
 import { useHandwritingDNA } from '@/contexts/HandwritingDNAContext';
@@ -40,6 +40,8 @@ import {
 } from '@/lib/editor/contextBridge';
 import { exportToPDF } from '@/utils/export';
 import { trackSaveNote } from '@/lib/tracking';
+import { StickyWall } from '@/components/stickies/StickyWall';
+import { readStickies, toneOf } from '@/lib/stickies';
 import { Button } from '@/components/ui/button';
 import { PaywallModal } from '@/components/premium/PaywallModal';
 
@@ -245,6 +247,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
   const [exportLines, setExportLines] = useState<NotebookPage['lines']>([]);
   const [showAIWorkspace, setShowAIWorkspace] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
+  const [showStickies, setShowStickies] = useState(false);
   const [showStylePanel, setShowStylePanel] = useState(false);
   const [showPenPanel, setShowPenPanel] = useState(false);
   const [showImportPanel, setShowImportPanel] = useState(false);
@@ -369,6 +372,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
   const requirePremium = useCallback((_feature: PremiumFeature) => setPaywallOpen(true), []);
   const openAIWorkspace = useCallback(() => setShowAIWorkspace(true), []);
   const openScanner = useCallback(() => setShowScanner(true), []);
+  const openStickies = useCallback(() => setShowStickies(true), []);
 
   const findOwnedLocalNote = useCallback((id: string) =>
     findLocalNoteForOwner(id, ownerId, { allowLegacyClaim: isGuest }), [ownerId, isGuest]);
@@ -400,6 +404,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
       setDocumentId((current) => current || makeDraftId(ownerId));
     }
     if (params.get('panel') === 'scan') setShowScanner(true);
+    if (params.get('panel') === 'stickies') setShowStickies(true);
     setPendingReady(true);
   // OwnerWritingWorkspace is keyed by owner, so this is a mount-only handoff.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1159,6 +1164,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
         onOpenAI={openAIWorkspace}
         onOpenNikAI={() => navigate('/ai')}
         onOpenScanner={openScanner}
+        onOpenStickies={openStickies}
         onOpenImport={() => setShowImportPanel(true)}
         onInsertImage={handleImagePick}
         mobileTool={mobileTool}
@@ -1211,6 +1217,34 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
         <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading scanner…</div>}>
           <HandwritingScanner onDNAExtracted={(nextDNA) => { dna.updateDNA(nextDNA); setShowScanner(false); toast.success('Handwriting style applied.'); }} onClose={() => setShowScanner(false)} />
         </Suspense>
+      </SlidePanel>
+      <SlidePanel isOpen={showStickies} onClose={() => setShowStickies(false)} title="Sticky notes" icon={<StickyNote className="h-4 w-4" />} side="right">
+        {/* The same wall the home screen shows, plus an insert action: a
+            sticky is a thought in two places at once, and pulling one into
+            the note should not mean copying it. */}
+        <div className="p-4 space-y-4">
+          <StickyWall surface="editor" showAll />
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">Pin one into this note</p>
+            <div className="flex flex-wrap gap-2">
+              {readStickies(ownerId).slice(0, 6).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="rounded-md border px-2.5 py-1.5 text-left text-xs"
+                  style={{ background: toneOf(s.tone).fill, color: toneOf(s.tone).ink }}
+                  onClick={() => {
+                    addStructuredContent([{ kind: 'paragraph', text: `📌 ${s.text}` } as never]);
+                    setShowStickies(false);
+                    toast.success('Sticky pinned into the note');
+                  }}
+                >
+                  {s.text.length > 42 ? `${s.text.slice(0, 42)}…` : s.text}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </SlidePanel>
       <SlidePanel isOpen={showImportPanel} onClose={() => setShowImportPanel(false)} title="Import a document" icon={<FileText className="h-4 w-4" />} side="right">
         <div className="space-y-4 p-4">
