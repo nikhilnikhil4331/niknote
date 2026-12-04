@@ -7,7 +7,7 @@
   --nn-coral: var(--nn-coral, #FF8884);
   --nn-yellow: var(--nn-yellow, #FFDF72);
   /* Display face = the logo's own lettering, same as desktop. */
-  --nn-display: var(--nn-font-logo, 'NikNote Display', serif);
+  --nn-display: var(--nn-font-logo, 'Fraunces', Georgia, serif);
   --primary: 214 90% 58%;
   --accent: 358 84% 73%;
   --nn-text: #171313;
@@ -351,26 +351,14 @@
   gap: 10px;
   margin: 15px 0 20px;
 }
-.nn-mobile .nn-quick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  min-height: 82px;
-  height: 82px !important;
-  padding: 8px 4px !important;
-  border: 1px solid var(--nn-border);
-  border-radius: 15px;
-  background: var(--nn-surface);
-  box-shadow: 0 2px 0 rgba(23, 19, 19, .1), 0 5px 13px rgba(31, 54, 91, .045);
-  color: var(--nn-text);
-  font-size: 10px !important;
-  font-weight: 750;
-  text-align: center;
-  white-space: normal;
-}
+/* The tile's own design lives further down (row layout, ink border, hard
+   shadow). This block used to be a second, older design: a centred column,
+   82px tall, 15px radius, surface fill and a soft shadow. Half of it leaked
+   into the current tile through the properties the newer rule did not
+   happen to restate — the same duplicate-definition shape that produced two
+   tracker designs earlier. Only the parts the newer rule does NOT set live
+   here. */
+/* (the tile is defined once, in the home concept block below) */
 .nn-mobile .nn-quick-icon {
   display: grid;
   flex: none;
@@ -582,6 +570,9 @@
 
 .nn-mobile .nn-quick {
   position: relative;
+  min-width: 0;
+  text-align: center;
+  white-space: normal;
   flex-direction: row !important;
   justify-content: flex-start !important;
   align-items: center !important;
@@ -602,12 +593,26 @@
   box-shadow: 0.5px 0.5px 0 var(--nn-ink, #100C0A);
 }
 
-/* Cycle the fills so a 2×2 block reads as a palette, not a repetition. */
-.nn-mobile .nn-quick:nth-child(4n + 1) { background: var(--nn-blue, #3285ED) !important; }
-.nn-mobile .nn-quick:nth-child(4n + 2) { background: var(--nn-coral, #FF8884) !important; }
-.nn-mobile .nn-quick:nth-child(4n + 3) { background: var(--nn-yellow, #FFDF72) !important; }
-.nn-mobile .nn-quick:nth-child(4n + 4) { background: var(--nn-ink, #100C0A) !important; }
-.nn-mobile .nn-quick:nth-child(4n + 4) { color: var(--nn-ivory, #FFFDF5) !important; }
+/* The six tiles are a 3x2 block, so the cycle is six long, not four: with a
+   period of four the third row restarted on blue and the block read as a
+   pattern that had slipped a notch. */
+.nn-mobile .nn-quick:nth-child(6n + 1) { background: var(--nn-blue, #3285ED) !important; }
+.nn-mobile .nn-quick:nth-child(6n + 2) { background: var(--nn-coral, #FF8884) !important; }
+.nn-mobile .nn-quick:nth-child(6n + 3) { background: var(--nn-yellow, #FFDF72) !important; }
+.nn-mobile .nn-quick:nth-child(6n + 4) { background: var(--nn-ink, #100C0A) !important; }
+.nn-mobile .nn-quick:nth-child(6n + 5) { background: var(--nn-blue-soft, #DCE9FF) !important; }
+.nn-mobile .nn-quick:nth-child(6n + 6) { background: var(--nn-ivory, #FFFDF5) !important; }
+
+/* Label ink follows the fill. A blue tile with dark type is 3.1:1 — under AA
+   at this size — and it was the reason two of the six tiles looked washed out
+   while the rest looked fine. */
+.nn-mobile .nn-quick:nth-child(6n + 1),
+.nn-mobile .nn-quick:nth-child(6n + 4) { color: var(--nn-ivory, #FFFDF5) !important; }
+
+.nn-mobile .nn-quick:nth-child(6n + 6) {
+  border-color: var(--nn-border, #E4E1D9) !important;
+  box-shadow: none;
+}
 
 /* The little well behind each icon becomes part of the tile rather than a
    second colour: translucent ivory on the dark fill, ink at low opacity on the
@@ -619,7 +624,8 @@
   height: 32px;
   flex: none;
 }
-.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon {
+.nn-mobile .nn-quick:nth-child(6n + 1) .nn-quick-icon,
+.nn-mobile .nn-quick:nth-child(6n + 4) .nn-quick-icon {
   background: color-mix(in srgb, var(--nn-ivory, #FFFDF5) 22%, transparent) !important;
 }
 
@@ -631,8 +637,10 @@
 .nn-mobile .nn-quick .nn-ink-gold {
   color: inherit !important;
 }
-.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon img,
-.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon svg { filter: none; }
+.nn-mobile .nn-quick:nth-child(6n + 1) .nn-quick-icon img,
+.nn-mobile .nn-quick:nth-child(6n + 1) .nn-quick-icon svg,
+.nn-mobile .nn-quick:nth-child(6n + 4) .nn-quick-icon img,
+.nn-mobile .nn-quick:nth-child(6n + 4) .nn-quick-icon svg { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .nn-mobile .nn-quick { transition: none; }
@@ -870,12 +878,96 @@
 }
 
 /* Tiles: the fourth tile is ink, which disappears into a dark page. */
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) {
+/* At night the ink tile and the ivory tile both vanish into the page: the ink
+   one is the page, the ivory one is a light patch. Both get a night surface. */
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 4),
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 6) {
   background: #2a3345 !important;
-  border: 1px solid rgba(150, 178, 222, .3);
+  border-color: rgba(150, 178, 222, .3) !important;
   color: #f7f4ee !important;
+  box-shadow: none;
 }
 
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) .nn-quick-icon {
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 5) {
+  background: #1e2a3d !important;
+  color: #dbe6f6 !important;
+}
+
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 4) .nn-quick-icon,
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 6) .nn-quick-icon {
   background: rgba(255, 255, 255, .12) !important;
+}
+
+/* ============================================================
+   Back control for pages that render outside the phone shell.
+
+   /study, /pdf-tools, /scan-notes and friends are self-served routes: they do
+   not mount MobileExperience, so they never got its header. On a phone that
+   left no way back at all — and in the installed app there is no browser
+   chrome to fall back on either.
+   ============================================================ */
+
+.nnm-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--nn-border, #e4e1d9);
+  border-radius: 12px;
+  background: var(--nn-surface, #ffffff);
+  color: var(--nn-text, #171313);
+  font-family: var(--nn-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .12s ease, border-color .12s ease, transform .1s ease;
+}
+
+.nnm-back:active {
+  transform: scale(.96);
+  background: var(--nn-soft, #eef4ff);
+}
+
+.nnm-back:focus-visible {
+  outline: 2px solid var(--nn-accent-bright, #3285ED);
+  outline-offset: 2px;
+}
+
+/* A one-line position row: back control, then the page name, so the reader
+   knows both where they are and how to leave. */
+.nnm-position {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.nnm-position .nnm-back { margin: 0; }
+
+.nnm-position-title {
+  font-family: var(--nn-font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--nn-text, #171313);
+}
+
+/* Self-served pages carry their own appearance, so this block keys off the
+   document's dark class as well as the mobile scope — the same rule, both
+   entry points, instead of one that silently missed half the app. */
+.nn-mobile[data-theme="dark"] .nnm-back,
+html.dark .nnm-back {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(150, 178, 222, .24);
+  color: #f7f4ee;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nnm-back { transition: none; }
+  .nnm-back:active { transform: none; }
 }

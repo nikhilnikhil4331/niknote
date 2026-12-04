@@ -79,11 +79,13 @@ describe('home — content', () => {
     expect(screen.getByRole('heading', { name: /Your ideas/i })).toBeTruthy();
     expect(screen.getByText('Today')).toBeTruthy();
     expect(screen.getByText('Focus')).toBeTruthy();
-    expect(screen.getByText('Recent notes')).toBeTruthy();
-    // The rail, not the whole page: the wheel also carries a "Habits" segment.
+    // the concept shows note covers, not a "Recent notes" list
+    expect(document.querySelectorAll('.hc-cover').length).toBeGreaterThan(0);
+    // The rail, not the whole page: the wheel also carries "Money"/"Habits"
+    // segments. The rail's own labels are "Money spent" and "Habits done".
     const rail = document.querySelector('.hc-col-rail') as HTMLElement;
-    expect(within(rail).getByText('Money')).toBeTruthy();
-    expect(within(rail).getByText('Habits')).toBeTruthy();
+    expect(within(rail).getByText(/Money spent/i)).toBeTruthy();
+    expect(within(rail).getByText(/Habits done/i)).toBeTruthy();
     // exactly one primary action, which was the complaint about the old page
     expect(document.querySelectorAll('.hc-cta').length).toBe(1);
   });
@@ -108,10 +110,13 @@ describe('home — content', () => {
 
   it('offers setup actions instead of fake numbers on an empty account', () => {
     renderHome();
-    expect(screen.getByRole('button', { name: /Set a monthly budget/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Add your first habit/i })).toBeTruthy();
-    // and no invented progress bars
-    expect(document.querySelectorAll('.hc-meter').length).toBe(0);
+    expect(screen.getByRole('button', { name: /Set a budget/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Add a habit/i })).toBeTruthy();
+    // The meters are drawn, but at zero width: an empty account must not show
+    // invented progress. Two tracks, both empty.
+    const fills = Array.from(document.querySelectorAll('.hc-meter i')) as HTMLElement[];
+    expect(fills.length).toBe(2);
+    for (const f of fills) expect(f.style.width === '0%' || f.style.width === '').toBe(true);
   });
 });
 
@@ -174,8 +179,9 @@ describe('home — tasks', () => {
     const row = screen.getByText('Finish the map').closest('li')!;
     fireEvent.click(within(row).getByRole('button'));
     expect(screen.queryByText('Finish the map')).toBeNull();
-    // and the counter moved
-    expect(screen.getByText(/done$/)).toBeTruthy();
+    // and the counter moved off zero
+    const count = document.querySelector('.hc-count')?.textContent ?? '';
+    expect(count).toMatch(/^1\/\d+ done$/);
   });
 
   it('flags a task whose due date has passed', () => {

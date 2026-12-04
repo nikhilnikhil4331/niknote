@@ -55,8 +55,8 @@ describe('home render proof', () => {
     expect(rail).toMatch(/border-left:\s*1px\s+solid/);
     // no radius or shadow on the column: this is one sheet, not three cards
     expect(rail).not.toMatch(/border-radius|box-shadow/);
-    // and the panel look belongs to the inner notes only
-    expect(css).toMatch(/\.hc-note\s*\{[^}]*border-radius/);
+    // and the panel look belongs to the inner covers only
+    expect(css).toMatch(/\.hc-cover\s*\{[^}]*border-radius/);
   });
 
   it('shows one accent per region and no leftover decoration', () => {

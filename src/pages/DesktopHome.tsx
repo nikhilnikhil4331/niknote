@@ -1,24 +1,29 @@
 // ============================================================
 // NikNote — Home
 //
-// Three questions, three columns. Nothing else on the page.
+// The layout is the approved concept, measured rather than remembered:
 //
-//   left   what I am writing       recent notes + the one primary action
-//   centre what I have to do       today's tasks and the focus dial
-//   right  where the month stands  calendar, money, habits
+//   ┌─────────┬──────────────────────────┬───────────────┐
+//   │ mark    │  Your ideas,             │  May 2026     │
+//   │ icons   │  neatly kept.            │  calendar     │
+//   │         │  [ + New note ]          ├───────────────┤
+//   │         │  ┌────────┐ ┌────────┐   │   ◯ 25:00     │
+//   │         │  │ note   │ │ note   │   │   Focus       │
+//   │         │  └────────┘ └────────┘   ├───────────────┤
+//   │         │  ┌────────┐ ┌────────┐   │ Money spent   │
+//   │         │  │ note   │ │ note   │   │ Habits done   │
+//   └─────────┴──────────────────────────┴───────────────┘
 //
-// The previous home answered five questions at once: a hero, five note tabs, a
-// "continue working" strip, an analytics panel with tabs of its own, a rail of
-// widgets, and two different "+" buttons. This one has no tabs, no charts on
-// first paint, and one accent per region, so a glance tells you where to look.
+// Four notes in a 2x2 block, not a list: the concept shows note *covers*, and
+// a cover needs a body. The rail is one column divided by hairlines, not three
+// stacked cards — that is what makes it read as a panel instead of a pile.
 //
-// Every number below comes from the same stores the tracker pages use. Nothing
-// is invented for the screenshot.
+// Every number comes from the same stores the tracker pages use.
 // ============================================================
 
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, ArrowRight, Check, Clock3, Sparkles, BookOpen, Wallet, Flame } from 'lucide-react';
+import { Plus, ArrowRight, Check, Sparkles, BookOpen, Wallet, Flame, Clock3 } from 'lucide-react';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
 import { useDesktopNotes } from '@/components/desktop/notes';
 import { useTasks, useDesktopHabits, greeting, type NikTask } from '@/components/desktop/store';
@@ -65,18 +70,24 @@ export default function DesktopHome() {
   const cells = useMemo(() => monthGrid(year, month), [year, month]);
 
   const open = tasks.filter((t) => t.status !== 'done');
-  const todayTasks = open.filter((t) => !t.due || t.due <= today).slice(0, 6);
+  const todayTasks = open.filter((t) => !t.due || t.due <= today).slice(0, 5);
   const doneCount = tasks.filter((t) => t.status === 'done' && (t.doneAt ?? '').slice(0, 10) === today).length;
 
   const habitsToday = habits.filter((h) => (h.days[today] ?? 0) > 0).length;
   const habitTarget = habits.reduce((n, h) => n + Math.max(1, Math.round((h.target || 7) / 7)), 0) || habits.length;
 
-  const recent = notes.slice(0, 4);
+  // Four covers for the 2x2 block. Pinned and recently edited first, because
+  // that is what the reader wants to pick up again.
+  const covers = useMemo(
+    () => [...notes].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')).slice(0, 4),
+    [notes],
+  );
+
   const budget = money.budget;
   const spent = money.summary.monthExpense;
   const spentPct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+  const habitPct = habitTarget > 0 ? Math.min(100, Math.round((habitsToday / habitTarget) * 100)) : 0;
 
-  const monthStart = new Date(year, month, 1);
   const monthEnd = new Date(year, month + 1, 0);
   const dueThisMonth = open.filter((t) => t.due && t.due >= dayKeyOf(year, month, 1) && t.due <= dayKeyOf(year, month, monthEnd.getDate()));
 
@@ -96,12 +107,7 @@ export default function DesktopHome() {
 
   const taskRow = (t: NikTask) => (
     <li key={t.id} className="hc-task">
-      <button
-        className="hc-check"
-        onClick={() => toggleDone(t)}
-        aria-label={`Mark "${t.title}" done`}
-        title="Mark done"
-      >
+      <button className="hc-check" onClick={() => toggleDone(t)} aria-label={`Mark "${t.title}" done`} title="Mark done">
         <Check size={12} strokeWidth={3} />
       </button>
       <span className="hc-task-title">{t.title}</span>
@@ -127,42 +133,47 @@ export default function DesktopHome() {
                 neatly kept.
               </h1>
               <button className="hc-cta" onClick={() => navigate('/editor')}>
-                <Plus size={15} strokeWidth={2.6} />
+                <Plus size={16} strokeWidth={2.6} />
                 New note
               </button>
             </header>
 
-            <div className="hc-notes-head">
-              <h2 className="hc-label">Recent notes</h2>
+            {/* The 2x2 cover block from the concept. An empty workspace shows
+                the same box with the next action inside it, not a blank card. */}
+            {covers.length === 0 ? (
+              <div className="hc-covers hc-covers-empty">
+                <button className="hc-cover hc-cover-blank" onClick={() => navigate('/editor')}>
+                  <span className="hc-cover-title">Your first note</span>
+                  <span className="hc-cover-preview">Everything starts with one page.</span>
+                </button>
+                <button className="hc-cover hc-cover-blank" onClick={() => navigate('/study')}>
+                  <span className="hc-cover-title">Or open a PDF</span>
+                  <span className="hc-cover-preview">Summary, map and a walkthrough.</span>
+                </button>
+              </div>
+            ) : (
+              <div className="hc-covers">
+                {covers.map((n) => (
+                  <button key={n.id} className="hc-cover" onClick={() => navigate(`/editor/${n.id}`)}>
+                    <span className="hc-cover-title">{n.title || 'Untitled'}</span>
+                    <span className="hc-cover-preview">{n.preview || 'Empty note'}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="hc-notes-foot">
               <button className="hc-link" onClick={() => navigate('/notebooks')}>
-                All notes <ArrowRight size={12} />
+                <BookOpen size={12} /> All notes <ArrowRight size={12} />
+              </button>
+              <button className="hc-link" onClick={() => navigate('/study')}>
+                <Sparkles size={12} /> Study Studio
               </button>
             </div>
 
-            {recent.length === 0 ? (
-              <div className="hc-empty">
-                <BookOpen size={18} />
-                <p>Nothing written yet. The first note is the hard one.</p>
-              </div>
-            ) : (
-              <ul className="hc-notes">
-                {recent.map((n) => (
-                  <li key={n.id}>
-                    <button className="hc-note" onClick={() => navigate(`/editor/${n.id}`)}>
-                      <span className="hc-note-title">{n.title || 'Untitled'}</span>
-                      <span className="hc-note-preview">
-                        {n.preview || 'Empty note'}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {/* ------------------------------------------------ centre: doing */}
-          <section className="hc-col hc-col-do">
-            <div className="hc-block">
+            {/* Today's list, under the covers: the concept has the rail for the
+                month meter, and a task list belongs with the writing. */}
+            <div className="hc-block hc-tasks-block">
               <div className="hc-block-head">
                 <h2 className="hc-label">Today</h2>
                 <span className="hc-count">
@@ -199,48 +210,24 @@ export default function DesktopHome() {
               )}
             </div>
 
-            <div className="hc-block hc-focus-block">
-              <div className="hc-block-head">
-                <h2 className="hc-label">Focus</h2>
-                <span className="hc-count">25 minutes</span>
-              </div>
-              <button className="hc-focus" onClick={() => navigate('/focus')}>
-                <svg viewBox="0 0 120 120" className="hc-dial" aria-hidden>
-                  <circle cx="60" cy="60" r="50" className="hc-dial-track" />
-                  {/* A quarter arc: it is an invitation, not a progress claim. */}
-                  <circle cx="60" cy="60" r="50" className="hc-dial-arc" />
-                </svg>
-                <span className="hc-focus-copy">
-                  <Clock3 size={14} />
-                  Start a session
-                </span>
-              </button>
-            </div>
-
-            {/* The workspace wheel, collapsed to its hub.
-
-                The brand spec calls for a wheel on the workspace, and the
-                previous home had it — but permanently open, in the middle of
-                everything, where it was one more ring competing for the eye.
-                Closed, it is a shortcut you can reach in one click and forget
-                about otherwise. It keeps its keyboard controls and the linear
-                list of the same links; the tests for that live in
-                wheelSystem.test.tsx. */}
             <div className="hc-wheel">
               <NikNoteWheel
                 label={workspaceWheel.name}
                 purpose={workspaceWheel.purpose}
                 segments={workspaceWheel.segments}
-                size={168}
+                size={158}
               />
             </div>
           </section>
 
-          {/* ------------------------------------------------ right: month */}
+          {/* ------------------------------------------------ right: the month
+              One column, three sections, hairlines between. This is the panel
+              in the concept: calendar, then the focus dial, then the two
+              meters. */}
           <aside className="hc-col hc-col-rail">
-            <div className="hc-block hc-cal">
+            <div className="hc-rail-section hc-cal">
               <div className="hc-cal-head">
-                <h2 className="hc-label">
+                <h2 className="hc-cal-title">
                   {MONTHS[month]} {year}
                 </h2>
                 <div className="hc-cal-nav">
@@ -275,82 +262,84 @@ export default function DesktopHome() {
               </div>
             </div>
 
-            <div className="hc-block">
-              <h2 className="hc-label hc-label-row">
-                <Wallet size={13} /> Money <span>this month</span>
-              </h2>
-              {budget > 0 ? (
-                <>
-                  <div className="hc-meter-row">
-                    <span className="hc-meter-value">
-                      {money.currency === 'INR' ? '₹' : '$'}
-                      {spent.toLocaleString('en-IN')}
-                    </span>
-                    <span className="hc-meter-of">
-                      of {money.currency === 'INR' ? '₹' : '$'}
-                      {budget.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                  <div className="hc-meter" role="img" aria-label={`${spentPct}% of the monthly budget spent`}>
-                    <i className={cn(spentPct > 90 && 'is-over')} style={{ width: `${spentPct}%` }} />
-                  </div>
-                  <button className="hc-link" onClick={() => navigate('/money')}>
-                    {spentPct > 90 ? 'Over budget — open tracker' : 'Open tracker'} <ArrowRight size={12} />
-                  </button>
-                </>
-              ) : (
-                <button className="hc-setup" onClick={() => navigate('/money')}>
-                  Set a monthly budget
-                  <ArrowRight size={12} />
-                </button>
-              )}
+            <div className="hc-rail-section hc-focus-section">
+              <button className="hc-focus" onClick={() => navigate('/focus')}>
+                <svg viewBox="0 0 200 200" className="hc-dial" aria-hidden>
+                  <circle cx="100" cy="100" r="88" className="hc-dial-track" />
+                  {/* Open arc, as drawn in the concept: it is an invitation,
+                      not a progress claim. The gap sits at the upper right. */}
+                  <circle cx="100" cy="100" r="88" className="hc-dial-arc" />
+                </svg>
+                <span className="hc-focus-copy">
+                  <b>25:00</b>
+                  <span>Focus</span>
+                </span>
+              </button>
             </div>
 
-            <div className="hc-block">
-              <h2 className="hc-label hc-label-row">
-                <Flame size={13} /> Habits <span>today</span>
-              </h2>
-              {habits.length === 0 ? (
-                <button className="hc-setup" onClick={() => navigate('/habit')}>
-                  Add your first habit
-                  <ArrowRight size={12} />
+            <div className="hc-rail-section hc-meters">
+              <div className="hc-meter-item">
+                <div className="hc-meter-row">
+                  <span className="hc-meter-label">
+                    <Wallet size={12} /> Money spent
+                  </span>
+                  <span className="hc-meter-value">
+                    {budget > 0 ? (
+                      <>
+                        {money.currency === 'INR' ? '₹' : '$'}
+                        {spent.toLocaleString('en-IN')}
+                        <small>
+                          {' '}
+                          / {money.currency === 'INR' ? '₹' : '$'}
+                          {budget.toLocaleString('en-IN')}
+                        </small>
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </span>
+                </div>
+                <div className="hc-meter" role="img" aria-label={`${spentPct}% of the monthly budget spent`}>
+                  <i className={cn(spentPct > 90 && 'is-over')} style={{ width: `${spentPct}%` }} />
+                </div>
+                <button className="hc-link" onClick={() => navigate('/money')}>
+                  {budget > 0 ? 'Open tracker' : 'Set a budget'} <ArrowRight size={11} />
                 </button>
-              ) : (
-                <>
-                  <div className="hc-meter-row">
-                    <span className="hc-meter-value">
-                      {habitsToday}/{habitTarget || habits.length}
-                    </span>
-                    <span className="hc-meter-of">logged</span>
-                  </div>
-                  <div className="hc-meter" role="img" aria-label={`${habitsToday} of ${habitTarget || habits.length} habits logged today`}>
-                    <i
-                      className="is-blue"
-                      style={{ width: `${Math.min(100, ((habitsToday / (habitTarget || habits.length)) * 100) || 0)}%` }}
-                    />
-                  </div>
-                  <button className="hc-link" onClick={() => navigate('/habit')}>
-                    Open habits <ArrowRight size={12} />
-                  </button>
-                </>
-              )}
+              </div>
+
+              <div className="hc-meter-item">
+                <div className="hc-meter-row">
+                  <span className="hc-meter-label">
+                    <Flame size={12} /> Habits done
+                  </span>
+                  <span className="hc-meter-value">
+                    {habits.length ? `${habitsToday} / ${habitTarget}` : '—'}
+                  </span>
+                </div>
+                <div className="hc-meter" role="img" aria-label={`${habitsToday} of ${habitTarget} habits logged`}>
+                  <i className="is-blue" style={{ width: `${habitPct}%` }} />
+                </div>
+                <button className="hc-link" onClick={() => navigate('/habit')}>
+                  {habits.length ? 'Open habits' : 'Add a habit'} <ArrowRight size={11} />
+                </button>
+              </div>
             </div>
 
-            <button className="hc-study" onClick={() => navigate('/study')}>
-              <span className="hc-study-icon">
-                <Sparkles size={14} />
-              </span>
-              <span>
-                <b>Study Studio</b>
-                <small>Turn a PDF into a map and a walkthrough</small>
-              </span>
-              <ArrowRight size={13} />
-            </button>
+            <div className="hc-rail-section hc-rail-study">
+              <button className="hc-study" onClick={() => navigate('/study')}>
+                <span className="hc-study-icon">
+                  <Clock3 size={13} />
+                </span>
+                <span>
+                  <b>Study Studio</b>
+                  <small>PDF → map &amp; walkthrough</small>
+                </span>
+                <ArrowRight size={12} />
+              </button>
+            </div>
           </aside>
         </div>
       </div>
     </DesktopShell>
   );
 }
-
-

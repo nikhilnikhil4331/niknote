@@ -582,3 +582,33 @@
   .nn-study-spinner { animation-duration: 3s; }
   .nn-study-cta, .nn-study-play { transition: none; }
 }
+
+/* ---------------------------------------------------------- phone header */
+
+/* Study Studio is a self-served route: on a phone it brings its own back
+   control, and the intro is trimmed so the drop zone is reachable without
+   scrolling past a paragraph. */
+@media (max-width: 720px) {
+  .nn-study-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .nn-study-heading { display: flex; flex-direction: column; }
+
+  .nn-study-title { font-size: 26px; }
+
+  .nn-study-sub {
+    font-size: 12px;
+    line-height: 1.45;
+    /* The full promise is on the desktop; a phone needs the action, not the
+       pitch. One line and a half, then the drop zone. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
