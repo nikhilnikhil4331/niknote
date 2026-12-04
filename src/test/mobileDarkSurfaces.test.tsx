@@ -41,15 +41,18 @@ describe('mobile dark theme', () => {
     expect(tracker).not.toMatch(/background:\s*white/i);
   });
 
-  it('gives the money and daily tiles a dark variant', () => {
-    // the pastel icon wells (#FFE7E5, #FFF3CC) are the brightest things on the
-    // screen once the page is dark; they need a night version, not a fallback
-    expect(css).toMatch(/\[data-theme=["']?dark["']?\][^{]*\.nn-tracker-money\s+\.nn-tracker-icon/);
-    expect(css).toMatch(/\[data-theme=["']?dark["']?\][^{]*\.nn-tracker-daily\s+\.nn-tracker-icon/);
+  it('gives the tracker card itself a night surface', () => {
+    // The card is ivory by day. At night it must not stay near-white while its
+    // label follows --nn-text to ivory: that is ivory on ivory.
+    expect(css).toMatch(/\[data-theme=["']?dark["']?\][^{]*\.nn-tracker\s*\{[^}]*background:\s*#1b2233/);
   });
 
-  it('darkens the tracker bar track, which was #EFEBE1', () => {
-    expect(css).toMatch(/\[data-theme=["']?dark["']?\][^{]*\.nn-tracker-bar\s*\{/);
+  it('paints the ring hollow in the card’s night surface, not in ivory', () => {
+    // The conic ring is a coloured arc with a surface-coloured disc punched
+    // out of its middle. If that disc stays ivory on a dark card, the ring
+    // reads as a solid dot.
+    expect(css).toMatch(/\[data-theme=["']?dark["']?\][^{]*\.nn-tracker-ring::after\s*\{[^}]*background:\s*#1b2233/);
+    expect(css).toMatch(/\[data-theme=["']?dark["']?\][^{]*\.nn-tracker-ring\s*\{[^}]*background-color/);
   });
 
   it('keeps the hero readable on blue in both themes', () => {
@@ -66,19 +69,14 @@ describe('mobile dark theme — cascade', () => {
    * silently undoes an earlier one, and it looks fine in a diff. These check
    * the specific collisions that happened while writing it.
    */
-  it('does not erase the night hero shadow that an earlier rule sets', () => {
-    const idx = css.indexOf('.nn-mobile[data-theme="dark"] .nn-dashboard-hero {\n  box-shadow: none;');
-    expect(idx, 'a blanket box-shadow:none wipes the designed night shadow').toBe(-1);
-    // the real one, with a value, is still there
-    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-dashboard-hero\s*\{[^}]*box-shadow:\s*2px 3px 0/);
+  it('does not give the flat hero a second, decorative night treatment', () => {
+    // The hero is one flat brand blue in both themes. A night gradient behind
+    // the same white type would make the card look muddy rather than calm.
+    expect(css).not.toMatch(/\[data-theme="dark"\]\s+\.nn-dashboard-hero\s*\{[^}]*linear-gradient/);
   });
 
-  it('does not replace the per-tracker night gradient with a flat fill', () => {
-    const block = rule('[data-theme="dark"] .nn-tracker');
-    expect(block).not.toMatch(/background:\s*#1b2233/);
-    // and the gradients themselves survive
-    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-tracker-money\s*\{[^}]*linear-gradient/);
-    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-tracker-daily\s*\{[^}]*linear-gradient/);
+  it('gives every tile a night shadow that stays visible on the dark page', () => {
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-quick\s*\{[^}]*box-shadow/);
   });
 
   it('keeps every night rule inside the mobile scope', () => {

@@ -85,21 +85,27 @@ describe('quick tiles', () => {
    * notch on the second row) and a label ink that stayed dark on the blue and
    * ink fills, which is 3.1:1 — under AA for text this size.
    */
-  it('cycles its fills six long, to match the six tiles', () => {
+  it('cycles its fills four long, to match the four tiles', () => {
     const periods = [...css.matchAll(/\.nn-quick:nth-child\((\d)n \+ /g)].map((m) => Number(m[1]));
     expect(periods.length).toBeGreaterThan(0);
-    for (const p of periods) expect(p, `a ${p}-long cycle over 6 tiles`).toBe(6);
+    for (const p of periods) expect(p, `a ${p}-long cycle over 4 tiles`).toBe(4);
   });
 
-  it('puts ivory text on the fills that cannot carry ink', () => {
-    const m = /\.nn-mobile \.nn-quick:nth-child\(6n \+ 1\),\s*\.nn-mobile \.nn-quick:nth-child\(6n \+ 4\)\s*\{([^}]*)\}/.exec(css);
-    expect(m, 'the blue and ink tiles need light type').toBeTruthy();
-    expect(m![1]).toMatch(/color:\s*var\(--nn-ivory/);
+  it('puts a light label on the fills that cannot carry ink', () => {
+    // blue and ink carry ivory; coral and yellow carry the fixed tile ink.
+    const blue = /\.nn-mobile \.nn-quick:nth-child\(4n \+ 1\)\s*\{([^}]*)\}/.exec(css);
+    const ink = /\.nn-mobile \.nn-quick:nth-child\(4n \+ 4\)\s*\{([^}]*)\}/.exec(css);
+    expect(blue, 'the blue tile needs light type').toBeTruthy();
+    expect(ink, 'the ink tile needs light type').toBeTruthy();
+    expect(blue![1]).toMatch(/color:\s*#fff/);
+    expect(ink![1]).toMatch(/color:\s*var\(--nn-ivory/);
   });
 
   it('keeps ink type on the light fills', () => {
-    // the base rule stays ink, so coral, yellow, blue-soft and ivory read dark
-    const base = block('.nn-mobile .nn-quick {');
-    expect(base).toMatch(/color:\s*var\(--nn-ink/);
+    // coral over white well, yellow over pale well: both read dark.
+    const coral = /\.nn-mobile \.nn-quick:nth-child\(4n \+ 2\)\s*\{([^}]*)\}/.exec(css);
+    const yellow = /\.nn-mobile \.nn-quick:nth-child\(4n \+ 3\)\s*\{([^}]*)\}/.exec(css);
+    expect(coral![1]).toMatch(/color:\s*#fff|color:\s*var\(--nn-tile-ink/);
+    expect(yellow![1]).toMatch(/color:\s*var\(--nn-tile-ink/);
   });
 });

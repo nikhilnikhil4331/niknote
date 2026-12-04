@@ -105,7 +105,10 @@
       "{",
       "|",
       "}",
-      "~"
+      "~",
+      "\u00b7",
+      "\u2022",
+      "\u20b9"
     ],
     "use": "poster sizes only; measured floor 24px for display, 30px for the wordmark"
   },
@@ -216,7 +219,10 @@
       "{",
       "|",
       "}",
-      "~"
+      "~",
+      "\u00b7",
+      "\u2022",
+      "\u20b9"
     ],
     "use": "UI sizes; legs 14px and up"
   }

@@ -1,5 +1,5 @@
 import { ComponentType, ReactNode } from 'react';
-import { Sun, Sparkles, Moon, Home, BookOpen, Plus, User, ChevronLeft } from 'lucide-react';
+import { Sun, Sparkles, Moon, Home, BarChart3, BookOpen, Plus, User, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -32,8 +32,16 @@ export function MobileNavigation({ active }: { active: string }) {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const { appearance } = useMobileAppearance();
-  const items = [{ id: 'home', label: 'Home', icon: Home, path: '/home' }, { id: 'notes', label: 'Notes', icon: BookOpen, path: '/notebooks' }, { id: 'create', label: 'Create note', icon: Plus, path: '/editor/new' }, { id: 'ai', label: 'NikAI', icon: Sparkles, path: '/ai' }, { id: 'profile', label: 'Profile', icon: User, path: '/account' }];
-  const index = items.findIndex(item => item.id === active);
+  // The reference's five: Home, Track, Create, Notes, Profile. Create is the
+  // one raised coral disc; Home carries a dot instead of a pill, so the eye
+  // reads "you are here" without a highlight bar sliding under a FAB.
+  const items = [
+    { id: 'home', label: 'Home', icon: Home, path: '/home' },
+    { id: 'track', label: 'Track', icon: BarChart3, path: '/routine' },
+    { id: 'create', label: 'Create', icon: Plus, path: '/editor/new' },
+    { id: 'notes', label: 'Notes', icon: BookOpen, path: '/notebooks' },
+    { id: 'profile', label: 'Profile', icon: User, path: '/account' },
+  ];
   const noMotion = reducedMotion || !appearance.animations;
-  return <nav className="nn-navigation nn-navigation-swift" aria-label="Main navigation"><div className="nn-nav-track" aria-hidden="true"><motion.div className="nn-nav-highlight" initial={false} animate={{ x: `${Math.max(0, index) * 100}%`, opacity: index < 0 ? 0 : 1 }} transition={noMotion ? { duration: 0 } : { type: 'spring', stiffness: 440, damping: 34, mass: .7 }} /></div>{items.map(({ id, label, icon: Icon, path }) => <Button variant="ghost" key={id} aria-label={label} title={label} aria-current={active === id ? 'page' : undefined} className={cn('nn-nav-item', active === id && 'nn-active', id === 'create' && 'nn-create')} onClick={() => { if (active === id) return; haptic('selection'); navigate(path); }}><motion.span className="nn-nav-icon" animate={{ y: active === id ? -2 : 0, scale: active === id ? 1.08 : 1 }} transition={noMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 25 }}><Icon className="h-5 w-5" /></motion.span>{id !== 'create' && <span>{label}</span>}</Button>)}</nav>;
+  return <nav className="nn-navigation nn-navigation-swift" aria-label="Main navigation">{items.map(({ id, label, icon: Icon, path }) => <Button variant="ghost" key={id} aria-label={label} title={label} aria-current={active === id ? 'page' : undefined} className={cn('nn-nav-item', active === id && 'nn-active', id === 'create' && 'nn-create')} onClick={() => { if (active === id) return; haptic('selection'); navigate(path); }}><motion.span className="nn-nav-icon" animate={id === 'create' ? { rotate: active === id ? 45 : 0 } : { scale: active === id ? 1.06 : 1 }} transition={noMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 25 }}><Icon className={id === 'create' ? 'h-6 w-6' : 'h-5 w-5'} /></motion.span>{id !== 'create' && <span>{label}</span>}</Button>)}</nav>;
 }

@@ -6,13 +6,19 @@ import { useMobileAppearance } from '@/components/mobile/useMobileAppearance';
 export function AppDock() {
   const { pathname } = useLocation();
   const { attributes } = useMobileAppearance();
-  const active = pathname === '/ai' || pathname === '/nikai'
-    ? 'ai'
-    : pathname === '/account'
+  // Every dock destination needs a way back to itself, or arriving by URL
+  // leaves the bar with nothing selected.
+  const active =
+    pathname === '/account' || pathname.startsWith('/account-')
       ? 'profile'
-      : pathname === '/notebooks' || pathname === '/notes'
+      : pathname === '/notebooks' || pathname === '/notes' || pathname === '/trash'
         ? 'notes'
-        : 'home';
+        : pathname === '/editor/new' || pathname === '/editor'
+          ? 'create'
+          : pathname === '/routine' || pathname === '/habit' || pathname === '/money' ||
+              pathname === '/trackers' || pathname.startsWith('/history')
+            ? 'track'
+            : 'home';
 
   return (
     <div className="nn-mobile md:hidden" {...attributes} style={{ minHeight: 0 }}>

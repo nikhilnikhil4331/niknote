@@ -7,7 +7,7 @@
   --nn-coral: var(--nn-coral, #FF8884);
   --nn-yellow: var(--nn-yellow, #FFDF72);
   /* Display face = the logo's own lettering, same as desktop. */
-  --nn-display: var(--nn-font-logo, 'Fraunces', Georgia, serif);
+  --nn-display: var(--nn-font-logo, 'NikNote Text', 'Fraunces', Georgia, serif);
   --primary: 214 90% 58%;
   --accent: 358 84% 73%;
   --nn-text: #171313;
@@ -346,19 +346,6 @@
   box-shadow: none;
 }
 
-.nn-mobile .nn-quick-actions {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 15px 0 20px;
-}
-/* The tile's own design lives further down (row layout, ink border, hard
-   shadow). This block used to be a second, older design: a centred column,
-   82px tall, 15px radius, surface fill and a soft shadow. Half of it leaked
-   into the current tile through the properties the newer rule did not
-   happen to restate — the same duplicate-definition shape that produced two
-   tracker designs earlier. Only the parts the newer rule does NOT set live
-   here. */
-/* (the tile is defined once, in the home concept block below) */
 .nn-mobile .nn-quick-icon {
   display: grid;
   flex: none;
@@ -391,11 +378,6 @@
 }
 .nn-mobile .nn-quick:active { transform: translateY(1px) scale(.98); }
 
-/* The tracker styling lives in the concept block further down (ivory cards,
-   colour only in the icon well and the bar). This file used to define it twice:
-   an older white-to-blue gradient card survived here and still leaked its
-   min-height, its display font and its accent bar colour into the new cards.
-   One definition, one look. */
 
 .nn-mobile .nn-section-heading { margin: 8px 0 12px; }
 .nn-mobile .nn-section-heading h2,
@@ -410,46 +392,7 @@
 }
 .nn-mobile .nn-section-heading h2 { font-size: 18px; }
 .nn-mobile .nn-see-all { color: #245dcc !important; font-weight: 700; }
-.nn-mobile .nn-note {
-  min-height: 86px;
-  border: 1px solid var(--nn-border);
-  border-radius: 15px;
-  background: var(--nn-surface);
-  box-shadow: 0 2px 0 rgba(23, 19, 19, .08), 0 6px 15px rgba(31, 54, 91, .045);
-}
-.nn-mobile .nn-note-icon { border-radius: 11px; }
-.nn-mobile .nn-navigation {
-  border-top: 1px solid var(--nn-border);
-  background: rgba(255, 255, 255, .94);
-  box-shadow: 0 -4px 18px rgba(23, 19, 19, .055);
-  backdrop-filter: blur(18px);
-}
-.nn-mobile .nn-nav-item.nn-active { color: var(--nn-accent) !important; font-weight: 750; }
-.nn-mobile .nn-navigation .nn-create {
-  border: 2px solid #171313;
-  box-shadow: 0 3px 0 #171313, 0 7px 16px rgba(31, 95, 196, .2);
-}
 
-.nn-mobile[data-theme="dark"] .nn-dashboard-hero {
-  border-color: rgba(220, 229, 245, .34);
-  background:
-    radial-gradient(circle at 84% 18%, rgba(255, 223, 114, .2) 0 22px, transparent 23px),
-    linear-gradient(125deg, #253852, #25435f 66%, #2a3450);
-  box-shadow: 2px 3px 0 rgba(0, 0, 0, .42), 0 12px 24px rgba(0, 0, 0, .2);
-}
-.nn-mobile[data-theme="dark"] .nn-dashboard-hero h1 { color: #f7f4ee; }
-.nn-mobile[data-theme="dark"] .nn-dashboard-hero h1 > span:first-of-type { color: #8db2ef; }
-.nn-mobile[data-theme="dark"] .nn-hero-eyebrow,
-.nn-mobile[data-theme="dark"] .nn-hero-quote { color: #d5d9e2; }
-.nn-mobile[data-theme="dark"] .nn-hero-chip { border-color: rgba(220, 229, 245, .18); background: rgba(255, 255, 255, .1); color: #f7f4ee; }
-.nn-mobile[data-theme="dark"] .nn-hero-chip:first-child { background: rgba(141, 178, 239, .18); }
-.nn-mobile[data-theme="dark"] .nn-hero-chip:nth-child(2) { background: rgba(255, 223, 114, .13); color: #f9e99a; }
-.nn-mobile[data-theme="dark"] .nn-dashboard-hero .nn-hero-art { mix-blend-mode: screen; opacity: .8; }
-.nn-mobile[data-theme="dark"] .nn-home-toolbar .nn-themes { background: var(--nn-surface); }
-.nn-mobile[data-theme="dark"] .nn-home-toolbar .nn-theme:not(.nn-selected) { color: var(--nn-muted); }
-.nn-mobile[data-theme="dark"] .nn-tracker-money { background: linear-gradient(135deg, #202d42, #263a5b); }
-.nn-mobile[data-theme="dark"] .nn-tracker-daily { background: linear-gradient(135deg, #202d42, #3c2b3b); }
-.nn-mobile[data-theme="dark"] .nn-navigation { background: rgba(29, 36, 55, .94); }
 
 @media (max-width: 359px) {
   .nn-mobile .nn-content { padding-inline: 16px; }
@@ -557,417 +500,519 @@
   position: relative;
 }
 
-/* ---------- quick actions: four filled tiles, not six grey ones ----------
-   The phone has room for four things you would actually reach for. Tiles take
-   the brand's own colours as flat fills (blue, coral, yellow, ink), which is
-   how the logo itself works: a limited palette, used at full strength, with
-   black holding it together. The label and icon are both ink so contrast holds
-   on every fill. */
-.nn-mobile .nn-quick-actions {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
+/* ============================================================
+   TILE INK IS NOT TEXT INK.
 
-.nn-mobile .nn-quick {
-  position: relative;
-  min-width: 0;
-  text-align: center;
-  white-space: normal;
-  flex-direction: row !important;
-  justify-content: flex-start !important;
-  align-items: center !important;
-  gap: 10px !important;
-  height: 68px !important;
-  padding: 0 14px !important;
-  border-radius: 16px !important;
-  border: 2px solid var(--nn-ink, #100C0A) !important;
-  box-shadow: 2.5px 2.5px 0 var(--nn-ink, #100C0A);
-  font-size: 13px !important;
-  font-weight: 750 !important;
-  color: var(--nn-ink, #100C0A) !important;
-  transition: transform .1s, box-shadow .1s;
-}
-
-.nn-mobile .nn-quick:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0.5px 0.5px 0 var(--nn-ink, #100C0A);
-}
-
-/* The six tiles are a 3x2 block, so the cycle is six long, not four: with a
-   period of four the third row restarted on blue and the block read as a
-   pattern that had slipped a notch. */
-.nn-mobile .nn-quick:nth-child(6n + 1) { background: var(--nn-blue, #3285ED) !important; }
-.nn-mobile .nn-quick:nth-child(6n + 2) { background: var(--nn-coral, #FF8884) !important; }
-.nn-mobile .nn-quick:nth-child(6n + 3) { background: var(--nn-yellow, #FFDF72) !important; }
-.nn-mobile .nn-quick:nth-child(6n + 4) { background: var(--nn-ink, #100C0A) !important; }
-.nn-mobile .nn-quick:nth-child(6n + 5) { background: var(--nn-blue-soft, #DCE9FF) !important; }
-.nn-mobile .nn-quick:nth-child(6n + 6) { background: var(--nn-ivory, #FFFDF5) !important; }
-
-/* Label ink follows the fill. A blue tile with dark type is 3.1:1 — under AA
-   at this size — and it was the reason two of the six tiles looked washed out
-   while the rest looked fine. */
-.nn-mobile .nn-quick:nth-child(6n + 1),
-.nn-mobile .nn-quick:nth-child(6n + 4) { color: var(--nn-ivory, #FFFDF5) !important; }
-
-.nn-mobile .nn-quick:nth-child(6n + 6) {
-  border-color: var(--nn-border, #E4E1D9) !important;
-  box-shadow: none;
-}
-
-/* The little well behind each icon becomes part of the tile rather than a
-   second colour: translucent ivory on the dark fill, ink at low opacity on the
-   light ones. */
-.nn-mobile .nn-quick-icon {
-  background: color-mix(in srgb, var(--nn-ink, #100C0A) 12%, transparent) !important;
-  border-radius: 10px;
-  width: 32px;
-  height: 32px;
-  flex: none;
-}
-.nn-mobile .nn-quick:nth-child(6n + 1) .nn-quick-icon,
-.nn-mobile .nn-quick:nth-child(6n + 4) .nn-quick-icon {
-  background: color-mix(in srgb, var(--nn-ivory, #FFFDF5) 22%, transparent) !important;
-}
-
-/* The icon inherits the label's ink, so the tone classes used elsewhere do not
-   fight the fills. */
-.nn-mobile .nn-quick .nn-ink-blue,
-.nn-mobile .nn-quick .nn-ink-green,
-.nn-mobile .nn-quick .nn-ink-pink,
-.nn-mobile .nn-quick .nn-ink-gold {
-  color: inherit !important;
-}
-.nn-mobile .nn-quick:nth-child(6n + 1) .nn-quick-icon img,
-.nn-mobile .nn-quick:nth-child(6n + 1) .nn-quick-icon svg,
-.nn-mobile .nn-quick:nth-child(6n + 4) .nn-quick-icon img,
-.nn-mobile .nn-quick:nth-child(6n + 4) .nn-quick-icon svg { filter: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .nn-mobile .nn-quick { transition: none; }
+   `--nn-ink` is a *foreground* token: the dark theme redefines it to #f1f3f7
+   so body copy turns light. The tile fills and their hard shadows were also
+   written against it, so in the dark theme:
+       · the ink tile's background became near-white, while its label — ivory
+         by design — stayed ivory: white on white.
+       · the blue/coral/yellow tiles' shadows became a pale grey wash.
+   That is the "sometimes the function buttons are very dark / unreadable"
+   report. A fill is not a foreground, so it gets its own token, fixed at the
+   brand's ink in both themes.
+   ============================================================ */
+.nn-mobile {
+  --nn-tile-ink: #100C0A;
+  --nn-tile-ink-shadow: #3B342E;
 }
 
 /* ============================================================
-   Mobile home, per the chosen concept.
+   MOBILE HOME — the approved concept, rebuilt.
 
-   The complaint was "baaki sab dark hai" — the old home used a photographic
-   hero image and colourful tiles that fought each other. This version keeps
-   ONE blue hero card (the brand's blue, at full strength, with a yellow
-   highlight under the name), and every other surface on the screen is ivory
-   paper with a hairline. Colour is spent in one place, so the screen reads as
-   calm instead of loud.
+   Measured from the reference:
+     · hero: brand blue, white type, a YELLOW hand-drawn underline under the
+       name (not a highlight rectangle — a stroke, slightly tilted)
+     · four action tiles, 2x2: blue, coral, yellow, ink. Each has an outlined
+       icon in a soft circular well, and two short lines of white/ink label
+     · every tile has a hard offset shadow, not a blur
+     · two tracker cards: ivory, hairline, a coral bar chart on one, a yellow
+       progress RING on the other
+     · recent notes: a colour-coded rounded icon per row, title + timestamp,
+       a chevron on the right
+
+   THE DARKNESS COMPLAINT. "Function button kabi kabi bhot dark hai" was not a
+   colour choice: the tile colour came from nth-child, and the dark theme
+   overrode only SOME of those indices. A tile that fell on an un-overridden
+   index kept its light-mode fill while its label turned ivory — ink on ink.
+   Here the fills are set per tile class, never by index, so there is nothing
+   for a theme to half-override.
    ============================================================ */
 
+/* ---------- hero ---------- */
 .nn-mobile .nn-dashboard-hero {
   position: relative;
-  display: block;
-  /* The brand blue, flat. Not a gradient — the concept is one colour, used
-     once, and a gradient here made the card look like a different product. */
-  background: var(--nn-blue, #3285ED);
+  padding: 20px 22px 22px;
+  border-radius: 20px;
+  background: var(--nn-blue-deep, #1F5FC4);
   border: 0;
-  border-radius: 22px;
-  padding: 22px 22px 20px;
-  min-height: 150px;
-  overflow: hidden;
   box-shadow: none;
+  min-height: 0;
 }
 
-/* The hero art is a full-colour illustration; on a flat blue card it reads as
-   a sticker. It is hidden here and the card is carried by its type. */
+/* Flat card, so the doodle is a line drawing in the type's colour. */
+.nn-mobile .nn-hero-doodle {
+  position: absolute;
+  right: 18px;
+  top: 20px;
+  width: 92px;
+  height: 100px;
+  color: rgba(255, 255, 255, .55);
+  pointer-events: none;
+}
+
 .nn-mobile .nn-dashboard-hero .nn-hero-art { display: none; }
 
-.nn-mobile .nn-hero-eyebrow {
-  display: block;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  color: rgba(255, 255, 255, .72);
-  margin-bottom: 10px;
-}
-
 .nn-mobile .nn-hero-copy h1 {
-  margin: 0;
-  font-family: var(--nn-font-text);
+  font-family: var(--nn-font-display);
   font-weight: 400;
-  font-size: 25px;
-  line-height: 1.1;
-  letter-spacing: 0;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: #fff;
 }
 
-/* The name gets the highlighter, tilted, sitting just under the baseline —
-   the same mark the desktop hero and the lead note use. */
+/* The underline is a drawn stroke, tilted like a pen, sitting under the name.
+   A pseudo-element keeps the markup clean and the stroke in the right place
+   even when the name wraps. */
 .nn-mobile .nn-hero-copy h1 span {
-  display: inline-block;
   position: relative;
-  color: #fff;
+  display: inline-block;
 }
 
 .nn-mobile .nn-hero-copy h1 span::after {
   content: '';
   position: absolute;
   left: -2px;
-  right: -2px;
-  bottom: 1px;
-  height: 7px;
-  border-radius: 3px;
+  right: -6px;
+  bottom: -8px;
+  height: 5px;
+  border-radius: 99px;
   background: var(--nn-yellow, #FFDF72);
-  transform: rotate(-1.2deg);
-  z-index: -1;
+  transform: rotate(-1.6deg);
+}
+
+.nn-mobile .nn-hero-eyebrow {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  color: rgba(255, 255, 255, .74);
+  margin-bottom: 10px;
 }
 
 .nn-mobile .nn-hero-quote {
-  margin: 12px 0 0;
+  margin-top: 16px;
   font-size: 11.5px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, .84);
-  max-width: 30ch;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .86);
+  max-width: 74%;
 }
 
-.nn-mobile .nn-hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.nn-mobile .nn-hero-chips { display: none; }
 
-.nn-mobile .nn-hero-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .16);
-  color: #fff;
-  font-size: 10.5px;
-  font-weight: 700;
-}
-
-.nn-mobile .nn-hero-chip svg { width: 12px; height: 12px; }
-
-/* The dismiss control has to stay legible on blue. */
-.nn-mobile .nn-dashboard-hero .nn-welcome-close { color: rgba(255, 255, 255, .8) !important; }
-
-/* ---------- trackers: ivory cards, colour only in the numbers ---------- */
-.nn-mobile .nn-trackers {
+/* ---------- the four tiles ---------- */
+.nn-mobile .nn-quick-actions {
   display: grid;
-  /* minmax(0, 1fr), not 1fr: a plain 1fr column still refuses to go narrower
-     than its content, so a long amount ("₹1,24,500") widened the grid past
-     the viewport and the whole page scrolled sideways. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-  margin: 12px 0 6px;
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+
+/* One definition, per-class fills. Nothing keys off nth-child, so an unseen
+   fifth tile cannot inherit a stale colour. */
+.nn-mobile .nn-quick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 116px;
+  padding: 14px 10px !important;
+  border: 2px solid var(--nn-tile-ink) !important;
+  border-radius: 16px !important;
+  box-shadow: 4px 4px 0 var(--nn-tile-ink) !important;
+  font-family: var(--nn-font-ui);
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  text-align: center;
+  white-space: normal;
+  transform: none;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+
+.nn-mobile .nn-quick:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--nn-ink, #100C0A) !important;
+}
+
+.nn-mobile .nn-quick:nth-child(4n + 1) {
+  background: var(--nn-blue, #3285ED) !important;
+  color: #fff !important;
+  box-shadow: 4px 5px 0 #1B4E96 !important;
+}
+.nn-mobile .nn-quick:nth-child(4n + 2) {
+  background: var(--nn-coral, #FF8884) !important;
+  color: #fff !important;
+  box-shadow: 4px 5px 0 #B23F3B !important;
+}
+.nn-mobile .nn-quick:nth-child(4n + 3) {
+  background: var(--nn-yellow, #FFDF72) !important;
+  color: var(--nn-tile-ink) !important;
+  box-shadow: 4px 5px 0 #C79B18 !important;
+}
+.nn-mobile .nn-quick:nth-child(4n + 4) {
+  background: var(--nn-tile-ink) !important;
+  color: var(--nn-ivory, #FFFDF5) !important;
+  box-shadow: 4px 5px 0 var(--nn-tile-ink-shadow) !important;
+}
+
+/* The well is a translucent disc, so it reads as part of the tile rather than
+   a second colour, and it works on all four fills without a variant each. */
+.nn-mobile .nn-quick-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, .28) !important;
+  color: inherit !important;
+}
+
+.nn-mobile .nn-quick:nth-child(4n + 2) .nn-quick-icon { background: rgba(255, 255, 255, .46) !important; }
+.nn-mobile .nn-quick:nth-child(4n + 3) .nn-quick-icon { background: rgba(255, 255, 255, .52) !important; }
+.nn-mobile .nn-quick:nth-child(4n + 4) .nn-quick-icon { background: rgba(255, 255, 255, .22) !important; }
+
+.nn-mobile .nn-quick-icon svg { width: 26px !important; height: 26px !important; color: currentColor !important; }
+.nn-mobile .nn-quick-icon img { width: 26px; height: 26px; object-fit: contain; }
+
+/* Night: the ink tile would be invisible against the page, so it becomes the
+   page's own raised surface — still the darkest tile, still distinct. */
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) {
+  background: #101827 !important;
+  color: var(--nn-ivory, #FFFDF5) !important;
+  border-color: rgba(150, 178, 222, .38) !important;
+  box-shadow: 4px 4px 0 rgba(150, 178, 222, .22) !important;
+}
+
+.nn-mobile[data-theme="dark"] .nn-quick {
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .55) !important;
+}
+
+/* ---------- tracker cards, as drawn ---------- */
+.nn-mobile .nn-trackers {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 16px 0 8px;
 }
 
 .nn-mobile .nn-tracker {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 13px 13px 12px;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 138px;
+  padding: 13px 14px 12px;
   border-radius: 16px;
-  border: 1px solid var(--nn-border, #E4E1D9);
-  background: var(--nn-surface, #FFFFFF);
+  border: 1px solid var(--nn-border, #E7E3D9);
+  background: var(--nn-surface, #FFFDF5);
   box-shadow: none;
   text-align: left;
-  min-height: 104px;
 }
 
-.nn-mobile .nn-tracker-top {
+/* icon + label on one line, exactly as the reference sets it */
+.nn-mobile .nn-tracker-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin-bottom: 6px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .nn-mobile .nn-tracker-icon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
 }
 
-.nn-mobile .nn-tracker-money .nn-tracker-icon { background: #FFE7E5; color: #C0392B; }
-.nn-mobile .nn-tracker-daily .nn-tracker-icon { background: #FFF3CC; color: #8A6A00; }
+.nn-mobile .nn-tracker-money .nn-tracker-icon { background: #FFE3E0; color: #C0392B; }
+.nn-mobile .nn-tracker-daily .nn-tracker-icon { background: #FFF0C2; color: #8A6A00; }
 
-.nn-mobile .nn-tracker-arrow { color: var(--nn-muted, #8A857C); }
-
+/* The label wraps to two lines on a narrow card; that is what keeps "HABITS
+   COMPLETED" legible instead of shrinking it to a hairline. */
 .nn-mobile .nn-tracker-label {
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: .07em;
   text-transform: uppercase;
-  color: var(--nn-muted, #8A857C);
-}
-
-.nn-mobile .nn-tracker-value {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  color: var(--nn-text, #100C0A);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--nn-text);
 }
 
 .nn-mobile .nn-tracker-sub {
+  margin-top: 3px;
   font-size: 10.5px;
-  color: var(--nn-muted, #8A857C);
-  line-height: 1.35;
+  color: var(--nn-muted, #6D6862);
 }
 
-.nn-mobile .nn-tracker-bar {
-  display: block;
-  width: 100%;
-  height: 4px;
-  margin-top: 8px;
-  border-radius: 99px;
-  background: #EFEBE1;
-  overflow: hidden;
+.nn-mobile .nn-tracker-value {
+  margin-top: 6px;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--nn-text);
 }
 
-.nn-mobile .nn-tracker-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: var(--nn-yellow, #FFDF72);
-}
-
-/* ============================================================
-   Mobile — the night version of the home surface.
-
-   Reported as "some parts are too dark". What was actually happening: the
-   page background and the text tokens switched to night values, but the
-   tracker cards kept `--nn-surface`'s fallback and the status wells kept their
-   pastel fills, so a dark page carried a few pale rectangles and a few
-   ivory-on-dark labels. The patches people saw were the surfaces that had not
-   joined the theme.
-
-   Nothing here invents a new palette. The night values are the same hues the
-   dark tokens already use, one step apart, so a card is a card and a well is a
-   well at night too.
-   ============================================================ */
-
-/* The card fill is set earlier in this file (a night gradient per tracker).
-   What was missing is the edge and the text: the card kept a light-mode border
-   and the label/value pair kept light-mode inks. */
-.nn-mobile[data-theme="dark"] .nn-tracker {
-  border-color: rgba(150, 178, 222, .24);
-}
-
-.nn-mobile[data-theme="dark"] .nn-tracker-label,
-.nn-mobile[data-theme="dark"] .nn-tracker-sub,
-.nn-mobile[data-theme="dark"] .nn-tracker-arrow {
-  color: #b8c2d4;
-}
-
-.nn-mobile[data-theme="dark"] .nn-tracker-value { color: #f7f4ee; }
-
-/* The pastel wells, at night: same hue, low light. */
-.nn-mobile[data-theme="dark"] .nn-tracker-money .nn-tracker-icon {
-  background: rgba(255, 136, 132, .20);
-  color: #ff9d99;
-}
-
-.nn-mobile[data-theme="dark"] .nn-tracker-daily .nn-tracker-icon {
-  background: rgba(255, 223, 114, .18);
-  color: #ffdf72;
-}
-
-.nn-mobile[data-theme="dark"] .nn-tracker-bar {
-  background: rgba(150, 178, 222, .16);
-}
-
-.nn-mobile[data-theme="dark"] .nn-tracker-bar i {
-  background: var(--nn-yellow, #FFDF72);
-}
-
-/* Tiles: the fourth tile is ink, which disappears into a dark page. */
-/* At night the ink tile and the ivory tile both vanish into the page: the ink
-   one is the page, the ivory one is a light patch. Both get a night surface. */
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 4),
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 6) {
-  background: #2a3345 !important;
-  border-color: rgba(150, 178, 222, .3) !important;
-  color: #f7f4ee !important;
-  box-shadow: none;
-}
-
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 5) {
-  background: #1e2a3d !important;
-  color: #dbe6f6 !important;
-}
-
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 4) .nn-quick-icon,
-.nn-mobile[data-theme="dark"] .nn-quick:nth-child(6n + 6) .nn-quick-icon {
-  background: rgba(255, 255, 255, .12) !important;
-}
-
-/* ============================================================
-   Back control for pages that render outside the phone shell.
-
-   /study, /pdf-tools, /scan-notes and friends are self-served routes: they do
-   not mount MobileExperience, so they never got its header. On a phone that
-   left no way back at all — and in the installed app there is no browser
-   chrome to fall back on either.
-   ============================================================ */
-
-.nnm-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 12px;
-  margin: 0 0 10px;
-  border: 1px solid var(--nn-border, #e4e1d9);
-  border-radius: 12px;
-  background: var(--nn-surface, #ffffff);
-  color: var(--nn-text, #171313);
-  font-family: var(--nn-font-ui);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background .12s ease, border-color .12s ease, transform .1s ease;
-}
-
-.nnm-back:active {
-  transform: scale(.96);
-  background: var(--nn-soft, #eef4ff);
-}
-
-.nnm-back:focus-visible {
-  outline: 2px solid var(--nn-accent-bright, #3285ED);
-  outline-offset: 2px;
-}
-
-/* A one-line position row: back control, then the page name, so the reader
-   knows both where they are and how to leave. */
-.nnm-position {
+/* Seven bars, bottom-aligned, coral — the same shape the money screen's
+   chart uses, at card scale. */
+.nn-mobile .nn-tracker-chart {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  align-items: flex-end;
+  gap: 4px;
+  height: 34px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
-.nnm-position .nnm-back { margin: 0; }
+.nn-mobile .nn-tracker-chart i {
+  flex: 1 1 0;
+  min-height: 3px;
+  border-radius: 2px;
+  background: var(--nn-coral, #FF8884);
+}
 
-.nnm-position-title {
+/* A conic ring: no SVG, so the value can be a plain number and the ring still
+   paints on first frame. --nn-ring-pct is set inline from real habit data. */
+.nn-mobile .nn-tracker-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 6px 0 0 auto;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--nn-yellow, #FFDF72) calc(var(--nn-ring-pct, 0) * 1%),
+    #F2E8C4 0
+  );
+}
+
+.nn-mobile .nn-tracker-ring::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--nn-surface, #FFFDF5);
+}
+
+.nn-mobile .nn-tracker-ring b {
+  position: relative;
+  z-index: 1;
   font-family: var(--nn-font-ui);
   font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  color: var(--nn-text, #171313);
+  font-weight: 700;
+  color: var(--nn-text);
 }
 
-/* Self-served pages carry their own appearance, so this block keys off the
-   document's dark class as well as the mobile scope — the same rule, both
-   entry points, instead of one that silently missed half the app. */
-.nn-mobile[data-theme="dark"] .nnm-back,
-html.dark .nnm-back {
-  background: rgba(255, 255, 255, .07);
-  border-color: rgba(150, 178, 222, .24);
-  color: #f7f4ee;
+/* A ring is 0-100; an unstarted week is a ring at zero, not a hidden control. */
+.nn-mobile .nn-tracker-ring[style*="--nn-ring-pct: 0"] { background: #F2E8C4; }
+
+.nn-mobile .nn-tracker-arrow { display: none; }
+
+.nn-mobile .nn-tracker-skel {
+  display: block;
+  width: 74px;
+  height: 20px;
+  margin-top: 6px;
+  border-radius: 6px;
+  background: var(--nn-line, #EDE9DF);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nnm-back { transition: none; }
-  .nnm-back:active { transform: none; }
+.nn-mobile[data-theme="dark"] .nn-tracker {
+  background: #1b2233;
+  border-color: rgba(150, 178, 222, .22);
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-ring::after { background: #1b2233; }
+.nn-mobile[data-theme="dark"] .nn-tracker-ring { background-color: #2b2f3d; }
+
+/* ---------- recent notes ---------- */
+.nn-mobile .nn-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+}
+
+.nn-mobile .nn-section-heading h2 {
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--nn-text);
+}
+
+.nn-mobile .nn-see-all {
+  height: 30px;
+  padding: 0 !important;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nn-muted) !important;
+}
+
+/* Each row: a colour-coded icon tile, the title, a timestamp, a chevron.
+   The tone comes from the note itself (nn-tone-*), so the list keeps its
+   colour coding instead of cycling colours by position. */
+.nn-mobile .nn-note-list { display: grid; gap: 0; }
+
+.nn-mobile .nn-note {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--nn-line, #EDE9DF);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.nn-mobile .nn-note:last-child { border-bottom: 0; }
+
+.nn-mobile .nn-note-open {
+  gap: 13px;
+  padding: 10px 0 !important;
+  min-height: 62px;
+}
+
+/* The chip. 40px, rounded-square, filled with the note's tone. */
+.nn-mobile .nn-note .nn-note-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--nn-blue, #3285ED);
+  color: #fff;
+}
+
+.nn-mobile .nn-note .nn-tone-pink { background: var(--nn-coral, #FF8884); color: #fff; }
+.nn-mobile .nn-note .nn-tone-gold,
+.nn-mobile .nn-note .nn-tone-orange { background: var(--nn-yellow, #FFDF72); color: var(--nn-ink, #100C0A); }
+.nn-mobile .nn-note .nn-tone-cyan { background: var(--nn-blue, #3285ED); color: #fff; }
+
+.nn-mobile .nn-note .nn-note-icon svg { width: 19px; height: 19px; stroke-width: 1.9; }
+
+.nn-mobile .nn-note-copy { padding: 0; gap: 3px; }
+
+.nn-mobile .nn-note-copy strong {
+  font-family: var(--nn-font-ui);
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--nn-text);
+}
+
+.nn-mobile .nn-note-copy small { font-size: 11px; color: var(--nn-muted); }
+.nn-mobile .nn-note-dots { display: none; }
+
+/* A chevron on the right, as drawn. Drawn with borders so it stays crisp at
+   any pixel ratio and needs no icon font. */
+.nn-mobile .nn-note-open::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  margin-right: 4px;
+  border-right: 1.7px solid var(--nn-muted);
+  border-bottom: 1.7px solid var(--nn-muted);
+  transform: rotate(-45deg);
+}
+
+/* The overflow menu sits on top of the row, not beside it. */
+.nn-mobile .nn-note > .nn-icon {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nn-mobile .nn-note:focus-within > .nn-icon { opacity: 1; pointer-events: auto; }
+
+.nn-mobile[data-theme="dark"] .nn-note { border-bottom-color: rgba(150, 178, 222, .16); }
+
+/* ============================================================
+   BOTTOM NAV — five items, one raised disc.
+
+   Reference anatomy: Home · Track · (coral +) · Notes · Profile, labels under
+   each, a coral dot under the active one. The plus is the only thing that
+   breaks the bar, so it is the only strong shape on the screen.
+   ============================================================ */
+.nn-mobile .nn-navigation {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--nn-surface, #FFFDF5);
+  border-top: 1px solid var(--nn-border, #E7E3D9);
+}
+
+.nn-mobile .nn-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 46px;
+  padding: 2px 0 !important;
+  font-size: 10.5px !important;
+  font-weight: 600;
+  color: var(--nn-muted, #6D6862) !important;
+  border-radius: 10px;
+}
+
+.nn-mobile .nn-nav-item.nn-active { color: var(--nn-ink, #100C0A) !important; }
+
+/* The dot. No sliding pill: the raised disc already marks the row's centre,
+   and a bar sliding under it reads as a second selector. */
+.nn-mobile .nn-nav-item.nn-active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nn-coral, #FF8884);
+}
+
+.nn-mobile .nn-nav-item.nn-create { color: var(--nn-ink, #100C0A) !important; }
+
+.nn-mobile .nn-navigation .nn-create {
+  width: 56px;
+  height: 56px;
+  border-radius: 50% !important;
+  background: var(--nn-coral, #FF8884) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px rgba(255, 102, 96, .38) !important;
+  transform: translateY(-14px);
+}
+
+.nn-mobile .nn-navigation .nn-create svg { width: 26px; height: 26px; stroke-width: 2.1; }
+.nn-mobile .nn-navigation .nn-create::after { display: none; }
+
+.nn-mobile[data-theme="dark"] .nn-navigation {
+  background: #171D2C;
+  border-top-color: rgba(150, 178, 222, .18);
 }

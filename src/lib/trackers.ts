@@ -74,6 +74,29 @@ export function monthSummary(rows: { kind: string; amount: number | string; occu
   return { spent, income, balance: income - spent };
 }
 
+/**
+ * Spend for each of the last `days` days, oldest first.
+ *
+ * The card's bar chart needs a series, not just a total. This reads the same
+ * rows `monthSummary` reads, so the chart and the figure above it can never
+ * disagree — and a day with no spending is a real zero, which is why the
+ * chart is drawn from a dense array rather than from the transaction list.
+ */
+export function dailySpend(rows: { kind: string; amount: number | string; occurred_on: string }[], days = 7, today: Date = new Date()) {
+  const series = Array.from({ length: days }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1 - i));
+    return { day: toDay(d), total: 0 };
+  });
+  const index = new Map(series.map((s, i) => [s.day, i]));
+  for (const r of rows) {
+    if (r.kind !== 'expense') continue;
+    const at = index.get(r.occurred_on);
+    if (at === undefined) continue;
+    series[at].total += Number(r.amount) || 0;
+  }
+  return series;
+}
+
 export const ACCOUNTS = ['Cash', 'UPI', 'Bank', 'Card'] as const;
 type MoneyRow = { kind: string; amount: number | string; account?: string | null; to_account?: string | null; occurred_on?: string };
 

@@ -89,34 +89,55 @@ describe('two optical sizes, two jobs', () => {
    * face is bad — the wordmark is artwork and stays — it is that a face
    * missing a third of the alphabet cannot set body text.
    */
-  it('leads every text stack with a face that has whole letters', () => {
+  it('leads every text stack with the face that has whole letters', () => {
     const tokens = fs.readFileSync('brand/brand.tokens.css', 'utf8');
+    // NikNote Text, not Fraunces and not the poster face: the brand binary
+    // sets "NikNote" cleanly at 14px and at 140px, and a brand that renders in
+    // its own lettering beats a fallback that merely works.
     for (const token of ['--nn-font-logo', '--nn-font-display', '--nn-font-text']) {
       const v = new RegExp(`${token}:\\s*([^;]+);`).exec(tokens)?.[1] ?? '';
-      expect(v, `${token} must lead with Fraunces`).toMatch(/^\s*'Fraunces'/);
-      expect(v, `${token} must not lead with the incomplete face`).not.toMatch(/^\s*'NikNote/);
+      expect(v, `${token} must lead with NikNote Text`).toMatch(/^\s*'NikNote Text'/);
     }
   });
 
-  it('does not leave an under-drawn face leading in any stylesheet', () => {
-    // the three places that had hard-coded stacks of their own
+  it('keeps the traced poster face available, but only as masthead', () => {
+    const tokens = fs.readFileSync('brand/brand.tokens.css', 'utf8');
+    const v = /--nn-font-masthead:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+    expect(v).toMatch(/^\s*'NikNote Display'/);
+    // and nothing else may lead with it
+    for (const token of ['--nn-font-logo', '--nn-font-display', '--nn-font-text']) {
+      const val = new RegExp(`${token}:\\s*([^;]+);`).exec(tokens)?.[1] ?? '';
+      expect(val, `${token} still leads with the poster face`).not.toMatch(/^\s*'NikNote Display'/);
+    }
+  });
+
+  it('does not leave the poster face leading in any stylesheet', () => {
     for (const file of [
       'src/components/desktop/signature.css',
       'src/index.css',
       'src/components/mobile/mobile-brand.css',
     ]) {
       const css = fs.readFileSync(file, 'utf8');
-      const bad = /(?:font-family|--[a-z-]*display):\s*[^;]*'NikNote (?:Display|Text)'\s*,\s*'Fraunces'/.exec(css);
+      const bad = /(?:font-family|--[a-z-]*display):\s*[^;]*'NikNote Display'\s*,/.exec(css);
       expect(bad, `${file} still puts the traced face first`).toBeNull();
     }
   });
 
   it('uses the Text face — not the poster face — for mobile headings', () => {
     const css = fs.readFileSync('src/components/mobile/mobile-brand.css', 'utf8');
-    // the rule that styles mobile headings
-    const rule = css.slice(css.indexOf('/* The TEXT optical size'));
+    // The block that styles mobile headings: the six declarations right after
+    // the comment. Display is allowed at display sizes (the 32px hero name),
+    // never on a heading that sits at UI size.
+    const rule = css.slice(css.indexOf('/* The TEXT optical size'), css.indexOf('}', css.indexOf('/* The TEXT optical size')) + 1);
     expect(rule).toContain('--nn-font-text');
     expect(rule).not.toMatch(/font-family:\s*var\(--nn-font-display\)/);
+
+    // And where display IS used on the phone, it is a 24px+ heading.
+    for (const m of css.matchAll(/([^{}]*)\{([^}]*font-family:\s*var\(--nn-font-display\)[^}]*)\}/g)) {
+      const size = /font-size:\s*([\d.]+)px/.exec(m[2]);
+      expect(Number(size?.[1] ?? 0), `${m[1].trim()} uses the poster face at ${size?.[1] ?? '?'}px`)
+        .toBeGreaterThanOrEqual(24);
+    }
   });
 
   it('keeps UI chrome in the UI face even on the phone', () => {
@@ -140,6 +161,10 @@ describe('two optical sizes, two jobs', () => {
         if (!mapped.has(c)) missing.push(String.fromCharCode(c));
       }
       expect(missing, `${file} is missing ${missing.join(' ')}`).toEqual([]);
+      // A space is a glyph with no outline and a real advance. Without U+0020
+      // every word in the product ran into the next: "NikNote" rendered
+      // "NikNte" and "Your ideas" rendered "Yourideas".
+      expect(mapped.has(32), `${file} has no space character`).toBe(true);
     }
   });
 

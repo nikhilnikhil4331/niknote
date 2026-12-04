@@ -25,18 +25,18 @@ describe('mobile dock navigation', () => {
     const nav = screen.getByRole('navigation', { name: 'Main navigation' });
     expect(nav.querySelectorAll('button')).toHaveLength(5);
     expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('button', { name: 'Create note' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Notes' }));
     await waitFor(() => expect(screen.getByTestId('current-route')).toHaveTextContent('/notebooks'));
     expect(screen.getByRole('button', { name: 'Notes' })).toHaveAttribute('aria-current', 'page');
 
-    await user.click(screen.getByRole('button', { name: 'Create note' }));
+    await user.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(screen.getByTestId('current-route')).toHaveTextContent('/editor/new'));
 
-    await user.click(screen.getByRole('button', { name: 'NikAI' }));
-    await waitFor(() => expect(screen.getByTestId('current-route')).toHaveTextContent('/ai'));
-    expect(screen.getByRole('button', { name: 'NikAI' })).toHaveAttribute('aria-current', 'page');
+    await user.click(screen.getByRole('button', { name: 'Track' }));
+    await waitFor(() => expect(screen.getByTestId('current-route')).toHaveTextContent('/routine'));
+    expect(screen.getByRole('button', { name: 'Track' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(screen.getByRole('button', { name: 'Profile' }));
     await waitFor(() => expect(screen.getByTestId('current-route')).toHaveTextContent('/account'));

@@ -495,6 +495,19 @@ def extended_glyphs():
     g['s'] = op(_s_top, _s_bot, PathOp.UNION)
     g['u'] = _stroke_glyph([(0, XH), (0, 100), (60, 0), (250, 0), (300, 100), (300, XH)], 100)
     # v: two tapering wedges meeting at a point, drawn as one outline
+    # middle dot: one small round, optically centred on the x-height
+    g['\u00b7'] = _bowl(0, XH * 0.42, 130, XH * 0.56, 130)
+    # bullet: the same idea, a little larger and lower
+    g['\u2022'] = _bowl(0, XH * 0.38, 190, XH * 0.60, 190)
+    # rupee: R's bowl over two bars and a diagonal, built from the geometry the
+    # rest of the face uses (stem + bowl + strokes) so it matches the capitals
+    _r_stem = _stem(0, 118, CAP, 0)
+    _r_bowl = _bowl(0, CAP * 0.52, 300, CAP * 0.48, 96)
+    _r_bar1 = _rect(0, CAP * 0.40, 340, 54)
+    _r_bar2 = _rect(0, CAP * 0.26, 300, 50)
+    _r_leg = _stroke_glyph([(150, CAP * 0.28), (300, 0)], 96)
+    g['\u20b9'] = op(op(op(op(_r_stem, _r_bowl, PathOp.UNION), _r_bar1, PathOp.UNION),
+                        _r_bar2, PathOp.UNION), _r_leg, PathOp.UNION)
     g['v'] = _wedge_v(0, 310, XH)
     g['w'] = _wedge_w(0, 420, XH)
     g['x'] = op(_stroke_glyph([(0, XH), (280, 0)], 96), _stroke_glyph([(280, XH), (0, 0)], 96), PathOp.UNION)
@@ -598,6 +611,15 @@ def extended_glyphs():
 
 MASTER_CHARS = set(MG.BANDS)
 
+# Characters with no outline but a real advance. Without U+0020 every word in
+# the product ran into the next one; the shipped font simply did not have it.
+SPACE_ADVANCES = {
+    ' ': 250,
+    '\u00a0': 250,       # no-break space, used by Intl formatting
+    '\u2009': 160,       # thin space
+    '\u200b': 0,         # zero-width space
+}
+
 
 # ------------------------------------------------------------- compiling ----
 def glyph_outline(path):
@@ -623,6 +645,7 @@ def compile_font(family, style, glyph_map, master_chars):
     nb = op(outer, inner, PathOp.DIFFERENCE)
 
     glyphs = {'.notdef': nb}
+    master_names = set()
     for ch, path in sorted(glyph_map.items()):
         if len(ch) == 1 and ch in PUNCT_NAMES:
             # Punctuation keeps its ASCII identity. A "friendly" glyph name is
@@ -635,15 +658,34 @@ def compile_font(family, style, glyph_map, master_chars):
         if name in glyphs:
             continue
         glyphs[name] = path
+        if ch in master_chars:
+            master_names.add(name)
         if len(ch) == 1:
             cmap[ord(ch)] = name
         order.append(name)
 
-    # Advance = ink width + equal sidebearings on BOTH sides, and the glyph is
-    # shifted so its ink starts at the left sidebearing. Doing one without the
-    # other is what made "Make" read "ake": a negative xMin draws outside the
-    # glyph box and the next glyph overlaps it.
-    SB = 34
+    # Advance = ink width + sidebearings, and the glyph is shifted so its ink
+    # starts at its left sidebearing. Doing one without the other is what made
+    # "Make" read "ake": a negative xMin draws outside the glyph box and the
+    # next glyph overlaps it.
+    #
+    # TWO THINGS CHANGED HERE, both measured from the shipped binaries:
+    #
+    # 1. THE SPACE WAS MISSING. U+0020 never entered the cmap, so every space
+    #    the browser laid out had zero advance and words ran together:
+    #    "NikNote" rendered as "NikNte" and "Your ideas" as "Yourideas". A
+    #    space is a glyph with no outline and a real advance; it has to be
+    #    added explicitly, which this loop could not do because it derives
+    #    everything from ink bounds and an empty glyph has no bounds.
+    #
+    # 2. ONE SIDEBEARING FOR EVERY LETTER IS WRONG FOR TRACED LETTERS. The
+    #    seven master glyphs are cut from one connected drawing; their own
+    #    spacing is part of the artwork. Forcing 34 units on both sides pulled
+    #    the traced N i k n o t e tighter than they were drawn and made "Nik"
+    #    read as one blot. The masters keep their width and get the gap as a
+    #    right sidebearing; designed glyphs get the symmetric treatment.
+    SB = 34            # between two designed glyphs
+    MASTER_GAP = 96    # after a traced letter, which is drawn tighter
     shifted = {}
     for name, path in glyphs.items():
         bb = path.bounds
@@ -651,10 +693,23 @@ def compile_font(family, style, glyph_map, master_chars):
             advance[name] = 260
             continue
         x0, _, x1, _ = bb
-        moved = path.transform(translateX=SB - x0)
+        is_master = name in master_names
+        left = SB if not is_master else 0
+        right = MASTER_GAP if is_master else SB
+        moved = path.transform(translateX=left - x0)
         shifted[name] = moved
-        advance[name] = round((x1 - x0) + SB * 2)
+        advance[name] = round((x1 - x0) + left + right)
     glyphs = shifted
+
+    # The space, and a few blank marks that must exist for text to lay out.
+    for ch, width in SPACE_ADVANCES.items():
+        name = 'uni%04X' % ord(ch) if ch != ' ' else 'space'
+        if name in glyphs:
+            continue
+        glyphs[name] = MG.SkPath()      # no outline
+        advance[name] = width
+        cmap[ord(ch)] = name
+        order.append(name)
 
     fb = FontBuilder(unitsPerEm=UPM, isTTF=True)
     fb.setupGlyphOrder(order)
@@ -709,6 +764,11 @@ PUNCT_NAMES = {
     '.', ',', ':', ';', '!', '?', '-', '\u2013', '\u2014', '(', ')',
     "'", '\u2018', '\u2019', '\u201c', '\u201d', '*', '/', '\\', '+',
     '=', '%', '$', '@', '&', '\u00ab', '\u00bb',
+    # Three that turned up as .notdef boxes in real screenshots:
+    #   \u00b7  the separator in every one-line summary ("NikNote · Study Studio")
+    #   \u20b9  the rupee sign, in an app whose money tracker defaults to INR
+    #   \u2022  the bullet the markdown renderer emits
+    '\u00b7', '\u20b9', '\u2022',
 }
 
 
@@ -730,6 +790,7 @@ def _glyph_name(ch, for_cmap=False):
         '*': 'asterisk', '/': 'slash', '\\': 'backslash', '+': 'plus',
         '=': 'equal', '%': 'percent', '$': 'dollar', '@': 'at',
         '&': 'ampersand', '\u00ab': 'guillemotleft', '\u00bb': 'guillemotright',
+        '\u00b7': 'middot', '\u20b9': 'rupee', '\u2022': 'bullet',
     }
     if ch in names and not for_cmap:
         return names[ch]

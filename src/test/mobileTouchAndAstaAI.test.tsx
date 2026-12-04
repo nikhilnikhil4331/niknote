@@ -435,8 +435,10 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
 
   it('renders MobileExperience Home with real notes and only the globally persisted Light/Dark modes', async () => {
     wrap(<MobileExperience />, '/');
-    expect(screen.getAllByText('NikAI').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Write Note')).toBeTruthy();
+    // NikAI is in the drawer + dock, not on the four-tile block; the home
+    // screen itself now speaks in the reference's labels.
+    expect(screen.getAllByText('Add expense').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Journal note')).toBeTruthy();
     expect(screen.getByTestId('mobile-dashboard-hero')).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Good (Morning|Afternoon|Evening),/ })).toBeTruthy();
     // The wordmark is typeset, not a PNG, so it stays crisp on every density.
@@ -508,8 +510,8 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
   it('renders functional device stats without Sign in to start lockout when unauthenticated', () => {
     wrap(<MobileTrackerCards />, '/');
     expect(screen.queryByText(/Sign in to start/i)).toBeNull();
-    expect(screen.getByText('Money Tracker')).toBeTruthy();
-    expect(screen.getByText('Daily Tracker')).toBeTruthy();
+    expect(screen.getByText('Money spent')).toBeTruthy();
+    expect(screen.getByText('Habits completed')).toBeTruthy();
   });
 
   it('opens MoneyTracker, RoutineTracker, and Board immediately in guest device mode', async () => {

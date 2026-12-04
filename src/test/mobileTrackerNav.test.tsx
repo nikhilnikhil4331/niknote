@@ -91,10 +91,14 @@ describe('self-served pages keep the phone navigation', () => {
     expect(css).toMatch(/\.nn-study\.is-mobile \.nn-study-shell\s*\{[^}]*padding-bottom:\s*120px/);
   });
 
-  it('offers Study from the phone home without removing an existing route', async () => {
+  it('keeps Study reachable from the phone without removing an existing route', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync('src/components/mobile/MobileExperience.tsx', 'utf8');
-    expect(src).toContain("navigate('/study')");
+    // The four quick tiles are the reference's four. Study moved into the
+    // drawer, so the check is that the route is still offered — not that it
+    // kept a tile.
+    // the drawer entry navigates through its `to` value, not a literal call
+    expect(src).toContain("to: '/study'");
     // the tile that was displaced still has a drawer entry
     const drawer = src.slice(src.indexOf('{ name: '));
     expect(drawer.length).toBeGreaterThan(0);
