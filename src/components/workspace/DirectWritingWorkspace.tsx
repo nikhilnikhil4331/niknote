@@ -26,6 +26,8 @@ import {
   Save,
   Search,
   UsersRound,
+  StickyNote,
+  Film,
   Sparkles,
   Star,
   Sun,
@@ -72,6 +74,8 @@ interface DirectWritingWorkspaceProps {
   onOpenAI: () => void;
   onOpenNikAI: () => void;
   onOpenScanner: () => void;
+  onOpenStickies: () => void;
+  onOpenStudy: () => void;
   onOpenImport: () => void;
   onInsertImage: () => void;
   mobileTool: string;
@@ -153,6 +157,8 @@ export const DirectWritingWorkspace: React.FC<DirectWritingWorkspaceProps> = ({
   onOpenAI,
   onOpenNikAI,
   onOpenScanner,
+  onOpenStickies,
+  onOpenStudy,
   onOpenImport,
   onInsertImage,
   mobileTool,
@@ -334,6 +340,8 @@ export const DirectWritingWorkspace: React.FC<DirectWritingWorkspaceProps> = ({
                     <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); onOpenPageStyle(); }}><BookOpen aria-hidden="true" /> Paper &amp; pen style</button>
                     <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); onOpenImport(); }}><FileUp aria-hidden="true" /> Import</button>
                     <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); onOpenScanner(); }}><Sparkles aria-hidden="true" /> Handwriting scanner</button>
+                    <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); onOpenStickies(); }}><StickyNote aria-hidden="true" /> Sticky notes</button>
+                    <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); onOpenStudy(); }}><Film aria-hidden="true" /> PDF to walkthrough</button>
                     <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); onExportPDF(); }} disabled={exporting}><FileText aria-hidden="true" /> Export PDF</button>
                   </div>
                 )}
@@ -386,6 +394,8 @@ export const DirectWritingWorkspace: React.FC<DirectWritingWorkspaceProps> = ({
                     onTabChange={setActiveInspectorTab}
                     onInsertBlock={insertBlock}
                     onOpenAI={onOpenAI}
+                    onOpenStickies={onOpenStickies}
+                    onOpenStudy={onOpenStudy}
                     onOpenNikAI={onOpenNikAI}
                     onOpenScanner={onOpenScanner}
                     onOpenImport={onOpenImport}

@@ -394,6 +394,11 @@ describe('the display face is used at display sizes only', () => {
       const bad = /(--nn-font-logo|--nn-font-display|NikNote Display)[^}]*\}/g;
       const headings = css.match(/[^{}]*(h1|h2|h3|title|heading|label|nav-item)[^{]*\{[^}]*\}/g) ?? [];
       for (const rule of headings) {
+        // A heading is "small" unless its own rule says otherwise. The phone
+        // hero sets its h1 at 32px, which is a display size — the whole point
+        // of having a Text and a Display cut is that the big one gets Display.
+        const size = Number(/font-size:\s*([\d.]+)px/.exec(rule)?.[1] ?? 0);
+        if (size >= 24) continue;
         expect(rule, `${file}: small heading must not use the display face\n${rule}`)
           .not.toMatch(/NikNote Display|--nn-font-logo|--nn-font-display/);
       }

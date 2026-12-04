@@ -224,11 +224,19 @@ describe('buildVideoScript', () => {
     expect(new Set(v.pauseAt).size).toBe(v.pauseAt.length);
   });
 
-  it('mentions every branch of the diagram in the diagram scene', () => {
-    const scene = v.scenes.find((x) => x.visual === 'diagram');
+  it('mentions every branch of the map when it narrates the map', () => {
+    // Diagram scenes now come from the frame set, and the map's scene names
+    // its branches in prose rather than reading a comma-separated list. The
+    // frames are supplied through analyse(), which is the only caller that
+    // knows what the document supports.
+    const full = analyse(PAGES, 'Photosynthesis');
+    const mapFrame = full.script.frames.find((f) => f.kind === 'concept');
+    expect(mapFrame).toBeTruthy();
+    const scene = full.script.scenes.find((x) => x.id === mapFrame!.sceneId);
     expect(scene).toBeTruthy();
-    for (const b of d.nodes.filter((n) => n.depth === 1)) {
-      expect(scene!.narration).toContain(b.label);
+    const spoken = scene!.narration.toLowerCase();
+    for (const b of full.diagram.nodes.filter((n) => n.depth === 1)) {
+      expect(spoken).toContain(b.label.toLowerCase());
     }
   });
 

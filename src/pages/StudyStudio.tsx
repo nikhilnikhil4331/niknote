@@ -27,7 +27,8 @@ import { assemble, openPdfPipeline, validatePdf } from '@/lib/pdfPipeline';
 import { requestPaidHandwritingVision } from '@/lib/paidHandwritingVision';
 import { supabase } from '@/integrations/supabase/client';
 import { createNarrator, pickVoice, clock, sceneAt, nextPause, type NarrationState } from '@/lib/study/narrate';
-import { ConceptMap, VideoStage } from '@/components/study/StudyViews';
+import { DiagramView, VideoStage } from '@/components/study/StudyViews';
+import type { DiagramKind } from '@/lib/study/diagrams';
 import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
 import { MobileBack } from '@/components/mobile/MobileBack';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -61,12 +62,21 @@ export default function StudyStudio() {
   const inputRef = useRef<HTMLInputElement>(null);
   const tickRef = useRef<number | null>(null);
   const narratorRef = useRef<ReturnType<typeof createNarrator> | null>(null);
+  // Resolved once, then kept: re-picking per scene lets a browser with a slow
+  // voice list fall back to its default mid-video, so the narrator changes
+  // accent halfway through.
+  const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const timeRef = useRef(0);
 
   const script = result?.script;
   const scenes = script?.scenes ?? [];
   const activeSceneIndex = useMemo(() => sceneAt(scenes, time), [scenes, time]);
   const activeScene = scenes[activeSceneIndex];
+  // Which diagram tab is showing. Defaults to the map, which every document has.
+  const [activeDiagram, setActiveDiagram] = useState<DiagramKind>('concept');
+  // Which diagram the current scene is explaining. The script pairs each frame
+  // with its scene id, so this is a lookup, not a guess.
+  const activeFrame = result?.script.frames.find((f) => f.sceneId === activeScene?.id);
 
   // ------------------------------------------------------------ file intake --
   //
@@ -155,11 +165,19 @@ export default function StudyStudio() {
           return next.start;
         });
       },
-    });
+    },
+    // Slower than default by a hair: a study video read at conversation speed
+    // is a study video you have to replay. 0.95 is the pace that still sounds
+    // spoken.
+    { rate: 0.95 });
+    n.refresh();
     narratorRef.current = n;
-    // Voices load asynchronously in most browsers; ask for one when they do.
+    // Voices load asynchronously in most browsers: resolve now, and resolve
+    // again the moment the list arrives, so a fast press of Play does not lock
+    // in the browser's default voice for the whole video.
+    voiceRef.current = pickVoice('en');
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => { /* voice resolved at speak time */ };
+      window.speechSynthesis.onvoiceschanged = () => { voiceRef.current = pickVoice('en'); };
     }
     return () => { n.cancel(); if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -169,8 +187,7 @@ export default function StudyStudio() {
   useEffect(() => {
     if (!playing || !activeScene || !narratorRef.current) return;
     if (!voiceOn) return;
-    const voice = pickVoice('en');
-    void voice;
+    if (!voiceRef.current) voiceRef.current = pickVoice('en');
     narratorRef.current.speak(activeSceneIndex, activeScene.narration);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSceneIndex, playing, voiceOn]);
@@ -398,6 +415,7 @@ export default function StudyStudio() {
                     time={time}
                     playing={playing}
                     diagram={result.diagram}
+                    frame={activeFrame ? result.frames.find((f) => f.kind === activeFrame.kind) : undefined}
                   />
                 )}
 
@@ -486,22 +504,51 @@ export default function StudyStudio() {
               </section>
             </div>
 
-            {/* ---------------- diagram ---------------- */}
+            {/* ---------------- diagrams ----------------
+                Every frame the document supports, as tabs. The map answers
+                "what is this about"; the others answer the questions a reader
+                actually asks next — in what order, how do they differ, what
+                sits inside what, what happened when. A document that supports
+                none of those simply shows the map, which is the honest result
+                rather than a shrug. */}
             <section className="nn-study-card" style={{ marginTop: 18 }} aria-labelledby="study-map">
               <div className="nn-study-card-head">
                 <h2 className="nn-study-card-title" id="study-map">
                   <Network size={15} style={{ marginRight: 7, verticalAlign: -2 }} />
-                  Concept map
+                  Diagrams
                 </h2>
                 <span className="nn-study-badge">
-                  {result.diagram.nodes.filter((n) => n.depth === 1).length} branches
+                  {result.frames.length} view{result.frames.length === 1 ? '' : 's'}
                 </span>
               </div>
-              <ConceptMap
-                diagram={result.diagram}
-                activeId={activeScene?.visual === 'diagram' ? result.diagram.nodes[1]?.id ?? null : null}
-                onSelect={() => { /* page numbers are shown inline; selection is visual only */ }}
-              />
+
+              {result.frames.length > 1 && (
+                <div className="nn-study-tabs" role="tablist" aria-label="Diagram kinds">
+                  {result.frames.map((frame) => (
+                    <button
+                      key={frame.kind}
+                      role="tab"
+                      type="button"
+                      aria-selected={activeDiagram === frame.kind}
+                      className={cn('nn-study-tab', activeDiagram === frame.kind && 'is-active')}
+                      onClick={() => setActiveDiagram(frame.kind)}
+                    >
+                      {frame.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {(() => {
+                const frame = result.frames.find((f) => f.kind === activeDiagram) ?? result.frames[0];
+                if (!frame) return null;
+                return (
+                  <div className="nn-study-diagram" role="tabpanel" aria-label={frame.label}>
+                    <p className="nn-study-question">{frame.question}</p>
+                    <DiagramView frame={frame} diagram={result.diagram} />
+                  </div>
+                );
+              })()}
             </section>
 
             {/* ---------------- questions ---------------- */}

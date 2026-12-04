@@ -1,13 +1,14 @@
 import { GuestUpgradeCard } from '@/components/auth/GuestUpgradeCard';
 import { BrandMark, BrandWordmark } from '@/components/brand/BrandMark';
 import { MobileTrackerCards } from './MobileTrackerCards';
+import { StickyWall } from '@/components/stickies/StickyWall';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu, Search, X, Sparkles, ScanLine, LayoutGrid, Upload, BookOpen, Brain, Dna, Code, GraduationCap,
   Lightbulb, Star, MoreHorizontal, ArrowRight, SlidersHorizontal, Crown, Settings,
   HelpCircle, FileText, Trash2, Share2, Wallet, CalendarCheck, ChevronRight, Bell,
-  Shield, Send, Paperclip, History, PenLine, RefreshCw, Loader2, Shapes,
+  Shield, Send, Paperclip, History, PenLine, RefreshCw, Loader2, Shapes, Receipt, Sun, NotebookPen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -379,36 +380,49 @@ export function MobileExperience() {
                     <span className="nn-hero-chip"><Sparkles /> Ideas start here</span>
                   </div>
                 </div>
-                <img
-                  className="nn-hero-art"
-                  src="/images/brand/niknote-write-it-down.png"
-                  alt=""
-                  aria-hidden="true"
-                />
+                {/* The concept puts a single line drawing in the hero, not a
+                    photograph: the card is one flat colour, and an illustration
+                    competes with the type instead of complementing it. */}
+                <svg className="nn-hero-doodle" viewBox="0 0 120 130" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M60 92V44" />
+                    <path d="M60 62c-14 0-24-9-24-22 13 0 24 9 24 22Z" />
+                    <path d="M60 62c14 0 24-9 24-22-13 0-24 9-24 22Z" />
+                    <path d="M60 42c-10 0-17-7-17-17 10 0 17 7 17 17Z" />
+                    <path d="M60 42c10 0 17-7 17-17-10 0-17 7-17 17Z" />
+                    <path d="M30 92h60l-7 30H37Z" />
+                    <path d="M24 92h72" />
+                  </g>
+                </svg>
               </section>
             )}
+            {/* Four actions, not six.
+
+                The concept's 2x2 block is the reason the screen is calm: four
+                large targets, each with an outlined icon in a soft well and a
+                two-word label, instead of six small ones competing with the
+                trackers below. The other two routes (Playground, PDF Edit) are
+                in the drawer and in the wheel. */}
             <div className="nn-quick-actions">
               {[
-                { label: 'NikAI', icon: Sparkles, customImg: '/nikai-mark.png', tone: 'blue', action: () => navigate('/ai') },
-                { label: 'Write Note', icon: PenLine, customImg: '', tone: 'green', action: () => navigate('/editor/new') },
-                { label: 'Study', icon: GraduationCap, customImg: '', tone: 'gold', action: () => navigate('/study') },
-                { label: 'Playground', icon: Shapes, customImg: '', tone: 'blue', action: () => navigate('/playground') },
-                { label: 'Draw Board', icon: ScanLine, customImg: '', tone: 'pink', action: () => navigate('/board') },
-                { label: 'PDF Edit', icon: FileText, customImg: '', tone: 'gold', action: () => navigate('/pdf-editor') },
-              ].map(({ label, icon: Icon, customImg, tone, action }) => (
+                { label: 'Add expense', icon: Receipt, action: () => navigate('/money') },
+                { label: 'Track habit', icon: CalendarCheck, action: () => navigate('/habit') },
+                { label: 'Review day', icon: Sun, action: () => navigate('/routine') },
+                { label: 'Journal note', icon: NotebookPen, action: () => navigate('/editor/new') },
+              ].map(({ label, icon: Icon, action }) => (
                 <Button variant="ghost" className="nn-quick" key={label} onClick={action}>
-                  <span className={cn('nn-quick-icon', `nn-quick-icon-${tone}`)}>
-                    {customImg ? (
-                      <img src={customImg} alt="" aria-hidden="true" />
-                    ) : (
-                      <Icon className={cn('h-5 w-5', `nn-ink-${tone}`)} />
-                    )}
+                  <span className="nn-quick-icon">
+                    <Icon className="h-6 w-6" strokeWidth={1.6} />
                   </span>
                   <span>{label}</span>
                 </Button>
               ))}
             </div>
             <MobileTrackerCards />
+            {/* The wall. Schedules and thoughts both live here, so a note
+                pinned from the editor or the playground is visible on the
+                screen the app opens on. */}
+            <StickyWall surface="home" onShowAll={() => navigate('/playground')} />
             <div className="nn-section-heading">
               <h2>Recent Notes</h2>
               <Button variant="ghost" className="nn-see-all" onClick={() => navigate('/notebooks')}>
@@ -628,10 +642,12 @@ export function MobileExperience() {
               { name: 'Home', icon: BookOpen, to: '/home' },
               { name: 'NikAI', icon: Sparkles, to: '/ai' },
               { name: 'Notebook Studio', icon: PenLine, to: '/editor/new' },
+              { name: 'Study Studio', icon: GraduationCap, to: '/study' },
               { name: 'DNA Scanner', icon: ScanLine, to: '/editor/new?panel=scan' },
               { name: 'Documents', icon: FileText, to: '/documents' },
               { name: 'Notebooks', icon: BookOpen, to: '/notebooks' },
               { name: 'Trash', icon: Trash2, to: '/trash' },
+              { name: 'PDF Studio', icon: FileText, to: '/pdf-editor' },
               { name: 'Draw Board', icon: LayoutGrid, to: '/board' },
               { name: 'Playground', icon: Shapes, to: '/playground' },
             ].map(({ name, icon: Icon, to }) => (

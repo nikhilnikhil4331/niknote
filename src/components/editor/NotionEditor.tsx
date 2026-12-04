@@ -22,6 +22,8 @@ import { BlockContextMenu } from './BlockContextMenu';
 import { Button } from '@/components/ui/button';
 import { EditableBlockTable } from './blocks/EditableBlockTable';
 import { DataChartBlock } from './blocks/DataChartBlock';
+import { SketchPad } from './SketchPad';
+import { STICKY_TONES } from '@/lib/stickies';
 import type { AgentType } from '@/agents/orchestrator';
 import type { NoteSettings } from '@/types/notes';
 
@@ -755,6 +757,25 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                   {block.type === 'code' && block.content && <div className="mt-1 p-3 rounded-xl bg-gray-900 text-green-400 font-mono text-[11px] max-w-sm overflow-x-auto"><pre className="whitespace-pre-wrap">{block.content}</pre></div>}
                   {block.type === 'equation' && block.content && <div className="mt-1 p-2 rounded-xl bg-blue-50 border border-blue-200 font-mono text-xs text-blue-800">{block.content}</div>}
                   {block.type === 'bookmark' && (block.url || block.content) && <div className="mt-1 p-2.5 rounded-xl border border-gray-200 bg-gray-50 max-w-sm"><div className="text-[12px] font-medium text-blue-600 truncate">{block.content || 'Bookmark'}</div>{block.url && <div className="text-[10px] text-gray-400 truncate">🔗 {block.url}</div>}</div>}
+                  {block.type === 'sketch' && (
+                    <SketchPad
+                      value={block.sketch}
+                      onChange={(sketch) => updateBlock(block.id, { sketch })}
+                      className="mt-1"
+                    />
+                  )}
+                  {block.type === 'sticky' && (
+                    <div
+                      className="nn-block-sticky mt-1"
+                      style={{
+                        background: STICKY_TONES.find((t) => t.id === (block.sticky?.tone ?? 'sun'))?.fill,
+                        color: STICKY_TONES.find((t) => t.id === (block.sticky?.tone ?? 'sun'))?.ink,
+                      }}
+                    >
+                      <span className="nn-block-sticky-pin" aria-hidden>📌</span>
+                      <span>{block.content || 'A pinned thought'}</span>
+                    </div>
+                  )}
                   {block.type === 'table' && <EditableBlockTable data={block.tableData || { headers: ['Column 1', 'Column 2'], rows: [], colCount: 2 }} onChange={(tableData) => updateBlock(block.id, { tableData })} />}
                   {block.type === 'chart' && <DataChartBlock block={block} onChange={(patch) => updateBlock(block.id, patch)} />}
                   {block.type === 'image' && block.url && (

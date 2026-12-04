@@ -14,6 +14,7 @@
 import React, { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import type { Diagram, Scene, VideoScript } from '@/lib/study/analyse';
+import type { DiagramFrame } from '@/lib/study/diagrams';
 import { clock } from '@/lib/study/narrate';
 
 // ------------------------------------------------------------- concept map --
@@ -158,6 +159,115 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
 
 // --------------------------------------------------------------- video stage --
 
+// --------------------------------------------------------- other diagrams --
+
+/**
+ * The process strip.
+ *
+ * Steps read left to right and wrap, because a vertical list of five boxes on a
+ * 16:9 frame is a list, not a diagram. The arrow between two steps is drawn as
+ * a chevron in the brand ink rather than an SVG marker, so it stays crisp at
+ * every density and needs no defs block.
+ */
+export const FlowDiagram: React.FC<{ frame: DiagramFrame; activeIndex?: number; className?: string }> = ({ frame, activeIndex, className }) => {
+  const steps = frame.meta.steps ?? [];
+  return (
+    <ol className={cn('nn-flow', className)} aria-label={frame.question}>
+      {steps.map((step, i) => (
+        <li key={`${step.label}-${i}`} className={cn('nn-flow-step', activeIndex === i && 'is-active')}>
+          <span className="nn-flow-num" aria-hidden>{i + 1}</span>
+          <span className="nn-flow-text">{step.label}</span>
+          <span className="nn-flow-page">p{step.page}</span>
+        </li>
+      ))}
+    </ol>
+  );
+};
+
+/**
+ * The two-column comparison.
+ *
+ * Each column is a heading and its own items, laid out as a real table so the
+ * eye can run across a row and see the difference rather than read two lists.
+ */
+export const CompareDiagram: React.FC<{ frame: DiagramFrame; className?: string }> = ({ frame, className }) => {
+  const columns = frame.meta.columns ?? [];
+  if (columns.length < 2) return null;
+  const rows = Math.max(columns[0].items.length, columns[1].items.length);
+  return (
+    <div className={cn('nn-compare', className)} role="table" aria-label={frame.question}>
+      <div className="nn-compare-head" role="row">
+        {columns.map((c) => (
+          <div key={c.heading} role="columnheader" className="nn-compare-heading">{c.heading}</div>
+        ))}
+      </div>
+      {Array.from({ length: rows }, (_, r) => (
+        <div className="nn-compare-row" role="row" key={r}>
+          {columns.map((c) => (
+            <div key={c.heading} role="cell" className="nn-compare-cell">{c.items[r] ?? ''}</div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/**
+ * The timeline.
+ *
+ * A single spine with the events hung off it, alternating sides on a wide
+ * frame. Alternating keeps the labels from stacking on top of each other when
+ * the events are long sentences, which they usually are.
+ */
+export const TimelineDiagram: React.FC<{ frame: DiagramFrame; className?: string }> = ({ frame, className }) => {
+  const events = frame.meta.events ?? [];
+  return (
+    <ol className={cn('nn-timeline', className)} aria-label={frame.question}>
+      {events.map((event, i) => (
+        <li key={`${event.when}-${i}`} className={cn('nn-timeline-event', i % 2 ? 'is-right' : 'is-left')}>
+          <span className="nn-timeline-when">{event.when}</span>
+          <span className="nn-timeline-label">{event.label}</span>
+          <span className="nn-timeline-dot" aria-hidden />
+        </li>
+      ))}
+    </ol>
+  );
+};
+
+/**
+ * The outline.
+ *
+ * Indentation is the whole diagram, so it is set as text with a scaled left
+ * margin and a hairline per level rather than as boxes: an outline the reader
+ * cannot scan down is not an outline.
+ */
+export const OutlineDiagram: React.FC<{ frame: DiagramFrame; className?: string }> = ({ frame, className }) => {
+  const rows = frame.meta.outline ?? [];
+  return (
+    <ul className={cn('nn-outline', className)} aria-label={frame.question}>
+      {rows.map((row, i) => (
+        <li key={`${row.label}-${i}`} className={cn('nn-outline-row', `is-level-${row.level}`)} style={{ paddingLeft: (row.level - 1) * 22 }}>
+          <span className="nn-outline-mark" aria-hidden>{row.level === 1 ? '§' : '·'}</span>
+          <span className="nn-outline-text">{row.label}</span>
+          <span className="nn-outline-page">p{row.page}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/** The renderer for whichever kind a frame is. One switch, so a new kind cannot
+ *  reach the stage without a drawing of its own. */
+export const DiagramView: React.FC<{ frame: DiagramFrame; diagram: Diagram; className?: string }> = ({ frame, diagram, className }) => {
+  switch (frame.kind) {
+    case 'concept': return <ConceptMap diagram={diagram} className={className} />;
+    case 'flow': return <FlowDiagram frame={frame} className={className} />;
+    case 'compare': return <CompareDiagram frame={frame} className={className} />;
+    case 'timeline': return <TimelineDiagram frame={frame} className={className} />;
+    case 'hierarchy': return <OutlineDiagram frame={frame} className={className} />;
+  }
+};
+
 export interface VideoStageProps {
   scene: Scene;
   script: VideoScript;
@@ -166,6 +276,8 @@ export interface VideoStageProps {
   playing: boolean;
   className?: string;
   diagram?: Diagram;
+  /** The diagram this scene explains, when the scene is a diagram scene. */
+  frame?: DiagramFrame;
 }
 
 /**
@@ -176,7 +288,7 @@ export interface VideoStageProps {
  * appears at the pace of the scene rather than all at once, so a paused frame
  * is still readable.
  */
-export const VideoStage: React.FC<VideoStageProps> = ({ scene, script, time, playing, className, diagram }) => {
+export const VideoStage: React.FC<VideoStageProps> = ({ scene, script, time, playing, className, diagram, frame }) => {
   const local = Math.max(0, time - scene.start);
   const progress = Math.min(1, local / Math.max(1, scene.duration));
   // How many bullets should be visible by now — one every 1.6s after a beat.
@@ -215,7 +327,10 @@ export const VideoStage: React.FC<VideoStageProps> = ({ scene, script, time, pla
 
       {scene.visual === 'diagram' && diagram && (
         <div className="nn-stage-body nn-stage-map">
-          <ConceptMap diagram={diagram} />
+          {/* The frame decides the drawing. The concept map used to be the only
+              option, so every diagram scene — including the ones about a
+              process or a timeline — showed a map of something else. */}
+          {frame ? <DiagramView frame={frame} diagram={diagram} /> : <ConceptMap diagram={diagram} />}
         </div>
       )}
 

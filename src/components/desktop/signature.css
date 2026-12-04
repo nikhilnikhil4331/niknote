@@ -94,7 +94,7 @@
      heading and stays in the UI face. Pinned by brandIdentity.test.ts. */
   /* Fraunces leads: the traced NikNote faces are under-drawn (see
      brand/brand.tokens.css for the measured point counts). */
-  --nd-font-display: var(--nn-font-display, 'Fraunces', Georgia, serif);
+  --nd-font-display: var(--nn-font-display, 'NikNote Text', 'Fraunces', Georgia, serif);
   --nd-font-heading: var(--nd-font-ui);
   /* Same trap as the UI token: the loaded family is 'JetBrains Mono', not
      'JetBrains Mono Variable'. Timers and code blocks were falling back to the

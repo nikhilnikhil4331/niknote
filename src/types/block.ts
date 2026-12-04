@@ -38,6 +38,8 @@ export type BlockType =
   | 'mention'       // @mention
   | 'comment'       // Inline comment
   | 'flashcard'     // Study flashcard (front/back, spaced repetition)
+  | 'sketch'        // Freehand drawing, stored as strokes (not pixels)
+  | 'sticky'        // A sticky note pinned into the page
 
 export interface BlockColumn {
   id: string;
@@ -52,6 +54,31 @@ export interface BlockCell {
 }
 
 export type ChartType = 'bar' | 'line' | 'pie' | 'area';
+
+/**
+ * One continuous stroke of a freehand drawing.
+ *
+ * Points are normalised to the sketch box (0..1 on both axes), so the same
+ * strokes render identically at any width and the data survives a resize. A
+ * stroke is stored as points and a width, never as a bitmap: a bitmap of a
+ * drawing cannot be re-coloured, re-scaled or undone a stroke at a time.
+ */
+export interface SketchStroke {
+  /** Hex ink colour. */
+  color: string;
+  /** Line width in sketch-box units (0..1 of the shorter side). */
+  width: number;
+  /** Flat [x0, y0, x1, y1, …] pairs, 0..1. Flat keeps the JSON small. */
+  points: number[];
+  /** highlighter strokes paint behind, multiply blend. */
+  kind?: 'pen' | 'highlighter';
+}
+
+export interface SketchData {
+  strokes: SketchStroke[];
+  /** Aspect hint: height as a fraction of the note's content width. */
+  ratio?: number;
+}
 
 export interface Block {
   id: string;
@@ -84,6 +111,10 @@ export interface Block {
   // Flashcard
   front?: string;
   back?: string;
+  // Sketch (freehand drawing)
+  sketch?: SketchData;
+  // Sticky note pinned into the page
+  sticky?: { tone: string };
 }
 
 export const generateBlockId = (): string =>
@@ -98,12 +129,15 @@ function createEmptyTableData(headers: string[]): NonNullable<Block['tableData']
   return { headers, rows: [makeRow(), makeRow()], colCount: headers.length };
 }
 
-export const createBlock = (type: BlockType = 'text', content = ''): Block => {
+export const createBlock = (type: BlockType = 'text', content = '', extra: Partial<Block> = {}): Block => {
+  // `extra` carries per-kind payload (a sketch's strokes, a sticky's tone),
+  // spread FIRST so the block's own identity and kind always win.
   const block: Block = {
-    id: generateBlockId(),
+    ...extra,
+    id: extra.id ?? generateBlockId(),
     type,
     content,
-    createdAt: Date.now(),
+    createdAt: extra.createdAt ?? Date.now(),
     updatedAt: Date.now(),
   };
   if (type === 'table') block.tableData = createEmptyTableData(['Column 1', 'Column 2', 'Column 3']);
@@ -149,6 +183,8 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { id: 'bookmark', label: 'Bookmark', description: 'Web bookmark card', icon: '🔗', category: 'media' },
   { id: 'embed', label: 'Embed', description: 'Embed external content', icon: '📦', category: 'media' },
   { id: 'pdf', label: 'PDF', description: 'Embed PDF document', icon: '📄', category: 'media' },
+  { id: 'sketch', label: 'Draw', description: 'Draw with your finger or pen', icon: '✏️', category: 'media' },
+  { id: 'sticky', label: 'Sticky note', description: 'Pin a paper note into the page', icon: '📌', category: 'media' },
   { id: 'file', label: 'File', description: 'Upload file attachment', icon: '📎', category: 'media' },
 
   // Database blocks
