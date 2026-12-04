@@ -86,7 +86,8 @@ export function createNarrator(cb: NarrationCallbacks = {}, options: SpeakOption
       }
       window.speechSynthesis.cancel();
 
-      const u = new SpeechSynthesisUtterance(text);
+      // What a screen can show and what a voice can say are different strings.
+      const u = new SpeechSynthesisUtterance(speakable(text));
       u.rate = options.rate ?? 0.95;
       u.pitch = options.pitch ?? 1;
       u.lang = options.lang ?? (typeof navigator !== 'undefined' ? navigator.language : 'en');
@@ -212,4 +213,95 @@ export function sceneAt(scenes: { start: number; duration: number }[], time: num
 export function nextPause(pauseAt: number[], time: number): number | null {
   for (const p of pauseAt) if (p >= time) return p;
   return null;
+}
+
+
+// ============================================================
+// SPEAKING A SENTENCE, NOT READING ONE
+//
+// The first version put the document's own sentences straight into the
+// utterance. That is why the video sounded like a PDF being read: "There are
+// two stages. The first is the light reactions." reads fine, but out loud the
+// abbreviations become "e dot g", the percent sign is skipped, "etc." is
+// "e t c", and a parenthetical is spoken as if it were a sentence.
+//
+// A speech synthesiser has no idea what the words mean. Everything that only
+// works on a screen has to be spelled out before it reaches the utterance.
+// ============================================================
+
+const ABBREVIATIONS: [RegExp, string][] = [
+  [/\be\.g\.\s*/gi, 'for example, '],
+  [/\bi\.e\.\s*/gi, 'that is, '],
+  [/\betc\.\s*/gi, 'and so on. '],
+  [/\bvs\.?\s*/gi, 'versus '],
+  [/\bapprox\.\s*/gi, 'about '],
+  [/\bno\.\s*(?=\d)/gi, 'number '],
+  [/\bFig\.\s*/gi, 'Figure '],
+  [/\bEq\.\s*/gi, 'Equation '],
+  [/\bDr\.\s*/gi, 'Doctor '],
+  [/\bMr\.\s*/gi, 'Mister '],
+  [/\bMrs\.\s*/gi, 'Misses '],
+];
+
+/** Symbols a listener needs said, not skipped. */
+const SYMBOLS: [RegExp, string][] = [
+  [/\s*&\s*/g, ' and '],
+  [/\s*=\s*/g, ' equals '],
+
+  [/\s*%(?=\s|[.,;:!?]|$)/g, ' percent'],
+  [/\s*\+\s*/g, ' plus '],
+  // Arrows first: "->" would otherwise be read as "greater than".
+  [/\s*(?:\u2192|->|=>)\s*/g, ' to '],
+  [/\s*>\s*/g, ' greater than '],
+  [/\s*<\s*/g, ' less than '],
+  [/\s*#\s*/g, ' number '],
+];
+
+/**
+ * Turn a written sentence into something a voice can say.
+ *
+ * Order matters. Bullets and list markers go first (they are invisible to a
+ * screen but are spoken as "asterisk"). Then symbols, because "5%" must become
+ * "5 percent" before the abbreviation pass sees it. Then abbreviations. Then
+ * parentheticals, which are asides and are easier heard as a separate clause.
+ */
+export function speakable(text: string): string {
+  let out = text;
+
+  // Markdown and list furniture, which a synthesiser reads literally.
+  out = out.replace(/^\s*[-*•·]\s+/gm, '');
+  out = out.replace(/^\s*#{1,6}\s*/gm, '');
+  out = out.replace(/\*\*(.+?)\*\*/g, '$1');
+  out = out.replace(/[*_`]/g, '');
+
+  // Numbers that are read wrongly as words.
+  out = out.replace(/\b(\d{1,3}(?:,\d{3})+)(?=\b)/g, (m) => m.replace(/,/g, ''));
+  out = out.replace(/\b(\d)%/g, '$1 percent');
+
+  for (const [re, said] of SYMBOLS) out = out.replace(re, said);
+  for (const [re, said] of ABBREVIATIONS) out = out.replace(re, said);
+
+  // A parenthetical becomes a clause: "the stroma (the fluid inside) holds" →
+  // "the stroma, the fluid inside, holds". Kept, because the aside usually
+  // contains the definition a learner needs.
+  out = out.replace(/\s*\(([^()]{2,120})\)/g, ', $1,');
+
+  // Semicolons are a pause, not a sound.
+  out = out.replace(/\s*;\s*/g, '. ');
+
+  // Ranges: "1947–1952" → "1947 to 1952".
+  out = out.replace(/(\d)\s*[\u2013\u2014-]\s*(\d)/g, '$1 to $2');
+
+  // Collapse the whitespace the substitutions left behind, and fix a comma
+  // that ended up before a full stop.
+  out = out.replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').replace(/,\s*\./g, '.').trim();
+
+  return out;
+}
+
+/** How long a sentence takes to say at the narrator's rate, in seconds. */
+export function spokenSeconds(text: string, rate = 0.95): number {
+  // 155 words a minute is a careful reading pace; the rate scales it.
+  const words = (speakable(text).match(/\S+/g) ?? []).length;
+  return Math.max(3, Math.round((words / (155 * rate)) * 60));
 }

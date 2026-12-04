@@ -707,7 +707,13 @@ export function buildVideoScript(
   push({
     title: title || 'Document',
     duration: 7,
-    narration: `This is a ${estimateMinutes(wordCount)} minute walk through ${title || 'your document'}. It covers ${Math.max(1, summary.concepts.length || summary.keyPoints.length)} main ideas.`,
+    // The opening says three things a listener wants before they commit:
+    // what this is, how long it takes, and how much there is to hold.
+    narration: [
+      `This is ${articleFor(title)}${title || 'document'}, walked through in about ${estimateMinutes(wordCount)} minute${estimateMinutes(wordCount) === 1 ? '' : 's'}.`,
+      `It covers ${Math.max(1, summary.concepts.length || summary.keyPoints.length)} main idea${Math.max(1, summary.concepts.length || summary.keyPoints.length) === 1 ? '' : 's'}, across ${summary.wordCount} words.`,
+      'You can pause at any point, and every diagram in it can be kept in your note.',
+    ].join(' '),
     visual: 'title',
     bullets: [],
   });
@@ -716,7 +722,9 @@ export function buildVideoScript(
   push({
     title: 'What it is really saying',
     duration: sceneTime(summary.thesis),
-    narration: `The central idea: ${summary.thesis}`,
+    // A thesis is a sentence, not a label. "The central idea:" is a caption; a
+    // listener needs the claim to arrive as a claim.
+    narration: `Here it is in one sentence. ${summary.thesis} Everything that follows hangs off that.`,
     visual: 'points',
     bullets: [summary.thesis],
   });
@@ -796,7 +804,12 @@ export function buildVideoScript(
     push({
       title: 'Words to keep',
       duration: 5 + terms.length * 2.5,
-      narration: `Five words carry most of this: ${terms.map((x) => x.term).join(', ')}. If you can explain these, you have the document.`,
+      narration: [
+        `${terms.length === 5 ? 'Five' : String(terms.length)} words carry most of this document.`,
+        listOut(terms.map((x) => x.term)),
+        terms[0] ? `Take the first one. ${terms[0].term}: it appears in this line — "${trimSentence(terms[0].context, 150)}"` : '',
+        'If you can explain these in your own words, you have the document.',
+      ].filter(Boolean).join(' '),
       visual: 'terms',
       bullets: terms.map((x) => x.term),
     });
@@ -809,7 +822,11 @@ export function buildVideoScript(
     title: 'Before you go',
     duration: 6 + questions.length * 3,
     narration: questions.length
-      ? `Three questions to test yourself. ${questions.map((q) => q.text).join(' ')}`
+      ? [
+          `Before you go, ${questions.length === 3 ? 'three' : String(questions.length)} questions.`,
+          'Try to answer each one out loud before the next sentence; that pause is where learning actually happens.',
+          ...questions.map((q, i) => `${i + 1}. ${q.text}`),
+        ].join(' ')
       : 'That is the whole document. Go back to any part you want to hear again.',
     visual: 'recap',
     bullets: questions.map((q) => q.text),
@@ -892,6 +909,16 @@ function narrateFrame(frame: DiagramFrame): string {
   }
 
   return '';
+}
+
+/** "a document" / "the chapter" — the article the opening needs. */
+function articleFor(title: string): string {
+  if (!title) return 'a ';
+  // A capitalised multi-word title is a name: no article.
+  if (/^[A-Z]/.test(title) && title.trim().includes(' ')) return 'your ';
+  const first = title.trim().split(/\s+/)[0].toLowerCase();
+  if (/^(chapter|chapter|part|section|unit|lesson|module)\b/.test(first)) return 'the ';
+  return 'a ';
 }
 
 /** "a, b and c" — the way a person says a list out loud. */
