@@ -4,7 +4,7 @@ import { MobileTrackerCards } from './MobileTrackerCards';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Menu, Search, X, Sparkles, ScanLine, LayoutGrid, Upload, BookOpen, Brain, Dna, Code,
+  Menu, Search, X, Sparkles, ScanLine, LayoutGrid, Upload, BookOpen, Brain, Dna, Code, GraduationCap,
   Lightbulb, Star, MoreHorizontal, ArrowRight, SlidersHorizontal, Crown, Settings,
   HelpCircle, FileText, Trash2, Share2, Wallet, CalendarCheck, ChevronRight, Bell,
   Shield, Send, Paperclip, History, PenLine, RefreshCw, Loader2, Shapes,
@@ -391,7 +391,7 @@ export function MobileExperience() {
               {[
                 { label: 'NikAI', icon: Sparkles, customImg: '/nikai-mark.png', tone: 'blue', action: () => navigate('/ai') },
                 { label: 'Write Note', icon: PenLine, customImg: '', tone: 'green', action: () => navigate('/editor/new') },
-                { label: 'Templates', icon: LayoutGrid, customImg: '', tone: 'blue', action: () => navigate('/templates') },
+                { label: 'Study', icon: GraduationCap, customImg: '', tone: 'gold', action: () => navigate('/study') },
                 { label: 'Playground', icon: Shapes, customImg: '', tone: 'blue', action: () => navigate('/playground') },
                 { label: 'Draw Board', icon: ScanLine, customImg: '', tone: 'pink', action: () => navigate('/board') },
                 { label: 'PDF Edit', icon: FileText, customImg: '', tone: 'gold', action: () => navigate('/pdf-editor') },

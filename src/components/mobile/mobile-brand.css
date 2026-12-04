@@ -403,21 +403,11 @@
 }
 .nn-mobile .nn-quick:active { transform: translateY(1px) scale(.98); }
 
-.nn-mobile .nn-trackers { gap: 10px; margin: 14px 0 4px; }
-.nn-mobile .nn-tracker {
-  min-height: 136px;
-  padding: 12px;
-  border: 1px solid rgba(23, 19, 19, .15);
-  border-radius: 16px;
-  box-shadow: 0 2px 0 rgba(23, 19, 19, .12), 0 7px 17px rgba(31, 54, 91, .05);
-}
-.nn-mobile .nn-tracker-money { background: linear-gradient(135deg, #ffffff 0%, #eaf2ff 100%); }
-.nn-mobile .nn-tracker-daily { background: linear-gradient(135deg, #ffffff 0%, #fff0f0 100%); }
-.nn-mobile .nn-tracker-money .nn-tracker-icon { color: #245dcc; }
-.nn-mobile .nn-tracker-daily .nn-tracker-icon { color: #b92d48; }
-.nn-mobile .nn-tracker-label { font-weight: 750; }
-.nn-mobile .nn-tracker-value { font-family: 'Fredoka', 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
-.nn-mobile .nn-tracker-bar i { background: var(--nn-accent); }
+/* The tracker styling lives in the concept block further down (ivory cards,
+   colour only in the icon well and the bar). This file used to define it twice:
+   an older white-to-blue gradient card survived here and still leaked its
+   min-height, its display font and its accent bar colour into the new cards.
+   One definition, one look. */
 
 .nn-mobile .nn-section-heading { margin: 8px 0 12px; }
 .nn-mobile .nn-section-heading h2,
@@ -646,4 +636,246 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nn-mobile .nn-quick { transition: none; }
+}
+
+/* ============================================================
+   Mobile home, per the chosen concept.
+
+   The complaint was "baaki sab dark hai" — the old home used a photographic
+   hero image and colourful tiles that fought each other. This version keeps
+   ONE blue hero card (the brand's blue, at full strength, with a yellow
+   highlight under the name), and every other surface on the screen is ivory
+   paper with a hairline. Colour is spent in one place, so the screen reads as
+   calm instead of loud.
+   ============================================================ */
+
+.nn-mobile .nn-dashboard-hero {
+  position: relative;
+  display: block;
+  /* The brand blue, flat. Not a gradient — the concept is one colour, used
+     once, and a gradient here made the card look like a different product. */
+  background: var(--nn-blue, #3285ED);
+  border: 0;
+  border-radius: 22px;
+  padding: 22px 22px 20px;
+  min-height: 150px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+/* The hero art is a full-colour illustration; on a flat blue card it reads as
+   a sticker. It is hidden here and the card is carried by its type. */
+.nn-mobile .nn-dashboard-hero .nn-hero-art { display: none; }
+
+.nn-mobile .nn-hero-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: rgba(255, 255, 255, .72);
+  margin-bottom: 10px;
+}
+
+.nn-mobile .nn-hero-copy h1 {
+  margin: 0;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: #fff;
+}
+
+/* The name gets the highlighter, tilted, sitting just under the baseline —
+   the same mark the desktop hero and the lead note use. */
+.nn-mobile .nn-hero-copy h1 span {
+  display: inline-block;
+  position: relative;
+  color: #fff;
+}
+
+.nn-mobile .nn-hero-copy h1 span::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 1px;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--nn-yellow, #FFDF72);
+  transform: rotate(-1.2deg);
+  z-index: -1;
+}
+
+.nn-mobile .nn-hero-quote {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .84);
+  max-width: 30ch;
+}
+
+.nn-mobile .nn-hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+
+.nn-mobile .nn-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.nn-mobile .nn-hero-chip svg { width: 12px; height: 12px; }
+
+/* The dismiss control has to stay legible on blue. */
+.nn-mobile .nn-dashboard-hero .nn-welcome-close { color: rgba(255, 255, 255, .8) !important; }
+
+/* ---------- trackers: ivory cards, colour only in the numbers ---------- */
+.nn-mobile .nn-trackers {
+  display: grid;
+  /* minmax(0, 1fr), not 1fr: a plain 1fr column still refuses to go narrower
+     than its content, so a long amount ("₹1,24,500") widened the grid past
+     the viewport and the whole page scrolled sideways. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+
+.nn-mobile .nn-tracker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 13px 13px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--nn-border, #E4E1D9);
+  background: var(--nn-surface, #FFFFFF);
+  box-shadow: none;
+  text-align: left;
+  min-height: 104px;
+}
+
+.nn-mobile .nn-tracker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.nn-mobile .nn-tracker-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.nn-mobile .nn-tracker-money .nn-tracker-icon { background: #FFE7E5; color: #C0392B; }
+.nn-mobile .nn-tracker-daily .nn-tracker-icon { background: #FFF3CC; color: #8A6A00; }
+
+.nn-mobile .nn-tracker-arrow { color: var(--nn-muted, #8A857C); }
+
+.nn-mobile .nn-tracker-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--nn-muted, #8A857C);
+}
+
+.nn-mobile .nn-tracker-value {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--nn-text, #100C0A);
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-mobile .nn-tracker-sub {
+  font-size: 10.5px;
+  color: var(--nn-muted, #8A857C);
+  line-height: 1.35;
+}
+
+.nn-mobile .nn-tracker-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: #EFEBE1;
+  overflow: hidden;
+}
+
+.nn-mobile .nn-tracker-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--nn-yellow, #FFDF72);
+}
+
+/* ============================================================
+   Mobile — the night version of the home surface.
+
+   Reported as "some parts are too dark". What was actually happening: the
+   page background and the text tokens switched to night values, but the
+   tracker cards kept `--nn-surface`'s fallback and the status wells kept their
+   pastel fills, so a dark page carried a few pale rectangles and a few
+   ivory-on-dark labels. The patches people saw were the surfaces that had not
+   joined the theme.
+
+   Nothing here invents a new palette. The night values are the same hues the
+   dark tokens already use, one step apart, so a card is a card and a well is a
+   well at night too.
+   ============================================================ */
+
+/* The card fill is set earlier in this file (a night gradient per tracker).
+   What was missing is the edge and the text: the card kept a light-mode border
+   and the label/value pair kept light-mode inks. */
+.nn-mobile[data-theme="dark"] .nn-tracker {
+  border-color: rgba(150, 178, 222, .24);
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-label,
+.nn-mobile[data-theme="dark"] .nn-tracker-sub,
+.nn-mobile[data-theme="dark"] .nn-tracker-arrow {
+  color: #b8c2d4;
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-value { color: #f7f4ee; }
+
+/* The pastel wells, at night: same hue, low light. */
+.nn-mobile[data-theme="dark"] .nn-tracker-money .nn-tracker-icon {
+  background: rgba(255, 136, 132, .20);
+  color: #ff9d99;
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-daily .nn-tracker-icon {
+  background: rgba(255, 223, 114, .18);
+  color: #ffdf72;
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-bar {
+  background: rgba(150, 178, 222, .16);
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-bar i {
+  background: var(--nn-yellow, #FFDF72);
+}
+
+/* Tiles: the fourth tile is ink, which disappears into a dark page. */
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) {
+  background: #2a3345 !important;
+  border: 1px solid rgba(150, 178, 222, .3);
+  color: #f7f4ee !important;
+}
+
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) .nn-quick-icon {
+  background: rgba(255, 255, 255, .12) !important;
 }

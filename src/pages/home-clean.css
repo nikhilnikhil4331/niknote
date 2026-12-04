@@ -1,0 +1,546 @@
+/* ============================================================
+   Home — three columns, hairlines, one accent per region.
+
+   Taken from the brand sheet, not invented:
+     ivory paper, ink text, warm-grey hairlines
+     blue   = create / primary action
+     coral  = attention (a late task, an over-budget meter)
+     yellow = the present moment (today's date)
+   The display face appears twice: the page title and nothing else. Every
+   other size is the UI face at a small, quiet scale.
+   ============================================================ */
+
+.hc {
+  --hc-line: var(--nn-border, #e6e2d8);
+  --hc-ink: var(--nn-ink, #100c0a);
+  --hc-muted: #6d6862;
+  --hc-blue: var(--nn-blue, #3285ed);
+  --hc-coral: var(--nn-coral, #ff8884);
+  --hc-yellow: var(--nn-yellow, #ffdf72);
+  --hc-paper: var(--nn-surface, #ffffff);
+  --hc-sunk: #f8f5ec;
+  min-height: 100%;
+  padding: 34px 40px 56px;
+  color: var(--hc-ink);
+}
+
+@media (max-width: 1180px) { .hc { padding: 26px 22px 44px; } }
+
+.hc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) minmax(260px, 0.72fr);
+  gap: 0;
+  max-width: 1360px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* Hairlines between columns rather than cards inside them: the page is one
+   sheet of paper divided in three, not three floating panels. */
+.hc-col { padding: 0 34px; min-width: 0; }
+.hc-col-write { padding-left: 0; }
+.hc-col-rail { padding-right: 0; border-left: 1px solid var(--hc-line); }
+.hc-col-do { border-left: 1px solid var(--hc-line); }
+
+@media (max-width: 1180px) {
+  .hc-col { padding: 0 20px; }
+}
+
+@media (max-width: 980px) {
+  .hc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hc-col-rail {
+    border-left: 0;
+    border-top: 1px solid var(--hc-line);
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 20px;
+    padding: 18px 0 0;
+    margin-top: 22px;
+  }
+  .hc-study { grid-column: 1 / -1; margin-top: 16px; }
+}
+
+@media (max-width: 680px) {
+  .hc { padding: 20px 16px 40px; }
+  .hc-grid { grid-template-columns: minmax(0, 1fr); }
+  .hc-col { padding: 0; border-left: 0 !important; }
+  .hc-col-do { border-top: 1px solid var(--hc-line); margin-top: 22px; padding-top: 18px; }
+  .hc-col-rail { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------------- typography */
+
+.hc-label {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--hc-muted);
+}
+
+.hc-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hc-label-row span {
+  letter-spacing: .02em;
+  text-transform: none;
+  font-weight: 650;
+  font-size: 10.5px;
+  color: #9a948b;
+}
+
+.hc-eyebrow {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--hc-muted);
+}
+
+.hc-display {
+  margin: 0 0 26px;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: clamp(34px, 3.6vw, 52px);
+  line-height: .96;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------- the action */
+
+.hc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border: 2px solid var(--hc-ink);
+  border-radius: 999px;
+  background: var(--hc-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  /* The brand's hard shadow, used exactly once on this page. */
+  box-shadow: 3px 3px 0 var(--hc-ink);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.hc-cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--hc-ink); }
+.hc-cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--hc-ink); }
+
+.hc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hc-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hc-link:hover { color: var(--hc-ink); }
+
+/* ------------------------------------------------------------- notes */
+
+.hc-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-top: 8px;
+}
+
+.hc-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.hc-note {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--hc-line);
+  border-radius: 12px;
+  background: var(--hc-paper);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .12s, transform .12s;
+}
+
+.hc-note:hover { border-color: var(--hc-ink); transform: translateY(-1px); }
+
+.hc-note-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 750;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hc-note-preview {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--hc-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------- blocks */
+
+.hc-block { padding: 0 0 20px; margin-bottom: 20px; border-bottom: 1px solid var(--hc-line); }
+.hc-col-rail .hc-block:last-of-type { border-bottom: 0; }
+.hc-block:first-child { padding-top: 0; }
+
+.hc-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.hc-count { font-size: 10.5px; font-weight: 700; color: var(--hc-muted); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------- tasks */
+
+.hc-newtask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 0 6px 0 12px;
+  height: 38px;
+  border: 1px solid var(--hc-line);
+  border-radius: 10px;
+  background: var(--hc-paper);
+}
+
+.hc-newtask:focus-within { border-color: var(--hc-ink); }
+
+.hc-newtask input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 12.5px;
+  color: var(--hc-ink);
+}
+
+.hc-newtask input::placeholder { color: #a8a29a; }
+
+.hc-newtask button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 0;
+  background: var(--hc-blue);
+  color: #fff;
+  cursor: pointer;
+}
+
+.hc-newtask button:disabled { background: var(--hc-line); cursor: default; }
+
+.hc-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+
+.hc-task {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.hc-task:hover { background: var(--hc-sunk); }
+
+.hc-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid #cfc9bd;
+  background: none;
+  color: transparent;
+  cursor: pointer;
+  transition: background .1s, border-color .1s, color .1s;
+}
+
+.hc-check:hover { border-color: var(--hc-ink); color: var(--hc-ink); }
+.hc-check:active { background: var(--hc-yellow); border-color: var(--hc-ink); color: var(--hc-ink); }
+
+.hc-task-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.hc-late {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--hc-coral);
+  color: var(--hc-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.hc-task-time { flex: none; font-size: 10.5px; font-weight: 700; color: var(--hc-muted); font-variant-numeric: tabular-nums; }
+
+.hc-more { margin-top: 8px; }
+
+/* ------------------------------------------------------------- focus */
+
+.hc-focus-block { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+
+.hc-focus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hc-dial { width: 132px; height: 132px; transform: rotate(-90deg); }
+
+.hc-dial-track { fill: none; stroke: var(--hc-line); stroke-width: 9; }
+
+.hc-dial-arc {
+  fill: none;
+  stroke: var(--hc-blue);
+  stroke-width: 9;
+  stroke-linecap: round;
+  /* 25 of 100: the dial is a quarter full, which is what a 25-minute
+     session is. No progress is claimed for time not yet spent. */
+  stroke-dasharray: 78.5 314;
+  transition: stroke-dasharray .3s ease;
+}
+
+.hc-focus:hover .hc-dial-arc { stroke-dasharray: 110 314; }
+
+.hc-focus-copy {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--hc-ink);
+  text-align: center;
+  max-width: 90px;
+  line-height: 1.25;
+}
+
+/* ------------------------------------------------------------- calendar */
+
+.hc-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.hc-cal-head .hc-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 800; color: var(--hc-ink); }
+
+.hc-cal-nav { display: flex; gap: 2px; }
+
+.hc-cal-nav button {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--hc-line);
+  border-radius: 6px;
+  background: var(--hc-paper);
+  color: var(--hc-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hc-cal-nav button:hover { border-color: var(--hc-ink); color: var(--hc-ink); }
+
+.hc-dow,
+.hc-grid-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.hc-dow { margin-bottom: 6px; }
+
+.hc-dow span {
+  display: grid;
+  place-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #a8a29a;
+}
+
+.hc-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--hc-ink);
+}
+
+.hc-day.is-blank { visibility: hidden; }
+
+/* Today is the one yellow mark in the month grid. */
+.hc-day.is-today {
+  background: var(--hc-yellow);
+  font-weight: 850;
+  box-shadow: inset 0 0 0 1.5px var(--hc-ink);
+}
+
+/* A day with work due gets a dot, not a second colour — the grid stays quiet. */
+.hc-day.is-busy::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--hc-blue);
+}
+
+.hc-day.is-today.is-busy::after { background: var(--hc-ink); }
+
+/* ------------------------------------------------------------- meters */
+
+.hc-meter-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; }
+
+.hc-meter-value { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.hc-meter-of { font-size: 10.5px; font-weight: 650; color: var(--hc-muted); }
+
+.hc-meter {
+  height: 6px;
+  border-radius: 99px;
+  background: #efece2;
+  overflow: hidden;
+  margin-bottom: 9px;
+}
+
+.hc-meter i { display: block; height: 100%; border-radius: 99px; background: var(--hc-coral); transition: width .25s ease; }
+.hc-meter i.is-blue { background: var(--hc-blue); }
+.hc-meter i.is-over { background: var(--hc-ink); }
+
+.hc-label-row svg { color: var(--hc-muted); }
+
+/* ------------------------------------------------------------- empty + setup */
+
+.hc-empty {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 14px;
+  border: 1px dashed var(--hc-line);
+  border-radius: 12px;
+  color: var(--hc-muted);
+  font-size: 12px;
+}
+
+.hc-empty p { margin: 0; }
+.hc-empty-tight { padding: 12px; }
+
+.hc-setup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px dashed #d8d2c6;
+  border-radius: 9px;
+  background: none;
+  color: var(--hc-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hc-setup:hover { border-color: var(--hc-ink); color: var(--hc-ink); }
+
+/* ------------------------------------------------------------- study */
+
+.hc-study {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--hc-line);
+  border-radius: 12px;
+  background: var(--hc-paper);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .12s, transform .12s;
+}
+
+.hc-study:hover { border-color: var(--hc-ink); transform: translateY(-1px); }
+
+.hc-study-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--hc-yellow);
+  color: var(--hc-ink);
+}
+
+.hc-study b { display: block; font-size: 12px; font-weight: 800; }
+.hc-study small { display: block; font-size: 10.5px; color: var(--hc-muted); line-height: 1.35; }
+.hc-study > span:nth-child(2) { flex: 1; min-width: 0; }
+.hc-study > svg { color: var(--hc-muted); flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-cta, .hc-note, .hc-study, .hc-meter i, .hc-dial-arc { transition: none; }
+}
+
+/* Dark theme: keep the paper feeling, just at night. */
+.dark .hc {
+  --hc-line: #2e2a25;
+  --hc-muted: #a29b91;
+  --hc-paper: #191612;
+  --hc-sunk: #141110;
+  color: #f4f0e6;
+}
+
+.dark .hc-day.is-today { color: #100c0a; }
+.dark .hc-meter { background: #26221d; }
+.dark .hc-newtask input::placeholder { color: #6f685f; }
+.dark .hc-note, .dark .hc-study, .dark .hc-newtask { background: var(--hc-paper); }
+
+/* ------------------------------------------------------------- the wheel */
+
+/* The shortcut wheel sits at the foot of the centre column, closed. It is the
+   only round shape on the page, which is why it works as an identifier: nothing
+   else competes with it. */
+.hc-wheel {
+  display: grid;
+  justify-items: center;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hc-line);
+}
+
+.hc-wheel > * { max-width: 100%; }
