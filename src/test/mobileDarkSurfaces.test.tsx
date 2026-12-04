@@ -59,3 +59,31 @@ describe('mobile dark theme', () => {
     expect(heroTitle).toMatch(/color:\s*#fff/i);
   });
 });
+
+describe('mobile dark theme — cascade', () => {
+  /**
+   * Later rules win in CSS. Appending a night block is exactly how a fix
+   * silently undoes an earlier one, and it looks fine in a diff. These check
+   * the specific collisions that happened while writing it.
+   */
+  it('does not erase the night hero shadow that an earlier rule sets', () => {
+    const idx = css.indexOf('.nn-mobile[data-theme="dark"] .nn-dashboard-hero {\n  box-shadow: none;');
+    expect(idx, 'a blanket box-shadow:none wipes the designed night shadow').toBe(-1);
+    // the real one, with a value, is still there
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-dashboard-hero\s*\{[^}]*box-shadow:\s*2px 3px 0/);
+  });
+
+  it('does not replace the per-tracker night gradient with a flat fill', () => {
+    const block = rule('[data-theme="dark"] .nn-tracker');
+    expect(block).not.toMatch(/background:\s*#1b2233/);
+    // and the gradients themselves survive
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-tracker-money\s*\{[^}]*linear-gradient/);
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.nn-tracker-daily\s*\{[^}]*linear-gradient/);
+  });
+
+  it('keeps every night rule inside the mobile scope', () => {
+    // a dark rule without .nn-mobile would repaint desktop cards too
+    const loose = css.split('\n').filter((l) => l.includes('[data-theme="dark"]') && l.trim().endsWith('{') && !l.includes('.nn-mobile'));
+    expect(loose).toEqual([]);
+  });
+});

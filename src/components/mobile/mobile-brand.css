@@ -403,21 +403,11 @@
 }
 .nn-mobile .nn-quick:active { transform: translateY(1px) scale(.98); }
 
-.nn-mobile .nn-trackers { gap: 10px; margin: 14px 0 4px; }
-.nn-mobile .nn-tracker {
-  min-height: 136px;
-  padding: 12px;
-  border: 1px solid rgba(23, 19, 19, .15);
-  border-radius: 16px;
-  box-shadow: 0 2px 0 rgba(23, 19, 19, .12), 0 7px 17px rgba(31, 54, 91, .05);
-}
-.nn-mobile .nn-tracker-money { background: linear-gradient(135deg, #ffffff 0%, #eaf2ff 100%); }
-.nn-mobile .nn-tracker-daily { background: linear-gradient(135deg, #ffffff 0%, #fff0f0 100%); }
-.nn-mobile .nn-tracker-money .nn-tracker-icon { color: #245dcc; }
-.nn-mobile .nn-tracker-daily .nn-tracker-icon { color: #b92d48; }
-.nn-mobile .nn-tracker-label { font-weight: 750; }
-.nn-mobile .nn-tracker-value { font-family: 'Fredoka', 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
-.nn-mobile .nn-tracker-bar i { background: var(--nn-accent); }
+/* The tracker styling lives in the concept block further down (ivory cards,
+   colour only in the icon well and the bar). This file used to define it twice:
+   an older white-to-blue gradient card survived here and still leaked its
+   min-height, its display font and its accent bar colour into the new cards.
+   One definition, one look. */
 
 .nn-mobile .nn-section-heading { margin: 8px 0 12px; }
 .nn-mobile .nn-section-heading h2,
@@ -748,7 +738,10 @@
 /* ---------- trackers: ivory cards, colour only in the numbers ---------- */
 .nn-mobile .nn-trackers {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, 1fr), not 1fr: a plain 1fr column still refuses to go narrower
+     than its content, so a long amount ("₹1,24,500") widened the grid past
+     the viewport and the whole page scrolled sideways. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   margin: 12px 0 6px;
 }
@@ -842,13 +835,11 @@
    well at night too.
    ============================================================ */
 
-.nn-mobile[data-theme="dark"] .nn-trackers { margin-top: 14px; }
-
+/* The card fill is set earlier in this file (a night gradient per tracker).
+   What was missing is the edge and the text: the card kept a light-mode border
+   and the label/value pair kept light-mode inks. */
 .nn-mobile[data-theme="dark"] .nn-tracker {
-  /* Not the translucent surface token: on a gradient backdrop a translucent
-     card picks up whatever is behind it, and at night that reads as a hole. */
-  background: #1b2233;
-  border-color: rgba(150, 178, 222, .22);
+  border-color: rgba(150, 178, 222, .24);
 }
 
 .nn-mobile[data-theme="dark"] .nn-tracker-label,
@@ -876,12 +867,6 @@
 
 .nn-mobile[data-theme="dark"] .nn-tracker-bar i {
   background: var(--nn-yellow, #FFDF72);
-}
-
-/* The hero stays brand blue at night — it is the one lit surface — but its
-   shadow was a light-mode drop shadow that turned into a grey halo. */
-.nn-mobile[data-theme="dark"] .nn-dashboard-hero {
-  box-shadow: none;
 }
 
 /* Tiles: the fourth tile is ink, which disappears into a dark page. */
