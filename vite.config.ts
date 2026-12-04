@@ -133,30 +133,27 @@ export default defineConfig(({ mode }) => {
     // ============================================================
     // WHY THIS IS CAPPED
     //
-    // The suite is ~120 files, most of them jsdom + React. On a 2-core CI
+    // The suite is ~123 files, most of them jsdom + React. On a 2-core CI
     // runner Vitest's default pool forks one worker per core *per file* as the
-    // queue drains, and at this size the fork storm is what kills the job: the
-    // run dies with `exitCode 1` and an EMPTY JSON report, so the gate prints
-    // "vitest reported a failure but listed no failing test" while every test
-    // that ran had passed. It reproduced on main and on two branches, always on
-    // CI and never locally (the sandbox has more memory headroom).
+    // queue drains, and at this size the fork storm kills the job.
     //
-    // A fixed pool is slower and deterministic. The pool is also recycled per
-    // file rather than per worker, so a leaked jsdom document in one suite
-    // cannot accumulate into the next one's heap.
+    // Two forks is the cap. An earlier version of this comment claimed a
+    // 2-fork cap had "solved" a failure on main (run 47366508224). It had not:
+    // that run's failure was never a fork storm. The gate could not see the
+    // suite-level crash it was looking at and reported "no failing test", which
+    // is why the wrong layer got blamed. The gate is fixed now
+    // (scripts/vitest-failures.mjs — it reports suite-level failures and their
+    // message); this cap stays because it is still the right setting for a
+    // 2-core runner, not because it was a fix.
     //
-    // ONE fork, not two. Two survived a 120-file suite; at 122 files and 1,302
-    // tests the same failure came back on main (run 47366508224: every test
-    // that ran passed, the report was empty, the gate failed). The runner has
-    // two cores and each fork carries a jsdom heap, so two forks means two
-    // near-OOM processes racing for the same memory. One fork costs about a
-    // minute and removes the class of failure entirely — a test gate that
-    // sometimes lies is worse than a slow one.
+    // A fixed pool is slower by a few seconds and deterministic. The pool is
+    // also recycled per file rather than per worker, so a leaked jsdom document
+    // in one suite cannot accumulate into the next one's heap.
     // ============================================================
     pool: 'forks',
     poolOptions: {
       forks: {
-        maxForks: 1,
+        maxForks: 2,
         minForks: 1,
         isolate: true,
       },
