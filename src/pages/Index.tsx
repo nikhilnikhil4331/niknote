@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { BookOpen, FileText, Loader2, Scan, Sparkles, StickyNote } from 'lucide-react';
+import { BookOpen, FileText, Film, Loader2, Scan, Sparkles, StickyNote } from 'lucide-react';
 import '@/styles/direct-writing-workspace.css';
 import { useAuth, isGuestUser } from '@/contexts/AuthContext';
 import { useHandwritingDNA } from '@/contexts/HandwritingDNAContext';
@@ -41,6 +41,7 @@ import {
 import { exportToPDF } from '@/utils/export';
 import { trackSaveNote } from '@/lib/tracking';
 import { StickyWall } from '@/components/stickies/StickyWall';
+import { StudyPanel } from '@/components/editor/StudyPanel';
 import { readStickies, toneOf } from '@/lib/stickies';
 import { Button } from '@/components/ui/button';
 import { PaywallModal } from '@/components/premium/PaywallModal';
@@ -248,6 +249,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
   const [showAIWorkspace, setShowAIWorkspace] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [showStickies, setShowStickies] = useState(false);
+  const [showStudy, setShowStudy] = useState(false);
   const [showStylePanel, setShowStylePanel] = useState(false);
   const [showPenPanel, setShowPenPanel] = useState(false);
   const [showImportPanel, setShowImportPanel] = useState(false);
@@ -373,6 +375,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
   const openAIWorkspace = useCallback(() => setShowAIWorkspace(true), []);
   const openScanner = useCallback(() => setShowScanner(true), []);
   const openStickies = useCallback(() => setShowStickies(true), []);
+  const openStudy = useCallback(() => setShowStudy(true), []);
 
   const findOwnedLocalNote = useCallback((id: string) =>
     findLocalNoteForOwner(id, ownerId, { allowLegacyClaim: isGuest }), [ownerId, isGuest]);
@@ -405,6 +408,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
     }
     if (params.get('panel') === 'scan') setShowScanner(true);
     if (params.get('panel') === 'stickies') setShowStickies(true);
+    if (params.get('panel') === 'study') setShowStudy(true);
     setPendingReady(true);
   // OwnerWritingWorkspace is keyed by owner, so this is a mount-only handoff.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1165,6 +1169,7 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
         onOpenNikAI={() => navigate('/ai')}
         onOpenScanner={openScanner}
         onOpenStickies={openStickies}
+        onOpenStudy={openStudy}
         onOpenImport={() => setShowImportPanel(true)}
         onInsertImage={handleImagePick}
         mobileTool={mobileTool}
@@ -1217,6 +1222,22 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
         <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading scanner…</div>}>
           <HandwritingScanner onDNAExtracted={(nextDNA) => { dna.updateDNA(nextDNA); setShowScanner(false); toast.success('Handwriting style applied.'); }} onClose={() => setShowScanner(false)} />
         </Suspense>
+      </SlidePanel>
+      <SlidePanel isOpen={showStudy} onClose={() => setShowStudy(false)} title="PDF to walkthrough" icon={<Film className="h-4 w-4" />} side="right">
+        {/* The Studio's engine, in the editor. Everything it produces can be
+            kept as blocks in the note that is open, which is the whole point:
+            a summary you have to copy to another screen is a summary nobody
+            keeps. */}
+        <div className="p-4">
+          <StudyPanel
+            onInsert={(blocks) => {
+              const withIds: Block[] = blocks.map((b) => createBlock(b.type, b.content, b));
+              blockEditor.setBlocks([...blockEditor.blocks, ...withIds]);
+              setShowStudy(false);
+              toast.success('Added to your note.');
+            }}
+          />
+        </div>
       </SlidePanel>
       <SlidePanel isOpen={showStickies} onClose={() => setShowStickies(false)} title="Sticky notes" icon={<StickyNote className="h-4 w-4" />} side="right">
         {/* The same wall the home screen shows, plus an insert action: a

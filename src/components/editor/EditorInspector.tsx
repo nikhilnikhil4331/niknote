@@ -19,6 +19,7 @@ import {
   PanelTop,
   Plus,
   StickyNote,
+  Film,
   ScanLine,
   Search,
   Sparkles,
@@ -47,6 +48,7 @@ interface EditorInspectorProps {
   onOpenNikAI: () => void;
   onOpenScanner: () => void;
   onOpenStickies: () => void;
+  onOpenStudy: () => void;
   onOpenImport: () => void;
   onOpenPageStyle: () => void;
   pageNumber: number;
@@ -133,6 +135,7 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
   onOpenNikAI,
   onOpenScanner,
   onOpenStickies,
+  onOpenStudy,
   onOpenImport,
   onOpenPageStyle,
   pageNumber,
@@ -218,6 +221,7 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
               <button type="button" onClick={onOpenNikAI}><Sparkles aria-hidden="true" /><span>Open NikAI</span></button>
               <button type="button" onClick={onOpenImport}><FileUp aria-hidden="true" /><span>Import text or PDF</span></button>
               <button type="button" onClick={onOpenStickies}><StickyNote aria-hidden="true" /><span>Sticky notes</span></button>
+              <button type="button" onClick={onOpenStudy}><Film aria-hidden="true" /><span>PDF to walkthrough</span></button>
             </div>
           </details>
 
