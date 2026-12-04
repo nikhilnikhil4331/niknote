@@ -14,6 +14,12 @@
 // above this layer where it can fail without taking the page with it.
 // ============================================================
 
+// Type-only: erased at compile, so analyse.ts never imports diagrams.ts at
+// runtime. diagrams.ts imports THIS module, and a runtime cycle between the
+// two would make whichever loaded second see a half-built module.
+import type { DiagramFrame } from './diagrams';
+import { buildFrames } from './diagrams';
+
 export interface KeyPoint {
   /** The sentence, trimmed to something readable in a card. */
   text: string;
@@ -85,11 +91,27 @@ export interface Scene {
   bullets: string[];
 }
 
+/**
+ * A diagram as the video uses it: one frame per diagram, each with the scene
+ * that narrates it. The still page shows all of them at once; the video walks
+ * them one at a time, which is what turns a poster into a lesson.
+ */
+export interface VideoFrame {
+  id: string;
+  kind: 'concept' | 'flow' | 'compare' | 'timeline' | 'hierarchy';
+  label: string;
+  question: string;
+  /** Scene id that explains this frame. */
+  sceneId: string;
+}
+
 export interface VideoScript {
   scenes: Scene[];
   durationSeconds: number;
   /** Moments where the narrator deliberately slows down; the player offers a pause here. */
   pauseAt: number[];
+  /** The diagrams this script walks through, in order. */
+  frames: VideoFrame[];
 }
 
 // ---------------------------------------------------------------- text prep --
@@ -656,7 +678,17 @@ function branchLabel(sentence: string): string {
  *     which is where a learner usually stops. The player shows a marker there
  *     instead of guessing.
  */
-export function buildVideoScript(summary: Summary, diagram: Diagram, title: string): VideoScript {
+export function buildVideoScript(
+  summary: Summary,
+  diagram: Diagram,
+  title: string,
+  framesIn: DiagramFrame[] = [],
+): VideoScript {
+  // One frame per diagram, with the scene that will explain it. The frame list
+  // is what the player steps through, so the video and the still page always
+  // agree about which diagrams exist.
+  const frames = framesIn.map((f, i) => ({ ...f, id: f.kind + i, title: frameTitle(f), bullets: frameBullets(f), sceneId: '' }));
+
   const scenes: Scene[] = [];
   const pauseAt: number[] = [];
   let t = 0;
@@ -736,16 +768,26 @@ export function buildVideoScript(summary: Summary, diagram: Diagram, title: stri
     }
   });
 
-  // The map.
-  if (diagram.nodes.length > 1) {
-    const branches = diagram.nodes.filter((n) => n.depth === 1).map((n) => n.label);
+  // The diagrams. One scene each, in the order the lesson builds them:
+  // the map, the process, the contrast, the outline, the history.
+  //
+  // This used to be a single "How it fits together" scene that read the branch
+  // labels out loud. Reading labels is not explaining a diagram: the narration
+  // now says what the frame SHOWS — that steps come in this order, that one
+  // side has these properties and the other side has those, that these events
+  // happened in this sequence.
+  for (const frame of frames) {
+    const spoken = narrateFrame(frame);
+    if (!spoken) continue;
     push({
-      title: 'How it fits together',
-      duration: 8 + branches.length * 2,
-      narration: `Here is the shape of it: ${branches.join(', then ')}. Every branch comes back to the centre.`,
+      title: frame.title,
+      duration: Math.max(8, sceneTime(spoken)),
+      narration: spoken,
       visual: 'diagram',
-      bullets: branches,
+      bullets: frame.bullets,
     });
+    // A diagram is a place to stop and look, so every frame gets a pause mark.
+    pauseAt.push(scenes[scenes.length - 1].start);
   }
 
   // Terms worth remembering.
@@ -779,7 +821,89 @@ export function buildVideoScript(summary: Summary, diagram: Diagram, title: stri
     durationSeconds: t,
     // Keep the list sorted and unique so the player can binary-search it.
     pauseAt: [...new Set(pauseAt)].sort((a, b) => a - b),
+    // Scene ids were unknown while the scenes were being built; the frames are
+    // in the same order the scenes were pushed, so pair them by position.
+    frames: frames.map((f, i) => ({ ...f, sceneId: scenes.find((sc) => sc.title === f.title && sc.visual === 'diagram')?.id ?? scenes[Math.min(i + 2, scenes.length - 1)]?.id ?? '' })),
   };
+}
+
+/** The heading a frame's scene carries. */
+function frameTitle(frame: DiagramFrame): string {
+  switch (frame.kind) {
+    case 'concept': return 'The shape of it';
+    case 'flow': return 'Step by step';
+    case 'compare': return 'Side by side';
+    case 'hierarchy': return 'How it is organised';
+    case 'timeline': return 'The sequence';
+  }
+}
+
+/** What the frame shows, as bullets under the narration. */
+function frameBullets(frame: DiagramFrame): string[] {
+  if (frame.meta.steps) return frame.meta.steps.map((s) => s.label);
+  if (frame.meta.columns) return frame.meta.columns.map((c) => `${c.heading}: ${c.items.length}`);
+  if (frame.meta.events) return frame.meta.events.map((e) => `${e.when} — ${e.label}`);
+  if (frame.meta.outline) return frame.meta.outline.map((o) => `${'· '.repeat(o.level - 1)}${o.label}`);
+  return frame.nodes.filter((n) => n.depth === 1).map((n) => n.label);
+}
+
+/**
+ * Say what a diagram shows.
+ *
+ * Each kind is spoken differently because each answers a different question.
+ * A process is "first this, then that"; a comparison names both sides and
+ * gives an example of each; a timeline reads the dates in order, which is the
+ * only way a listener can follow a chronology they cannot see.
+ */
+function narrateFrame(frame: DiagramFrame): string {
+  const { meta } = frame;
+
+  if (frame.kind === 'concept') {
+    const branches = frame.nodes.filter((n) => n.depth === 1).map((n) => n.label.toLowerCase());
+    if (branches.length < 2) return '';
+    return `Here is the shape of it. The document has ${branches.length} main ideas: ${listOut(branches)}. Each one hangs off the centre, and everything on the page belongs to one of them.`;
+  }
+
+  if (frame.kind === 'flow' && meta.steps && meta.steps.length >= 2) {
+    const steps = meta.steps;
+    const spoken = steps
+      .map((step, i) => (i === 0 ? `It starts when ${lower(step.label)}` : i === steps.length - 1 ? `and it ends with ${lower(step.label)}` : `then ${lower(step.label)}`))
+      .join('; ');
+    return `In order. ${spoken}. Each step depends on the one before it, so if you lose the thread, come back to this frame and follow the arrows.`;
+  }
+
+  if (frame.kind === 'compare' && meta.columns && meta.columns.length === 2) {
+    const [left, right] = meta.columns;
+    const say = (c: { heading: string; items: string[] }) =>
+      c.items.length ? `${c.heading}: ${c.items.slice(0, 2).map(lower).join('; ')}` : `${c.heading}: nothing stated directly`;
+    return `Two things side by side, and the difference is the point. ${say(left)}. ${say(right)}. Hold them against each other and the document's argument becomes visible.`;
+  }
+
+  if (frame.kind === 'timeline' && meta.events && meta.events.length >= 2) {
+    const events = meta.events;
+    const spoken = events.map((e) => `in ${e.when}, ${lower(e.label)}`).join('; ');
+    return `In sequence. ${spoken}. The order carries meaning here: a later event often only makes sense because of the one before it.`;
+  }
+
+  if (frame.kind === 'hierarchy' && meta.outline) {
+    const tops = meta.outline.filter((o) => o.level === 1).map((o) => o.label.toLowerCase());
+    if (tops.length < 2) return '';
+    return `How it is organised. There are ${tops.length} top-level parts: ${listOut(tops)}. Everything else sits underneath one of them, so this is the page's own table of contents.`;
+  }
+
+  return '';
+}
+
+/** "a, b and c" — the way a person says a list out loud. */
+function listOut(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** Lowercase the first letter, unless it is a name the text capitalised. */
+function lower(s: string): string {
+  if (/^[A-Z][a-z]+$/.test(s.split(/\s+/)[0] ?? '') && s.split(/\s+/).length === 1) return s;
+  return s.charAt(0).toLowerCase() + s.slice(1);
 }
 
 /** Reading time for a scene: about 150 spoken words a minute, floored at 4s. */
@@ -792,10 +916,18 @@ function estimateMinutes(words: number): number {
   return Math.max(1, Math.round(words / 150));
 }
 
-/** One call for the UI, so the page never assembles the parts itself. */
+/**
+ * One call for the UI, so the page never assembles the parts itself.
+ *
+ * `diagram` stays the concept map, because that is what the Studio's document
+ * view draws behind the text and what every existing caller expects. `frames`
+ * is the fuller set — map, process, comparison, outline, timeline — and is what
+ * the diagram gallery and the video walk through.
+ */
 export function analyse(pages: string[], title: string) {
   const summary = summarise(pages);
   const diagram = buildDiagram(summary, title);
-  const script = buildVideoScript(summary, diagram, title);
-  return { summary, diagram, script };
+  const frames = buildFrames(summary, diagram, pages);
+  const script = buildVideoScript(summary, diagram, title, frames);
+  return { summary, diagram, frames, script };
 }

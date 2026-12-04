@@ -612,3 +612,253 @@
     overflow: hidden;
   }
 }
+
+/* ============================================================
+   DIAGRAMS — four shapes besides the map.
+
+   Each kind is drawn in the diagram's own grammar, not as a restyled list:
+
+     flow       numbered steps left to right, arrows between them
+     compare    a real two-column table, so a row can be read across
+     timeline   one spine with events on alternating sides
+     outline    indentation, hairlines and a rule per level
+
+   All four use the same three study tokens the map uses, so a document with
+   five diagrams still looks like one page and not five plugins.
+   ============================================================ */
+
+/* ---------- the tab strip ---------- */
+.nn-study-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 12px;
+}
+
+.nn-study-tabs::-webkit-scrollbar { display: none; }
+
+.nn-study-tab {
+  flex: none;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 99px;
+  border: 1px solid var(--study-line, #E4E1D9);
+  background: transparent;
+  color: var(--study-muted, #6D6862);
+  font-family: var(--nn-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+
+.nn-study-tab:hover { border-color: var(--study-ink, #100C0A); color: var(--study-ink, #100C0A); }
+
+.nn-study-tab.is-active {
+  background: var(--study-ink, #100C0A);
+  border-color: var(--study-ink, #100C0A);
+  color: var(--nn-ivory, #FFFDF5);
+}
+
+.nn-study-question {
+  margin: 0 0 12px;
+  font-family: var(--nn-font-text);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--study-ink, #100C0A);
+}
+
+.nn-study-diagram { padding-bottom: 4px; }
+
+/* ---------- flow ---------- */
+.nn-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 4px 0 8px;
+  list-style: none;
+  counter-reset: step;
+}
+
+.nn-flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 148px;
+  min-width: 140px;
+  max-width: 220px;
+  padding: 11px 12px 9px 12px;
+  border: 1px solid var(--study-line, #E4E1D9);
+  border-radius: 12px;
+  background: var(--study-paper, #FFFDF5);
+}
+
+/* The arrow between two steps. Drawn as a chevron on the next box's left edge
+   so wrapping never leaves an arrow pointing at nothing. */
+.nn-flow-step + .nn-flow-step::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 1.6px solid var(--study-blue, #3285ED);
+  border-right: 1.6px solid var(--study-blue, #3285ED);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.nn-flow-step.is-active { border-color: var(--study-blue, #3285ED); box-shadow: 0 0 0 3px rgba(50, 133, 237, .12); }
+
+.nn-flow-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--study-blue, #3285ED);
+  color: #fff;
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nn-flow-text { font-size: 12.5px; line-height: 1.4; color: var(--study-ink, #100C0A); }
+.nn-flow-page { font-size: 10px; color: var(--study-muted, #6D6862); }
+
+/* ---------- compare ---------- */
+.nn-compare {
+  border: 1px solid var(--study-line, #E4E1D9);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.nn-compare-head,
+.nn-compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.nn-compare-head {
+  background: var(--study-soft, #F6F3EA);
+  border-bottom: 1px solid var(--study-line, #E4E1D9);
+}
+
+.nn-compare-heading {
+  padding: 10px 12px;
+  font-family: var(--nn-font-text);
+  font-size: 15px;
+  color: var(--study-ink, #100C0A);
+}
+
+/* Column two, and the second cell of every row, carries the tint — that is
+   what makes a row read across instead of down. */
+.nn-compare-heading + .nn-compare-heading,
+.nn-compare-cell + .nn-compare-cell { border-left: 1px solid var(--study-line, #E4E1D9); }
+
+.nn-compare-row:nth-child(even) { background: rgba(246, 243, 234, .5); }
+
+.nn-compare-cell {
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--study-ink, #100C0A);
+  min-height: 34px;
+}
+
+/* ---------- timeline ---------- */
+.nn-timeline {
+  position: relative;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+/* The spine. One element, not a border per row: a per-row border breaks at
+   every gap and reads as dashes. */
+.nn-timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--study-line, #E4E1D9);
+}
+
+.nn-timeline-event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  width: calc(50% - 16px);
+}
+
+.nn-timeline-event.is-left { text-align: right; grid-template-columns: minmax(0, 1fr) 88px; }
+.nn-timeline-event.is-right { margin-left: auto; }
+
+.nn-timeline-when {
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--study-blue, #3285ED);
+}
+
+.nn-timeline-event.is-left .nn-timeline-when { order: 2; }
+
+.nn-timeline-label { font-size: 12.5px; line-height: 1.4; color: var(--study-ink, #100C0A); }
+
+/* The dot sits on the spine, whichever side the event is on. */
+.nn-timeline-dot {
+  position: absolute;
+  top: 12px;
+  right: -20px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nn-ivory, #FFFDF5);
+  border: 1.6px solid var(--study-blue, #3285ED);
+}
+
+.nn-timeline-event.is-left .nn-timeline-dot { right: auto; left: -20px; }
+
+/* ---------- outline ---------- */
+.nn-outline { margin: 0; padding: 0; list-style: none; }
+
+.nn-outline-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--study-line, #E4E1D9);
+}
+
+.nn-outline-row:last-child { border-bottom: 0; }
+
+.nn-outline-row.is-level-1 .nn-outline-text {
+  font-family: var(--nn-font-text);
+  font-size: 15px;
+  color: var(--study-ink, #100C0A);
+}
+
+.nn-outline-row.is-level-2 .nn-outline-text { font-size: 12.5px; color: var(--study-ink, #100C0A); }
+
+.nn-outline-mark { color: var(--study-blue, #3285ED); font-size: 11px; }
+.nn-outline-text { flex: 1; min-width: 0; line-height: 1.4; }
+.nn-outline-page { font-size: 10px; color: var(--study-muted, #6D6862); }
+
+/* Night: the same three tokens flip, so nothing here needs its own dark block
+   beyond the paper colour and the tinted row. */
+[data-theme="dark"] .nn-flow-step,
+[data-theme="dark"] .nn-compare-row:nth-child(even) { background: #1b2233; }
+
+[data-theme="dark"] .nn-compare-head { background: #232B3D; }
+
+[data-theme="dark"] .nn-flow-step { background: #1b2233; }

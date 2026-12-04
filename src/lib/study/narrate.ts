@@ -26,6 +26,8 @@ export interface Narrator {
   resume(): void;
   cancel(): void;
   state(): NarrationState;
+  /** Re-resolve the voice list. Browsers fill it asynchronously. */
+  refresh(): void;
   /** Whether this browser can speak at all. */
   available(): boolean;
 }
@@ -56,9 +58,24 @@ export function createNarrator(cb: NarrationCallbacks = {}, options: SpeakOption
     setState('idle');
   };
 
+  // The voice is resolved lazily and cached. `getVoices()` is empty on the
+  // first call in Chrome, so resolving at construction locked in null and every
+  // utterance fell back to the browser default.
+  let voice: SpeechSynthesisVoice | null = options.voice ?? null;
+  const resolveVoice = (): SpeechSynthesisVoice | null => {
+    if (voice) return voice;
+    voice = pickVoice(options.lang ?? 'en');
+    return voice;
+  };
+
   return {
     available: () => supported,
     state: () => current,
+
+    refresh() {
+      voice = null;
+      resolveVoice();
+    },
 
     speak(sceneIndex, text) {
       if (!supported) {
@@ -70,10 +87,13 @@ export function createNarrator(cb: NarrationCallbacks = {}, options: SpeakOption
       window.speechSynthesis.cancel();
 
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = options.rate ?? 0.98;
+      u.rate = options.rate ?? 0.95;
       u.pitch = options.pitch ?? 1;
       u.lang = options.lang ?? (typeof navigator !== 'undefined' ? navigator.language : 'en');
-      if (options.voice) u.voice = options.voice;
+      // The resolved voice, not the browser's default: `pickVoice` ranks the
+      // natural/neural engines above the compact ones.
+      const chosen = resolveVoice();
+      if (chosen) u.voice = chosen;
 
       u.onboundary = (event) => {
         if (event.name === 'word' || event.name === 'sentence') {
@@ -138,13 +158,38 @@ export function pickVoice(lang = 'en', voices?: SpeechSynthesisVoice[]): SpeechS
   }
   const list = voices;
   const wanted = lang.toLowerCase();
-  // Exact region first, then the language, then anything English.
-  return (
-    list.find((v) => v.lang.toLowerCase() === wanted) ??
-    list.find((v) => v.lang.toLowerCase().startsWith(wanted.split('-')[0])) ??
-    list.find((v) => v.lang.toLowerCase().startsWith('en')) ??
-    null
-  );
+  const base = wanted.split('-')[0];
+
+  /**
+   * Which of two English voices a listener would rather be read to by.
+   *
+   * Browsers ship several, and `getVoices()` order is not a quality order: on
+   * Windows the default list puts "Microsoft David" (robotic) before "Microsoft
+   * Aria" (neural). Preferring whatever comes first is why narration sounded
+   * like a phone menu. This ranks by the engines that are actually pleasant,
+   * then by a natural-sounding name list, then falls back to order.
+   */
+  const quality = (v: SpeechSynthesisVoice): number => {
+    const name = v.name.toLowerCase();
+    let score = 0;
+    // Neural / natural engines, best first.
+    if (/natural|neural/.test(name)) score += 100;
+    if (/google/.test(name)) score += 90;
+    if (/samantha|aria|jenny|zira|sonia|libby|hazel|serena|moira|tessa|karen|daniel|alex/.test(name)) score += 40;
+    if (/compact|espeak|robot/.test(name)) score -= 60;
+    // Default/local voices are the last resort, not the first choice.
+    if (v.default) score -= 10;
+    if (v.localService) score += 5;
+    return score;
+  };
+
+  const pool = list.filter((v) => v.lang.toLowerCase().startsWith(base));
+  if (!pool.length) return list.find((v) => v.lang.toLowerCase().startsWith('en')) ?? null;
+
+  // An exact region match wins outright; inside a region, quality decides.
+  const exact = pool.filter((v) => v.lang.toLowerCase() === wanted);
+  const candidates = exact.length ? exact : pool;
+  return [...candidates].sort((a, b) => quality(b) - quality(a) || a.name.localeCompare(b.name))[0] ?? null;
 }
 
 /** mm:ss for the video timeline. */
