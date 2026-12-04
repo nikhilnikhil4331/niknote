@@ -16,6 +16,7 @@
 
 import { cn } from '@/lib/utils';
 import { MARK_PATHS, MARK_VIEWBOX } from './markPaths';
+import { WORDMARK_ASPECT, WORDMARK_INK, WORDMARK_PATHS } from './wordmarkPaths';
 
 export type BrandMarkVariant = 'full' | 'compact';
 
@@ -96,72 +97,112 @@ export function BrandMark({ variant = 'full', size = 28, onDark = false, classNa
 }
 
 /**
- * The wordmark, set in NikNote Display — the logo's own lettering — rather
- * than shipped as a 54 KB image.
+ * The wordmark — the logotype itself, drawn, not typeset.
  *
- * SIZE IS A LEGIBILITY CONSTRAINT, NOT A STYLE CHOICE.
- * Rendered at the 19px the old lockup produced, the lettering collapsed into
- * "NikN»te" — the i and k columns fused and the word stopped being a word.
- * At 34px every glyph reads. So the wordmark has a floor of
- * WORDMARK_FLOOR px and a lockup that would go below it gets the symbol
- * alone; shrinking the mark instead would just make the text smaller than the
- * picture, which looks like a rendering bug.
+ * WHY THIS IS AN SVG AND NOT TEXT
  *
- * `--nn-font-logo` resolves to NikNote Display first, so a browser that has
- * not loaded the face yet falls back to Fraunces rather than a system serif.
- * `aria-hidden` because it sits beside the mark inside one link, whose
- * accessible name already says "NikNote".
+ * "NikNote" used to be typed in a font cut from this same artwork. That
+ * cannot work, and the failures were visible on every screen: the master is
+ * ONE CONNECTED DRAWING. The k's upper wedge runs underneath the i's stem, the
+ * N's diagonal crosses the i's dot, and all seven letters are welded together
+ * along the baseline. Slicing that drawing into glyphs left the k as an arrow,
+ * the o and e as solid blobs with no counters at all, and the word set as
+ * "NikNate".
+ *
+ * The lettering is gorgeous; the trace-to-type conversion is what was broken.
+ * So the artwork is rendered as artwork. Four traced paths, one <svg>, exact
+ * at every size, no font needed, no 54 KB PNG.
+ *
+ * `size` is the cap-to-baseline box height in CSS pixels, which is what a
+ * caller expects a logo's height to mean. The width follows the drawing's own
+ * 4.148 aspect ratio, so the wordmark can never be stretched out of shape.
  */
-export const WORDMARK_FLOOR = 30;
+export const WORDMARK_FLOOR = 18;
 
-export function BrandWordmark({ size = WORDMARK_FLOOR, className }: { size?: number; className?: string }) {
-  // Never let a caller set the lettering below the size it can be read at.
-  const resolved = Math.max(size, WORDMARK_FLOOR);
+/**
+ * Width of the inked lettering at `size`, in CSS pixels.
+ *
+ * Left unrounded on purpose: rounding to whole pixels changes the ratio at
+ * small sizes (18px would land on 4.17 instead of 4.148), and the one thing a
+ * logo must never do is drift out of its drawing's proportions.
+ */
+export function wordmarkWidth(size: number): number {
+  return Math.max(size, WORDMARK_FLOOR) * WORDMARK_ASPECT;
+}
+
+/** Re-exported so layout code can reason about the lockup without the paths. */
+export const MARK_ASPECT_RATIO = WORDMARK_ASPECT;
+
+export function BrandWordmark({
+  size = 30,
+  className,
+  onDark = false,
+  title,
+}: {
+  /** Height of the lettering, in CSS pixels. Width follows the artwork. */
+  size?: number;
+  className?: string;
+  /** Inks the drawing in the dark theme's foreground instead of brand ink. */
+  onDark?: boolean;
+  /** Give it a name when it stands alone; it is decorative beside the mark. */
+  title?: string;
+}) {
+  const height = Math.max(size, WORDMARK_FLOOR);
+  const labelled = Boolean(title);
+  // The trace's ink box, expressed as a viewBox crop, so the rendered box is
+  // the lettering and nothing else.
+  const viewBox = `${WORDMARK_INK.x} ${WORDMARK_INK.y} ${WORDMARK_INK.width} ${WORDMARK_INK.height}`;
+
   return (
-    <span
-      className={cn('truncate leading-none', className)}
-      style={{
-        fontFamily: 'var(--nn-font-logo)',
-        fontSize: resolved,
-        fontWeight: 400,
-        letterSpacing: '-0.005em',
-        lineHeight: 1,
-        color: 'var(--nn-ink)',
-        // The face is narrow and tall; its cap sits high, so nudge it down to
-        // sit optically level with the symbol beside it.
-        display: 'inline-block',
-        transform: 'translateY(0.04em)',
-      }}
-      aria-hidden="true"
+    <svg
+      viewBox={viewBox}
+      height={height}
+      width={wordmarkWidth(height)}
+      className={cn('flex-none', className)}
+      role={labelled ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={labelled ? undefined : true}
+      focusable="false"
+      // The drawing is ink, so it takes the theme's ink. One fill for the
+      // whole mark: the four paths are the same colour by design.
+      fill={onDark ? 'var(--nn-dark-ink, #FFFDF5)' : 'var(--nn-ink, #100C0A)'}
     >
-      NikNote
-    </span>
+      {labelled && <title>{title}</title>}
+      {WORDMARK_PATHS.map((d, i) => (
+        <path key={i} d={d} fillRule="evenodd" />
+      ))}
+    </svg>
   );
 }
 
-/** Mark + wordmark, the shape used in headers and the sidebar. */
+/**
+ * Mark + wordmark, the shape used in headers and the sidebar.
+ *
+ * The two are matched on CAP HEIGHT, not on box height. The symbol's cap is
+ * its disc; the lettering's cap is the top of the N. In the master artwork the
+ * disc is 1.35× the cap height of the lettering, so that is the ratio used
+ * here — measured from the drawing, not chosen.
+ */
 export function BrandLockup({
   size = 26,
   wordmark = true,
   onDark = false,
   className,
 }: {
+  /** Height of the symbol, in CSS pixels. */
   size?: number;
   wordmark?: boolean;
   onDark?: boolean;
   className?: string;
 }) {
-  // The wordmark needs WORDMARK_FLOOR of its own; the symbol is sized so the
-  // two are optically matched (cap heights, not box heights), and the whole
-  // lockup is then as tall as the larger of them.
-  // Size the mark from the wordmark it sits beside, using the 0.72 ratio the
-  // lockup was drawn with, but never let it fall under the size its details
-  // need. The rendered height is the taller of the two, not their sum.
-  const markSize = Math.max(Math.round(WORDMARK_FLOOR / 0.72), size);
+  // The wordmark's cap height is the symbol's disc divided by 1.35 — the
+  // ratio the master drawing uses. It is clamped at WORDMARK_FLOOR so the
+  // lettering never goes below the size it reads at.
+  const lettering = Math.max(WORDMARK_FLOOR, Math.round(size / 1.35));
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
-      <BrandMark size={markSize} onDark={onDark} />
-      {wordmark && <BrandWordmark size={WORDMARK_FLOOR} className="flex-none" />}
+      <BrandMark size={Math.max(size, WORDMARK_FLOOR)} onDark={onDark} />
+      {wordmark && <BrandWordmark size={lettering} onDark={onDark} className="flex-none" />}
     </span>
   );
 }

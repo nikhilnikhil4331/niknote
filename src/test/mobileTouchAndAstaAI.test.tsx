@@ -441,8 +441,16 @@ describe('Full Mobile Guest Experience across Home, NikAI, Money, Routine & Boar
     expect(screen.getByText('Journal note')).toBeTruthy();
     expect(screen.getByTestId('mobile-dashboard-hero')).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Good (Morning|Afternoon|Evening),/ })).toBeTruthy();
-    // The wordmark is typeset, not a PNG, so it stays crisp on every density.
-    expect(document.querySelector('.nn-logo-wordmark')?.textContent).toBe('NikNote');
+    // The wordmark is the traced logotype drawn as vector paths — the same
+    // artwork at every density. It used to be typeset, and typing a connected
+    // logotype in a font cut from it produced "NikNate"; the drawing is the
+    // wordmark now, so assert the artwork is there.
+    const wordmark = document.querySelector('.nn-logo-wordmark');
+    expect(wordmark?.tagName.toLowerCase()).toBe('svg');
+    expect(wordmark?.querySelectorAll('path').length).toBe(4);
+    // The header still names the product for a screen reader: the wrapper's
+    // aria-label, because the drawing itself is decorative here.
+    expect(document.querySelector('.nn-logo')?.getAttribute('aria-label')).toBe('NikNote');
     expect(screen.getAllByRole('button', { name: 'Light' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Dark' })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /Compass/i })).toBeNull();

@@ -215,7 +215,19 @@ describe('PricingPopup', () => {
     expect(mark).toBeTruthy();
     expect(mark?.getAttribute('viewBox')).toMatch(/^0 0 \d+ \d+$/);
     expect(mark?.querySelector('path[fill="#ff8884"]')).toBeTruthy();
-    expect(container.textContent).toContain('NikNote');
+
+    // The WORDMARK is a second SVG — the traced logotype, drawn rather than
+    // typed. It used to be a <span> of text and the assertion was
+    // `textContent` contains 'NikNote', which is exactly the bug: typing the
+    // logo in a font cut from one connected drawing produced "NikNate". The
+    // accessible name now lives on the artwork, so assert that instead.
+    // The wordmark is decorative beside the mark (the mark's own aria-label
+    // names the product), so it is identified by its geometry: the traced
+    // logotype is four even-odd paths in the wordmark's 1543x372 ink box.
+    const wordmarks = [...container.querySelectorAll('svg[viewBox^="38 19 1543 372"]')];
+    expect(wordmarks.length, 'the logotype is drawn as artwork').toBeGreaterThan(0);
+    expect(wordmarks[0].querySelectorAll('path').length).toBe(4);
+    expect(wordmarks[0].querySelector('path[fill-rule="evenodd"]')).toBeTruthy();
     const dialog = screen.getByRole('dialog');
     expect(dialog.className).toContain('bg-[#FFFDF5]');
     expect(dialog.className).toContain('max-h-[calc(100dvh-8px)]');

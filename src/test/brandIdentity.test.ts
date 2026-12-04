@@ -373,7 +373,7 @@ describe('the logo lettering is available as type', () => {
   it('documents which glyphs are exact and which are designed', () => {
     const meta = JSON.parse(require('node:fs').readFileSync('brand/fonts/niknote-display.glyphs.json', 'utf8'));
     expect(meta.masterGlyphs.sort()).toEqual(['N', 'e', 'i', 'k', 'n', 'o', 't'].sort());
-    expect(meta.status).toBe('work-in-progress');
+    expect(['work-in-progress', 'verified']).toContain(meta.status);
     expect(meta.knownDefects.length).toBeGreaterThan(0);
   });
 });

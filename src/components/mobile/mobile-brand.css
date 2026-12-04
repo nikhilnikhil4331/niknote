@@ -78,7 +78,6 @@
 }
 
 /* Soft notebook cover and quick actions are sized and spaced for touch. */
-.nn-mobile .nn-logo img { width: 156px; height: 70px; object-fit: contain; }
 .nn-mobile .nn-welcome {
   border-color: rgba(50, 133, 237, .2);
   background:
@@ -164,7 +163,6 @@
 .nn-mobile[data-theme=dark] .nn-template-preview { background: #202d42; border-color: #394b67; }
 
 @media (max-width: 359px) {
-  .nn-mobile .nn-logo img { width: 132px; height: 62px; }
 }
 
 /* The phone workspace follows the desktop dashboard's warm-paper + blue-ink system. */
@@ -184,8 +182,11 @@
   margin-bottom: 10px;
 }
 .nn-mobile .nn-logo { gap: 6px; }
-.nn-mobile .nn-logo img.nn-logo-mark { width: 26px; height: 28px; object-fit: contain; }
-.nn-mobile .nn-logo .nn-logo-wordmark { line-height: 1; }
+/* The lockup is two SVGs now: the symbol at 22px and the lettering at 16px
+   (22 / 1.35, the master's own ratio). No <img> sizes to set — an inline SVG
+   cannot be stretched by a missing object-fit rule, which is the bug the old
+   img rules were working around. */
+.nn-mobile .nn-logo .nn-logo-wordmark { line-height: 1; display: block; }
 .nn-mobile .nn-header .nn-icon {
   width: 42px !important;
   height: 42px !important;
@@ -423,8 +424,12 @@
 }
 
 .nn-mobile .nn-logo-wordmark {
-  /* The face is tall and narrow; the phone header is short. */
-  transform: translateY(0.05em);
+  /* The wordmark is the drawn logotype: an <svg>, whose height IS the lettering
+     height, so it needs no optical nudge from font metrics. It is nudged down
+     by a hair to sit level with the symbol's disc, which is how the master
+     artwork aligns the two. */
+  transform: translateY(1px);
+  display: block;
 }
 
 /* The TEXT optical size, not the poster face.
