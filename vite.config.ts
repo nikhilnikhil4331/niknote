@@ -129,6 +129,33 @@ export default defineConfig(({ mode }) => {
     include: ['src/**/*.test.{ts,tsx}'],
     exclude: ['src/lib/*.test.ts', 'node_modules/**'],
     css: false,
+
+    // ============================================================
+    // WHY THIS IS CAPPED
+    //
+    // The suite is ~120 files, most of them jsdom + React. On a 2-core CI
+    // runner Vitest's default pool forks one worker per core *per file* as the
+    // queue drains, and at this size the fork storm is what kills the job: the
+    // run dies with `exitCode 1` and an EMPTY JSON report, so the gate prints
+    // "vitest reported a failure but listed no failing test" while every test
+    // that ran had passed. It reproduced on main and on two branches, always on
+    // CI and never locally (the sandbox has more memory headroom).
+    //
+    // A fixed two forks is slower by a few seconds and deterministic. The pool
+    // is also recycled per file rather than per worker, so a leaked jsdom
+    // document in one suite cannot accumulate into the next one's heap.
+    // ============================================================
+    pool: 'forks',
+    poolOptions: {
+      forks: {
+        maxForks: 2,
+        minForks: 1,
+        isolate: true,
+      },
+    },
+    // Retry is deliberately NOT used: a flaky test should be fixed, not hidden.
+    testTimeout: 15_000,
+    hookTimeout: 20_000,
   },
   build: {
     rollupOptions: {
