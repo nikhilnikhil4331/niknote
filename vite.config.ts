@@ -141,14 +141,22 @@ export default defineConfig(({ mode }) => {
     // that ran had passed. It reproduced on main and on two branches, always on
     // CI and never locally (the sandbox has more memory headroom).
     //
-    // A fixed two forks is slower by a few seconds and deterministic. The pool
-    // is also recycled per file rather than per worker, so a leaked jsdom
-    // document in one suite cannot accumulate into the next one's heap.
+    // A fixed pool is slower and deterministic. The pool is also recycled per
+    // file rather than per worker, so a leaked jsdom document in one suite
+    // cannot accumulate into the next one's heap.
+    //
+    // ONE fork, not two. Two survived a 120-file suite; at 122 files and 1,302
+    // tests the same failure came back on main (run 47366508224: every test
+    // that ran passed, the report was empty, the gate failed). The runner has
+    // two cores and each fork carries a jsdom heap, so two forks means two
+    // near-OOM processes racing for the same memory. One fork costs about a
+    // minute and removes the class of failure entirely — a test gate that
+    // sometimes lies is worse than a slow one.
     // ============================================================
     pool: 'forks',
     poolOptions: {
       forks: {
-        maxForks: 2,
+        maxForks: 1,
         minForks: 1,
         isolate: true,
       },
