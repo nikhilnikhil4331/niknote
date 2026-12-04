@@ -46,46 +46,37 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          npm test -- --reporter=dot --reporter=json --outputFile=/tmp/vitest.json 2>&1 | tee /tmp/vitest.log
+          # `npm run test:ci` is the same invocation, named, so a developer can
+          # reproduce a CI test run with the exact command the runner used.
+          npm run test:ci 2>&1 | tee /tmp/vitest.log
 
       - name: Summarise test failures
-        # continue-on-error: this step's whole purpose is to print annotations
-        # and exit non-zero so the next step fails the job. Without it, the
-        # exit(1) it always performs marks the STEP as failed, and a failed
-        # reporting step reads as "the suite broke" on the PR page even when
-        # every test passed. The real gate is one step below.
+        # The reporter is a real script with its own tests
+        # (src/test/vitestFailureReporter.test.ts), not an inline `node -e`.
+        #
+        # THE BUG IT EXISTS FOR: run 47366508224 on main failed with every
+        # visible assertion passing. The old inline version looked only at
+        # `assertionResults` and so could not see a file that failed at import
+        # time — vitest records that as `testResults[i].status: "failed"` with
+        # the reason in `message`. The gate found nothing, printed "listed no
+        # failing test", and threw away the answer. It now reports both kinds
+        # and prints the log tail.
         continue-on-error: true
         if: steps.tests.outcome == 'failure'
+        run: node scripts/vitest-failures.mjs /tmp/vitest.json /tmp/vitest.log
+
+      # Prove the reporter is wired up on green runs too.
+      #
+      # A reporting step that only ever runs when something is broken can rot
+      # silently: a typo in the path, a renamed script, a JSON field that moved.
+      # The first time anyone notices is the next real failure, which is the
+      # worst possible moment. This runs on success and fails loudly if the
+      # reporter cannot read a passing report.
+      - name: Verify the failure reporter works
+        if: steps.tests.outcome == 'success'
         run: |
-          node -e '
-            const fs = require("fs");
-            let report;
-            try { report = JSON.parse(fs.readFileSync("/tmp/vitest.json", "utf8")); } catch { report = null; }
-            const failed = (report?.testResults || []).flatMap((f) =>
-              (f.assertionResults || [])
-                .filter((t) => t.status === "failed")
-                .map((t) => ({ file: f.name, name: t.fullName, msg: (t.failureMessages || []).join("\n").slice(0, 1200) }))
-            );
-            const failedStep = report == null && !fs.existsSync("/tmp/vitest.json");
-            if (failed.length === 0) {
-              const log = fs.existsSync("/tmp/vitest.log") ? fs.readFileSync("/tmp/vitest.log", "utf8") : "";
-              // Print the log even when a report exists but lists no failures —
-              // a crashed worker leaves an empty summary and the tail is the
-              // only clue. Without this the PR page showed a bare exit code.
-              console.log(log.slice(-6000) || "(no vitest log captured)");
-              console.log(
-                failedStep
-                  ? "::error::vitest produced no report — see the log above"
-                  : "::error::vitest reported a failure but listed no failing test — see the log above",
-              );
-              process.exit(1);
-            }
-            for (const f of failed) {
-              const msg = f.msg.replace(/\r?\n/g, " ");
-              console.log(`::error file=${f.file},title=${f.name}::${msg}`);
-            }
-            process.exit(1);
-          '
+          node scripts/vitest-failures.mjs /tmp/vitest.json /tmp/vitest.log
+          echo "reporter read a passing report correctly"
 
       - name: Fail if tests failed
         if: steps.tests.outcome == 'failure'
