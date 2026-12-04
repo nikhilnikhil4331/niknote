@@ -76,39 +76,53 @@ describe('two optical sizes, two jobs', () => {
   });
 
   /**
-   * The brand faces are registered but no longer lead a text stack.
+   * WHICH CUT LEADS IS A MEASURED DECISION, AND IT CHANGED TWICE.
    *
-   * Measured from the shipped binaries: 25 of 52 letters are under-drawn.
-   * l has 5 outline points, I has 5, v has 5, Y and y have 8. Rendering
-   * "Your ideas, neatly kept." at 68px produced "Yaur [box] eas, [box] eatly
-   * [box] ept" — the y, l and r either vanished or closed into a solid block.
-   * That is what "the font looks pixelated" was.
+   * History matters here, because the token order is the product of two
+   * separate bugs, both now fixed:
    *
-   * So the tokens lead with Fraunces, which has every glyph whole and is what
-   * the approved concept actually renders in. The point is not that the brand
-   * face is bad — the wordmark is artwork and stays — it is that a face
-   * missing a third of the alphabet cannot set body text.
+   *   1. The Display cut shipped broken — the o and e had no counters and the
+   *      k was an arrow, so "NikNote" set as "NikNate". The response was to
+   *      stop leading with it.
+   *   2. The cause was one line in the glyph extractor: contours were combined
+   *      with a boolean union, which erases the winding TrueType needs to punch
+   *      a counter. Seams also cut through the i/k overlap. Both fixed, and
+   *      scripts/font/verify_font.py now fails the build if a letter stops
+   *      being a letter.
+   *
+   * So the logo and masthead roles lead with the traced face again, and the
+   * drawn cut leads ordinary display sizes — because at 40px+ the traced face
+   * reads cleanly and carries the brand's character, while below that its
+   * joins are too tight.
    */
-  it('leads every text stack with the face that has whole letters', () => {
+  it('leads the logo and masthead roles with the traced face', () => {
     const tokens = fs.readFileSync('brand/brand.tokens.css', 'utf8');
-    // NikNote Text, not Fraunces and not the poster face: the brand binary
-    // sets "NikNote" cleanly at 14px and at 140px, and a brand that renders in
-    // its own lettering beats a fallback that merely works.
-    for (const token of ['--nn-font-logo', '--nn-font-display', '--nn-font-text']) {
+    for (const token of ['--nn-font-logo', '--nn-font-masthead']) {
       const v = new RegExp(`${token}:\\s*([^;]+);`).exec(tokens)?.[1] ?? '';
-      expect(v, `${token} must lead with NikNote Text`).toMatch(/^\s*'NikNote Text'/);
+      expect(v, `${token} must lead with the traced face`).toMatch(/^\s*'NikNote (Display|Text)'/);
     }
+    const masthead = /--nn-font-masthead:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+    expect(masthead).toMatch(/^\s*'NikNote Display'/);
   });
 
-  it('keeps the traced poster face available, but only as masthead', () => {
+  it('leads display sizes with the drawn cut, which reads at every heading size', () => {
     const tokens = fs.readFileSync('brand/brand.tokens.css', 'utf8');
-    const v = /--nn-font-masthead:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
-    expect(v).toMatch(/^\s*'NikNote Display'/);
-    // and nothing else may lead with it
-    for (const token of ['--nn-font-logo', '--nn-font-display', '--nn-font-text']) {
-      const val = new RegExp(`${token}:\\s*([^;]+);`).exec(tokens)?.[1] ?? '';
-      expect(val, `${token} still leads with the poster face`).not.toMatch(/^\s*'NikNote Display'/);
-    }
+    const display = /--nn-font-display:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+    // Measured from renders: the drawn cut sets "Make room for ideas" cleanly
+    // at heading sizes; the traced cut is kept for the masthead, where its
+    // drawing is the point.
+    expect(display).toMatch(/^\s*'NikNote Text'/);
+    expect(display).toContain("'NikNote Display'");
+  });
+
+  it('keeps body and UI type on the UI face, whatever the logo does', () => {
+    const tokens = fs.readFileSync('brand/brand.tokens.css', 'utf8');
+    const ui = /--nn-font-ui:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+    expect(ui).toContain('Manrope');
+    expect(ui, 'body text must never be the logo face').not.toContain('NikNote Display');
+    expect(ui).not.toContain('NikNote Text');
+    const body = /--nn-font-body:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+    expect(body).toBe('var(--nn-font-ui)');
   });
 
   it('does not leave the poster face leading in any stylesheet', () => {

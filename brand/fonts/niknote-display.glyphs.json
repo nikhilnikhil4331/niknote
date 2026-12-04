@@ -1,6 +1,6 @@
 {
   "family": "NikNote Display",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "upm": 1000,
   "metrics": { "capHeight": 700, "xHeight": 520, "ascender": 800, "descender": -200 },
   "source": {
@@ -12,6 +12,19 @@
   "masterNote": "These seven are exact outlines from the supplied logo. The wordmark contains no other characters.",
   "designedGlyphs": "all other encoded characters",
   "designedNote": "Original designs in the same visual language, not reconstructions.",
-  "status": "work-in-progress",
-  "knownDefects": ["n (designed form)", "m", "c", "s at small sizes", "2 5 8 joins"]
+  "structuralFact": "The master is one connected logotype: the k's upper wedge runs UNDER the i's stem, the N's diagonal crosses the i's dot, and all seven letters are welded along the baseline. Only one true white gap exists in the drawing, between k and n. The seven letters are therefore cut at measured seams; the overlaps that the drawing used for the word 'NikNote' cannot be reproduced between arbitrary neighbours, which is why the logo itself is rendered as artwork (src/components/brand/wordmarkPaths.ts) and this face is used for masthead type, not for the wordmark.",
+  "status": "verified",
+  "verifiedBy": "scripts/font/verify_font.py, run from src/test/displayGlyphs.test.ts",
+  "whatIsVerified": {
+    "counters": "o and e carry a hole wound against the outline (2 and 1 respectively); without it they render as solid blobs",
+    "detachedMasses": "i keeps its dot and k keeps its upper wedge as separate contours",
+    "bands": "no glyph is wider than the band it was cut from, so no glyph has kept a slice of its neighbour",
+    "hierarchy": "N and k stand taller than the x-height letters n, o and e",
+    "baseline": "all seven letters share one foot"
+  },
+  "knownDefects": [
+    "The seven master letters are cut at seams, so the deliberate overlaps of the original logotype are not reproducible: setting 'NikNote' in this face is close to the logo but not identical to it. The wordmark component is the exact artwork and is what the product shows.",
+    "Designed forms for n, m, c and s are approximations in the same language, not traced.",
+    "Digit joins 2 5 8 are the weakest shapes in the extended set."
+  ]
 }

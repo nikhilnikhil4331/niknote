@@ -172,6 +172,17 @@ def _rect(x, y, w, h):
     return r
 
 
+def _poly(points):
+    """A closed polygon from a list of (x, y) vertices."""
+    from pathops import Path as P
+    p = P()
+    p.moveTo(*points[0])
+    for pt in points[1:]:
+        p.lineTo(*pt)
+    p.close()
+    return p
+
+
 def _stroke_glyph(points, width=96, round_ends=True):
     """Draw a polyline as a filled ribbon with correct mitred joins and caps.
 
@@ -393,11 +404,28 @@ def extended_glyphs():
                 _rect(0, CAP * 0.44, 250, 76), PathOp.UNION)
     # T: wide cap bar on a centred stem
     g['T'] = op(_rect(0, CAP - 88, 330, 88), _rect(106, 0, 118, CAP), PathOp.UNION)
-    # A: two angled stems + crossbar, apex flared
-    left = _stroke_glyph([(168, 0), (168, 120), (70, CAP)], 104)
-    right = _stroke_glyph([(168, 0), (168, 120), (266, CAP)], 104)
-    cross = _rect(78, XH * 0.36, 180, 72)
-    g['A'] = op(op(left, right, PathOp.UNION), cross, PathOp.UNION)
+    # A: a solid triangular mass with a triangular counter.
+    #
+    # Drawn as an outer polygon minus an inner one, not as two ribbons plus a
+    # crossbar. The ribbon version rendered as a V with a stick under it: the
+    # two stroked lines met at the foot instead of the apex, and the crossbar
+    # welded onto the outside of the shape.
+    #
+    # Outer: apex at the cap line, feet spread to the full width.
+    # Inner: the same triangle, inset, intersecting the crossbar so the
+    # counter is split into the two windows an A actually has.
+    apex_y = CAP
+    foot = 0
+    half = 175                      # half the foot width
+    stroke = 104                    # stem thickness
+    outer = _poly([(0, foot), (half - stroke * 0.72, apex_y),
+                   (half + stroke * 0.72, apex_y), (half * 2, foot)])
+    inner = _poly([(stroke * 1.28, foot), (half - stroke * 0.30, apex_y - stroke * 0.92),
+                   (half + stroke * 0.30, apex_y - stroke * 0.92), (half * 2 - stroke * 1.28, foot)])
+    # The crossbar joins the two stems a third of the way up. Without it the
+    # counter is one open window and the letter reads as a triangle, not an A.
+    g['A'] = op(outer, op(inner, _rect(stroke * 0.95, XH * 0.40, half * 2 - stroke * 1.9, 70),
+                          PathOp.DIFFERENCE), PathOp.DIFFERENCE)
     # V / W / X / Y: ribbon strokes
     # V is one ribbon from the top-left to the apex to the top-right. The old
     # point list walked the centreline twice, which drew the ribbon out and back
@@ -406,7 +434,12 @@ def extended_glyphs():
     # W is also one ribbon through its centreline. The previous eight-point path
     # listed the outer edges, so three of its mitred joins collapsed into
     # needles — visible as a shredded W.
-    g['W'] = _stroke_glyph([(0, CAP), (120, 0), (240, CAP * 0.72), (360, 0), (480, CAP)], 108)
+    # W: four strokes sharing a valley, built as two overlapping V ribbons.
+    # A single polyline through five points puts a 60-degree turn at the middle
+    # peak, and the mitre shoots a spike out of the vertex.
+    _w_left = _stroke_glyph([(0, CAP), (140, 0), (280, CAP * 0.78)], 104)
+    _w_right = _stroke_glyph([(280, CAP * 0.78), (380, 0), (500, CAP)], 104)
+    g['W'] = op(_w_left, _w_right, PathOp.UNION)
     g['X'] = op(_stroke_glyph([(0, CAP), (330, 0)], 104), _stroke_glyph([(330, CAP), (0, 0)], 104), PathOp.UNION)
     # Z: top bar, diagonal, bottom bar — drawn as a real Z rather than being
     # left out. It was simply missing from the extended table, so every capital
@@ -428,20 +461,37 @@ def extended_glyphs():
     # O Q C G: heavy bowls with the master's asymmetric weight
     g['O'] = _bowl(0, 0, 360, CAP, 108)
     g['Q'] = op(_bowl(0, 0, 360, CAP, 108), _stroke_glyph([(230, 150), (340, -30)], 84), PathOp.UNION)
-    g['C'] = op(_bowl(0, 0, 340, CAP, 110),
-                _rect(280, CAP * 0.30, 120, CAP * 0.40), PathOp.DIFFERENCE)
-    # G: a C with a jaw. The mouth is simply the gap between the top arm and
-    # the crossbar — no boolean subtraction at all, which is what kept eating
-    # the spur and leaving a plain O. The jaw is an L that grows INTO the
-    # counter and ends flush with the bowl's right edge, so it reads as the
-    # letter's closed corner rather than a mark stuck on the outside.
-    _g_bowl = _bowl(0, 0, 360, CAP, 108)
-    # The crossbar reaches just past the rim so the join is solid, and the jaw
-    # rises to CAP-108 where the bowl's shoulder is thick — a corner that ends
-    # inside the stroke would look like a notch.
-    _g_bar = _rect(212, 218, 168, 104)         # crossbar
-    _g_jaw = _rect(276, 218, 104, 236)         # rises into the counter
-    g['G'] = op(_g_bowl, op(_g_bar, _g_jaw, PathOp.UNION), PathOp.UNION)
+    # C: a ring with its right side open.
+    #
+    # The previous version subtracted a box from the right of a bowl, which
+    # produced a V-shaped wedge — the counter was gone and the remaining ring
+    # read as a V. Here the counter is an ellipse, and the mouth is a second
+    # cut that removes the ring's right-hand segment only, above and below a
+    # waist that stays thick.
+    _c_outer = _bowl(0, 0, 340, CAP, 108)
+    _c_counter = _ellipse(170, CAP / 2, 170 - 108, CAP / 2 - 108)
+    _c_ring = op(_c_outer, _c_counter, PathOp.DIFFERENCE)
+    # the mouth: a rectangle wider than the ring's wall, covering the right
+    # quarter, leaving the two terminals the letter needs
+    _c_mouth = _rect(268, CAP * 0.34, 140, CAP * 0.34)
+    g['C'] = op(_c_ring, _c_mouth, PathOp.DIFFERENCE)
+    # G: the C, plus a jaw and a crossbar that reach INTO the counter.
+    #
+    # Built from the same ring as C so the two cannot drift apart, then the
+    # mouth is closed at the bottom half and a bar runs in from the right rim
+    # at the counter's height. The old version put the jaw outside the bowl,
+    # where it read as a box stuck to the letter rather than a G.
+    _g_ring = op(_c_outer, _c_counter, PathOp.DIFFERENCE)
+    # Only the UPPER right is open; the lower right stays closed, which is what
+    # separates a G from a C.
+    _g_mouth = _rect(268, CAP * 0.56, 140, CAP * 0.30)
+    _g_open = op(_g_ring, _g_mouth, PathOp.DIFFERENCE)
+    # The bar: from the right rim, inward, level with the counter's foot.
+    _g_bar = _rect(206, CAP * 0.30, 134, 74)
+    # The jaw: the bar's outer terminal, turned down to the baseline so the
+    # stroke closes like a real G rather than stopping in mid-air.
+    _g_jaw = _rect(276, 96, 64, CAP * 0.30)
+    g['G'] = op(op(_g_open, _g_bar, PathOp.UNION), _g_jaw, PathOp.UNION)
 
     # P R S U D B J
     g['P'] = op(_stem(0, 118, CAP, 0), _bowl(0, CAP * 0.32, 320, CAP * 0.68, 96), PathOp.UNION)
@@ -457,7 +507,17 @@ def extended_glyphs():
 
     # --- lowercase ---------------------------------------------------------
     # n is a MASTER glyph. Build the others from its two-stem shape.
-    g['m'] = _comb(0, [(0, 96), (152, 96), (304, 96)], XH, 92)
+    # m: three stems and two arches.
+    #
+    # _comb builds a rounded block and subtracts slots, and at this weight the
+    # slots are narrower than the arches, so the letter came out as a solid
+    # brick with two pinholes. Explicit stems plus explicit arches is more code
+    # and the only thing that renders as an m.
+    _m_stems = op(op(_stem(0, 96, XH, 0), _stem(152, 96, XH, 0), PathOp.UNION),
+                  _stem(304, 96, XH, 0), PathOp.UNION)
+    _m_arch1 = _arc_band(76, XH - 76, 100, 22, math.radians(0), math.radians(180))
+    _m_arch2 = _arc_band(228, XH - 76, 100, 22, math.radians(0), math.radians(180))
+    g['m'] = op(op(_m_stems, _m_arch1, PathOp.UNION), _m_arch2, PathOp.UNION)
     _h_arch = _comb(0, [(0, 100), (176, 96)], XH, 94)
     g['h'] = op(_stem(0, 100, CAP, 0), _h_arch, PathOp.UNION)
     # b d p q: stem + bowl
@@ -473,15 +533,27 @@ def extended_glyphs():
     _a_stem = _stem(238, 92, XH, 0)
     g['a'] = op(op(_a_bowl, _a_arch, PathOp.UNION), _a_stem, PathOp.UNION)
     # the master letters are lower and heavier; these match their weight.
-    g['c'] = op(_bowl(0, 0, 280, XH, 96), _rect(230, XH * 0.30, 110, XH * 0.38), PathOp.DIFFERENCE)
+    # c: the same ring-and-mouth construction as C, at x-height. The old
+    # bowl-minus-rectangle produced a solid wedge with no counter, which is why
+    # "c" disappeared into a blob in every rendered string.
+    _c_lo_outer = _bowl(0, 0, 280, XH, 96)
+    _c_lo_counter = _ellipse(140, XH / 2, 140 - 96, XH / 2 - 96)
+    _c_lo_ring = op(_c_lo_outer, _c_lo_counter, PathOp.DIFFERENCE)
+    g['c'] = op(_c_lo_ring, _rect(214, XH * 0.32, 130, XH * 0.36), PathOp.DIFFERENCE)
     # 'e' is a MASTER glyph and is deliberately not redefined here.
     # f: stem rising past the x-height, with a hook and a crossbar
     _f_stem = _stem(60, 94, CAP - 30, 0)
     _f_hook = _arc_band(196, CAP - 78, 120, 40, math.radians(96), math.radians(196))
     _f_bar = _rect(0, XH - 34, 250, 76)
     g['f'] = op(op(_f_stem, _f_hook, PathOp.UNION), _f_bar, PathOp.UNION)
-    g['g'] = op(_bowl(0, 0, 290, XH, 92),
-                _stroke_glyph([(240, XH), (240, -110), (150, -190), (20, -170)], 96), PathOp.UNION)
+    # g: a bowl with a descender that leaves the bowl's RIGHT wall and curls
+    # left. The old path started at the bowl's top centre and dropped straight
+    # down through it, so the descender rendered as a stroke crossing the
+    # counter — the letter read as a "9" with a bar in it.
+    _g_bowl = _bowl(0, 0, 280, XH, 96)
+    _g_desc = _stroke_glyph([(262, XH * 0.62), (262, -96), (196, -186), (76, -196), (6, -150)], 92)
+    _g_join = _rect(196, 0, 100, XH * 0.30)
+    g['g'] = op(op(_g_bowl, _g_join, PathOp.UNION), _g_desc, PathOp.UNION)
     g['j'] = op(_stroke_glyph([(150, XH), (150, -110), (80, -180)], 92),
                 _rect(108, XH + 60, 92, 92), PathOp.UNION)
     g['l'] = _stem(0, 100, CAP, 0)
@@ -490,8 +562,16 @@ def extended_glyphs():
     g['r'] = op(_stem(0, 96, XH, 0), _r_arm, PathOp.UNION)
     # s: two ring segments meeting on the diagonal, which is what a
     # heavy geometric s actually is.
-    _s_top = _arc_band(150, 380, 150, 62, math.radians(8), math.radians(205))
-    _s_bot = _arc_band(140, 145, 145, 60, math.radians(188), math.radians(385))
+    # s: an S made of two half-rings that OVERLAP at the waist.
+    #
+    # Two earlier attempts failed on the join, and both failures are visible in
+    # the screenshots that prompted this work: arc bands ending tangent to each
+    # other weld into a lump at UI size, and bridging them with a rectangle puts
+    # a bar across the letter. The fix is to let the arcs genuinely share area —
+    # a union of overlapping shapes is one smooth mass, a union of touching
+    # shapes has a seam.
+    _s_top = _arc_band(148, 330, 150, 66, math.radians(-2), math.radians(196))
+    _s_bot = _arc_band(150, 148, 148, 64, math.radians(182), math.radians(380))
     g['s'] = op(_s_top, _s_bot, PathOp.UNION)
     g['u'] = _stroke_glyph([(0, XH), (0, 100), (60, 0), (250, 0), (300, 100), (300, XH)], 100)
     # v: two tapering wedges meeting at a point, drawn as one outline
@@ -516,8 +596,13 @@ def extended_glyphs():
     g['z'] = _stroke_glyph([(0, XH), (270, XH), (10, 60), (290, 60)], 92)
 
     # --- figures -----------------------------------------------------------
-    for ch, pts in {
-        '0': [(170, 0), (40, 120), (20, CAP * 0.5), (170, CAP), (320, CAP * 0.5), (300, 120), (170, 0)],
+    # 0 is a ring, not a stroked centreline. See the note in the table below.
+    g['0'] = _bowl(6, 0, 330, CAP, 104)
+    _figures = {
+        # '0' is NOT a polyline: a stroked centreline through six points
+        # renders as a diamond with a spike at the foot. It is built below as
+        # a real ring, from the same construction as O.
+        '0': None,
         '1': [(40, CAP - 90), (170, CAP), (170, 0)],
         '2': [(20, CAP - 120), (160, CAP), (310, CAP * 0.55), (20, 0), (330, 0)],
         '3': [(20, CAP - 110), (170, CAP), (300, CAP * 0.62), (160, CAP * 0.52), (310, CAP * 0.22), (170, 0), (20, 40)],
@@ -533,7 +618,10 @@ def extended_glyphs():
         # 9: the same construction, rotated — one continuous run, not two.
         '9': [(30, 40), (130, 0), (240, CAP * 0.28), (300, CAP * 0.66),
               (270, CAP - 10), (160, CAP), (50, CAP * 0.80), (160, CAP * 0.62)],
-    }.items():
+    }
+    for ch, pts in _figures.items():
+        if pts is None:
+            continue                        # 0 is built as a ring, above
         g[ch] = _stroke_glyph(pts, 96)
 
     g['"'] = op(_rect(0, CAP - 200, 60, 200), _rect(110, CAP - 200, 60, 200), PathOp.UNION)

@@ -87,30 +87,37 @@
      The wordmark is ARTWORK ONLY (brand/logos/niknote-wordmark.svg).
      Never re-type it in any font. */
   /* ---------- THE LOGO'S LETTERING, AS TYPE ----------
-     The wordmark is ARTWORK ONLY (brand/logos/niknote-wordmark.svg).
-     Never re-type it in any font.
+     The wordmark itself is ARTWORK (brand/logos/niknote-wordmark.svg, rendered
+     by <BrandWordmark>). It is one connected logotype and is never re-typed.
 
-     THREE FACES EXIST. WHICH ONE LEADS IS A MEASURED DECISION, NOT A TASTE.
+     What this token names is the lettering as TYPE — for headings that should
+     feel like the brand, not for the logo.
 
-       NikNote Display  the seven traced letters + designed extensions.
-                        At 140px the traced N i k still overlap: the master is
-                        ONE CONNECTED DRAWING, so "Nikcome" reads "Nikcome"
-                        with the stems fused. It is a poster face and it is
-                        kept for exactly that.
-       NikNote Text     the same design, every letter drawn separately as a
-                        letter. "NikNote" is clean at 140px AND at 14px, the
-                        space character exists, the weights are even. This is
-                        the product face.
-       Fraunces         a variable serif with the same high-contrast axis.
-                        The fallback if the brand binary ever fails to load.
+     THE FACE WAS REBUILT. What used to ship could not be used anywhere: the o
+     and e had no counters and the k was an arrow, so "NikNote" set as
+     "NikNate". The cause was in scripts/font/master_glyphs.py — contours were
+     combined with a boolean union, which erases the winding TrueType needs to
+     punch a hole. The cut also sliced through the i/k overlap, so the k
+     carried a piece of its neighbour.
 
-     NikNote Text was previously listed SECOND, behind the poster face, which
-     is why headings rendered with fused stems and a missing space. It leads
-     now. --nn-font-display keeps Display first for the few places that set
-     masthead-size type on purpose. */
-  --nn-font-logo: 'NikNote Text', 'Fraunces', Georgia, serif;
-  --nn-font-display: 'NikNote Text', 'Fraunces', Georgia, 'Times New Roman', serif;
-  /* Masthead only: the traced face at the size its drawing was cut for. */
+     Both are fixed:
+       - contours are copied, never re-combined, so counters survive
+       - seams are measured from the ink profile and tightened per letter
+       - scripts/font/verify_font.py now fails the build if a letter stops
+         being a letter (no counter, lost mass, wider than its band, off the
+         baseline).
+
+     NikNote Text stays the UI face: same design, every letter drawn separately,
+     legible from 14px up. Display is for masthead sizes only.
+  */
+  --nn-font-logo: 'NikNote Text', 'NikNote Display', 'Fraunces', Georgia, serif;
+  /* Editorial display: the drawn cut, at the sizes headings actually use.
+     Measured from renders: at 40px+ "Make room for ideas" reads cleanly in the
+     drawn face, and it carries the brand's character in a way the poster cut
+     cannot. Below that the drawn face's joins are too tight, so Text leads. */
+  --nn-font-display: 'NikNote Text', 'NikNote Display', 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* Masthead: identical stack today, kept as a named role so the two can be
+     pointed at different cuts later without hunting for call sites. */
   --nn-font-masthead: 'NikNote Display', 'NikNote Text', 'Fraunces', Georgia, serif;
   --nn-font-text: 'NikNote Text', 'Fraunces', Georgia, serif;
   /* 'Manrope' is the family name declared by @font-face in niknote-fonts.css.

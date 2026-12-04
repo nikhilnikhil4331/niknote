@@ -61,3 +61,8 @@ public/downloads/*.zip
 # Build artefacts
 *.tsbuildinfo
 bun.lockb
+
+# Python bytecode from the font toolchain (scripts/font). Committing it means
+# every font build shows up as a binary change to files nobody reads.
+__pycache__/
+*.pyc
