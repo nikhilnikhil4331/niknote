@@ -826,3 +826,71 @@
   border-radius: 99px;
   background: var(--nn-yellow, #FFDF72);
 }
+
+/* ============================================================
+   Mobile — the night version of the home surface.
+
+   Reported as "some parts are too dark". What was actually happening: the
+   page background and the text tokens switched to night values, but the
+   tracker cards kept `--nn-surface`'s fallback and the status wells kept their
+   pastel fills, so a dark page carried a few pale rectangles and a few
+   ivory-on-dark labels. The patches people saw were the surfaces that had not
+   joined the theme.
+
+   Nothing here invents a new palette. The night values are the same hues the
+   dark tokens already use, one step apart, so a card is a card and a well is a
+   well at night too.
+   ============================================================ */
+
+.nn-mobile[data-theme="dark"] .nn-trackers { margin-top: 14px; }
+
+.nn-mobile[data-theme="dark"] .nn-tracker {
+  /* Not the translucent surface token: on a gradient backdrop a translucent
+     card picks up whatever is behind it, and at night that reads as a hole. */
+  background: #1b2233;
+  border-color: rgba(150, 178, 222, .22);
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-label,
+.nn-mobile[data-theme="dark"] .nn-tracker-sub,
+.nn-mobile[data-theme="dark"] .nn-tracker-arrow {
+  color: #b8c2d4;
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-value { color: #f7f4ee; }
+
+/* The pastel wells, at night: same hue, low light. */
+.nn-mobile[data-theme="dark"] .nn-tracker-money .nn-tracker-icon {
+  background: rgba(255, 136, 132, .20);
+  color: #ff9d99;
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-daily .nn-tracker-icon {
+  background: rgba(255, 223, 114, .18);
+  color: #ffdf72;
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-bar {
+  background: rgba(150, 178, 222, .16);
+}
+
+.nn-mobile[data-theme="dark"] .nn-tracker-bar i {
+  background: var(--nn-yellow, #FFDF72);
+}
+
+/* The hero stays brand blue at night — it is the one lit surface — but its
+   shadow was a light-mode drop shadow that turned into a grey halo. */
+.nn-mobile[data-theme="dark"] .nn-dashboard-hero {
+  box-shadow: none;
+}
+
+/* Tiles: the fourth tile is ink, which disappears into a dark page. */
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) {
+  background: #2a3345 !important;
+  border: 1px solid rgba(150, 178, 222, .3);
+  color: #f7f4ee !important;
+}
+
+.nn-mobile[data-theme="dark"] .nn-quick:nth-child(4n + 4) .nn-quick-icon {
+  background: rgba(255, 255, 255, .12) !important;
+}

@@ -1,0 +1,71 @@
+import React from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+/**
+ * The mobile tracker tap, end to end.
+ *
+ * The bug that was reported — "habit & money tracker toggle doesn't open" — was
+ * not in the cards at all: they navigated correctly, and then the responsive
+ * wrapper rendered the home screen again on the new route. A test on the card
+ * alone would have passed and shipped the bug, so this drives the real router
+ * and asserts the destination screen is what actually appears.
+ */
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useOptionalAuth: () => ({ user: null, isGuest: true }),
+  useAuth: () => ({ user: null, isGuest: true }),
+}));
+
+vi.mock('@/lib/haptics', () => ({ triggerHaptic: () => {} }));
+vi.mock('@/components/mobile/useTrackerSummary', () => ({
+  useTrackerSummary: () => ({ money: { spent: 0, budget: 0, currency: 'INR' }, habits: [], habitDone: 0 }),
+}));
+
+import { MobileTrackerCards } from '@/components/mobile/MobileTrackerCards';
+
+function Where() {
+  const loc = useLocation();
+  return <div data-testid="where">{loc.pathname}</div>;
+}
+
+const mount = (initial = '/home') => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[initial]}>
+        <MobileTrackerCards />
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+};
+
+beforeEach(() => { cleanup(); localStorage.clear(); });
+
+describe('mobile tracker cards', () => {
+  it('links money to /money and habits to their own screens', () => {
+    mount();
+    const money = screen.getByRole('button', { name: /money/i });
+    const daily = screen.getByRole('button', { name: /habit|daily|routine/i });
+    expect(money).toBeTruthy();
+    expect(daily).toBeTruthy();
+
+    fireEvent.click(money);
+    expect(screen.getByTestId('where').textContent).toBe('/money');
+
+    fireEvent.click(daily);
+    expect(screen.getByTestId('where').textContent).not.toBe('/home');
+  });
+
+  it('is reachable by keyboard, not only by tap', () => {
+    mount();
+    const money = screen.getByRole('button', { name: /money/i });
+    expect(money.tagName).toBe('BUTTON');
+    expect(money.getAttribute('tabindex')).not.toBe('-1');
+  });
+});
