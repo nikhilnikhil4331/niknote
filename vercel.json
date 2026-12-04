@@ -85,6 +85,14 @@
       "destination": "/upgrade/index.html"
     },
     {
+      "source": "/features",
+      "destination": "/features/index.html"
+    },
+    {
+      "source": "/study",
+      "destination": "/study/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

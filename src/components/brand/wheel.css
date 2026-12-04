@@ -30,8 +30,73 @@
   overflow: visible;
 }
 
+/* ---------- the segments ----------
+   THE RING IS ALWAYS DRAWN.
+
+   This is the fix for the home-page wheel. Every segment used to carry
+   `opacity: 0` unless the wheel had been opened, and the wheel opened closed —
+   so the page rendered a brand symbol in an empty ring and hid eight actions
+   inside it. A control that has to be discovered by clicking the one part of
+   it that is painted is not a control, it is an easter egg.
+
+   Motion now has a job: the segments sweep in clockwise from north on mount
+   (each one delayed by its index through --nn-wheel-i), so the wheel reads as
+   an instrument being switched on rather than as decoration that was already
+   there. */
 .nn-wheel-segment {
   cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--nn-motion-fast, 160ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)),
+    opacity var(--nn-motion-base, 220ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)),
+    fill var(--nn-motion-fast, 160ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)),
+    stroke-width var(--nn-motion-fast, 160ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1));
+  /* Before the mount flag flips: collapsed and transparent. */
+  opacity: 0;
+  transform: scale(0.82) rotate(-8deg);
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: none;
+}
+
+/* Staggered entrance. `animation-fill-mode: both` keeps the "from" state
+   before the delay elapses, so eight segments appear one after another rather
+   than all snapping in at once. */
+.nn-wheel[data-entered] .nn-wheel-segment {
+  animation: nn-wheel-in 420ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)) both;
+  animation-delay: calc(var(--nn-wheel-i, 0) * 34ms);
+}
+
+@keyframes nn-wheel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Closed: the ring stays, it just settles back to a compact disc. The actions
+   are never invisible — only smaller — which keeps the wheel legible as a
+   closed control instead of a hole. */
+.nn-wheel:not([data-open]) .nn-wheel-segment {
+  opacity: 0.55;
+  transform: scale(0.94);
+}
+
+/* Lit: the segment under the pointer, the pressed one, the keyboard's one, or
+   the product's active id. It lifts out of the ring — the single strongest
+   affordance available to a radial control. */
+.nn-wheel-segment[data-lit] {
+  transform: scale(1.045);
+  filter: drop-shadow(0 3px 6px rgb(16 12 10 / 0.22));
+}
+
+.nn-wheel-segment:active {
+  transform: scale(0.975);
 }
 
 /* Labels sit over the segments. Pointer events pass through to the dial so
@@ -52,6 +117,33 @@
   text-align: center;
   text-wrap: balance;
   pointer-events: none;
+  /* Centred by transform, so the lift below can share the same property
+     instead of fighting it. */
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    transform var(--nn-motion-fast, 160ms) var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)),
+    text-shadow var(--nn-motion-fast, 160ms) linear;
+  animation: nn-wheel-label-in 320ms var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)) both;
+  animation-delay: calc(var(--nn-wheel-i, 0) * 34ms + 80ms);
+}
+
+@keyframes nn-wheel-label-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* The label belongs to its segment: when the segment lifts, so does the word,
+   and a soft halo keeps it readable over the fill it sits on. */
+.nn-wheel-label[data-lit] {
+  transform: translate(-50%, -50%) scale(1.08);
+  text-shadow: 0 1px 2px rgb(16 12 10 / 0.18);
+  font-weight: var(--nn-weight-bold, 700);
 }
 
 /* The hub is the brand symbol on paper, with the signature hard offset.
@@ -71,12 +163,33 @@
   background: var(--nn-ivory);
   border: var(--nn-border-brand);
   box-shadow: var(--nn-shadow-illustration);
-  transition: transform var(--nn-motion-fast) var(--nn-ease-standard),
+  transition:
+    transform 520ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)),
     box-shadow var(--nn-motion-fast) var(--nn-ease-standard);
+  cursor: pointer;
 }
+/* Opening turns the hub a half turn — the brand star is eight-fold symmetric,
+   so this reads as the instrument spinning up rather than as a flipbook. */
 .nn-wheel[data-open] .nn-wheel-hub {
-  transform: translate(2px, 2px);
+  transform: rotate(180deg);
   box-shadow: var(--nn-shadow-brand);
+}
+.nn-wheel[data-entered] .nn-wheel-hub {
+  animation: nn-wheel-hub-in 520ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)) both;
+}
+@keyframes nn-wheel-hub-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.nn-wheel[data-open][data-entered] .nn-wheel-hub {
+  animation: nn-wheel-hub-in 520ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)) both;
+  transform: rotate(180deg);
 }
 .nn-wheel-dial:active .nn-wheel-hub {
   transform: translate(3px, 3px);
@@ -85,6 +198,7 @@
 
 .nn-wheel-caption {
   min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
   margin: 0;
   font-family: var(--nn-font-ui);
   font-size: var(--nn-text-label);
@@ -161,8 +275,34 @@
 /* ---------- reduced motion ----------
    The wheel still opens and works; it simply stops animating. */
 @media (prefers-reduced-motion: reduce) {
+  /* The wheel still opens, still answers the pointer and the keyboard; it
+     simply stops spinning. Every state change remains, at zero duration. */
   .nn-wheel-segment,
+  .nn-wheel-label,
   .nn-wheel-hub {
-    transition: none;
+    transition: none !important;
+    animation: none !important;
+  }
+  .nn-wheel-segment {
+    opacity: 1;
+    transform: none;
+  }
+  .nn-wheel:not([data-open]) .nn-wheel-segment {
+    opacity: 0.55;
+  }
+  .nn-wheel-segment[data-lit] {
+    transform: none;
+    stroke-width: 4;
+  }
+  .nn-wheel-label {
+    transform: translate(-50%, -50%);
+  }
+  .nn-wheel-label[data-lit] {
+    transform: translate(-50%, -50%);
+  }
+  .nn-wheel[data-open] .nn-wheel-hub,
+  .nn-wheel[data-entered] .nn-wheel-hub {
+    animation: none !important;
+    transform: rotate(180deg);
   }
 }

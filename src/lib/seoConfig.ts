@@ -5,6 +5,7 @@
 // ============================================================
 
 import { blogPosts, type BlogPost } from '@/content/blogPosts';
+import { ALL_FEATURES, FEATURE_GROUPS } from '@/content/features';
 
 export const CANONICAL_ORIGIN = 'https://www.niknote.online';
 
@@ -43,9 +44,9 @@ export interface RouteSeoEntry {
 export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   {
     path: '/',
-    title: 'Text to Handwriting Converter & Notes Maker | NikNote',
+    title: 'Text to Handwriting Converter, PDF Tools & AI Study | NikNote',
     description:
-      'Turn typed text into handwritten-style notes online. Choose a style, paper and ink, preview pages, and export a PDF. Explore Hindi-English study tools too.',
+      'Turn typed text into handwriting and export a PDF. Edit and convert PDFs on-device, turn a chapter into a narrated study video, and keep notes, tasks, focus sessions and habits in one browser workspace.',
     canonicalPath: '/',
     robots: 'index, follow',
     pageType: 'home',
@@ -58,6 +59,25 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
     description:
       'Explore NikNote’s handwriting studio, Hindi-English AI study tools, flashcards, OCR and PDF editing in one browser-based workspace.',
     canonicalPath: '/landing',
+    robots: 'index, follow',
+    pageType: 'landing',
+    inSitemap: true,
+    trackViewContent: true,
+  },
+  {
+    // THE FEATURE INDEX.
+    //
+    // Before this page existed the site described one feature well and the
+    // rest not at all: someone searching for "PDF to video", "compress PDF to
+    // 2 MB", "merge PDF online" or "habit tracker for students" landed on
+    // nothing, even though every one of those tools ships. A description that
+    // names the categories is what lets those queries match a real page
+    // instead of our homepage's handwriting paragraph.
+    path: '/features',
+    title: 'All NikNote Features: Handwriting, PDF Tools & AI Study Video',
+    description:
+      'Every tool in one place: text-to-handwriting, PDF editor and converter, AI-generated study video with narration, OCR scanning, flashcards, tasks, calendar, focus timer, habits and budgets.',
+    canonicalPath: '/features',
     robots: 'index, follow',
     pageType: 'landing',
     inSitemap: true,
@@ -116,6 +136,21 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
     description:
       'Upload or capture a note image and use OCR to turn readable printed or handwritten text into editable notes. English and Hindi support.',
     canonicalPath: '/scan-notes',
+    robots: 'index, follow',
+    pageType: 'feature',
+    inSitemap: true,
+    trackViewContent: true,
+  },
+  {
+    // /study was missing from the registry entirely, which did not just mean
+    // "unlisted" — an unknown path resolves to the not-found entry, so the
+    // page that turns a PDF into a narrated video (the strongest thing in the
+    // product) was telling crawlers it did not exist.
+    path: '/study',
+    title: 'PDF to Study Video With Narration & Diagrams | NikNote',
+    description:
+      'Turn a chapter or PDF into a narrated study video: timed scenes, a spoken script, key terms and a generated diagram for every major idea. Play, pause and scrub at your own pace.',
+    canonicalPath: '/study',
     robots: 'index, follow',
     pageType: 'feature',
     inSitemap: true,
@@ -677,3 +712,13 @@ export function getAllSitemapEntries(): { loc: string; lastmod?: string }[] {
 
   return entries;
 }
+
+/**
+ * The feature catalogue, re-exported.
+ *
+ * seoConfig is the one module the build bundles to read routes, blog posts and
+ * FAQ entries, so anything a build step needs from `content/features` has to
+ * be reachable from here. Re-exporting beats a second esbuild entry point and
+ * keeps `src/content/features.ts` a single source of truth.
+ */
+export { ALL_FEATURES, FEATURE_GROUPS };

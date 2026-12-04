@@ -11,7 +11,7 @@ Sitemap: https://www.niknote.online/sitemap.xml
 
 _What NikNote is, what it costs, and the top-level feature tour._
 
-- [Text to Handwriting Converter & Notes Maker | NikNote](https://www.niknote.online/): Turn typed text into handwritten-style notes online. Choose a style, paper and ink, preview pages, and export a PDF. Explore Hindi-English study tools too.
+- [Text to Handwriting Converter, PDF Tools & AI Study | NikNote](https://www.niknote.online/): Turn typed text into handwriting and export a PDF. Edit and convert PDFs on-device, turn a chapter into a narrated study video, and keep notes, tasks, focus sessions and habits in one browser workspace.
 - [NikNote Features: Handwriting, AI Study & PDF Tools](https://www.niknote.online/landing): Explore NikNote’s handwriting studio, Hindi-English AI study tools, flashcards, OCR and PDF editing in one browser-based workspace.
 - [NikNote Pricing: Free & Student Pro Plans](https://www.niknote.online/upgrade): Compare NikNote’s free features with one-time Student Pro and Premium passes: ₹49 for 7 days or ₹99 for 30 days, with no auto-renewal.
 
@@ -52,6 +52,11 @@ _Privacy, terms, and refund policy._
 - [Privacy Policy — How NikNote Handles Your Data](https://www.niknote.online/privacy): Read how NikNote handles account data, notes, AI prompts, payments, analytics and your privacy choices.
 - [Terms of Use — NikNote Editor & Study Tools](https://www.niknote.online/terms): Review the terms for using NikNote: your account, the note editor, AI study tools, uploaded content, paid plans and acceptable use.
 - [Refund Policy — NikNote Premium Payments](https://www.niknote.online/refunds): Review NikNote’s payment and refund information, including pricing, billing periods and how to contact support about a duplicate or failed charge.
+
+## Other pages
+
+- [All NikNote Features: Handwriting, PDF Tools & AI Study Video](https://www.niknote.online/features): Every tool in one place: text-to-handwriting, PDF editor and converter, AI-generated study video with narration, OCR scanning, flashcards, tasks, calendar, focus timer, habits and budgets.
+- [PDF to Study Video With Narration & Diagrams | NikNote](https://www.niknote.online/study): Turn a chapter or PDF into a narrated study video: timed scenes, a spoken script, key terms and a generated diagram for every major idea. Play, pause and scrub at your own pace.
 
 ## What NikNote does not do
 

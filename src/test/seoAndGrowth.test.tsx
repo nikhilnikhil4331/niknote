@@ -77,12 +77,21 @@ describe('NikNote SEO, Sitemap, Consent & Tracking Verification', () => {
   });
 
   it('uses the root as the canonical marketing page and keeps workspace aliases out of the sitemap', () => {
-    expect(resolveRouteSeo('/')).toMatchObject({
-      title: 'Text to Handwriting Converter & Notes Maker | NikNote',
+    const home = resolveRouteSeo('/');
+    expect(home).toMatchObject({
       canonicalPath: '/',
       robots: 'index, follow',
       inSitemap: true,
     });
+    // The title is the first thing a search result shows, and it must name the
+    // product's actual breadth rather than one tool out of thirty-five. The
+    // exact wording is the copywriter's; these three words are the contract.
+    expect(home.title).toMatch(/handwriting/i);
+    expect(home.title).toMatch(/PDF/i);
+    expect(home.title).toMatch(/NikNote/);
+    // And the description must carry the video and the organisation tools too,
+    // because those are the queries this page previously could not answer.
+    expect(home.description).toMatch(/video/i);
     expect(resolveRouteSeo('/welcome')).toMatchObject({
       canonicalPath: '/',
       robots: 'noindex, follow',

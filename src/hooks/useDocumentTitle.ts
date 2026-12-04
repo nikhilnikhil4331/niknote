@@ -11,11 +11,20 @@ interface PageMeta {
   description?: string;
 }
 
-const DEFAULT_META: PageMeta = {
-  title: 'Text to Handwriting Converter & Notes Maker | NikNote',
-  description:
-    'Turn typed text into handwritten-style notes online. Choose a style, paper and ink, preview pages, and export a PDF. Explore Hindi-English study tools too.',
-};
+/**
+ * The fallback title.
+ *
+ * Taken from the route registry rather than written out here. It used to be a
+ * hard-coded copy of the homepage title, which meant that changing the
+ * homepage's SEO — as this branch does, to name the PDF studio and the study
+ * video alongside handwriting — silently left the client-side title pointing
+ * at the old one. Two titles for one page is exactly the drift this file
+ * exists to prevent; deriving it makes drift impossible.
+ */
+const DEFAULT_META: PageMeta = (() => {
+  const home = resolveRouteSeo('/');
+  return { title: home.title, description: home.description };
+})();
 
 export function useDocumentTitle(meta: PageMeta) {
   useEffect(() => {
