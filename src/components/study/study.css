@@ -1,0 +1,578 @@
+/* ============================================================
+   Study Studio — the page that turns a PDF into a summary, a map
+   and a narrated walkthrough.
+
+   Rules taken from the brand, not invented here:
+     · paper is ivory, ink is black, hairlines are warm grey
+     · exactly one accent per region: blue for "read", coral for "play",
+       yellow for "remember"
+     · a hard offset shadow appears on the primary action only
+     · the display face is for the page's title and scene headings; every
+       piece of body text is the UI face, because it is read and not admired
+   ============================================================ */
+
+.nn-study {
+  --study-line: var(--nn-border, #e4e1d9);
+  --study-line-strong: var(--nn-ink, #100c0a);
+  --study-panel: var(--nn-surface, #ffffff);
+  --study-sunk: #f7f4ec;
+  --study-ink: var(--nn-ink, #100c0a);
+  --study-muted: #6f6a61;
+  --study-blue: var(--nn-blue, #3285ed);
+  --study-coral: var(--nn-coral, #ff8884);
+  --study-yellow: var(--nn-yellow, #ffdf72);
+  background: var(--nn-ivory, #fffdf5);
+  color: var(--study-ink);
+  min-height: 100dvh;
+}
+
+.nn-study-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+}
+
+@media (max-width: 720px) {
+  .nn-study-shell { padding: 18px 16px 96px; }
+}
+
+/* ---------------------------------------------------------------- header -- */
+
+.nn-study-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--study-line);
+  margin-bottom: 22px;
+}
+
+.nn-study-title {
+  margin: 0;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.nn-study-sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--study-muted);
+  max-width: 60ch;
+}
+
+/* ---------------------------------------------------------------- dropzone -- */
+
+.nn-study-drop {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 44px 24px;
+  border: 2px dashed var(--study-line);
+  border-radius: 18px;
+  background: var(--study-panel);
+  text-align: center;
+  transition: border-color .15s, background .15s;
+}
+
+.nn-study-drop.is-over {
+  border-color: var(--study-blue);
+  background: #f4f8ff;
+}
+
+.nn-study-drop-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nn-study-drop-hint {
+  font-size: 12px;
+  color: var(--study-muted);
+  max-width: 44ch;
+}
+
+/* The one primary action on the page, with the brand's hard shadow. */
+.nn-study-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 2px solid var(--study-ink);
+  background: var(--study-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  box-shadow: 3px 3px 0 var(--study-ink);
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+}
+
+.nn-study-cta:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--study-ink);
+}
+
+.nn-study-cta:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--study-ink);
+}
+
+.nn-study-cta:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.nn-study-cta.is-coral { background: var(--study-coral); color: var(--study-ink); }
+
+.nn-study-quiet {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--study-line);
+  background: var(--study-panel);
+  color: var(--study-ink);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.nn-study-quiet:hover { border-color: var(--study-ink); }
+
+/* ---------------------------------------------------------------- layout -- */
+
+.nn-study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+@media (max-width: 980px) {
+  .nn-study-grid { grid-template-columns: 1fr; }
+}
+
+.nn-study-card {
+  background: var(--study-panel);
+  border: 1px solid var(--study-line);
+  border-radius: 16px;
+  padding: 16px 18px 18px;
+  min-width: 0;
+}
+
+.nn-study-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.nn-study-card-title {
+  margin: 0;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+
+.nn-study-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--study-sunk);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--study-muted);
+}
+
+/* ---------------------------------------------------------------- summary -- */
+
+.nn-study-thesis {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--study-yellow);
+  background: var(--study-sunk);
+  border-radius: 0 10px 10px 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.nn-study-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+
+.nn-study-point {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 9px;
+  align-items: start;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background .12s, border-color .12s;
+}
+
+.nn-study-point:hover { background: var(--study-sunk); border-color: var(--study-line); }
+
+.nn-study-point-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--study-sunk);
+  border: 1px solid var(--study-line);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-study-point-text { font-size: 13px; line-height: 1.55; }
+
+.nn-study-point-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--study-muted);
+}
+
+.nn-study-jump {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--study-blue);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- terms --- */
+
+.nn-study-terms { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.nn-study-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--study-line);
+  background: var(--study-panel);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.nn-study-term:hover { border-color: var(--study-ink); }
+.nn-study-term.is-open { background: var(--study-yellow); border-color: var(--study-ink); }
+.nn-study-term small { color: var(--study-muted); font-size: 10px; font-weight: 700; }
+
+.nn-study-term-context {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--study-sunk);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #3b372f;
+}
+
+/* ---------------------------------------------------------------- questions */
+
+.nn-study-question {
+  display: flex;
+  gap: 10px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--study-line);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.nn-study-question:last-child { border-bottom: 0; }
+
+.nn-study-question-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--study-coral);
+  color: var(--study-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.nn-study-hint {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--study-muted);
+  border-left: 2px solid var(--study-line);
+  padding-left: 8px;
+}
+
+/* ---------------------------------------------------------------- the map -- */
+
+.nn-map { width: 100%; height: auto; display: block; }
+
+.nn-map-edge {
+  fill: none;
+  stroke: var(--study-line);
+  stroke-width: 1.6;
+  transition: stroke .15s, stroke-width .15s;
+}
+
+.nn-map-edge.is-active { stroke: var(--study-blue); stroke-width: 2.6; }
+
+.nn-map-node circle {
+  fill: var(--study-sunk);
+  stroke: var(--study-line);
+  stroke-width: 1.5;
+  transition: fill .15s, stroke .15s;
+}
+
+.nn-map-node.is-depth-0 circle { fill: var(--study-ink); stroke: var(--study-ink); }
+.nn-map-node.is-depth-1 circle { fill: #fff; stroke: var(--study-ink); }
+.nn-map-node.is-active circle { fill: var(--study-yellow); stroke: var(--study-ink); }
+
+.nn-map-label {
+  font-family: var(--nn-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--study-ink);
+  pointer-events: none;
+}
+
+.nn-map-label.is-root { fill: #fff; font-size: 12px; }
+
+.nn-map-page {
+  font-family: var(--nn-font-ui);
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--study-muted);
+  letter-spacing: .04em;
+}
+
+/* ---------------------------------------------------------------- the video */
+
+.nn-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px solid var(--study-line);
+  background: var(--study-panel);
+  padding: 14px 16px 0;
+  overflow: hidden;
+}
+
+.nn-stage.is-paused { background: var(--study-sunk); }
+
+.nn-stage-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+}
+
+.nn-stage.is-paused .nn-stage-kicker { color: var(--study-coral); }
+
+.nn-stage-clock { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+.nn-stage-body { flex: 1; min-height: 0; overflow: hidden; }
+
+.nn-stage-title { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+
+.nn-stage-title h3 {
+  margin: 0;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: clamp(19px, 2.4vw, 28px);
+  line-height: 1.08;
+}
+
+.nn-stage-title p { margin: 0; font-size: 12px; color: var(--study-muted); max-width: 52ch; }
+
+.nn-stage-heading {
+  margin: 0 0 8px;
+  font-family: var(--nn-font-text);
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.nn-stage-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+
+.nn-stage-point {
+  display: grid;
+  grid-template-columns: 7px 1fr;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  animation: nn-stage-in .28s ease-out both;
+}
+
+.nn-stage-bullet { width: 7px; height: 7px; border-radius: 2px; background: var(--study-yellow); margin-top: 6px; }
+
+.nn-stage-map { display: grid; place-items: center; }
+.nn-stage-map .nn-map { max-height: 100%; }
+
+.nn-stage-progress {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: var(--study-line);
+}
+
+.nn-stage-progress i { display: block; height: 100%; background: var(--study-coral); transition: width .2s linear; }
+
+@keyframes nn-stage-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------- controls -- */
+
+.nn-study-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.nn-study-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--study-ink);
+  background: var(--study-coral);
+  color: var(--study-ink);
+  box-shadow: 2px 2px 0 var(--study-ink);
+  cursor: pointer;
+  flex: none;
+}
+
+.nn-study-play:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--study-ink); }
+
+.nn-study-scrub {
+  flex: 1;
+  min-width: 120px;
+  height: 6px;
+  appearance: none;
+  border-radius: 99px;
+  background: var(--study-line);
+  cursor: pointer;
+}
+
+.nn-study-scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--study-ink);
+  border: 2px solid #fff;
+}
+
+.nn-study-scrub::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--study-ink); border: 2px solid #fff;
+}
+
+.nn-study-time { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--study-muted); }
+
+/* Pause markers: the places the narrator slows down. */
+.nn-study-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--study-line);
+  background: var(--study-panel);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--study-muted);
+  cursor: pointer;
+}
+
+.nn-study-marker:hover { border-color: var(--study-ink); color: var(--study-ink); }
+.nn-study-marker.is-now { background: var(--study-yellow); border-color: var(--study-ink); color: var(--study-ink); }
+
+/* ---------------------------------------------------------------- chapters */
+
+.nn-study-chapters { display: grid; gap: 6px; margin-top: 12px; max-height: 260px; overflow-y: auto; }
+
+.nn-study-chapter {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.nn-study-chapter:hover { background: var(--study-sunk); }
+.nn-study-chapter.is-active { background: var(--study-sunk); border-color: var(--study-ink); }
+
+.nn-study-chapter-time { font-size: 10.5px; font-weight: 700; color: var(--study-muted); font-variant-numeric: tabular-nums; }
+.nn-study-chapter-pause { color: var(--study-coral); }
+
+/* ---------------------------------------------------------------- progress */
+
+.nn-study-working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--study-sunk);
+  font-size: 12.5px;
+  color: var(--study-muted);
+}
+
+.nn-study-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--study-line);
+  border-top-color: var(--study-blue);
+  animation: nn-study-spin .8s linear infinite;
+  flex: none;
+}
+
+@keyframes nn-study-spin { to { transform: rotate(360deg); } }
+
+.nn-study-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #f0c4c0;
+  background: #fff3f2;
+  color: #8a2b22;
+  font-size: 12.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-stage-point { animation: none; }
+  .nn-study-spinner { animation-duration: 3s; }
+  .nn-study-cta, .nn-study-play { transition: none; }
+}

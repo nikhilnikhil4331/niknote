@@ -65,6 +65,7 @@ const MarketplacePage = lazy(() => import("@/pages/MarketplacePage"));
 const WorkflowBuilderPage = lazy(() => import("@/pages/WorkflowBuilder"));
 const AgentPlanPage = lazy(() => import("@/pages/AgentPlanPage"));
 const ScanNotesPage = lazy(() => import("@/pages/ScanNotes"));
+const StudyStudioPage = lazy(() => import("@/pages/StudyStudio"));
 const QAPage = lazy(() =>
   import("@/pages/QA").then(m => ({ default: m.default }))
 );
@@ -231,6 +232,7 @@ const App = () => {
                       <Routes>
                         <Route path="/" element={<RootRoute />} />
                         <Route path="/home" element={<ResponsivePage><DesktopHome /></ResponsivePage>} />
+                        <Route path="/study" element={<StudyStudioPage />} />
                         <Route path="/editor" element={<LegacyEditorRedirect />} />
                         <Route path="/editor/:documentId" element={<EditorRoute />} />
                         <Route path="/studio" element={<LegacyEditorRedirect />} />
