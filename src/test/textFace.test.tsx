@@ -75,11 +75,40 @@ describe('two optical sizes, two jobs', () => {
     }
   });
 
-  it('points the text token at the Text face, falling back to Display', () => {
+  /**
+   * The brand faces are registered but no longer lead a text stack.
+   *
+   * Measured from the shipped binaries: 25 of 52 letters are under-drawn.
+   * l has 5 outline points, I has 5, v has 5, Y and y have 8. Rendering
+   * "Your ideas, neatly kept." at 68px produced "Yaur [box] eas, [box] eatly
+   * [box] ept" — the y, l and r either vanished or closed into a solid block.
+   * That is what "the font looks pixelated" was.
+   *
+   * So the tokens lead with Fraunces, which has every glyph whole and is what
+   * the approved concept actually renders in. The point is not that the brand
+   * face is bad — the wordmark is artwork and stays — it is that a face
+   * missing a third of the alphabet cannot set body text.
+   */
+  it('leads every text stack with a face that has whole letters', () => {
     const tokens = fs.readFileSync('brand/brand.tokens.css', 'utf8');
-    const v = /--nn-font-text:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
-    expect(v).toContain('NikNote Text');
-    expect(v).toContain('NikNote Display');
+    for (const token of ['--nn-font-logo', '--nn-font-display', '--nn-font-text']) {
+      const v = new RegExp(`${token}:\\s*([^;]+);`).exec(tokens)?.[1] ?? '';
+      expect(v, `${token} must lead with Fraunces`).toMatch(/^\s*'Fraunces'/);
+      expect(v, `${token} must not lead with the incomplete face`).not.toMatch(/^\s*'NikNote/);
+    }
+  });
+
+  it('does not leave an under-drawn face leading in any stylesheet', () => {
+    // the three places that had hard-coded stacks of their own
+    for (const file of [
+      'src/components/desktop/signature.css',
+      'src/index.css',
+      'src/components/mobile/mobile-brand.css',
+    ]) {
+      const css = fs.readFileSync(file, 'utf8');
+      const bad = /(?:font-family|--[a-z-]*display):\s*[^;]*'NikNote (?:Display|Text)'\s*,\s*'Fraunces'/.exec(css);
+      expect(bad, `${file} still puts the traced face first`).toBeNull();
+    }
   });
 
   it('uses the Text face — not the poster face — for mobile headings', () => {

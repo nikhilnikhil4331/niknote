@@ -87,11 +87,29 @@
      The wordmark is ARTWORK ONLY (brand/logos/niknote-wordmark.svg).
      Never re-type it in any font. */
   /* The logo's lettering. Use for display only — at body sizes the heavy
-     weight and closed counters cost more legibility than they add character. */
-  --nn-font-logo: 'NikNote Display', 'Fraunces', Georgia, serif;
-  --nn-font-display: 'NikNote Display', 'Fraunces', Georgia, 'Times New Roman', serif;
-  /* Text optical size: same lettering, drawn for UI sizes. */
-  --nn-font-text: 'NikNote Text', 'NikNote Display', 'Fraunces', Georgia, serif;
+     weight and closed counters cost more legibility than they add character.
+
+     WHY 'Fraunces' COMES FIRST.
+
+     'NikNote Display' was the primary face here, and it is incomplete: 25 of
+     its 52 letters are under-drawn. Measured from the shipped .woff2, l has 5
+     outline points, I has 5, v has 5, Y has 8, y has 8. At 68px "Your ideas,
+     neatly kept." renders as "Yaur [box] eas, [box] eatly [box] ept" — the y,
+     l and r either vanish or close into a solid block. That is the "pixelated"
+     look: not antialiasing, missing outlines.
+
+     'NikNote Text' is a partial repair: s, w, y and g were redrawn for it, but
+     l (5 points), I (5) and v (5) are still broken.
+
+     Fraunces is a variable serif (wght 100-900) with the high-contrast,
+     slightly quirky axis this brand is drawn with, and every glyph is whole.
+     It is what the approved home concept actually renders in. The traced
+     faces are kept registered — /brand/fonts/README.md documents them and the
+     wordmark itself is still artwork, not type — but they no longer lead a
+     text stack. */
+  --nn-font-logo: 'Fraunces', Georgia, serif;
+  --nn-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --nn-font-text: 'Fraunces', Georgia, serif;
   /* 'Manrope' is the family name declared by @font-face in niknote-fonts.css.
      The token used to ask for 'Manrope Variable' first — a family that is never
      registered — so the browser skipped it and every body string in the app

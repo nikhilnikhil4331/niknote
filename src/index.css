@@ -226,7 +226,7 @@
      UI face — the display face's closed counters are a feature at poster size
      and a cost at 14px. */
   h1, .font-display {
-    font-family: var(--nn-font-display, 'NikNote Display', 'Fraunces', Georgia, serif);
+    font-family: var(--nn-font-display, 'Fraunces', Georgia, serif);
     font-optical-sizing: auto;
   }
 

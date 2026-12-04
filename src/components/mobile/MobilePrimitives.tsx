@@ -6,13 +6,24 @@ import { cn } from '@/lib/utils';
 import { motion, useReducedMotion } from 'framer-motion';
 import { haptic } from '@/hooks/useHaptics';
 import { useMobileAppearance } from './useMobileAppearance';
+import { canGoBack } from './MobileBack';
 
 export function IconButton({ icon: Icon, label, onClick, className = '', disabled = false }: { icon: ComponentType<{ className?: string }>; label: string; onClick: () => void; className?: string; disabled?: boolean }) {
   return <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={cn('nn-icon', className)}><Icon className="h-5 w-5" /></Button>;
 }
 export function MobileHeader({ title, children, onBack }: { title: string; children?: ReactNode; onBack?: () => void }) {
   const navigate = useNavigate();
-  return <header className="nn-header"><IconButton icon={ChevronLeft} label="Back" onClick={onBack || (() => navigate('/home'))} /><h1>{title}</h1><div className="flex items-center">{children || <span className="w-11" />}</div></header>;
+  // The arrow used to always navigate('/home'), which meant a reader who
+  // opened Notes from the wheel and pressed back landed on the home screen
+  // instead of where they came from. Pop the history when there is one, and
+  // fall back to home only on a cold open (a shared link, or the installed app
+  // starting fresh), where popping would leave the app entirely.
+  const goBack = () => {
+    if (onBack) { onBack(); return; }
+    if (canGoBack()) navigate(-1);
+    else navigate('/home');
+  };
+  return <header className="nn-header"><IconButton icon={ChevronLeft} label="Back" onClick={goBack} /><h1>{title}</h1><div className="flex items-center">{children || <span className="w-11" />}</div></header>;
 }
 export function ThemeSelector({ theme, onChange }: { theme: string; onChange: (value: 'light' | 'dark') => void }) {
   return <div className="nn-themes" aria-label="Appearance mode">{[{ id: 'light' as const, name: 'Light', icon: Sun }, { id: 'dark' as const, name: 'Dark', icon: Moon }].map(({ id, name, icon: Icon }) => <Button variant="ghost" key={id} className={cn('nn-theme', theme === id && 'nn-selected')} onClick={() => onChange(id)} aria-pressed={theme === id}><Icon className="h-5 w-5" /><span>{name}</span></Button>)}</div>;

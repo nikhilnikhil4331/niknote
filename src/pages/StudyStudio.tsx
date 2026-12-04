@@ -29,6 +29,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { createNarrator, pickVoice, clock, sceneAt, nextPause, type NarrationState } from '@/lib/study/narrate';
 import { ConceptMap, VideoStage } from '@/components/study/StudyViews';
 import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
+import { MobileBack } from '@/components/mobile/MobileBack';
 import { useIsMobile } from '@/hooks/use-mobile';
 import '@/components/study/study.css';
 
@@ -233,17 +234,23 @@ export default function StudyStudio() {
     <div className={cn('nn-study', isMobile && 'is-mobile')}>
       <div className="nn-study-shell">
         <header className="nn-study-head">
-          <div>
+          <div className="nn-study-heading">
+            {/* This route renders outside the phone shell, so it carries its own
+                back control. On a cold open there is no history to pop, which is
+                why MobileBack falls back to home rather than doing nothing. */}
+            {isMobile && <MobileBack label="Home" to="/home" />}
             <h1 className="nn-study-title">Study Studio</h1>
             <p className="nn-study-sub">
               Drop a PDF. You get a summary, a concept map, and a narrated walkthrough you can
               pause — with the places you are likely to stumble on marked.
             </p>
           </div>
-          <button className="nn-study-quiet" onClick={() => navigate('/home')}>
-            <ArrowLeft size={13} style={{ marginRight: 5, verticalAlign: -2 }} />
-            Home
-          </button>
+          {!isMobile && (
+            <button className="nn-study-quiet" onClick={() => navigate('/home')}>
+              <ArrowLeft size={13} style={{ marginRight: 5, verticalAlign: -2 }} />
+              Home
+            </button>
+          )}
         </header>
 
         {phase === 'idle' && (
