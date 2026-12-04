@@ -128,9 +128,22 @@ function GlobalDock() {
   return <><div className="h-24 md:hidden" aria-hidden /><AppDock /></>;
 }
 
+/**
+ * Routes whose mobile screen IS MobileExperience.
+ *
+ * Everything else wrapped in ResponsivePage renders its own page on a phone.
+ * That distinction did not exist before: ResponsivePage unconditionally
+ * swapped in MobileExperience, so tapping "Money Tracker" or "Daily Tracker"
+ * on a phone navigated to /money or /habit and rendered the HOME screen again.
+ * The toggle looked dead because the destination never rendered at all.
+ */
+const MOBILE_SHELL_ROUTES = ['/', '/home', '/hub', '/notes'];
+
 function ResponsivePage({ children }: { children: React.ReactNode }) {
   const mobile = useIsMobile();
-  return mobile ? <MobileExperience /> : <>{children}</>;
+  const { pathname } = useLocation();
+  if (mobile && MOBILE_SHELL_ROUTES.includes(pathname)) return <MobileExperience />;
+  return <>{children}</>;
 }
 function EditorRoute() {
   const { documentId = 'new' } = useParams();
