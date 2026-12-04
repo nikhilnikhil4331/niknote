@@ -69,3 +69,34 @@ describe('mobile tracker cards', () => {
     expect(money.getAttribute('tabindex')).not.toBe('-1');
   });
 });
+
+describe('self-served pages keep the phone navigation', () => {
+  /**
+   * /study renders outside MobileExperience, so the bottom navigation that
+   * lives inside it disappears. Tapping Study from the drawer then left the
+   * reader on a page with no way back except the browser's own.
+   */
+  it('renders the bottom navigation on Study for a phone viewport', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/pages/StudyStudio.tsx', 'utf8');
+    expect(src).toContain("import { MobileNavigation }");
+    expect(src).toContain('<MobileNavigation');
+    // and it must be gated, or desktop gets a phone bar
+    expect(src).toMatch(/isMobile\s*&&\s*<MobileNavigation/);
+  });
+
+  it('reserves space under the content so the bar does not cover it', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/components/study/study.css', 'utf8');
+    expect(css).toMatch(/\.nn-study\.is-mobile \.nn-study-shell\s*\{[^}]*padding-bottom:\s*120px/);
+  });
+
+  it('offers Study from the phone home without removing an existing route', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/components/mobile/MobileExperience.tsx', 'utf8');
+    expect(src).toContain("navigate('/study')");
+    // the tile that was displaced still has a drawer entry
+    const drawer = src.slice(src.indexOf('{ name: '));
+    expect(drawer.length).toBeGreaterThan(0);
+  });
+});

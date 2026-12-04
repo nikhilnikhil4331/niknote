@@ -32,6 +32,12 @@
   padding: 28px 24px 80px;
 }
 
+/* The phone's bottom navigation floats over the page; this keeps the last
+   control reachable instead of sitting underneath it. `.nn-study` renders
+   outside the mobile shell, so the flag is set by the page itself rather than
+   inherited from an ancestor. */
+.nn-study.is-mobile .nn-study-shell { padding-bottom: 120px; }
+
 @media (max-width: 720px) {
   .nn-study-shell { padding: 18px 16px 96px; }
 }

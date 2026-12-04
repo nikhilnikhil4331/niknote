@@ -28,6 +28,8 @@ import { requestPaidHandwritingVision } from '@/lib/paidHandwritingVision';
 import { supabase } from '@/integrations/supabase/client';
 import { createNarrator, pickVoice, clock, sceneAt, nextPause, type NarrationState } from '@/lib/study/narrate';
 import { ConceptMap, VideoStage } from '@/components/study/StudyViews';
+import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
+import { useIsMobile } from '@/hooks/use-mobile';
 import '@/components/study/study.css';
 
 type Phase = 'idle' | 'reading' | 'ready' | 'error';
@@ -40,6 +42,7 @@ const hasSession = async () => {
 
 export default function StudyStudio() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -227,7 +230,7 @@ export default function StudyStudio() {
 
   // ------------------------------------------------------------------ render --
   return (
-    <div className="nn-study">
+    <div className={cn('nn-study', isMobile && 'is-mobile')}>
       <div className="nn-study-shell">
         <header className="nn-study-head">
           <div>
@@ -527,6 +530,10 @@ export default function StudyStudio() {
           </>
         )}
       </div>
+      {/* This route renders outside MobileExperience, so it carries the phone's
+          bottom navigation itself. Without it, opening Study from the drawer
+          left the reader on a page with no way back except the browser. */}
+      {isMobile && <MobileNavigation active="home" />}
     </div>
   );
 }
