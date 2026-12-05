@@ -10,6 +10,7 @@
 // hai (browser cache kar leta hai) — uske baad offline chalta hai.
 // ============================================================
 
+import { ocrWorkerOptions } from './ocrAssets';
 import 'regenerator-runtime/runtime.js'; // fontkit ko Indic shaping ke liye chahiye
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -98,6 +99,7 @@ export async function ocrToSearchablePdf(
   // tesseract.js is ~1 MB of worker glue — only loaded when OCR is used.
   const tesseract = await import('tesseract.js');
   const worker = await tesseract.createWorker(language, tesseract.OEM.LSTM_ONLY, {
+    ...ocrWorkerOptions(),
     logger: (message: any) => {
       if (!message || typeof message.progress !== 'number') return;
       options.onProgress?.({

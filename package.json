@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "prebuild": "node scripts/check-email-manager.mjs && node scripts/generate-sitemap.mjs && node scripts/package-screenshots.mjs",
+    "build:ocr": "node scripts/copy-ocr-assets.mjs",
+    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/check-email-manager.mjs && node scripts/generate-sitemap.mjs && node scripts/package-screenshots.mjs",
     "build": "vite build && node scripts/prerender.mjs && node scripts/generate-llms-txt.mjs",
     "build:dev": "vite build --mode development && node scripts/prerender.mjs",
     "lint": "eslint .",
@@ -71,11 +72,11 @@
     "date-fns": "^3.6.0",
     "docx": "^9.14.0",
     "embla-carousel-react": "^8.6.0",
-    "fabric": "^7.1.0",
+    "fabric": "7.4.0",
     "framer-motion": "^11.15.0",
     "html2canvas": "^1.4.1",
     "input-otp": "^1.4.2",
-    "jspdf": "^4.1.0",
+    "jspdf": "4.2.1",
     "jszip": "^3.10.2",
     "lucide-react": "^0.462.0",
     "next-themes": "^0.3.0",
@@ -87,20 +88,21 @@
     "react-hook-form": "^7.61.1",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^2.1.9",
-    "react-router-dom": "^7.12.0",
+    "react-router-dom": "7.18.7",
     "recharts": "^2.15.4",
     "remark-gfm": "^4.0.1",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "tesseract.js": "^7.0.0",
-    "vaul": "^0.9.9",
-    "zod": "^3.25.76"
+    "vaul": "^0.9.9"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -110,7 +112,7 @@
     "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react-swc": "^3.11.0",
+    "@vitejs/plugin-react-swc": "^4.3.3",
     "autoprefixer": "^10.4.21",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.3",
@@ -121,11 +123,13 @@
     "jsdom": "^26.1.0",
     "postcss": "^8.5.6",
     "postgres": "^3.4.9",
-    "puppeteer": "^24.43.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
-    "vite": "^5.4.19",
-    "vitest": "^3.2.7"
+    "vite": "^7.3.8",
+    "vitest": "^4.0.0"
+  },
+  "overrides": {
+    "tar": "^8.1.3"
   }
 }

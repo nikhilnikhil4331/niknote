@@ -10,10 +10,12 @@ import { ReauthenticationEmail } from '../_shared/email-templates/reauthenticati
 import { ShareInviteEmail } from '../_shared/email-templates/share-invite.tsx'
 import { ReferralInviteEmail } from '../_shared/email-templates/referral-invite.tsx'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-lovable-signature, x-lovable-timestamp, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+// This is a provider webhook (Supabase auth email + Lovable), not a browser
+// endpoint: the caller is a server and never sends an Origin, so a wildcard
+// here bought nothing and told every browser the response was readable. A
+// bare `Vary: Origin` keeps caches honest; no allow-origin is emitted at all.
+const corsHeaders: Record<string, string> = {
+  Vary: 'Origin',
 }
 
 // Configuration
@@ -92,8 +94,7 @@ const SAMPLE_DATA: Record<string, object> = {
 // Preview endpoint handler - returns rendered HTML without sending email
 async function handlePreview(req: Request): Promise<Response> {
   const previewCorsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'authorization, content-type',
+    Vary: 'Origin',
   }
 
   if (req.method === 'OPTIONS') {

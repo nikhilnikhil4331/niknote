@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { readLimitedJson } from '../../supabase/functions/_shared/aiSecurity';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 const png = `data:image/png;base64,${btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a))}`;
@@ -46,11 +47,12 @@ function createHandler(options: Options = {}) {
     SUPABASE_SERVICE_ROLE_KEY: 'service-key',
   }[name]) } };
   const source = readFileSync('supabase/functions/secure-image-upload/index.ts', 'utf8')
+    .replace(/^\s*import .*;\s*$/gm, '')
     .replace(/^\s*import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
-  new Function('serve', 'createClient', 'Deno', 'Response', 'crypto', 'atob', 'readLimitedJson', code)(
+  new Function('serve', 'createClient', 'Deno', 'Response', 'crypto', 'atob', 'readLimitedJson', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     serve,
     createClient,
     deno,
@@ -58,6 +60,8 @@ function createHandler(options: Options = {}) {
     globalThis.crypto,
     atob,
     readLimitedJson,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   if (!capturedHandler) throw new Error('secure-image-upload handler did not register');
   return { handler: capturedHandler, storageFrom, storageUpload, publicClient };

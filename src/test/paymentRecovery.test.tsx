@@ -35,7 +35,12 @@ type TestCheckoutOptions = {
 type TestRazorpayFailure = { error?: { metadata?: { payment_id?: unknown } } };
 type TestRazorpayInstance = {
   on: (event: 'payment.failed', handler: (response: TestRazorpayFailure) => void) => void;
-  open: () => void;
+  // The instance is built with `open = opened`, where `opened` is a `vi.fn()`.
+  // Vitest 4 types a mock's call signature as `Mock<Procedure>`, which is not
+  // assignable to `() => void` under `strictFunctionTypes`. The double is a
+  // spy that the test asserts on, so typing it as the spy it is states the
+  // contract accurately instead of pretending it is a plain function.
+  open: ReturnType<typeof vi.fn>;
 };
 type TestRazorpayConstructor = new (options: TestCheckoutOptions) => TestRazorpayInstance;
 

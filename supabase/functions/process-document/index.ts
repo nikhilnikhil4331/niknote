@@ -1,12 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { readLimitedJson } from "../_shared/aiSecurity.ts";
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// CORS is resolved per request by _shared/cors.ts. A module-level
+// wildcard cannot express an allowlist: the header has to depend on the
+// caller's Origin, so it is built inside the handler.
+
 const MAX_BODY_BYTES = 100_000;
 const MAX_CONTENT_CHARS = 16_000;
 
@@ -55,7 +55,12 @@ async function checkRateLimit(
   return { allowed: true, remaining, resetAt };
 }
 
-function jsonResponse(value: unknown, status = 200, headers: Record<string, string> = {}): Response {
+function jsonResponse(
+  value: unknown,
+  status: number,
+  corsHeaders: Record<string, string>,
+  headers: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(value), {
     status,
     headers: { ...corsHeaders, ...headers, "Content-Type": "application/json" },
@@ -81,12 +86,18 @@ function getSystemPrompt(processMode: ProcessMode, userMode: UserMode): string {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
-  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
+  // Origin allowlist. A disallowed Origin gets 403 and no
+  // Access-Control-Allow-Origin, so the browser never releases the body.
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const corsHeaders = corsResult.headers;
+
+  if (req.method === 'OPTIONS') return preflightResponse(corsResult);
+  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405, corsHeaders);
 
   try {
     const authHeader = req.headers.get("Authorization") || '';
-    if (!/^Bearer\s+\S+/i.test(authHeader)) return jsonResponse({ error: "Unauthorized" }, 401);
+    if (!/^Bearer\s+\S+/i.test(authHeader)) return jsonResponse({ error: "Unauthorized" }, 401, corsHeaders);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -98,14 +109,14 @@ serve(async (req) => {
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData?.user) {
       console.error("JWT verification failed:", userError);
-      return jsonResponse({ error: "Unauthorized" }, 401);
+      return jsonResponse({ error: "Unauthorized" }, 401, corsHeaders);
     }
 
     const userId = userData.user.id;
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
     const { allowed, remaining, resetAt, unavailable } = await checkRateLimit(adminClient, userId, 'process-document');
     if (unavailable) {
-      return jsonResponse({ error: 'Document processing rate limit is temporarily unavailable' }, 503);
+      return jsonResponse({ error: 'Document processing rate limit is temporarily unavailable' }, 503, corsHeaders);
     }
     if (!allowed) {
       return jsonResponse(
@@ -117,7 +128,7 @@ serve(async (req) => {
 
     const parsed = await readLimitedJson(req, MAX_BODY_BYTES);
     if (!parsed.ok) {
-      return jsonResponse({ error: parsed.reason === 'too_large' ? 'Request body too large' : 'Invalid JSON body' }, parsed.reason === 'too_large' ? 413 : 400);
+      return jsonResponse({ error: parsed.reason === 'too_large' ? 'Request body too large' : 'Invalid JSON body' }, parsed.reason === 'too_large' ? 413 : 400, 200, corsHeaders);
     }
     const body = parsed.value && typeof parsed.value === 'object' && !Array.isArray(parsed.value)
       ? parsed.value as Record<string, unknown>
@@ -130,16 +141,16 @@ serve(async (req) => {
       ? body.additionalInstructions.trim().slice(0, 1000)
       : '';
 
-    if (!content) return jsonResponse({ error: "Content is required" }, 400);
+    if (!content) return jsonResponse({ error: "Content is required" }, 400, corsHeaders);
     if (content.length > MAX_CONTENT_CHARS) {
-      return jsonResponse({ error: `Content exceeds the ${MAX_CONTENT_CHARS} character limit` }, 413);
+      return jsonResponse({ error: `Content exceeds the ${MAX_CONTENT_CHARS} character limit` }, 413, corsHeaders);
     }
     if (!processModes.includes(processMode as ProcessMode) || !userModes.includes(userMode as UserMode)) {
-      return jsonResponse({ error: "A valid processMode and userMode are required" }, 400);
+      return jsonResponse({ error: "A valid processMode and userMode are required" }, 400, corsHeaders);
     }
 
     const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!lovableApiKey) return jsonResponse({ error: "Document processing is not configured" }, 503);
+    if (!lovableApiKey) return jsonResponse({ error: "Document processing is not configured" }, 503, corsHeaders);
 
     let userPrompt = content;
     if (title) userPrompt = `Title: ${title}\n\n${userPrompt}`;
@@ -163,18 +174,18 @@ serve(async (req) => {
     });
 
     if (!aiResponse.ok) {
-      if (aiResponse.status === 429) return jsonResponse({ error: "Rate limit exceeded. Please try again in a moment." }, 429);
-      if (aiResponse.status === 402) return jsonResponse({ error: "AI credits exhausted. Please add credits to continue." }, 402);
+      if (aiResponse.status === 429) return jsonResponse({ error: "Rate limit exceeded. Please try again in a moment." }, 429, corsHeaders);
+      if (aiResponse.status === 402) return jsonResponse({ error: "AI credits exhausted. Please add credits to continue." }, 402, corsHeaders);
       const errorText = await aiResponse.text();
       console.error("AI Gateway error:", aiResponse.status, errorText);
-      return jsonResponse({ error: "AI service error" }, 502);
+      return jsonResponse({ error: "AI service error" }, 502, corsHeaders);
     }
 
     const providerResult = await aiResponse.json().catch(() => null);
     const analysis = providerResult?.choices?.[0]?.message?.content;
     if (typeof analysis !== 'string' || !analysis.trim()) {
       console.error("AI Gateway returned an empty document result");
-      return jsonResponse({ error: "AI service returned an invalid response" }, 502);
+      return jsonResponse({ error: "AI service returned an invalid response" }, 502, corsHeaders);
     }
 
     // Logging is best-effort; it must not discard a completed analysis.
@@ -194,9 +205,9 @@ serve(async (req) => {
       { text: content, content: analysis.trim(), processMode },
       200,
       { "X-RateLimit-Remaining": String(remaining), "X-RateLimit-Reset": resetAt.toISOString() }
-    );
+    , 200, corsHeaders);
   } catch (error) {
     console.error("Document processing error:", error);
-    return jsonResponse({ error: error instanceof Error ? error.message : "Unknown error" }, 500);
+    return jsonResponse({ error: error instanceof Error ? error.message : "Unknown error" }, 500, corsHeaders);
   }
 });

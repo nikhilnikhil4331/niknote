@@ -6,13 +6,14 @@
 // constant-time comparison against `mailflare_config.webhook_secret`.
 // Secrets never leave the server.
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-admin-token, x-webhook-secret, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
+// CORS headers for the request being served. The handler assigns these
+// before it can build any response; the helper reads them so that every
+// call site keeps its old shape. Empty by default — a response built with
+// no assignment carries no allow-origin header, which the browser refuses,
+// rather than falling back to a wildcard.
+let cors: Record<string, string> = {};
 const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
 
@@ -610,6 +611,10 @@ async function lookupDohRecords(name: string, type: 'MX' | 'TXT'): Promise<strin
 }
 
 Deno.serve(async (req: Request) => {
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  cors = corsResult.headers;
+
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
 

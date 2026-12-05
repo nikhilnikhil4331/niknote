@@ -46,8 +46,15 @@ const AnimatedWord = memo<AnimatedWordProps>(({
     return Math.sin(wordIndex * 3.7) * baselineVariation;
   }, [wordIndex, baselineVariation]);
 
-  // Per-character letter spacing variation
-  const letterStyle = useMemo(() => {
+  // Per-character letter spacing variation.
+  //
+  // Typed explicitly as CSSProperties. Without the annotation TypeScript infers
+  // `{ letterSpacing: string }` and then widens it against Motion's `style`
+  // prop, which also accepts SVG path properties — the widened shape carries
+  // `pathLength?: string`, `MotionStyle` demands a number there, and the
+  // assignment fails. The value was always a CSS property; saying so keeps it
+  // one, and is why this compiled again after the dependency refresh.
+  const letterStyle = useMemo<React.CSSProperties | undefined>(() => {
     if (letterSpacingVariation <= 0) return undefined;
     return { letterSpacing: `${(Math.sin(wordIndex * 5.3) * letterSpacingVariation).toFixed(2)}px` };
   }, [wordIndex, letterSpacingVariation]);
@@ -80,13 +87,20 @@ const AnimatedWord = memo<AnimatedWordProps>(({
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: yOffset }}
       transition={{ duration: 0.15, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      style={{
-        marginRight: `${wordSpacing}px`,
-        display: 'inline',
-        position: 'relative',
-        ...letterStyle,
-        ...(wordCSS || {}),
-      }}
+      // The spread of React.CSSProperties makes this object's inferred type
+      // include SVG-only keys (pathLength, pathOffset…) that Motion's
+      // MotionStyle types as numbers rather than CSS strings. The values here
+      // are CSS or Motion values only, so the assertion is accurate — and it
+      // keeps `wordCSS` typed as the CSS bag callers actually pass.
+      style={
+        {
+          marginRight: `${wordSpacing}px`,
+          display: 'inline',
+          position: 'relative',
+          ...letterStyle,
+          ...(wordCSS || {}),
+        } as import('framer-motion').MotionStyle
+      }
     >
       {word.split('').map((char, charIndex) => (
         <motion.span

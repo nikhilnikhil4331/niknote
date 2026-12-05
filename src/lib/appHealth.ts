@@ -11,6 +11,7 @@
 import { addWatermark, countPdfPages } from '@/lib/pdfTools';
 import { getRemoteAstraGatewayUrl, readCustomAIKeys } from '@/lib/aiEngine';
 import { supabase } from '@/integrations/supabase/client';
+import { ocrAsset } from './ocrAssets';
 
 export type CheckStatus = 'ok' | 'warn' | 'fail';
 
@@ -202,13 +203,18 @@ export async function checkPdfEngine(): Promise<CheckResult> {
   }
 }
 
-const OCR_WORKER_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js';
 
 export async function checkOcr(): Promise<CheckResult> {
   const started = performance.now();
   const canvasOk = typeof document !== 'undefined' && Boolean(document.createElement('canvas').getContext);
   try {
-    const res = await fetch(OCR_WORKER_URL, { method: 'HEAD', mode: 'cors', cache: 'no-store' });
+    // Same-origin: these bytes ship with the app (see ocrAssets.ts), so a CORS
+    // request would only obscure that. HEAD keeps the health check cheap.
+    const res = await fetch(ocrAsset('worker.min.js'), {
+      method: 'HEAD',
+      mode: 'same-origin',
+      cache: 'no-store',
+    });
     const reachable = res.ok;
     return {
       id: 'ocr',

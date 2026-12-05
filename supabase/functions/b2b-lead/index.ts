@@ -1,11 +1,11 @@
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 // Public inquiry form. The service role saves one durable lead; no personal
 // contact details are copied into analytics or application logs.
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
+// CORS is resolved per request (see _shared/cors.ts). The header must
+// depend on the caller's Origin, so it cannot be a module-level wildcard.
+
+const reply = (body: unknown, status: number, headers: Record<string, string>) =>
+  Response.json(body, { status, headers });
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (value: unknown, max = 200) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -19,19 +19,23 @@ function inferSegment(institution: string, students: number | null): string {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const cors = corsResult.headers;
+
+  if (req.method === 'OPTIONS') return preflightResponse(corsResult);
+  if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405, cors);
   const supabaseUrl = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-  if (!supabaseUrl || !serviceKey) return reply({ error: 'Inquiry service unavailable. Please email support.' }, 503);
+  if (!supabaseUrl || !serviceKey) return reply({ error: 'Inquiry service unavailable. Please email support.' }, 503, cors);
 
   let body: any;
   try {
     const raw = await req.text();
-    if (raw.length > 12000) return reply({ error: 'Inquiry is too long' }, 413);
+    if (raw.length > 12000) return reply({ error: 'Inquiry is too long' }, 413, cors);
     body = JSON.parse(raw);
   } catch {
-    return reply({ error: 'Invalid inquiry' }, 400);
+    return reply({ error: 'Invalid inquiry' }, 400, cors);
   }
   try {
     const name = clean(body?.name, 120);
@@ -42,7 +46,7 @@ Deno.serve(async (req: Request) => {
     const rawStudents = clean(String(body?.students ?? ''), 20);
     const students = /^\d{1,6}$/.test(rawStudents) && Number(rawStudents) > 0 ? Number(rawStudents) : null;
     if (!name || !institution || !emailPattern.test(email)) {
-      return reply({ error: 'A valid name, institution and email are required' }, 400);
+      return reply({ error: 'A valid name, institution and email are required' }, 400, cors);
     }
 
     const res = await fetch(`${supabaseUrl}/rest/v1/sales_leads?on_conflict=email,institution&select=id`, {
@@ -61,15 +65,15 @@ Deno.serve(async (req: Request) => {
     });
     if (!res.ok) {
       console.error('Could not save institution inquiry', res.status);
-      return reply({ error: 'Could not save your inquiry. Please email support.' }, 503);
+      return reply({ error: 'Could not save your inquiry. Please email support.' }, 503, cors);
     }
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length !== 1) {
       // The old message was not changed: do not claim a repeat inquiry was saved.
-      return reply({ error: 'An inquiry already exists for this email and institution. Please email support to add details.' }, 409);
+      return reply({ error: 'An inquiry already exists for this email and institution. Please email support to add details.' }, 409, cors);
     }
-    return reply({ success: true, message: 'Inquiry received.' });
+    return reply({ success: true, message: 'Inquiry received.' }, 200, cors);
   } catch {
-    return reply({ error: 'Could not save your inquiry. Please email support.' }, 503);
+    return reply({ error: 'Could not save your inquiry. Please email support.' }, 503, cors);
   }
 });

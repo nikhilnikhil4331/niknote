@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -28,11 +29,14 @@ function setup({ authorized = true, forbidden = false }: { authorized?: boolean;
     }
     throw new Error(`Unexpected request ${url}`);
   });
-  const source = readFileSync('supabase/functions/resend-inbox-sync/index.ts', 'utf8');
+  const source = readFileSync('supabase/functions/resend-inbox-sync/index.ts', 'utf8')
+    .replace(/^\s*import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
   const env: Record<string, string> = { SUPABASE_URL: 'https://project.example', SUPABASE_SERVICE_ROLE_KEY: 'service', SUPABASE_ANON_KEY: 'anon' };
-  new Function('Deno', 'fetch', 'crypto', 'Response', 'URL', 'TextEncoder', code)(
+  new Function('Deno', 'fetch', 'crypto', 'Response', 'URL', 'TextEncoder', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     { env: { get: (key: string) => env[key] }, serve: (h: Handler) => { handler = h; } }, fetcher, webcrypto, Response, URL, TextEncoder,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   return { handler, fetcher, stored };
 }

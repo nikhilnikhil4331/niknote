@@ -4,16 +4,16 @@ import {
   resolvePaymentReceiptRecipient,
   sendPaymentConfirmationEmail,
 } from '../_shared/payment-confirmation-email.ts';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
 // A callback alone is not a sale. Both callback verification and recovery
 // require an authenticated user, a provider-confirmed captured payment, the
 // original order's user/plan notes, the fixed INR amount, and the atomic
 // service-role-only activate_verified_purchase RPC.
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// CORS is resolved per request by _shared/cors.ts. A module-level
+// wildcard cannot express an allowlist: the header has to depend on the
+// caller's Origin, so it is built inside the handler.
+
 type PaymentPlanCode = 'weekly' | 'monthly';
 type CapturedRazorpayPayment = {
   id: string;
@@ -27,7 +27,8 @@ type CapturedRazorpayPayment = {
   created_at?: unknown;
 };
 const prices: Record<PaymentPlanCode, number> = { weekly: 4900, monthly: 9900 };
-const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
+const reply = (body: unknown, status: number, headers: Record<string, string>) =>
+  Response.json(body, { status, headers });
 const asRecord = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
 const isPlanCode = (value: unknown): value is PaymentPlanCode => value === 'weekly' || value === 'monthly';
@@ -73,25 +74,31 @@ function paymentMatches(
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
+  // Origin allowlist. A disallowed Origin gets 403 and no
+  // Access-Control-Allow-Origin, so the browser never releases the body.
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const cors = corsResult.headers;
+
+  if (req.method === 'OPTIONS') return preflightResponse(corsResult);
+  if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405, cors);
   const supabaseUrl = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   const keyId = Deno.env.get('RAZORPAY_KEY_ID') || '';
   const secret = Deno.env.get('RAZORPAY_KEY_SECRET') || '';
   if (!supabaseUrl || !anonKey || !serviceKey || !keyId.startsWith('rzp_live_') || !secret) {
-    return reply({ error: 'Live payment verification is unavailable. If charged, do not pay again; contact support.' }, 503);
+    return reply({ error: 'Live payment verification is unavailable. If charged, do not pay again; contact support.' }, 503, cors);
   }
 
   try {
     const authorization = req.headers.get('Authorization') || '';
-    if (!/^Bearer\s+\S+$/i.test(authorization)) return reply({ error: 'Unauthorized' }, 401);
+    if (!/^Bearer\s+\S+$/i.test(authorization)) return reply({ error: 'Unauthorized' }, 401, cors);
     const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: authorization } });
-    if (!userRes.ok) return reply({ error: 'Unauthorized' }, 401);
+    if (!userRes.ok) return reply({ error: 'Unauthorized' }, 401, cors);
     const user = asRecord(await userRes.json());
     const userId = user.id;
-    if (typeof userId !== 'string' || !userId) return reply({ error: 'Unauthorized' }, 401);
+    if (typeof userId !== 'string' || !userId) return reply({ error: 'Unauthorized' }, 401, cors);
     const body = asRecord(await req.json().catch(() => ({})) as unknown);
     const adminHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
     const providerHeaders = { Authorization: `Basic ${btoa(`${keyId}:${secret}`)}` };
@@ -161,7 +168,7 @@ Deno.serve(async (req: Request) => {
       // are all checked again; the client cannot choose another user's order.
       const requestedOrderId = body?.orderId;
       if (requestedOrderId !== undefined && (typeof requestedOrderId !== 'string' || !/^order_[A-Za-z0-9]+$/.test(requestedOrderId))) {
-        return reply({ error: 'Invalid order reference' }, 400);
+        return reply({ error: 'Invalid order reference' }, 400, cors);
       }
       const orderFilter = requestedOrderId
         ? `&order_id=eq.${encodeURIComponent(requestedOrderId)}`
@@ -207,9 +214,9 @@ Deno.serve(async (req: Request) => {
           incomplete = true;
         }
       }
-      if (recovered.length) return reply({ success: true, recovered, incomplete });
-      if (incomplete) return reply({ error: 'Payment check is temporarily unavailable. If charged, do not pay again; retry or contact support.' }, 503);
-      return reply({ success: false, code: 'no_captured_payment', message: 'No captured payment found yet. If charged, do not pay again; retry or contact support.' });
+      if (recovered.length) return reply({ success: true, recovered, incomplete }, 200, cors);
+      if (incomplete) return reply({ error: 'Payment check is temporarily unavailable. If charged, do not pay again; retry or contact support.' }, 503, cors);
+      return reply({ success: false, code: 'no_captured_payment', message: 'No captured payment found yet. If charged, do not pay again; retry or contact support.' }, 200, cors);
     }
 
     const orderId = body.razorpay_order_id;
@@ -219,19 +226,19 @@ Deno.serve(async (req: Request) => {
     if (typeof orderId !== 'string' || !/^order_[A-Za-z0-9]+$/.test(orderId) ||
         typeof paymentId !== 'string' || !/^pay_[A-Za-z0-9]+$/.test(paymentId) ||
         typeof signature !== 'string' || !isPlanCode(planCode)) {
-      return reply({ error: 'Invalid payment details' }, 400);
+      return reply({ error: 'Invalid payment details' }, 400, cors);
     }
-    if (!await validSignature(secret, orderId, paymentId, signature)) return reply({ error: 'Payment verification failed' }, 400);
+    if (!await validSignature(secret, orderId, paymentId, signature)) return reply({ error: 'Payment verification failed' }, 400, cors);
     const [order, payment] = await Promise.all([
       provider(`orders/${encodeURIComponent(orderId)}`), provider(`payments/${encodeURIComponent(paymentId)}`),
     ]);
     if (!orderMatches(order, orderId, userId, planCode)) {
-      return reply({ error: 'Purchase details do not match' }, 400);
+      return reply({ error: 'Purchase details do not match' }, 400, cors);
     }
     if (!paymentMatches(payment, orderId, planCode)) {
-      return reply({ error: 'Payment has not been confirmed as captured. If charged, do not pay again; retry verification.' }, 409);
+      return reply({ error: 'Payment has not been confirmed as captured. If charged, do not pay again; retry verification.' }, 409, cors);
     }
-    if (payment.id !== paymentId) return reply({ error: 'Purchase details do not match' }, 400);
+    if (payment.id !== paymentId) return reply({ error: 'Purchase details do not match' }, 400, cors);
     const receiptSent = await activate(payment, orderId, planCode);
     return reply({
       success: true,
@@ -241,9 +248,9 @@ Deno.serve(async (req: Request) => {
       transactionTimestamp: payment.created_at,
       transactionReference: paymentTransactionReference(payment.id),
       periodDays: planCode === 'weekly' ? 7 : 30,
-    });
+    }, 200, cors);
   } catch (error) {
     console.error('Payment verification failed', error);
-    return reply({ error: 'Payment could not be verified yet. If charged, do not pay again; retry or contact support.' }, 503);
+    return reply({ error: 'Payment could not be verified yet. If charged, do not pay again; retry or contact support.' }, 503, cors);
   }
 });
