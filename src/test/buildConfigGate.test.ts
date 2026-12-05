@@ -18,9 +18,9 @@ import { describe, expect, it } from 'vitest';
 
 const script = resolve(process.cwd(), 'scripts/check-supabase-env.mjs');
 
-function run(env: Record<string, string>) {
+function run(env: Record<string, string>, args: string[] = []) {
   // An empty HOME keeps a stray ~/.env from making the result machine-dependent.
-  return spawnSync(process.execPath, [script], {
+  return spawnSync(process.execPath, [script, ...args], {
     env: { PATH: process.env.PATH ?? '', HOME: '' as string, ...env },
     encoding: 'utf8',
     cwd: '/tmp',
@@ -28,8 +28,8 @@ function run(env: Record<string, string>) {
 }
 
 describe('Supabase build config check', () => {
-  it('fails when both variables are missing', () => {
-    const result = run({});
+  it('fails a production build when both variables are missing', () => {
+    const result = run({}, ['--required']);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('VITE_SUPABASE_URL');
     expect(result.stderr).toContain('VITE_SUPABASE_PUBLISHABLE_KEY');
@@ -37,8 +37,8 @@ describe('Supabase build config check', () => {
     expect(result.stderr).toContain('cp .env.example .env');
   });
 
-  it('fails when only one is missing', () => {
-    const result = run({ VITE_SUPABASE_URL: 'https://project.supabase.co' });
+  it('fails a production build when only one is missing', () => {
+    const result = run({ VITE_SUPABASE_URL: 'https://project.supabase.co' }, ['--required']);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('VITE_SUPABASE_PUBLISHABLE_KEY');
     expect(result.stderr).not.toContain('      VITE_SUPABASE_URL');
@@ -46,8 +46,18 @@ describe('Supabase build config check', () => {
 
   it('treats an empty value as missing', () => {
     // Vercel will happily export a variable as the empty string.
-    const result = run({ VITE_SUPABASE_URL: '   ', VITE_SUPABASE_PUBLISHABLE_KEY: 'key' });
+    const result = run({ VITE_SUPABASE_URL: '   ', VITE_SUPABASE_PUBLISHABLE_KEY: 'key' }, ['--required']);
     expect(result.status).toBe(1);
+    expect(result.stderr).toContain('VITE_SUPABASE_URL');
+  });
+
+  // A preview with no config is a legitimate way to look at the UI without
+  // touching real data — that is the local-only mode the client degrades into.
+  // It must not fail the deployment; it must say so once.
+  it('lets a preview build through, with a warning', () => {
+    const result = run({});
+    expect(result.status).toBe(0);
+    expect(result.stderr).toContain('local-only mode');
     expect(result.stderr).toContain('VITE_SUPABASE_URL');
   });
 
@@ -61,12 +71,16 @@ describe('Supabase build config check', () => {
     expect(`${result.stdout}${result.stderr}`).not.toContain('a-very-secret-looking-key');
   });
 
-  it('is wired into prebuild, before anything else runs', () => {
+  it('is required only on a production build', () => {
     const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
     };
-    expect(pkg.scripts.prebuild.startsWith('node scripts/check-supabase-env.mjs &&')).toBe(true);
-    // And the build must still exist for it to guard.
-    expect(pkg.scripts.build).toBeTruthy();
+    // Prebuild runs for every deploy (previews included), so it must not carry
+    // the hard requirement — that is what broke the last preview.
+    expect(pkg.scripts.prebuild).not.toContain('check-supabase-env');
+    // `build` gates on VERCEL_ENV and only demands config for production.
+    expect(pkg.scripts.build).toContain('VERCEL_ENV');
+    expect(pkg.scripts.build).toContain('check-supabase-env.mjs --required');
+    expect(pkg.scripts.build).toContain('vite build');
   });
 });
