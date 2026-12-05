@@ -34,8 +34,12 @@ describe('Vercel AI gateway CORS', () => {
     }
   });
 
-  it('scopes preview deployments to this project', () => {
-    expect(source).toContain('niknote(-[a-z0-9-]+)*');
+  it('scopes preview deployments to the projects that build this repo', () => {
+    // Both Vercel projects that build this repository are named, and nothing
+    // else is. `ink-scribe` truncates its own name in preview URLs, so it has
+    // its own alternative rather than following the pattern.
+    expect(source).toContain('niknote|nikhilnikhil4331-ink-scri');
+    expect(source).toMatch(/\(-\[a-z0-9-\]\+\)\*/);
     // A wildcard subdomain (`*.vercel.app`) would let any Vercel customer call
     // the gateway. The literal characters `\.` + `*` before "vercel" are what
     // an escaped wildcard looks like inside a regex in the source.

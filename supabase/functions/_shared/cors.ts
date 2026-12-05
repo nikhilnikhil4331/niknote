@@ -47,12 +47,24 @@ const PRODUCTION_ORIGINS = [
 ];
 
 /**
- * Vercel preview deployments for this project look like
- * `niknote-<hash>-<team>.vercel.app` and `niknote-git-<branch>-<team>.vercel.app`.
+ * Vercel preview deployments.
+ *
+ * Two projects in this Vercel team build this repository, and both get preview
+ * URLs of the same shape:
+ *
+ *   niknote-<hash>-<team>.vercel.app      niknote-git-<branch>-<team>.vercel.app
+ *   nikhilnikhil4331-ink-scri-git-<branch>-<team>.vercel.app
+ *
+ * The second one truncates the project name ("ink-scribe" -> "ink-scri"), which
+ * is why it has its own alternative rather than following the pattern.
+ *
  * Preview URLs are random per deploy, so they are matched by shape rather than
- * listed. This is narrowly scoped to the project's own name.
+ * listed. Both alternatives are anchored and scoped to the project names this
+ * repository actually deploys to; a bare `*.vercel.app` would let every Vercel
+ * customer read our functions' responses.
  */
-const PREVIEW_PATTERN = /^https:\/\/niknote(-[a-z0-9-]+)*\.vercel\.app$/i;
+const PREVIEW_PATTERN =
+  /^https:\/\/(niknote|nikhilnikhil4331-ink-scri)(-[a-z0-9-]+)*\.vercel\.app$/i;
 
 /** Local development, allowed only when explicitly enabled. */
 const LOOPBACK_PATTERN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i;

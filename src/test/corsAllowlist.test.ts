@@ -25,9 +25,15 @@ describe('CORS origin allowlist', () => {
   it('allows Vercel preview deployments for this project only', () => {
     expect(isAllowedOrigin('https://niknote-abc123.vercel.app')).toBe(true);
     expect(isAllowedOrigin('https://niknote.vercel.app')).toBe(true);
+    // The second Vercel project that builds this repo truncates its own name.
+    expect(isAllowedOrigin('https://nikhilnikhil4331-ink-scri-git-arena-a13ad64d-nikhil-s-projects-2fbdabcf.vercel.app')).toBe(true);
+    expect(isAllowedOrigin('https://nikhilnikhil4331-ink-scri-14ljpav98.vercel.app')).toBe(true);
     // Another team's preview must not be able to call our functions.
     expect(isAllowedOrigin('https://evil.vercel.app')).toBe(false);
     expect(isAllowedOrigin('https://niknote-abc.evil.vercel.app')).toBe(false);
+    // Neither must a look-alike that merely starts with our project name.
+    expect(isAllowedOrigin('https://nikhilnikhil4331-ink-scribe-other.vercel.app')).toBe(false);
+    expect(isAllowedOrigin('https://niknote-evil.vercel.app.attacker.com')).toBe(false);
   });
 
   it('rejects look-alike and unrelated origins', () => {

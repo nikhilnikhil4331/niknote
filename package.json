@@ -7,7 +7,7 @@
     "dev": "vite",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "build:ocr": "node scripts/copy-ocr-assets.mjs",
-    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/check-email-manager.mjs && node scripts/generate-sitemap.mjs && node scripts/package-screenshots.mjs",
+    "prebuild": "node scripts/check-supabase-env.mjs && node scripts/copy-ocr-assets.mjs && node scripts/check-email-manager.mjs && node scripts/generate-sitemap.mjs && node scripts/package-screenshots.mjs",
     "build": "vite build && node scripts/prerender.mjs && node scripts/generate-llms-txt.mjs",
     "build:dev": "vite build --mode development && node scripts/prerender.mjs",
     "lint": "eslint .",
@@ -22,7 +22,8 @@
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "android:aab": "npm run android:sync && cd android && ./gradlew bundleRelease",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
-    "prerender": "node scripts/prerender.mjs"
+    "prerender": "node scripts/prerender.mjs",
+    "check:env": "node scripts/check-supabase-env.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

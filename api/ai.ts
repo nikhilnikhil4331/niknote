@@ -24,7 +24,12 @@ export const config = {
 // header was being served by a policy that could never have worked properly.
 // ---------------------------------------------------------------------------
 const PRODUCTION_ORIGINS = ['https://www.niknote.online', 'https://niknote.online'];
-const PREVIEW_ORIGIN_PATTERN = /^https:\/\/niknote(-[a-z0-9-]+)*\.vercel\.app$/i;
+// Two Vercel projects build this repo. `ink-scribe` truncates its own project
+// name in preview URLs ("ink-scri"), so it needs its own alternative. Scoped to
+// this repository's project names on purpose: a bare `*.vercel.app` would let
+// every Vercel customer read the gateway's responses.
+const PREVIEW_ORIGIN_PATTERN =
+  /^https:\/\/(niknote|nikhilnikhil4331-ink-scri)(-[a-z0-9-]+)*\.vercel\.app$/i;
 const LOOPBACK_ORIGIN_PATTERN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i;
 
 function isAllowedOrigin(origin: string, allowDev: boolean): boolean {
