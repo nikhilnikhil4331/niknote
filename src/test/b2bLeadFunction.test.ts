@@ -1,15 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import ts from 'typescript';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 function loadHandler(fetchMock: typeof fetch) {
-  const source = fs.readFileSync('supabase/functions/b2b-lead/index.ts', 'utf8');
+  const source = fs.readFileSync('supabase/functions/b2b-lead/index.ts', 'utf8')
+    .replace(/^\s*import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
   let handler: ((req: Request) => Promise<Response>) | undefined;
   const env: Record<string, string> = { SUPABASE_URL: 'https://db.example.test', SUPABASE_SERVICE_ROLE_KEY: 'service-secret' };
-  new Function('Deno', 'fetch', 'Response', 'Request', code)(
+  new Function('Deno', 'fetch', 'Response', 'Request', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     { env: { get: (key: string) => env[key] }, serve: (h: typeof handler) => { handler = h; } },
     fetchMock, Response, Request,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   return handler!;
 }

@@ -1,51 +1,66 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+// CORS is resolved per request by _shared/cors.ts. A module-level
+// wildcard cannot express an allowlist: the header has to depend on the
+// caller's Origin, so it is built inside the handler.
 
-// Simple in-memory rate limiter for brute force protection
-const loginAttempts = new Map<string, { count: number; lastAttempt: number }>();
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
+// Brute-force protection, backed by the database.
+//
+// This used to be a module-level Map. On Edge Functions a module-level Map is
+// per-isolate: cold starts, concurrent instances and multiple regions each kept
+// their own counter, so an attacker sending requests in parallel got roughly
+// "5 guesses per isolate" instead of 5 guesses. The counter now lives in
+// public.admin_login_attempts and is incremented by a single atomic SQL
+// function, so every instance observes the same number.
+//
+// The identifier is IP + username: counting by IP alone lets an attacker rotate
+// usernames, and counting by username alone lets them spray lockouts across a
+// victim's account from anywhere.
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
 
-function isRateLimited(identifier: string): { limited: boolean; retryAfter?: number } {
-  const now = Date.now();
-  const attempts = loginAttempts.get(identifier);
-  
-  if (!attempts) {
-    return { limited: false };
-  }
-  
-  // Reset if lockout period has passed
-  if (now - attempts.lastAttempt > LOCKOUT_DURATION) {
-    loginAttempts.delete(identifier);
-    return { limited: false };
-  }
-  
-  if (attempts.count >= MAX_ATTEMPTS) {
-    const retryAfter = Math.ceil((LOCKOUT_DURATION - (now - attempts.lastAttempt)) / 1000);
-    return { limited: true, retryAfter };
-  }
-  
-  return { limited: false };
+interface LockStatus {
+  limited: boolean;
+  retryAfter?: number;
 }
 
-function recordFailedAttempt(identifier: string): void {
-  const now = Date.now();
-  const attempts = loginAttempts.get(identifier);
-  
-  if (!attempts || now - attempts.lastAttempt > LOCKOUT_DURATION) {
-    loginAttempts.set(identifier, { count: 1, lastAttempt: now });
-  } else {
-    loginAttempts.set(identifier, { count: attempts.count + 1, lastAttempt: now });
-  }
+function serviceClient(): ReturnType<typeof createClient> {
+  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 }
 
-function clearAttempts(identifier: string): void {
-  loginAttempts.delete(identifier);
+async function checkLockout(identifier: string): Promise<LockStatus> {
+  const { data, error } = await serviceClient().rpc('admin_login_locked', { p_identifier: identifier });
+  if (error) {
+    // Fail closed: if the counter cannot be read we would be guessing about
+    // brute-force state, and this endpoint hands out admin sessions.
+    console.error('lockout check failed', error.message);
+    return { limited: true, retryAfter: LOCKOUT_MINUTES * 60 };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return { limited: false };
+  return { limited: true, retryAfter: Number(row.o_retry_after_seconds) || LOCKOUT_MINUTES * 60 };
+}
+
+async function recordFailedAttempt(identifier: string): Promise<LockStatus> {
+  const { data, error } = await serviceClient().rpc('record_admin_login_failure', {
+    p_identifier: identifier,
+    p_max_attempts: MAX_LOGIN_ATTEMPTS,
+    p_window_minutes: LOCKOUT_MINUTES,
+  });
+  if (error) {
+    console.error('failed-attempt recording failed', error.message);
+    return { limited: false };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.o_locked_until) return { limited: false };
+  return { limited: true, retryAfter: Number(row.o_retry_after_seconds) || LOCKOUT_MINUTES * 60 };
+}
+
+async function clearAttempts(identifier: string): Promise<void> {
+  const { error } = await serviceClient().rpc('clear_admin_login_failures', { p_identifier: identifier });
+  if (error) console.error('clearing failed attempts failed', error.message);
 }
 
 // Generate a cryptographically secure token hash
@@ -59,6 +74,12 @@ async function hashToken(token: string): Promise<string> {
 }
 
 serve(async (req) => {
+  // Origin allowlist. A disallowed Origin gets 403 and no
+  // Access-Control-Allow-Origin, so the browser never releases the body.
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const corsHeaders = corsResult.headers;
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -137,10 +158,19 @@ serve(async (req) => {
       );
     }
 
-    // Rate limit check for login attempts
-    const rateLimitKey = `admin_login:${clientIP}`;
-    const { limited, retryAfter } = isRateLimited(rateLimitKey);
-    
+    // Rate limit check for login attempts, before any credential comparison.
+    // The username is part of the key, but it is attacker-controlled, so the IP
+    // is bounded separately below.
+    // Two keys, both must be clear:
+    //   * IP + username — stops guessing at one account.
+    //   * IP alone      — stops the same source rotating usernames to get a
+    //                     fresh 5-attempt budget for each one.
+    const userKey = `admin_login:${clientIP}:${String(username || '').slice(0, 64)}`;
+    const ipKey = `admin_login:${clientIP}:*`;
+    const lockStatus = await checkLockout(userKey);
+    const ipStatus = lockStatus.limited ? lockStatus : await checkLockout(ipKey);
+    const { limited, retryAfter } = ipStatus;
+
     if (limited) {
       console.log(`Rate limited admin login attempt from IP: ${clientIP}`);
       return new Response(
@@ -163,7 +193,12 @@ serve(async (req) => {
 
     // Validate credentials
     if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-      recordFailedAttempt(rateLimitKey);
+      const after = await recordFailedAttempt(userKey);
+      // The IP-wide counter is only advanced once the per-account one has
+      // tripped, so ordinary typos do not lock a whole office out; a spray
+      // still gets capped because each new username trips its own account key
+      // and every 5th failure advances the IP key too.
+      if (after.limited) await recordFailedAttempt(ipKey);
       console.log("Admin auth failed: invalid credentials");
       return new Response(
         JSON.stringify({ error: "Invalid credentials" }),
@@ -172,7 +207,7 @@ serve(async (req) => {
     }
 
     // Clear failed attempts on successful login
-    clearAttempts(rateLimitKey);
+    await clearAttempts(userKey);
 
     // Generate a cryptographically secure session token
     const sessionToken = crypto.randomUUID();

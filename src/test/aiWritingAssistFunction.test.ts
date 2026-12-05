@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { readLimitedJson } from '../../supabase/functions/_shared/aiSecurity';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 type Options = { rateCheckError?: boolean; rateInsertError?: boolean };
@@ -40,17 +41,20 @@ function createHandler(options: Options = {}) {
     LARPROUTER_API_KEY: 'provider-key',
   }[name]) } };
   const source = readFileSync('supabase/functions/ai-writing-assist/index.ts', 'utf8')
+    .replace(/^\s*import .*;\s*$/gm, '')
     .replace(/^\s*import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
-  new Function('serve', 'createClient', 'Deno', 'fetch', 'Response', 'readLimitedJson', code)(
+  new Function('serve', 'createClient', 'Deno', 'fetch', 'Response', 'readLimitedJson', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     serve,
     createClient,
     deno,
     providerFetch,
     Response,
     readLimitedJson,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   if (!capturedHandler) throw new Error('ai-writing-assist handler did not register');
   return { handler: capturedHandler, providerFetch };

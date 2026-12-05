@@ -4,16 +4,15 @@
 // is accepted from the browser.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { buildNikNoteWelcomeEmail, NIKNOTE_WELCOME_TEMPLATE_ID } from "../_shared/admin-welcome-email.ts";
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const reply = (body: unknown, status = 200) => Response.json(body, {
-  status,
-  headers: { ...corsHeaders, "Cache-Control": "no-store" },
-});
+// CORS is resolved per request by _shared/cors.ts. A module-level
+// wildcard cannot express an allowlist: the header has to depend on the
+// caller's Origin, so it is built inside the handler.
+
+// Headers are per-request now: they depend on the caller's Origin.
+const reply = (body: unknown, status: number, headers: Record<string, string>) =>
+  Response.json(body, { status, headers: { ...headers, "Cache-Control": "no-store" } });
 const MAX_RECIPIENTS_PER_SEND = 25;
 const MAX_RECIPIENTS_IN_LIST = 200;
 const ALLOWED_RECENT_DAYS = new Set([7, 30, 90]);
@@ -304,13 +303,19 @@ async function sendWelcomeBatch(admin: any, ids: string[], days: number) {
 }
 
 Deno.serve(async (req: Request) => {
+  // Origin allowlist. A disallowed Origin gets 403 and no
+  // Access-Control-Allow-Origin, so the browser never releases the body.
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const corsHeaders = corsResult.headers;
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405, corsHeaders);
 
   const supabaseUrl = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
-  if (!supabaseUrl || !serviceRoleKey || !anonKey) return reply({ error: "Welcome email service unavailable" }, 503);
+  if (!supabaseUrl || !serviceRoleKey || !anonKey) return reply({ error: "Welcome email service unavailable" }, 503, corsHeaders);
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -318,27 +323,27 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (!(await isAuthorizedAdmin(req, admin, supabaseUrl, anonKey))) {
-      return reply({ error: "Admin access required" }, 401);
+      return reply({ error: "Admin access required" }, 401, corsHeaders);
     }
 
     let requestBody: any;
-    try { requestBody = await req.json(); } catch { return reply({ error: "Invalid JSON body" }, 400); }
+    try { requestBody = await req.json(); } catch { return reply({ error: "Invalid JSON body" }, 400, corsHeaders); }
     const action = requestBody?.action;
     const payload = requestBody?.payload && typeof requestBody.payload === "object" ? requestBody.payload : {};
     if (action === "list_recipients") {
       const days = Number(payload.days);
-      if (!ALLOWED_RECENT_DAYS.has(days)) return reply({ error: "Choose a 7, 30, or 90 day signup window." }, 400);
-      return reply(await listRecipients(admin, days));
+      if (!ALLOWED_RECENT_DAYS.has(days)) return reply({ error: "Choose a 7, 30, or 90 day signup window." }, 400, corsHeaders);
+      return reply(await listRecipients(admin, days), 200, corsHeaders);
     }
     if (action === "send_welcome") {
       const days = Number(payload.days);
-      if (!ALLOWED_RECENT_DAYS.has(days)) return reply({ error: "Choose a 7, 30, or 90 day signup window." }, 400);
+      if (!ALLOWED_RECENT_DAYS.has(days)) return reply({ error: "Choose a 7, 30, or 90 day signup window." }, 400, corsHeaders);
       const result = await sendWelcomeBatch(admin, payload.user_ids, days);
-      return reply(result.body, result.status);
+      return reply(result.body, result.status, 200, corsHeaders);
     }
-    return reply({ error: "Unsupported action" }, 400);
+    return reply({ error: "Unsupported action" }, 400, corsHeaders);
   } catch (error) {
     console.error("Admin welcome email request failed:", error instanceof Error ? error.message : "unknown error");
-    return reply({ error: "Welcome email service is temporarily unavailable" }, 503);
+    return reply({ error: "Welcome email service is temporarily unavailable" }, 503, corsHeaders);
   }
 });

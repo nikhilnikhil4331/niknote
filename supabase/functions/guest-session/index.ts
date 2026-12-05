@@ -1,11 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { readLimitedJson } from '../_shared/aiSecurity.ts';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// CORS is resolved per request by _shared/cors.ts. A module-level
+// wildcard cannot express an allowlist: the header has to depend on the
+// caller's Origin, so it is built inside the handler.
 
 function randomHex(bytes = 12): string {
   const arr = new Uint8Array(bytes);
@@ -56,7 +55,10 @@ async function checkGuestCreationQuota(
     rpc: (name: string, args: { p_bucket: string; p_limit: number; p_window_seconds: number }) => PromiseLike<{ data: unknown; error: unknown }>;
   },
   req: Request,
-  secret: string
+  secret: string,
+  // CORS headers are per-request now (they depend on the caller's Origin), so
+  // this helper receives them instead of closing over a module-level object.
+  corsHeaders: Record<string, string>,
 ): Promise<Response | null> {
   const bucket = await guestQuotaBucket(req, secret);
   if (!bucket) {
@@ -99,6 +101,12 @@ async function checkGuestCreationQuota(
 }
 
 Deno.serve(async (req) => {
+  // Origin allowlist. A disallowed Origin gets 403 and no
+  // Access-Control-Allow-Origin, so the browser never releases the body.
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const corsHeaders = corsResult.headers;
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
@@ -185,7 +193,7 @@ Deno.serve(async (req) => {
     // Quota state is written through the service-role-only RPC. The RPC itself
     // fixes the per-IP limit and window so neither anon nor authenticated users
     // can choose a bucket or inflate their quota.
-    const quotaError = await checkGuestCreationQuota(admin, req, serviceRoleKey);
+    const quotaError = await checkGuestCreationQuota(admin, req, serviceRoleKey, corsHeaders);
     if (quotaError) return quotaError;
 
     const guestId = randomHex(8);

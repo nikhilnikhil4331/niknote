@@ -1,12 +1,10 @@
  import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
  import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
  import { readLimitedJson } from "../_shared/aiSecurity.ts";
+ import { corsFor, preflightResponse, forbiddenOriginResponse } from "../_shared/cors.ts";
  
- const corsHeaders = {
-   "Access-Control-Allow-Origin": "*",
-   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-   "Access-Control-Allow-Methods": "POST, OPTIONS",
- };
+ // CORS is resolved per request (see _shared/cors.ts).
+
  
  // Rate limiting configuration
  const RATE_LIMIT_WINDOW = 3600; // 1 hour in seconds
@@ -183,6 +181,10 @@
  }
  
  serve(async (req) => {
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const corsHeaders = corsResult.headers;
+
    if (req.method === "OPTIONS") {
      return new Response("ok", { headers: corsHeaders });
    }

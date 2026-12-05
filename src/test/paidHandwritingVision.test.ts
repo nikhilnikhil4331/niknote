@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { readLimitedJson } from '../../supabase/functions/_shared/aiSecurity';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 const image = 'data:image/png;base64,aGVsbG8=';
@@ -40,7 +41,10 @@ function handler(fetcher: typeof fetch): Handler {
   let result: Handler | undefined;
   const values: Record<string, string> = { SUPABASE_URL: 'https://project.example', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service' };
   const deno = { env: { get: (name: string) => values[name] }, serve: (fn: Handler) => { result = fn; } };
-  new Function('Deno', 'fetch', 'Response', 'readLimitedJson', code)(deno, fetcher, Response, readLimitedJson);
+  new Function('Deno', 'fetch', 'Response', 'readLimitedJson', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(deno, fetcher, Response, readLimitedJson,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
+  );
   if (!result) throw new Error('missing edge handler');
   return result;
 }

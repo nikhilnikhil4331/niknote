@@ -1,13 +1,23 @@
 // Scan a receipt photo and return a suggested expense (amount, category, note, date)
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
 const CATEGORIES = ["Food", "Transport", "Shopping", "Bills", "Entertainment", "Education", "Health", "Other"];
+// CORS headers for the request being served. The handler assigns these
+// before it can build any response; the helper reads them so that every
+// call site keeps its old shape. Empty by default — a response built with
+// no assignment carries no allow-origin header, which the browser refuses,
+// rather than falling back to a wildcard.
+let corsHeaders: Record<string, string> = {};
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  corsHeaders = corsResult.headers;
+
+  if (req.method === 'OPTIONS') return preflightResponse(corsResult);
 
   const auth = req.headers.get("Authorization") ?? "";
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {

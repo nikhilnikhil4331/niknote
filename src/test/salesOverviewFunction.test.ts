@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 const json = (value: unknown, status = 200) => Response.json(value, { status });
@@ -18,12 +19,15 @@ function setup(opts: { tokenValid?: boolean; roleValid?: boolean; rpcFails?: boo
     if (url.pathname === '/rest/v1/rpc/sales_overview') return opts.rpcFails ? json({}, 500) : json({ verifiedPayments: 1, grossVerifiedPaise: 4900, institutionLeads: 0, recentLeads: [] });
     throw new Error(`Unexpected ${url}`);
   });
-  const source = readFileSync('supabase/functions/sales-overview/index.ts', 'utf8');
+  const source = readFileSync('supabase/functions/sales-overview/index.ts', 'utf8')
+    .replace(/^\s*import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
   let handler: Handler | undefined;
   const env: Record<string, string> = { SUPABASE_URL: 'https://project.example', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service' };
-  new Function('Deno', 'fetch', 'crypto', 'Response', code)(
+  new Function('Deno', 'fetch', 'crypto', 'Response', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     { env: { get: (key: string) => env[key] }, serve: (h: Handler) => { handler = h; } }, fetcher, webcrypto, Response,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   return { handler: handler!, fetcher };
 }

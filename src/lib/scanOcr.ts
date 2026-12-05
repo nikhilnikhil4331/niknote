@@ -10,6 +10,7 @@
 // Pure helpers (line cleanup, local scan store) are unit-tested.
 // ============================================================
 
+import { ocrWorkerOptions } from './ocrAssets';
 export type ScanLanguage = 'eng' | 'eng+hin';
 export type ScanSource = 'device' | 'ai';
 
@@ -116,6 +117,7 @@ export async function recognizeOnDevice(
   onProgress?.({ label: 'OCR model load ho raha hai (pehli baar download hota hai)…', progress: null });
   const tesseract = await import('tesseract.js');
   const worker = await tesseract.createWorker(language, tesseract.OEM.LSTM_ONLY, {
+    ...ocrWorkerOptions(),
     logger: (m: { status?: string; progress?: number }) => {
       if (typeof m?.progress !== 'number') return;
       onProgress?.({

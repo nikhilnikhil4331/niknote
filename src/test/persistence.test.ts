@@ -9,6 +9,15 @@
 // ============================================================
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// The Supabase client is built from the environment. Without these the client
+// degrades to a no-op transport, which is exactly what "the cloud is
+// unreachable" looks like — but it also makes this file depend on ambient
+// config. Pin it so the tests describe one situation rather than whatever the
+// machine happens to have exported.
+vi.stubEnv('VITE_SUPABASE_URL', 'https://persistence-test.supabase.co');
+vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-anon-key');
+
 import {
   loadUserSkills,
   saveUserSkill,
