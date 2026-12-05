@@ -91,7 +91,24 @@ const AdminGateForm: React.FC<{ onSuccess: () => void; onBack: () => void }> = (
         body: { username, password },
       });
       if (fnError || !data?.success || !data?.token) {
-        const msg = data?.error || 'Invalid admin credentials';
+        // Say what actually happened. The old fallback was a flat
+        // "Invalid admin credentials" for every one of these, so a 500, a 429
+        // lockout and a CORS rejection all looked like a wrong password — the
+        // one case where the admin should change what they are typing.
+        // `fnError` carries the transport status; `data` is present only when
+        // the function answered.
+        const status = (fnError as { context?: { status?: number } } | null)?.context?.status;
+        const msg =
+          data?.error ||
+          (status === 500
+            ? 'Server error in the admin service — check the function logs.'
+            : status === 429
+              ? 'Too many attempts. Try again later.'
+              : status === 401
+                ? 'Invalid admin credentials'
+                : fnError
+                  ? `Could not reach the admin service (${fnError.message}).`
+                  : 'Invalid admin credentials');
         setError(msg);
         toast.error(msg);
         return;
