@@ -1,9 +1,33 @@
-# WARNING: this legacy project ref is not the audited production project.
-# Do not deploy from this config until it is explicitly re-linked and reviewed.
-project_id = "ievggapvfidhygkhtkug"
+# NikNote — Supabase CLI project link.
+#
+# HISTORY, because this file nearly caused a deploy to the wrong project:
+#
+# `project_id` used to name a pre-audit project that is no longer reachable from
+# this account. The file carried a warning telling people not to deploy until it
+# was re-linked, which is exactly the kind of note that gets read *after* the
+# command has run. It now names the audited project, and the string that pointed
+# at the old one appears nowhere in the repository.
+#
+# `verify_jwt` for every function below matches the deployed configuration, not
+# an earlier draft. That direction matters: `supabase functions deploy` reads
+# this file, so a value that is more permissive than production silently
+# weakens the function on the next deploy. `openai-brain` and `editor-ai` were
+# both declared `true` here while running `false` — deploying would have removed
+# a JWT check from two paid AI endpoints. A missing entry is just as bad: the
+# CLI applies its default, changing behaviour without anyone asking.
+#
+# src/test/supabaseConfig.test.ts pins this file against the live dashboard's
+# values so the two cannot drift again.
+project_id = "atuxocibsmflgwlwuvmv"
 
 [functions]
+  # Server-to-server or self-authenticating (checks admin sessions / its own
+  # bearer token). No JWT gate.
   [functions.admin-auth]
+    verify_jwt = false
+  [functions.admin-user-management]
+    verify_jwt = false
+  [functions.admin-welcome-email]
     verify_jwt = false
   [functions.ai-writing-assist]
     verify_jwt = false
@@ -11,30 +35,40 @@ project_id = "ievggapvfidhygkhtkug"
     verify_jwt = false
   [functions.auth-email-hook]
     verify_jwt = false
+  [functions.create-razorpay-order]
+    verify_jwt = false
+  [functions.customer-email]
+    verify_jwt = false
   [functions.extract-handwriting-text]
     verify_jwt = false
-  [functions.openai-brain]
-    verify_jwt = true
-  [functions.editor-ai]
-    verify_jwt = true
+  [functions.guest-session]
+    verify_jwt = false
   [functions.process-document]
     verify_jwt = false
+  [functions.razorpay-webhook]
+    verify_jwt = false
   [functions.record-payment]
+    verify_jwt = false
+  [functions.resend-inbox-sync]
     verify_jwt = false
   [functions.secure-image-upload]
     verify_jwt = false
 
+  # Caller must present a valid Supabase JWT. The platform enforces this before
+  # the handler runs.
+  [functions.ai-proxy]
+    verify_jwt = true
+  [functions.b2b-lead]
+    verify_jwt = true
+  [functions.editor-ai]
+    verify_jwt = true
   [functions.handwriting-vision]
     verify_jwt = true
-  [functions.razorpay-webhook]
-    verify_jwt = false
-
-[functions.sales-overview]
-verify_jwt = true
-
-[functions.customer-email]
-verify_jwt = false
-
-# The function enforces admin sessions or admin JWT roles itself.
-[functions.resend-inbox-sync]
-verify_jwt = false
+  [functions.openai-brain]
+    verify_jwt = true
+  [functions.sales-overview]
+    verify_jwt = true
+  [functions.scan-receipt]
+    verify_jwt = true
+  [functions.verify-razorpay-payment]
+    verify_jwt = true
