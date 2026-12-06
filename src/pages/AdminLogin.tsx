@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
+import { diagnoseTransport, functionsEndpoint } from '@/lib/adminLoginDiagnostics';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -42,6 +43,24 @@ export default function AdminLogin() {
         // and a genuine wrong password look identical. The one case where the
         // admin should retype something is 401, so say that only then.
         const status = (fnError as { context?: { status?: number } } | null)?.context?.status;
+
+        // No HTTP status at all means the request never got an answer. The SDK
+        // flattens every one of those into "Failed to send a request", so pull
+        // the browser's real error out and log the endpoint that was tried.
+        // Without this an admin cannot tell a blocked origin from a dead
+        // network, and both look like a wrong password.
+        if (fnError && status === undefined) {
+          const diagnosis = diagnoseTransport(
+            fnError,
+            functionsEndpoint('admin-auth', SUPABASE_URL),
+          );
+          console.error('[admin-login] edge call failed before any response', diagnosis.raw);
+          const msg = `Could not reach the admin service. ${diagnosis.cause} — ${diagnosis.advice} (Endpoint: ${diagnosis.endpoint})`;
+          setError(msg);
+          toast.error('Could not reach the admin service. See the error under the form.');
+          return;
+        }
+
         const msg =
           data?.error ||
           (status === 500

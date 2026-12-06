@@ -38,6 +38,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const AdminPanelNikhil = lazy(() => import("./pages/AdminPanelNikhil"));
 const AdminSeo = lazy(() => import("./pages/AdminSeo"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const History = lazy(() => import("./pages/History"));
 const Account = lazy(() => import("./pages/Account"));
 const DesktopSettings = lazy(() => import("./pages/DesktopSettings"));
@@ -262,6 +263,7 @@ const App = () => {
                         <Route path="/payment" element={<Payment />} />
                         <Route path="/admin" element={<Admin />} />
                         <Route path="/admin-login" element={<AdminLogin />} />
+                        <Route path="/admin-diagnostics" element={<AdminDiagnostics />} />
                         <Route path="/admin-panel-nikhil" element={<AdminPanelNikhil />} />
                         <Route path="/admin/seo" element={<AdminSeo />} />
                         <Route path="/admin-email" element={<Navigate to="/admin-panel-nikhil?tab=email" replace />} />
