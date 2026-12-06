@@ -1,0 +1,798 @@
+/* ============================================================
+   Study Studio — the Deck.
+
+   The rule this sheet follows: the brand's ink is the stage, the brand's
+   paper is the reading surface, and the three accents (blue, coral, yellow)
+   are used only where something is alive — a chart, an active chip, a
+   question's type. Colour that appears everywhere means nothing.
+   ============================================================ */
+
+.nn-deck {
+  --deck-ink: var(--nn-ink);
+  --deck-paper: var(--nn-ivory);
+  --deck-blue: var(--nn-blue);
+  --deck-coral: var(--nn-coral);
+  --deck-yellow: var(--nn-yellow);
+  --deck-leaf: var(--nn-leaf);
+
+  min-height: 100vh;
+  background: var(--deck-ink);
+  color: var(--deck-paper);
+  font-family: var(--nn-font-ui);
+  /* The dot grid is the logo's paper texture, inverted for dark. It is at 6%:
+     enough to feel like paper, not enough to interfere with a chart. */
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 253 245 / 0.06) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ============================== the stage ============================== */
+
+.nn-deck-stage {
+  position: relative;
+  padding: 22px clamp(20px, 4vw, 56px) 26px;
+  overflow: hidden;
+}
+
+/* The horizon glow. One radial, brand blue fading through coral into ink —
+   the same ramp the logo's landscape uses. */
+.nn-deck-glow {
+  position: absolute;
+  inset: -10% -10% auto;
+  height: 560px;
+  background:
+    radial-gradient(58% 60% at 50% 34%, rgb(50 133 237 / 0.20) 0%, transparent 62%),
+    radial-gradient(46% 44% at 62% 22%, rgb(255 136 132 / 0.10) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.nn-deck-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.nn-deck-brandline { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.nn-deck-pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--nn-radius-pill);
+  background: var(--deck-yellow);
+  color: var(--deck-ink);
+  white-space: nowrap;
+}
+.nn-deck-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: rgb(255 253 245 / 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 42ch;
+}
+.nn-deck-topright { display: flex; gap: 7px; }
+.nn-deck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--nn-radius-pill);
+  border: 1px solid rgb(255 253 245 / 0.16);
+  color: rgb(255 253 245 / 0.72);
+  white-space: nowrap;
+}
+
+/* ---- the plate: the drawn scene, centred in the dark ---- */
+
+.nn-deck-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  padding: 6px 0 2px;
+}
+.nn-deck-plate > * {
+  width: min(760px, 100%);
+}
+
+/* ---- the chapter line ---- */
+
+.nn-deck-caption {
+  position: relative;
+  max-width: 980px;
+  margin: 10px auto 0;
+  text-align: center;
+}
+.nn-deck-kicker {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: rgb(255 253 245 / 0.42);
+}
+.nn-deck-headline {
+  margin: 0;
+  font-family: var(--nn-font-display);
+  font-size: clamp(24px, 3.4vw, 40px);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--deck-paper);
+  text-wrap: balance;
+}
+/* The second clause in the brand's yellow. It is the sentence's turn, and the
+   accent is what makes a long thesis readable at this size. */
+.nn-deck-headline em {
+  font-style: normal;
+  color: var(--deck-yellow);
+}
+
+/* ---- the control bar ---- */
+
+.nn-deck-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 980px;
+  margin: 20px auto 0;
+  padding: 10px 12px;
+  border-radius: var(--nn-radius-lg);
+  background: rgb(255 253 245 / 0.05);
+  border: 1px solid rgb(255 253 245 / 0.10);
+  backdrop-filter: blur(10px);
+}
+
+.nn-deck-play {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: var(--deck-yellow);
+  color: var(--deck-ink);
+  cursor: pointer;
+  transition: transform 140ms var(--nn-ease-standard), box-shadow 140ms var(--nn-ease-standard);
+}
+.nn-deck-play:hover { transform: translateY(-1px); box-shadow: var(--nn-shadow-brand); }
+.nn-deck-play:active { transform: translateY(0); box-shadow: none; }
+.nn-deck-play:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 3px; }
+
+.nn-deck-track-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.nn-deck-time {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 253 245 / 0.5);
+  white-space: nowrap;
+}
+
+/* The track is a range input, restyled. The fill is a gradient stop at the
+   value, painted by the component through --pct, so there is no extra div and
+   the thumb stays native (and therefore draggable by touch, keyboard and
+   screen reader alike). */
+.nn-deck-track {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.nn-deck-track::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--deck-yellow) 0%,
+    var(--deck-yellow) var(--pct, 0%),
+    rgb(255 253 245 / 0.18) var(--pct, 0%),
+    rgb(255 253 245 / 0.18) 100%
+  );
+}
+.nn-deck-track::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 253 245 / 0.18);
+}
+.nn-deck-track::-moz-range-progress {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--deck-yellow);
+}
+.nn-deck-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--deck-yellow);
+  border: 3px solid var(--deck-ink);
+  box-shadow: 0 0 0 1px rgb(255 223 114 / 0.4);
+}
+.nn-deck-track::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--deck-yellow);
+  border: 3px solid var(--deck-ink);
+}
+.nn-deck-track:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 4px; border-radius: 6px; }
+
+/* firefox needs the track height on the element for the thumb to centre */
+.nn-deck-track::-moz-range-track { height: 5px; }
+
+.nn-deck-bar-right { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.nn-deck-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--nn-radius-pill);
+  border: 1px solid rgb(255 253 245 / 0.14);
+  background: transparent;
+  color: rgb(255 253 245 / 0.78);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms var(--nn-ease-standard), background 140ms var(--nn-ease-standard), color 140ms var(--nn-ease-standard);
+}
+.nn-deck-icon:hover { border-color: rgb(255 253 245 / 0.3); color: var(--deck-paper); }
+.nn-deck-icon.is-on {
+  background: rgb(255 253 245 / 0.12);
+  border-color: rgb(255 253 245 / 0.28);
+  color: var(--deck-paper);
+}
+.nn-deck-icon:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; }
+
+.nn-deck-chev { transition: transform 160ms var(--nn-ease-standard); }
+.nn-deck-chev.is-open { transform: rotate(90deg); }
+
+/* The dot says which engine is speaking before the label does. */
+.nn-deck-voicedot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 253 245 / 0.3);
+  flex: none;
+}
+.nn-deck-voicedot.is-neural {
+  background: var(--deck-leaf);
+  box-shadow: 0 0 0 3px rgb(154 203 112 / 0.18);
+}
+
+/* ---- the sliding panels ---- */
+
+.nn-deck-panel {
+  position: relative;
+  max-width: 980px;
+  margin: 12px auto 0;
+  padding: 18px 20px;
+  border-radius: var(--nn-radius-lg);
+  background: rgb(30 30 28 / 0.94);
+  border: 1px solid rgb(255 253 245 / 0.12);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+  animation: nn-deck-drop 200ms var(--nn-ease-standard) both;
+}
+@keyframes nn-deck-drop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.nn-deck-panel-head h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--deck-yellow);
+}
+.nn-deck-panel-head p {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgb(255 253 245 / 0.6);
+  max-width: 62ch;
+}
+
+.nn-deck-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--nn-radius-pill);
+  border: 0;
+  background: var(--deck-yellow);
+  color: var(--deck-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 140ms var(--nn-ease-standard);
+}
+.nn-deck-primary span {
+  font-weight: 600;
+  font-size: 11px;
+  opacity: 0.6;
+}
+.nn-deck-primary:hover { transform: translateY(-1px); }
+.nn-deck-primary:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 3px; }
+
+.nn-deck-download { display: flex; align-items: center; gap: 12px; max-width: 420px; }
+.nn-deck-download-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 253 245 / 0.14);
+  overflow: hidden;
+}
+.nn-deck-download-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--deck-blue), var(--deck-yellow));
+  transition: width 240ms var(--nn-ease-standard);
+}
+.nn-deck-download > span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 253 245 / 0.55);
+  min-width: 5ch;
+}
+
+.nn-deck-field { margin-top: 16px; }
+.nn-deck-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 253 245 / 0.38);
+}
+.nn-deck-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nn-deck-chipbtn {
+  padding: 5px 12px;
+  border-radius: var(--nn-radius-pill);
+  border: 1px solid rgb(255 253 245 / 0.16);
+  background: transparent;
+  color: rgb(255 253 245 / 0.7);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nn-deck-chipbtn.is-on { background: var(--deck-yellow); border-color: var(--deck-yellow); color: var(--deck-ink); }
+.nn-deck-chipbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+.nn-deck-chipbtn:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; }
+
+.nn-deck-voices { display: grid; gap: 6px; }
+.nn-deck-voice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--nn-radius-md);
+  border: 1px solid rgb(255 253 245 / 0.10);
+  background: rgb(255 253 245 / 0.03);
+}
+.nn-deck-voice.is-on { border-color: var(--deck-yellow); background: rgb(255 223 114 / 0.07); }
+.nn-deck-voice-pick {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--deck-paper);
+}
+.nn-deck-voice-name { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; flex-wrap: wrap; }
+.nn-deck-voice-note { font-size: 10.5px; font-weight: 500; color: rgb(255 253 245 / 0.42); }
+.nn-deck-grade {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: var(--nn-radius-pill);
+}
+.nn-deck-grade.g-a { background: var(--deck-leaf); color: var(--deck-ink); }
+.nn-deck-grade.g-b { background: rgb(154 203 112 / 0.28); color: var(--deck-leaf); }
+.nn-deck-grade.g-c { background: rgb(255 253 245 / 0.10); color: rgb(255 253 245 / 0.6); }
+
+.nn-deck-voice-hear {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgb(255 253 245 / 0.16);
+  background: transparent;
+  color: var(--deck-paper);
+  cursor: pointer;
+}
+.nn-deck-voice-hear:hover { border-color: var(--deck-yellow); color: var(--deck-yellow); }
+.nn-deck-voice-hear:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; }
+
+.nn-deck-empty { margin: 0; font-size: 11.5px; color: rgb(255 253 245 / 0.45); }
+
+.nn-deck-privacy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 253 245 / 0.08);
+  font-size: 10.5px;
+  color: rgb(255 253 245 / 0.4);
+}
+
+/* ---- chapters ---- */
+
+.nn-deck-chapters { display: grid; gap: 2px; max-height: 320px; overflow-y: auto; }
+.nn-deck-chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: var(--nn-radius-md);
+  border: 0;
+  background: transparent;
+  color: rgb(255 253 245 / 0.75);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.nn-deck-chapter:hover { background: rgb(255 253 245 / 0.06); color: var(--deck-paper); }
+.nn-deck-chapter.is-now { background: rgb(255 223 114 / 0.1); color: var(--deck-yellow); }
+.nn-deck-chapter-num { font-size: 10px; font-weight: 800; opacity: 0.55; min-width: 2.5ch; }
+.nn-deck-chapter-title { flex: 1; }
+.nn-deck-chapter-time { font-size: 10.5px; font-variant-numeric: tabular-nums; opacity: 0.55; }
+.nn-deck-chapter:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: -2px; }
+
+/* ============================== the cards ============================= */
+
+.nn-deck-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 clamp(20px, 4vw, 56px) 26px;
+  align-items: start;
+}
+
+.nn-deck-card {
+  border-radius: var(--nn-radius-lg);
+  padding: 18px 18px 20px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nn-deck-card.is-paper {
+  background: var(--deck-paper);
+  color: var(--deck-ink);
+  border: 1px solid var(--nn-line, #E3DED2);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.28);
+}
+.nn-deck-card.is-ink {
+  background: rgb(30 30 28 / 0.96);
+  border: 1px solid rgb(255 253 245 / 0.12);
+  color: var(--deck-paper);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.28);
+}
+
+.nn-deck-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.nn-deck-card-head h2 {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+.nn-deck-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: var(--nn-radius-pill);
+  background: rgb(50 133 237 / 0.14);
+  color: var(--deck-blue);
+  white-space: nowrap;
+}
+.nn-deck-badge.is-yellow { background: rgb(255 223 114 / 0.16); color: var(--deck-yellow); }
+.nn-deck-working {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--deck-blue);
+}
+.nn-deck-working svg { animation: nn-deck-spin 1s linear infinite; }
+@keyframes nn-deck-spin { to { transform: rotate(360deg); } }
+
+.nn-deck-lede {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.nn-deck-card.is-ink .nn-deck-lede { font-weight: 500; }
+
+.nn-deck-points {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.nn-deck-points li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.nn-deck-points strong { font-weight: 800; }
+
+.nn-deck-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+.nn-deck-dot.tone-0 { background: var(--deck-blue); }
+.nn-deck-dot.tone-1 { background: var(--deck-coral); }
+.nn-deck-dot.tone-2 { background: var(--deck-yellow); }
+.nn-deck-dot.tone-3 { background: var(--deck-leaf); }
+
+.nn-deck-outcomes {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(16 12 10 / 0.08);
+}
+.nn-deck-outcomes h3 {
+  margin: 0 0 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+.nn-deck-outcomes p {
+  margin: 0 0 3px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.nn-deck-outcomes p::before { content: '✓  '; color: var(--nn-forest, #397653); font-weight: 800; }
+
+.nn-deck-note {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--deck-coral);
+}
+
+/* ---- questions ---- */
+
+.nn-deck-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+
+.nn-deck-question {
+  border-radius: var(--nn-radius-md);
+  border: 1px solid rgb(255 253 245 / 0.10);
+  background: rgb(20 20 19 / 0.7);
+  overflow: hidden;
+}
+.nn-deck-question.is-open { border-color: rgb(50 133 237 / 0.5); }
+.nn-deck-question > button {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 40px;
+}
+.nn-deck-question > button:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: -2px; }
+
+.nn-deck-qnum {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--deck-ink);
+  margin-top: 1px;
+}
+.nn-deck-qnum.tone-0 { background: var(--deck-blue); }
+.nn-deck-qnum.tone-1 { background: var(--deck-coral); }
+.nn-deck-qnum.tone-2 { background: var(--deck-yellow); }
+.nn-deck-qnum.tone-3 { background: var(--deck-leaf); }
+
+.nn-deck-qtext { flex: 1; font-size: 12px; line-height: 1.45; font-weight: 600; }
+.nn-deck-qtype {
+  flex: none;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 253 245 / 0.35);
+  margin-top: 3px;
+}
+.nn-deck-answer {
+  margin: 0;
+  padding: 0 10px 10px 38px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: rgb(255 253 245 / 0.72);
+}
+
+.nn-deck-ghost {
+  margin-top: 4px;
+  padding: 9px 12px;
+  border-radius: var(--nn-radius-md);
+  border: 1.5px solid var(--deck-blue);
+  background: transparent;
+  color: var(--deck-blue);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 140ms var(--nn-ease-standard), color 140ms var(--nn-ease-standard);
+}
+.nn-deck-ghost:hover { background: rgb(50 133 237 / 0.12); }
+.nn-deck-ghost:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; }
+.nn-deck-ghost.is-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: rgb(255 253 245 / 0.2);
+  color: rgb(255 253 245 / 0.7);
+}
+.nn-deck-ghost.is-dark:hover { background: rgb(255 253 245 / 0.06); color: var(--deck-paper); }
+
+/* ---- figures ---- */
+
+.nn-deck-figure {
+  border-radius: var(--nn-radius-md);
+  padding: 4px 0 0;
+  min-width: 0;
+}
+.nn-deck-figure.is-diagram {
+  padding-top: 10px;
+  border-top: 1px solid rgb(16 12 10 / 0.08);
+}
+.nn-deck-chart svg { max-width: 100%; }
+
+.nn-deck-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--nn-radius-sm);
+  background: var(--nn-yellow-soft, #FFF4CC);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--deck-ink);
+}
+
+/* ---- foot ---- */
+
+.nn-deck-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 clamp(20px, 4vw, 56px) 36px;
+  font-size: 10.5px;
+  color: rgb(255 253 245 / 0.4);
+}
+
+/* ============================== responsive ============================ */
+
+@media (max-width: 1080px) {
+  .nn-deck-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The digest is the longest card, so it takes the full width when the grid
+     drops to two columns rather than being the odd one out at the bottom. */
+  .nn-deck-card:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 720px) {
+  .nn-deck-cards { grid-template-columns: minmax(0, 1fr); }
+  .nn-deck-card:first-child { grid-column: auto; }
+  .nn-deck-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .nn-deck-track-wrap { order: 3; flex-basis: 100%; }
+  .nn-deck-bar-right { margin-left: auto; }
+  .nn-deck-icon { padding: 0 9px; font-size: 10.5px; }
+  .nn-deck-headline { font-size: clamp(21px, 6vw, 28px); }
+  .nn-deck-plate { min-height: 200px; }
+  .nn-deck-file { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-deck-panel { animation: none; }
+  .nn-deck-working svg { animation: none; }
+  .nn-deck-chev { transition: none; }
+  .nn-deck-play { transition: none; }
+}
+
+/* ---- the folded concept map ---- */
+
+.nn-deck-map {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(16 12 10 / 0.08);
+}
+.nn-deck-map summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--deck-ink);
+  opacity: 0.55;
+  list-style: none;
+  min-height: 24px;
+}
+.nn-deck-map summary::-webkit-details-marker { display: none; }
+.nn-deck-map summary::before { content: '▸  '; font-size: 9px; }
+.nn-deck-map[open] summary::before { content: '▾  '; }
+.nn-deck-map summary span {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  opacity: 0.8;
+}
+.nn-deck-map summary:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; border-radius: 6px; }
+.nn-deck-map > * { margin-top: 8px; }

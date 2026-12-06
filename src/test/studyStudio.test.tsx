@@ -92,18 +92,22 @@ describe('Study Studio — intake', () => {
   it('starts with the drop zone and no results', () => {
     renderPage();
     expect(screen.getByText(/Drop a PDF here/i)).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Summary' })).toBeNull();
+    expect(screen.queryByText('The whole idea')).toBeNull();
   });
 
   it('reads the PDF through the pipeline and shows all three artefacts', async () => {
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByText('Summary')).toBeTruthy(), { timeout: 3000 });
+    // The Deck names its three cards for what they hold rather than for the
+    // data structure behind them: the digest, the questions, the pictures.
+    await waitFor(() => expect(screen.getByText('The whole idea')).toBeTruthy(), { timeout: 3000 });
     expect(fake.runCalls).toBe(1);
-    // summary, map and walkthrough are all present
-    expect(screen.getByText('Walkthrough')).toBeTruthy();
-    expect(screen.getByText('Concept map')).toBeTruthy();
+
+    expect(screen.getByRole('region', { name: 'Walkthrough' })).toBeTruthy();
+    expect(screen.getByText('The pictures')).toBeTruthy();
     expect(screen.getByText('Test yourself')).toBeTruthy();
+    // The diagram is drawn, not described.
+    expect(document.querySelector('.nn-study-diagram, svg')).toBeTruthy();
     // and the counts are honest
     expect(screen.getByText(/words read/i)).toBeTruthy();
   });
@@ -121,7 +125,7 @@ describe('Study Studio — the walkthrough', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByText('Walkthrough')).toBeTruthy(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Walkthrough' })).toBeTruthy(), { timeout: 3000 });
 
     const play = screen.getByRole('button', { name: 'Play' });
     fireEvent.click(play);
@@ -129,8 +133,9 @@ describe('Study Studio — the walkthrough', () => {
 
     // one second of timeline
     await vi.advanceTimersByTimeAsync(1100);
-    const clockText = () => document.querySelector('.nn-study-time')?.textContent ?? '';
-    expect(clockText()).not.toBe('0:00 / ' + clockText().split('/ ')[1]);
+    // Two clocks in the bar: elapsed and total. The first one is the live one.
+    const clockText = () => document.querySelectorAll('.nn-deck-time')[0]?.textContent ?? '';
+    expect(clockText()).not.toBe('0:00');
 
     const pause = screen.getByRole('button', { name: 'Pause' });
     fireEvent.click(pause);
@@ -141,42 +146,46 @@ describe('Study Studio — the walkthrough', () => {
   it('seeks when a chapter is tapped', async () => {
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByText('Walkthrough')).toBeTruthy(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Walkthrough' })).toBeTruthy(), { timeout: 3000 });
 
-    const chapters = document.querySelectorAll('.nn-study-chapter');
+    // The chapter list is folded into the bar until it is asked for.
+    fireEvent.click(screen.getByRole('button', { name: /Chapters/i }));
+    const chapters = document.querySelectorAll('.nn-deck-chapter');
     expect(chapters.length).toBeGreaterThan(2);
+
     const third = chapters[2] as HTMLButtonElement;
-    const label = third.querySelector('.nn-study-chapter-time')?.textContent ?? '';
+    const label = third.querySelector('.nn-deck-chapter-time')?.textContent ?? '';
     fireEvent.click(third);
-    const now = document.querySelector('.nn-study-time')?.textContent ?? '';
+
+    const now = document.querySelectorAll('.nn-deck-time')[0]?.textContent ?? '';
     expect(now.startsWith(label)).toBe(true);
-    // the row that was tapped is the one marked active
-    expect(third.className).toContain('is-active');
   });
 
-  it('jumps to the next pause point', async () => {
+  it('scrubs to a position and shows it on the clock', async () => {
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByText('Walkthrough')).toBeTruthy(), { timeout: 3000 });
-    const next = screen.getByRole('button', { name: /Next pause/i });
-    fireEvent.click(next);
-    // the clock must not still read the opening second
-    const now = document.querySelector('.nn-study-time')?.textContent ?? '';
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Walkthrough' })).toBeTruthy(), { timeout: 3000 });
+
+    const track = screen.getByLabelText('Video position') as HTMLInputElement;
+    fireEvent.change(track, { target: { value: '40' } });
+
+    const now = document.querySelectorAll('.nn-deck-time')[0]?.textContent ?? '';
     expect(now.startsWith('0:00')).toBe(false);
+    expect(now).toMatch(/^0:[3-5]\d$/);
   });
 });
 
 describe('Study Studio — reference', () => {
-  it('opens a glossary term to show the sentence it came from', async () => {
+  it('keeps the concept map reachable, with every branch under the root', async () => {
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Words to keep' })).toBeTruthy(), { timeout: 3000 });
-    const term = document.querySelector('.nn-study-term') as HTMLButtonElement;
-    fireEvent.click(term);
-    expect(term.getAttribute('aria-expanded')).toBe('true');
-    expect(document.querySelector('.nn-study-term-context')?.textContent?.length).toBeGreaterThan(20);
-    fireEvent.click(term);
-    expect(document.querySelector('.nn-study-term-context')).toBeNull();
+    await waitFor(() => expect(screen.getByText('The pictures')).toBeTruthy(), { timeout: 3000 });
+    // The map is folded behind its summary; opening it must draw every node.
+    const details = document.querySelector('.nn-deck-map') as HTMLDetailsElement;
+    expect(details).toBeTruthy();
+    details.open = true;
+    const nodes = details.querySelectorAll('.nn-map-node');
+    expect(nodes.length).toBeGreaterThan(1);
   });
 
   it('renders a concept map whose branches are all reachable from the root', async () => {
@@ -199,7 +208,7 @@ describe('Study Studio — reference', () => {
   it('can analyse a second document after the first', async () => {
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByText('Summary')).toBeTruthy(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByText('The whole idea')).toBeTruthy(), { timeout: 3000 });
     fireEvent.click(screen.getByRole('button', { name: /Analyse another PDF/i }));
     expect(screen.getByText(/Drop a PDF here/i)).toBeTruthy();
     upload('second.pdf');

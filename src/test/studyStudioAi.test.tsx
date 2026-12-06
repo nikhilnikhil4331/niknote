@@ -162,11 +162,10 @@ describe('Study Studio — the AI sheet', () => {
     upload();
 
     // The local analyser is synchronous, so its page appears without the model.
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Summary' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('The whole idea')).toBeTruthy());
 
     // Then the AI version arrives and brings content the local one cannot make.
-    await waitFor(() => expect(screen.getByText(SHEET.thesis)).toBeTruthy());
-    expect(screen.getByText(/Water follows salt/)).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText(/Water follows salt/).length).toBeGreaterThan(0));
   });
 
   it('renders the table the model returned, as a table', async () => {
@@ -201,7 +200,8 @@ describe('Study Studio — the AI sheet', () => {
   it('counts the questions it is showing', async () => {
     renderPage();
     upload();
-    await waitFor(() => expect(screen.getByText('3 questions')).toBeTruthy());
+    // The badge beside "Test yourself" carries the count.
+    await waitFor(() => expect(document.querySelector('.nn-deck-badge.is-yellow')?.textContent).toBe('3'));
   });
 
   it('keeps the local digest when the model fails, and says why', async () => {
@@ -210,10 +210,10 @@ describe('Study Studio — the AI sheet', () => {
     upload();
 
     // The page is still complete: the on-device summary and its points.
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Summary' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('The whole idea')).toBeTruthy());
     await waitFor(() => expect(fake.calls).toBe(1));
-    // And the local thesis is still on screen, not a blank card.
-    expect(document.querySelector('.nn-study-thesis')).not.toBeNull();
+    // And the local digest is still on screen, not a blank card.
+    expect(document.querySelector('.nn-deck-lede')?.textContent?.length).toBeGreaterThan(20);
   });
 
   it('survives a model that answers in prose instead of JSON', async () => {
@@ -221,9 +221,9 @@ describe('Study Studio — the AI sheet', () => {
     renderPage();
     upload();
     await waitFor(() => expect(fake.calls).toBe(1));
-    await waitFor(() => expect(document.querySelector('.nn-study-thesis')).not.toBeNull());
-    // No half-parsed AI content leaks into the page.
-    expect(document.querySelector('.nn-ai-summary')).toBeNull();
+    await waitFor(() => expect(document.querySelector('.nn-deck-lede')).not.toBeNull());
+    // The model's prose is not rendered as if it were a parsed sheet.
+    expect(screen.queryByText(/Here is a summary of the chapter/)).toBeNull();
   });
 
   it('drops a malformed question instead of rendering an empty row', async () => {

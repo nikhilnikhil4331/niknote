@@ -15,6 +15,8 @@ export type NarrationState = 'idle' | 'speaking' | 'paused' | 'unsupported';
 
 export interface NarrationCallbacks {
   onState?: (state: NarrationState) => void;
+  /** Fired when the first sound of a scene actually starts. */
+  onSceneStart?: () => void;
   /** Fired when a scene finishes speaking, with the scene index. */
   onSceneEnd?: (index: number) => void;
   onWord?: (charIndex: number, charLength: number) => void;
@@ -40,7 +42,7 @@ export interface Narrator {
   available(): boolean;
 }
 
-interface SpeakOptions {
+export interface SpeakOptions {
   rate?: number;
   pitch?: number;
   lang?: string;
