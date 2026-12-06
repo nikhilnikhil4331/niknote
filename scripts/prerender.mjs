@@ -396,12 +396,22 @@ const ROUTE_GUIDES = {
       {
         heading: 'What the free plan includes',
         paragraphs: [
-          'The handwriting editor, the note tools and a set of AI assists are usable without paying. The paid passes extend limits and unlock the heavier features for a fixed number of days.',
-          'Prices are shown in Indian rupees on the pricing page and are charged through Razorpay. There is no automatic renewal, so a pass simply expires.',
+          'The handwriting editor, all 16 handwriting styles, the AI note generator, the AI solver, flashcards and the PDF tools are free and stay free. No account is needed to try any of them.',
+          'Three narrated study videos from a PDF are also free, every month. A study video reads a chapter, writes a short script for each idea and draws the diagrams, so a chapter you have to revise becomes a walkthrough you can watch.',
+        ],
+        items: [
+          { href: '/study', label: 'Turn a chapter into a study video' },
+          { href: '/handbook', label: 'See what each feature does' },
+        ],
+      },
+      {
+        heading: 'What a pass adds',
+        paragraphs: [
+          'A pass unlocks the four features that cost the most to run: the AI writing assistant, voice dictation, the AI style matcher that learns your own handwriting, and handwriting import that turns a photo of paper notes into text. Study videos become unlimited.',
+          'Prices are shown in Indian rupees on the pricing page and are charged through Razorpay. There is no automatic renewal, so a pass simply expires and the account returns to the free features.',
         ],
         items: [
           { href: '/refunds', label: 'Read the refund policy before paying' },
-          { href: '/handbook', label: 'See what each feature does' },
         ],
       },
     ],
