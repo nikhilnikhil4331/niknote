@@ -77,3 +77,6 @@ __pycache__/
 # code with access to the user's session. Regenerated on every build; never
 # committed (24 MB of binaries nobody diffs).
 public/ocr/
+
+# Design option previews (generated, reviewed, then removed)
+.design-options/

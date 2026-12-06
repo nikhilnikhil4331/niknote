@@ -143,19 +143,32 @@ export default function DesktopHome() {
                 the same box with the next action inside it, not a blank card. */}
             {covers.length === 0 ? (
               <div className="hc-covers hc-covers-empty">
-                <button className="hc-cover hc-cover-blank" onClick={() => navigate('/editor')}>
+                <button
+                  className="hc-cover hc-cover-blank"
+                  style={{ ['--hc-cover-i' as string]: 0 }}
+                  onClick={() => navigate('/editor')}
+                >
                   <span className="hc-cover-title">Your first note</span>
                   <span className="hc-cover-preview">Everything starts with one page.</span>
                 </button>
-                <button className="hc-cover hc-cover-blank" onClick={() => navigate('/study')}>
+                <button
+                  className="hc-cover hc-cover-blank"
+                  style={{ ['--hc-cover-i' as string]: 1 }}
+                  onClick={() => navigate('/study')}
+                >
                   <span className="hc-cover-title">Or open a PDF</span>
                   <span className="hc-cover-preview">Summary, map and a walkthrough.</span>
                 </button>
               </div>
             ) : (
               <div className="hc-covers">
-                {covers.map((n) => (
-                  <button key={n.id} className="hc-cover" onClick={() => navigate(`/editor/${n.id}`)}>
+                {covers.map((n, i) => (
+                  <button
+                    key={n.id}
+                    className="hc-cover"
+                    style={{ ['--hc-cover-i' as string]: i }}
+                    onClick={() => navigate(`/editor/${n.id}`)}
+                  >
                     <span className="hc-cover-title">{n.title || 'Untitled'}</span>
                     <span className="hc-cover-preview">{n.preview || 'Empty note'}</span>
                   </button>
@@ -232,7 +245,7 @@ export default function DesktopHome() {
               in the concept: calendar, then the focus dial, then the two
               meters. */}
           <aside className="hc-col hc-col-rail">
-            <div className="hc-rail-section hc-cal">
+            <div className="hc-rail-section hc-cal" style={{ ['--hc-rail-i' as string]: 0 }}>
               <div className="hc-cal-head">
                 <h2 className="hc-cal-title">
                   {MONTHS[month]} {year}
@@ -269,7 +282,7 @@ export default function DesktopHome() {
               </div>
             </div>
 
-            <div className="hc-rail-section hc-focus-section">
+            <div className="hc-rail-section hc-focus-section" style={{ ['--hc-rail-i' as string]: 1 }}>
               <button className="hc-focus" onClick={() => navigate('/focus')}>
                 <svg viewBox="0 0 200 200" className="hc-dial" aria-hidden>
                   <circle cx="100" cy="100" r="88" className="hc-dial-track" />
@@ -284,7 +297,7 @@ export default function DesktopHome() {
               </button>
             </div>
 
-            <div className="hc-rail-section hc-meters">
+            <div className="hc-rail-section hc-meters" style={{ ['--hc-rail-i' as string]: 2 }}>
               <div className="hc-meter-item">
                 <div className="hc-meter-row">
                   <span className="hc-meter-label">
@@ -332,7 +345,7 @@ export default function DesktopHome() {
               </div>
             </div>
 
-            <div className="hc-rail-section hc-rail-study">
+            <div className="hc-rail-section hc-rail-study" style={{ ['--hc-rail-i' as string]: 3 }}>
               <button className="hc-study" onClick={() => navigate('/study')}>
                 <span className="hc-study-icon">
                   <Clock3 size={13} />

@@ -38,7 +38,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import type { WheelSegment } from '@/lib/wheelGeometry';
-import { nextSegment, segmentFromPoint, segmentPath, segmentPoint } from '@/lib/wheelGeometry';
+import { nextSegment, petalPath, segmentFromPoint, segmentPoint } from '@/lib/wheelGeometry';
 import { BrandMark } from './BrandMark';
 
 type Tone = WheelSegment['tone'];
@@ -125,10 +125,22 @@ export function NikNoteWheel({
   const outer = size / 2;
   const inner = outer * 0.42;
 
+  // W1 — "Petal Bloom". Eight rounded petals that meet at the hub and part at
+  // the rim, rather than eight donut slices with a hairline gap. The petal is
+  // drawn from the same centre angles the hit test uses, so pointing and
+  // drawing still agree to the pixel.
   const paths = useMemo(
-    () => segments.map((_, i) => segmentPath(i, segments.length, inner, outer - 4)),
+    () =>
+      segments.map((_, i) =>
+        petalPath(i, segments.length, inner - 2, outer - 3, { spread: 0.96, round: 0.3 }),
+      ),
     [segments, inner, outer],
   );
+
+  // The bloom's resting rotation. Petals are drawn at whole-slice angles, and
+  // an odd rotate on the group would put them out of step with the pointer
+  // hit test — so this stays 0 and the sweep below animates the group itself.
+  const bloomSweep = 'data-bloom' as const;
 
   // What the caption names: the thing under the pointer, else the thing the
   // keyboard is on, else what the product has marked active.
@@ -208,6 +220,10 @@ export function NikNoteWheel({
         onFocus={() => setOpen(true)}
         data-nn-wheel-dial=""
       >
+        {/* Guide orbits: atmosphere, never information. Drawn under the bloom
+            and stopped entirely under prefers-reduced-motion. */}
+        <span className="nn-wheel-orbit" aria-hidden="true" />
+
         <svg
           viewBox={`0 0 ${size} ${size}`}
           width={size}

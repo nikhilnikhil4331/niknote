@@ -30,73 +30,114 @@
   overflow: visible;
 }
 
-/* ---------- the segments ----------
+/* ---------- the petals (W1 · Petal Bloom) ----------
    THE RING IS ALWAYS DRAWN.
 
-   This is the fix for the home-page wheel. Every segment used to carry
+   This used to be the home-page wheel's worst bug: every segment carried
    `opacity: 0` unless the wheel had been opened, and the wheel opened closed —
    so the page rendered a brand symbol in an empty ring and hid eight actions
    inside it. A control that has to be discovered by clicking the one part of
    it that is painted is not a control, it is an easter egg.
 
-   Motion now has a job: the segments sweep in clockwise from north on mount
-   (each one delayed by its index through --nn-wheel-i), so the wheel reads as
-   an instrument being switched on rather than as decoration that was already
-   there. */
+   The shape is now a petal, not a donut slice: the two long edges bow and the
+   far end is a rounded arc, so eight of them read as one bloom that parts at
+   the rim. Petals meet the hub, which is what lets the cream centre look
+   inset into the flower rather than floating in a hole.
+
+   MOTION — "bold & cinematic", per the chosen direction:
+     1. On mount the whole bloom sweeps in from -54deg while the petals fade
+        and unscale, staggered clockwise from north. The spring easing
+        overshoots very slightly, which is what makes it feel wound up rather
+        than faded in.
+     2. Hovering lifts the petal, thickens its outline and lets a soft shadow
+        fall away from it. The label lifts with it.
+     3. Opening the wheel spins the hub a half turn — the brand star is
+        eight-fold symmetric, so it reads as an instrument spinning up.
+     4. A slow idle rotation on the guide rings behind the dial suggests the
+        thing is alive without ever demanding attention.
+   All of it collapses under prefers-reduced-motion at the bottom of the file. */
 .nn-wheel-segment {
   cursor: pointer;
   transform-box: fill-box;
   transform-origin: center;
   transition:
-    transform var(--nn-motion-fast, 160ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)),
-    opacity var(--nn-motion-base, 220ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)),
-    fill var(--nn-motion-fast, 160ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)),
-    stroke-width var(--nn-motion-fast, 160ms) var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1));
-  /* Before the mount flag flips: collapsed and transparent. */
+    transform 220ms cubic-bezier(.22, 1, .36, 1),
+    opacity 200ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
+    fill 160ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
+    stroke-width 160ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
+    filter 220ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1));
+  /* Before the mount flag flips: collapsed toward the centre, so the sweep
+     below has somewhere to travel from. */
   opacity: 0;
-  transform: scale(0.82) rotate(-8deg);
-  transform-origin: center;
-  transform-box: fill-box;
+  transform: scale(.7);
   animation: none;
 }
 
-/* Staggered entrance. `animation-fill-mode: both` keeps the "from" state
-   before the delay elapses, so eight segments appear one after another rather
-   than all snapping in at once. */
+/* The staggered sweep. `both` keeps the "from" state during the delay, so the
+   petals appear one after another instead of all snapping in at once. */
 .nn-wheel[data-entered] .nn-wheel-segment {
-  animation: nn-wheel-in 420ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)) both;
-  animation-delay: calc(var(--nn-wheel-i, 0) * 34ms);
+  animation: nn-petal-in 620ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--nn-wheel-i, 0) * 52ms);
 }
 
-@keyframes nn-wheel-in {
-  from {
-    opacity: 0;
-    transform: scale(0.82) rotate(-8deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
+@keyframes nn-petal-in {
+  0%   { opacity: 0; transform: scale(.62) rotate(-14deg); }
+  62%  { opacity: 1; transform: scale(1.035) rotate(2.5deg); }
+  82%  { transform: scale(.995) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
-/* Closed: the ring stays, it just settles back to a compact disc. The actions
-   are never invisible — only smaller — which keeps the wheel legible as a
-   closed control instead of a hole. */
+/* Closed: the bloom stays, it just settles back and dims. The actions are
+   never invisible — only quieter — which keeps a closed wheel legible as a
+   control instead of a hole. */
 .nn-wheel:not([data-open]) .nn-wheel-segment {
-  opacity: 0.55;
-  transform: scale(0.94);
+  opacity: .5;
+  transform: scale(.955);
+  filter: saturate(.75);
 }
 
-/* Lit: the segment under the pointer, the pressed one, the keyboard's one, or
-   the product's active id. It lifts out of the ring — the single strongest
-   affordance available to a radial control. */
+/* Lit: the petal under the pointer, the pressed one, the keyboard's one, or
+   the product's active id. The lift is the strongest affordance a radial
+   control has, so it is the one thing that is allowed to be loud. */
 .nn-wheel-segment[data-lit] {
-  transform: scale(1.045);
-  filter: drop-shadow(0 3px 6px rgb(16 12 10 / 0.22));
+  transform: scale(1.055);
+  filter: drop-shadow(0 5px 9px rgb(16 12 10 / .27)) drop-shadow(0 1px 0 rgb(16 12 10 / .12));
+  stroke-width: 3.4;
 }
 
 .nn-wheel-segment:active {
-  transform: scale(0.975);
+  transform: scale(.965);
+  transition-duration: 90ms;
+}
+
+/* ---------- the guide rings ----------
+   Two dashed orbits behind the bloom. They turn at 42s and 64s in opposite
+   directions: slow enough to be atmosphere rather than a spinner, and they
+   stop entirely under reduced motion (and when the tab is hidden — the
+   animation is on the dial, which the browser pauses off-screen). */
+.nn-wheel-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--nn-radius-circle);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.nn-wheel[data-entered] .nn-wheel-orbit { opacity: 1; }
+
+.nn-wheel-orbit::before,
+.nn-wheel-orbit::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  border: 1px dashed var(--nn-stroke-ink);
+  opacity: .16;
+}
+.nn-wheel-orbit::before { inset: -3.5%; animation: nn-orbit 64s linear infinite; }
+.nn-wheel-orbit::after  { inset: -8.5%; border-style: dotted; opacity: .1; animation: nn-orbit 42s linear infinite reverse; }
+
+@keyframes nn-orbit {
+  to { transform: rotate(360deg); }
 }
 
 /* Labels sit over the segments. Pointer events pass through to the dial so
