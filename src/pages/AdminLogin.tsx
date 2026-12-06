@@ -37,7 +37,22 @@ export default function AdminLogin() {
       });
 
       if (fnError || !data?.success || !data?.token) {
-        const msg = data?.error || 'Invalid credentials';
+        // Same reasoning as the AdminPanelNikhil gate: the old single
+        // "Invalid credentials" made a 500, a 429 lockout, a CORS rejection
+        // and a genuine wrong password look identical. The one case where the
+        // admin should retype something is 401, so say that only then.
+        const status = (fnError as { context?: { status?: number } } | null)?.context?.status;
+        const msg =
+          data?.error ||
+          (status === 500
+            ? 'Server error in the admin service — check the function logs.'
+            : status === 429
+              ? 'Too many attempts. Try again later.'
+              : status === 401
+                ? 'Invalid admin credentials'
+                : fnError
+                  ? `Could not reach the admin service (${fnError.message}).`
+                  : 'Invalid admin credentials');
         setError(msg);
         toast.error(msg);
         return;
