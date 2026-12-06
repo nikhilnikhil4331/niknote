@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Crown, Mic, Sparkles, Wand2, CreditCard, Brain, FileImage,
-  BookOpen, Volume2, Star, Zap, Shield, Flame
+  BookOpen, Volume2, Star, Zap, Shield, Flame, Video
 } from "lucide-react";
 import { type PremiumFeature } from "@/contexts/PremiumContext";
 
@@ -23,6 +23,7 @@ const featureLabels: Record<PremiumFeature, { icon: any; label: string; desc: st
   image_pdf_convert: { icon: FileImage, label: "Image/PDF to Notes", desc: "Turn files into notes" },
   voice_to_notes: { icon: Volume2, label: "Voice to Notes", desc: "Speak instead of typing" },
   ai_flashcards: { icon: BookOpen, label: "AI Flashcards", desc: "Decks and cards from any topic" },
+  study_video: { icon: FileImage, label: "Study Videos", desc: "A PDF becomes a narrated walkthrough" },
 };
 
 // This grid is shown after someone taps a locked feature, so it has to name
@@ -34,6 +35,7 @@ const allFeatures = [
   { icon: Mic, label: "Voice Dictation", desc: "Speak instead of typing" },
   { icon: Sparkles, label: "AI Style Matcher", desc: "Match your real handwriting" },
   { icon: FileImage, label: "Handwriting Import", desc: "Photo of notes to text" },
+  { icon: Video, label: "Study Videos", desc: "Three free, then unlimited" },
 ];
 
 const plans = [

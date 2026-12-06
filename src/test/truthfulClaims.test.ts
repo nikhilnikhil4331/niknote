@@ -187,8 +187,23 @@ describe('the premium list matches what the editor actually locks', () => {
 
   it('the pricing page keeps free and premium visually separate', () => {
     const upgrade = read('src/pages/Upgrade.tsx');
-    expect(upgrade).toContain('Premium only');
+    // The page declares the two tiers as separate data lists and renders them
+    // under separate headings, with a different card treatment for premium
+    // (`is-premium`). The old assertion pinned the literal badge text, which
+    // made a copy edit look like a truthfulness regression.
+    expect(upgrade).toContain('FREE_FEATURES');
+    expect(upgrade).toContain('PREMIUM_FEATURES');
     expect(upgrade).toContain('Free for everyone');
+    expect(upgrade).toContain('is-premium');
+    // Nothing in the free list may be rendered as premium.
+    const freeBlock = /const FREE_FEATURES = \[([\s\S]*?)\];/.exec(upgrade)?.[1] ?? '';
+    const premiumBlock = /const PREMIUM_FEATURES = \[([\s\S]*?)\];/.exec(upgrade)?.[1] ?? '';
+    expect(freeBlock.length).toBeGreaterThan(0);
+    expect(premiumBlock.length).toBeGreaterThan(0);
+    for (const name of ['AI solver', 'Flashcards', 'PDF tools']) {
+      expect(freeBlock).toContain(name.split(' ')[0]);
+      expect(premiumBlock).not.toContain(name);
+    }
   });
 });
 
