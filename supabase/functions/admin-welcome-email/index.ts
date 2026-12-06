@@ -2,7 +2,11 @@
 // Admin-only, one-recipient-per-message welcome email sender. It deliberately
 // accepts only the fixed NikNote welcome template; no HTML or recipient address
 // is accepted from the browser.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+// No CDN import. `esm.sh` stopped resolving on 2026-11-28 and every function
+// that imported it answered 503 BOOT_ERROR before its handler ran; this sender
+// was one of them. `_shared/supabaseRest.ts` is a local client over plain
+// `fetch`, which is the one dependency the edge runtime always has.
+import { createClient } from "../_shared/supabaseRest.ts";
 import { buildNikNoteWelcomeEmail, NIKNOTE_WELCOME_TEMPLATE_ID } from "../_shared/admin-welcome-email.ts";
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
