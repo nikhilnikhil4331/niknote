@@ -39,6 +39,17 @@ describe('vercel.json security headers', () => {
     expect(csp).not.toMatch(/script-src [^;]*\*/);
   });
 
+  it('isolates the browsing context and stops cross-origin embedding', () => {
+    // COOP severs cross-origin window references (Spectre-class side channels)
+    // while still letting OAuth popups talk back to us.
+    expect(header('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups');
+    // CORP: our assets may not be embedded in another origin's document.
+    expect(header('Cross-Origin-Resource-Policy')).toBe('same-origin');
+    // No speculative DNS for hostnames that appear inside a user's notes.
+    expect(header('X-DNS-Prefetch-Control')).toBe('off');
+    expect(header('X-Permitted-Cross-Domain-Policies')).toBe('none');
+  });
+
   it('does not over-restrict the features that need device access', () => {
     const policy = header('Permissions-Policy') ?? '';
     expect(policy).toContain('camera=(self)');
@@ -57,6 +68,42 @@ describe('vercel.json security headers', () => {
       'https://accounts.google.com',
     ]) {
       expect(csp, `${origin} missing from CSP`).toContain(origin);
+    }
+  });
+
+  // ── Supply chain ────────────────────────────────────────────────────────────
+  // A CDN in script-src or worker-src means "run whatever that third party
+  // serves, inside our origin". The OCR runtime (worker glue + wasm core) is
+  // self-hosted from /ocr/, staged by `npm run build:ocr`, so neither directive
+  // needs an external host at all. If someone re-adds a CDN here, the OCR
+  // assets have drifted and the app is executing foreign code again.
+  it('runs no third-party code: no CDN in script-src or worker-src', () => {
+    const csp = header('Content-Security-Policy') ?? '';
+    const directive = (name: string) =>
+      csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(name + ' ')) ?? '';
+
+    const scriptSrc = directive('script-src');
+    const workerSrc = directive('worker-src');
+    expect(scriptSrc).toBeTruthy();
+    expect(workerSrc).toBeTruthy();
+
+    for (const source of [scriptSrc, workerSrc]) {
+      expect(source, `CDN reintroduced: ${source}`).not.toMatch(/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com|tessdata\.projectnaptha\.com/);
+    }
+    // The OCR worker is a Web Worker from our own origin.
+    expect(workerSrc).toContain("'self'");
+  });
+
+  it('pins img-src to hosts the app actually loads images from', () => {
+    const csp = header('Content-Security-Policy') ?? '';
+    const imgSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src ')) ?? '';
+    expect(imgSrc).toBeTruthy();
+    // `https:` alone lets an injected <img src> exfiltrate data in the query
+    // string to any host on the internet.
+    expect(imgSrc).not.toMatch(/\shttps:(\s|$)/);
+    const allowed = new Set(["'self'", 'data:', 'blob:', 'https://*.supabase.co', 'https://www.niknote.online']);
+    for (const token of imgSrc.replace('img-src ', '').split(/\s+/).filter(Boolean)) {
+      expect(allowed, `unexpected img-src host ${token}`).toContain(token);
     }
   });
 });

@@ -9,12 +9,69 @@ export const config = {
   runtime: 'edge',
 };
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers':
-    'Content-Type, Authorization, X-LarpRouter-Key, X-Groq-Key, X-Gemini-Key, X-OpenAI-Key',
-};
+// ---------------------------------------------------------------------------
+// CORS: origin allowlist, resolved per request
+//
+// This used to be a module constant with `Access-Control-Allow-Origin: *`.
+// The gateway returns model lists, quota state and streamed completions that
+// are billed to the signed-in user, and a wildcard lets *any* page read them
+// from a visitor's browser. The allowlist below mirrors
+// supabase/functions/_shared/cors.ts, which cannot be imported here because
+// this file runs on Vercel's edge runtime, not Deno.
+//
+// A wildcard would still be wrong for another reason: with `*` the browser
+// also refuses to send credentials, so anything that needs the Authorization
+// header was being served by a policy that could never have worked properly.
+// ---------------------------------------------------------------------------
+const PRODUCTION_ORIGINS = ['https://www.niknote.online', 'https://niknote.online'];
+// Two Vercel projects build this repo. `ink-scribe` truncates its own project
+// name in preview URLs ("ink-scri"), so it needs its own alternative. Scoped to
+// this repository's project names on purpose: a bare `*.vercel.app` would let
+// every Vercel customer read the gateway's responses.
+const PREVIEW_ORIGIN_PATTERN =
+  /^https:\/\/(niknote|nikhilnikhil4331-ink-scri)(-[a-z0-9-]+)*\.vercel\.app$/i;
+const LOOPBACK_ORIGIN_PATTERN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i;
+
+function isAllowedOrigin(origin: string, allowDev: boolean): boolean {
+  if (PRODUCTION_ORIGINS.includes(origin)) return true;
+  if (PREVIEW_ORIGIN_PATTERN.test(origin)) return true;
+  return allowDev && LOOPBACK_ORIGIN_PATTERN.test(origin);
+}
+
+/**
+ * Build the response headers for this request.
+ *
+ * `Access-Control-Allow-Origin` is echoed only when the caller's Origin is
+ * trusted; a disallowed origin gets no such header, so the browser withholds
+ * the body even though the function ran. `Vary: Origin` is mandatory — without
+ * it a cache can serve one origin's response to another, which turns an
+ * allowlist back into a wildcard.
+ */
+function corsHeadersFor(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin');
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'Content-Type, Authorization, X-LarpRouter-Key, X-Groq-Key, X-Gemini-Key, X-OpenAI-Key',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+  const allowDev = (getEnv('ALLOW_DEV_ORIGINS') || '').toLowerCase() === 'true';
+  if (origin && isAllowedOrigin(origin, allowDev)) headers['Access-Control-Allow-Origin'] = origin;
+  return headers;
+}
+
+/**
+ * Headers for the request currently being served.
+ *
+ * The helper functions in this file (`requireAIGatewayUser` and friends) build
+ * responses deep inside the call stack and do not receive the Request. Rather
+ * than thread a parameter through 30 call sites, the handler assigns this
+ * holder once at the top; every response it builds afterwards therefore carries
+ * the right allow-origin value. Empty by default, so a response built before
+ * the handler runs carries no allow-origin header instead of a wildcard.
+ */
+let CORS_HEADERS: Record<string, string> = { Vary: 'Origin' };
 
 export const DEFAULT_LARPROUTER_BASE_URL = 'https://larprouter.com/v1';
 
@@ -903,8 +960,23 @@ export function resolveProviderKeys(req: Request): {
 }
 
 export default async function handler(req: Request): Promise<Response> {
+  // Resolve CORS before anything else: every response built below reads this
+  // holder, so it must reflect the caller's Origin.
+  CORS_HEADERS = corsHeadersFor(req);
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { status: 200, headers: CORS_HEADERS });
+  }
+
+  // A browser origin we do not trust gets a 403 with no allow-origin header.
+  // Server-to-server callers send no Origin and are handled normally — CORS is
+  // a browser control, and the bearer + quota check below is the real gate.
+  const requestOrigin = req.headers.get('origin');
+  if (requestOrigin && !CORS_HEADERS['Access-Control-Allow-Origin']) {
+    return new Response(JSON.stringify({ error: 'origin_not_allowed' }), {
+      status: 403,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
   }
 
   const { larprouterKey, groqKey, geminiKey, openaiKey, larprouterBaseUrl } = resolveProviderKeys(req);

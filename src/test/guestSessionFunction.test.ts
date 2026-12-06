@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { readLimitedJson } from '../../supabase/functions/_shared/aiSecurity';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 type Options = { quotaAllowed?: boolean; quotaError?: boolean; resumeError?: boolean };
@@ -50,12 +51,14 @@ function world(options: Options = {}) {
   const code = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
-  new Function('Deno', 'Response', 'crypto', 'createClient', 'readLimitedJson', code)(
+  new Function('Deno', 'Response', 'crypto', 'createClient', 'readLimitedJson', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     deno,
     Response,
     globalThis.crypto,
     createClient,
     readLimitedJson,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   if (!capturedHandler) throw new Error('guest-session handler did not register');
   return { handler: capturedHandler, admin, publicClient, createClient };

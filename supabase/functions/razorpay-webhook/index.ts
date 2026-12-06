@@ -8,7 +8,12 @@ import {
 
 const prices: Record<string, number> = { weekly: 4900, monthly: 9900 };
 const MAX_BODY_BYTES = 256_000;
-const reply = (body: unknown, status = 200) => Response.json(body, { status });
+// Razorpay calls this server-to-server, so there is no Origin and no CORS
+// allowlist to apply. `Vary: Origin` still matters: without it a proxy could
+// reuse one origin's answer for another. No Access-Control-Allow-Origin is ever
+// sent, so a browser could not read a response even if it somehow called this.
+const reply = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: { Vary: 'Origin', 'Cache-Control': 'no-store' } });
 const asRecord = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
 

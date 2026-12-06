@@ -9,6 +9,7 @@ import "../brand/brand.tokens.css";
 import "./styles/niknote-fonts.css";
 import "./styles/niknote-paper-theme.css";
 import "./styles/niknote-payment.css";
+import "./styles/niknote-upgrade.css";
 import "./components/brand/wheel.css";
 import "./components/desktop/home-hero.css";
 import "./components/desktop/calendar-widget.css";

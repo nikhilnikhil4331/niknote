@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { readLimitedJson } from '../../supabase/functions/_shared/aiSecurity';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 const analysis = '## SUMMARY\nA short summary.\n\n## KEY POINTS\n- First point';
@@ -51,8 +52,10 @@ function world(options: { rateCheckError?: boolean; rateInsertError?: boolean; p
   const code = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
-  new Function('serve', 'createClient', 'Deno', 'fetch', 'Response', 'readLimitedJson', code)(
+  new Function('serve', 'createClient', 'Deno', 'fetch', 'Response', 'readLimitedJson', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', code)(
     serve, createClient, deno, fetcher, Response, readLimitedJson,
+    corsFor, preflightResponse, forbiddenOriginResponse,
+    code,
   );
   if (!capturedHandler) throw new Error('process-document handler did not register');
   return { handler: capturedHandler, adminClient, publicClient, fetcher, rateBuilder };

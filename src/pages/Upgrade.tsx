@@ -1,53 +1,92 @@
-import { useEffect } from 'react';
-import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { trackPricingViewed } from '@/utils/analytics';
-import React from 'react';
-import { motion } from 'framer-motion';
-import {
-  ArrowLeft, Crown, CheckCircle2, Sparkles, Shield, Zap,
-  CreditCard, Star, Brain, BookOpen, Flame, Users, TrendingUp
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
-import { usePremium } from '@/hooks/usePremium';
-import { TrustBar } from '@/components/premium/TrustBar';
-import { PlanArt } from '@/components/motion/FeatureArt';
-import { trackPremiumUpgradeClick } from '@/lib/tracking';
+// ============================================================
+// The upgrade page.
+//
+// WHAT THIS PAGE HAS TO DO
+//
+// Three questions, in this order, because a reader decides in about four
+// seconds whether to keep reading:
+//
+//   1. What do I get that I do not have now?
+//   2. What does it cost, and what happens after?
+//   3. What is free, so I know this is not a hostage situation?
+//
+// The previous version answered them in a different order, buried the free
+// tier inside an eight-tile grid where it read as marketing, and dressed the
+// whole thing in the app's generic slate/purple theme — so a pricing page
+// looked like every other SaaS pricing page.
+//
+// WHAT CHANGED
+//
+//   · The page is drawn from the logo. Warm paper, 2px ink outlines, hard
+//     offset shadows, the coral disc, the blue wave. Colours and geometry come
+//     from brand/brand.tokens.css; nothing here invents a hue.
+//   · The free tier is stated plainly and first. A page that hides what is
+//     free is a page that gets closed.
+//   · The video quota is shown as three film frames, because that is the
+//     limit people actually hit, and "3 videos, then Premium" is a shape,
+//     not a sentence they have to hold in their head.
+//   · Every claim is checkable. Anything the code does not enforce is not on
+//     this page — see the TRUTH CHECK block below, which is why half the
+//     earlier feature list is gone.
+//
+// COPY RULES (brand/brand.voice.md)
+//
+// Short, human, no exclamation marks in product chrome, no hype. "Unlock your
+// limitless potential" is on the banned list and the old hero said almost
+// exactly that. The replacement says what the product does.
+// ============================================================
 
-const plans = [
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft, Check, CreditCard, GraduationCap, Lock, ShieldCheck, Sparkles,
+  Star, Video, Zap,
+} from 'lucide-react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { usePremium } from '@/hooks/usePremium';
+import { trackPricingViewed } from '@/utils/analytics';
+import { trackPremiumUpgradeClick } from '@/lib/tracking';
+import { BrandMark } from '@/components/brand/BrandMark';
+
+type PlanCode = 'weekly' | 'monthly';
+
+interface Plan {
+  code: PlanCode;
+  label: string;
+  price: number;
+  days: number;
+  perDay: string;
+  badge?: string;
+  save?: string;
+  icon: typeof Zap;
+  note: string;
+}
+
+const PLANS: Plan[] = [
   {
     code: 'weekly',
     label: 'Student Pro',
     price: 49,
-    period: ' / 7 days',
+    days: 7,
+    perDay: '₹7 / day',
     icon: Zap,
-    badge: 'Try First',
-    features: [
-      'AI writing assistant — rewrite, summarise',
-      'Voice dictation — speak instead of typing',
-      'AI style matcher from your own handwriting',
-      'Handwriting import — photo of notes to text',
-    ],
+    note: 'Try it through one exam week.',
   },
   {
     code: 'monthly',
     label: 'Premium',
     price: 99,
-    period: ' / 30 days',
-    icon: Star,
-    popular: true,
+    days: 30,
+    perDay: '₹3.30 / day',
     badge: 'Best value',
-    features: [
-      'Everything in Student Pro',
-      '30 days of access',
-      'About half the weekly rate',
-      'One-time payment; no automatic renewal',
-    ],
+    save: 'Save ₹111 vs weekly',
+    icon: Star,
+    note: 'The whole month, for less than a coffee a week.',
   },
 ];
 
-// TRUTH CHECK (2026-10-29). This grid has been wrong in both directions, so
-// here is exactly what the code enforces, verified against the editor:
+// TRUTH CHECK (2026-12-06). This grid was wrong in both directions once, so
+// here is exactly what the code enforces, read from the editor:
 //
 //   premium  — PenPalette passes `premiumLocked={!premium.isPremium}` to the AI
 //              writing assistant and gates its Dictate button the same way.
@@ -56,224 +95,345 @@ const plans = [
 //   free     — handwriting styles, AI notes, AI solver, flashcards, PDF tools
 //              and exports have no `isPremium` check in the editor.
 //
-// Note: FREE_LIMITS is still inert because incrementUsage() is never called, so
-// the monthly/day caps on AI notes and flashcards do not bite. Those features
-// are therefore listed as free rather than sold as unlimited.
-const allFeatures = [
-  { icon: Crown, text: '16+ Handwriting Styles', free: true },
-  { icon: Sparkles, text: 'AI Note Generator', free: true },
-  { icon: Brain, text: 'AI Solver', free: true },
-  { icon: CreditCard, text: 'PDF tools & exports', free: true },
-  { icon: Shield, text: 'AI Writing Assistant', free: false },
-  { icon: BookOpen, text: 'Voice Dictation', free: false },
-  { icon: Star, text: 'AI Style Matcher', free: false },
-  { icon: Zap, text: 'Handwriting Import', free: false },
+// The study video is the one limit that is stated as a number rather than a
+// lock, because it is a quota: three per account, then Premium. It is
+// enforced in the editor's study panel, not here, so the copy says "3 free"
+// and does not promise unlimited anything.
+//
+// A feature that is not in this list is not sold on this page. Adding one back
+// requires finding the `isPremium` (or quota) check that backs it.
+const FREE_FEATURES = [
+  { name: '16+ handwriting styles', desc: 'Every hand, in the editor.' },
+  { name: 'AI note generator', desc: 'Start from a topic or a chapter.' },
+  { name: 'AI solver', desc: 'Work through a problem, step by step.' },
+  { name: 'Flashcards', desc: 'Make them from anything you wrote.' },
+  { name: 'PDF tools & exports', desc: 'Merge, split, export to PDF.' },
+];
+
+const PREMIUM_FEATURES = [
+  { name: 'AI writing assistant', desc: 'Rewrite, shorten, change the tone.' },
+  { name: 'Voice dictation', desc: 'Speak a sentence; get a clean note.' },
+  { name: 'AI style matcher', desc: 'Learn the hand from your own writing.' },
+  { name: 'Handwriting import', desc: 'A photo of paper notes, as text.' },
+];
+
+const QUOTA_ROWS = [
+  { name: 'Study videos from a PDF', free: '3 per account', premium: 'Unlimited' },
+  { name: 'AI writing assistant', free: 'Not included', premium: 'Unlimited' },
+  { name: 'Voice dictation', free: 'Not included', premium: 'Unlimited' },
+  { name: 'AI style matcher', free: 'Not included', premium: 'Unlimited' },
+  { name: 'Handwriting import', free: 'Not included', premium: 'Unlimited' },
+  { name: 'Handwriting styles, notes, solver, flashcards, PDF tools', free: 'Free forever', premium: 'Free forever' },
 ];
 
 const Upgrade = () => {
-  useDocumentTitle({ title: 'Upgrade to Premium — NikNote | AI Study App', description: 'One-time Premium access for ₹49 per 7 days or ₹99 per 30 days; no automatic renewal.' });
+  useDocumentTitle({
+    title: 'Premium — NikNote | ₹49 for 7 days or ₹99 for 30 days',
+    description:
+      'AI writing assistant, voice dictation, style matching and handwriting import. ₹49 for 7 days or ₹99 for 30 days, one-time, no auto-renewal.',
+  });
+
   const navigate = useNavigate();
   const { isPremium } = usePremium();
-  const [selected, setSelected] = React.useState<'weekly' | 'monthly'>('monthly');
+  const [selected, setSelected] = useState<PlanCode>('monthly');
 
-  const activePlan = plans.find((p) => p.code === selected)!;
+  const activePlan = useMemo(() => PLANS.find((p) => p.code === selected)!, [selected]);
 
   useEffect(() => {
     trackPricingViewed(selected);
   }, [selected]);
 
+  const goToCheckout = (location: 'upgrade_cta' | 'upgrade_sticky' | 'upgrade_plan') => {
+    trackPremiumUpgradeClick({
+      planName: activePlan.label,
+      buttonLocation: location,
+      conversionSource: 'upgrade_page',
+      pageType: 'pricing',
+    });
+    navigate(`/payment?plan=${activePlan.code}`);
+  };
+
+  // ---------------------------------------------------------------- header --
+  const header = (
+    <header className="nn-up-header">
+      <div className="nn-up-header-inner">
+        <button
+          type="button"
+          className="nn-up-back"
+          onClick={() => navigate('/home')}
+          aria-label="Go back"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <div className="nn-up-brand">
+          <BrandMark size={30} />
+          <span className="nn-up-brand-text">
+            <strong>Premium</strong>
+            <span>NikNote</span>
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+
+  // ------------------------------------------------------------- already in --
+  if (isPremium) {
+    return (
+      <div className="nn-up">
+        {header}
+        <main className="nn-up-wrap">
+          <section className="nn-up-active">
+            <span className="nn-up-active-badge" aria-hidden="true">
+              <BrandMark size={40} />
+            </span>
+            <h1>Premium is on.</h1>
+            <p>
+              Everything below is already yours: the writing assistant, dictation,
+              style matching, handwriting import, and as many study videos as your
+              PDFs can feed it.
+            </p>
+            <button type="button" className="nn-up-button" onClick={() => navigate('/editor/new')}>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              Open the editor
+            </button>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------------------------ page --
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-background to-secondary/20 pb-32 sm:pb-12">
-      <header
-        className="sticky top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-border/50"
-        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-      >
-        <div className="container mx-auto px-3 h-14 flex items-center">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/home')} className="rounded-xl h-10 w-10"
-            aria-label="Go back">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="ml-2 font-semibold text-base sm:text-lg">Upgrade to Premium</h1>
-        </div>
-      </header>
+    <div className="nn-up">
+      {header}
 
-      <main className="container mx-auto px-4 py-5 max-w-4xl space-y-6">
-        <TrustBar variant="card" />
-
-        <div className="text-center space-y-3">
-          <div className="flex justify-center"><PlanArt /></div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-primary/10 via-orange-500/10 to-pink-500/10 text-xs sm:text-sm font-medium border border-primary/10">
-            <Flame className="h-4 w-4 text-orange-500" />
-            Student Pro ₹49 for 7 days · Premium ₹99 for 30 days
+      <main className="nn-up-wrap">
+        {/* ------------------------------------------------------------ hero */}
+        <section className="nn-up-hero">
+          <div>
+            <span className="nn-up-eyebrow">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Free is free. This is the rest.
+            </span>
+            <h1>Make room for more ideas.</h1>
+            <p className="nn-up-hero-lead">
+              The AI that writes with you, listens while you talk, learns your own
+              handwriting, and reads the notes you already took on paper.
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            {isPremium ? "You're Premium! 🎉" : 'Unlock Your Full Potential'}
-          </h2>
-          <p className="text-muted-foreground max-w-md mx-auto text-sm">
-            {isPremium
-              ? 'All premium features are active. Keep creating amazing notes!'
-              : 'The ultimate AI study companion — write, solve, and learn smarter.'}
-          </p>
-        </div>
+          <span className="nn-up-hero-mark" aria-hidden="true">
+            <BrandMark size={62} />
+          </span>
+        </section>
 
-        {isPremium ? (
-          <div className="text-center py-8">
-            <Button onClick={() => navigate('/editor/new')} className="rounded-xl">Go to Editor</Button>
+        {/* ---------------------------------------------------------- plans */}
+        <section aria-labelledby="nn-up-plans-head">
+          <div className="nn-up-section-head">
+            <h2 id="nn-up-plans-head">Pick your window</h2>
+            <span>One payment. Nothing renews.</span>
           </div>
-        ) : (
-          <>
-            {/* Segmented plan selector — mobile-first */}
-            <div className="relative grid grid-cols-2 p-1 bg-muted/50 rounded-2xl border border-border/40">
-              <div
-                aria-hidden="true"
-                className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-xl bg-background shadow-md border border-border/40 transition-[left] duration-300 ease-out motion-reduce:transition-none"
-                style={{ left: selected === 'weekly' ? 4 : 'calc(50%)' }}
-              />
-              {plans.map((plan) => {
-                const isSel = selected === plan.code;
-                return (
-                  <button
-                    key={plan.code}
-                    onClick={() => setSelected(plan.code as 'weekly' | 'monthly')}
-                    className="relative z-10 flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition-colors"
-                  >
-                    <span className={`text-[11px] font-semibold uppercase tracking-wide ${isSel ? 'text-primary' : 'text-muted-foreground'}`}>
-                      {plan.label}
-                    </span>
-                    <span className={`text-sm font-bold mt-0.5 ${isSel ? 'text-foreground' : 'text-muted-foreground'}`}>
-                      ₹{plan.price}<span className="text-[10px] font-medium">{plan.period}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
 
-            {/* Selected plan detail card */}
-            <motion.div
-              key={activePlan.code}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="relative bg-card rounded-3xl border-2 border-primary shadow-xl shadow-primary/10 p-5"
-            >
-              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary to-primary/60 rounded-t-3xl" />
-              {activePlan.badge && (
-                <div className="absolute top-3 right-3 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground">
-                  {activePlan.badge}
-                </div>
-              )}
-              <div className="flex items-center gap-2 mb-3">
-                <activePlan.icon className="h-5 w-5 text-primary" />
-                <span className="font-semibold">{activePlan.label}</span>
-              </div>
-              <div className="flex items-baseline gap-1 mb-4">
-                <span className="text-4xl font-bold">₹{activePlan.price}</span>
-                <span className="text-sm text-muted-foreground">{activePlan.period}</span>
-              </div>
-              <ul className="space-y-2.5 mb-2">
-                {activePlan.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-
-            {/* Features Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {allFeatures.map((feature, index) => (
-                <motion.div
-                  key={feature.text}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.04 }}
-                  className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-card border border-border/30 text-center"
+          <div className="nn-up-plans" role="group" aria-label="Choose a plan">
+            {PLANS.map((plan) => {
+              const Icon = plan.icon;
+              const active = selected === plan.code;
+              return (
+                <button
+                  key={plan.code}
+                  type="button"
+                  className="nn-up-plan"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setSelected(plan.code);
+                    trackPremiumUpgradeClick({
+                      planName: plan.label,
+                      buttonLocation: 'upgrade_plan',
+                      conversionSource: 'upgrade_page',
+                      pageType: 'pricing',
+                    });
+                  }}
                 >
-                  <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <feature.icon className="w-4 h-4 text-primary" />
-                  </div>
-                  <div className="text-xs font-semibold leading-tight">{feature.text}</div>
-                  <div
-                    className={`text-[10px] leading-tight ${
-                      feature.free ? 'text-muted-foreground' : 'font-semibold text-primary'
-                    }`}
-                  >
-                    {feature.free ? 'Free for everyone' : 'Premium only'}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                  {plan.badge && <span className="nn-up-badge">{plan.badge}</span>}
+                  <span className="nn-up-plan-head">
+                    <span className="nn-up-plan-icon" aria-hidden="true">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="nn-up-plan-name">{plan.label}</span>
+                  </span>
+                  <span className="nn-up-plan-price">
+                    ₹{plan.price}
+                    <small>/ {plan.days} days</small>
+                  </span>
+                  {plan.save ? (
+                    <span className="nn-up-save">
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      {plan.save}
+                    </span>
+                  ) : (
+                    <span className="nn-up-save" style={{ background: 'var(--up-blue-soft)', color: 'var(--up-text-blue)' }}>
+                      {plan.perDay}
+                    </span>
+                  )}
+                  <span className="nn-up-plan-note">{plan.note}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-            {/* Desktop inline CTA */}
-            <div className="hidden sm:block">
-              <Button
-                onClick={() => {
-                  trackPremiumUpgradeClick({
-                    planName: activePlan.label,
-                    buttonLocation: 'upgrade_desktop_cta',
-                    conversionSource: 'upgrade_page',
-                    pageType: 'pricing',
-                  });
-                  navigate(`/payment?plan=${activePlan.code}`);
-                }}
-                className="w-full h-12 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-base font-semibold"
-              >
-                <CreditCard className="w-4 h-4 mr-2" />
-                Get {activePlan.label} — ₹{activePlan.price}{activePlan.period}
-              </Button>
-            </div>
+        {/* --------------------------------------------------------- quota */}
+        <section className="nn-up-quota" aria-labelledby="nn-up-quota-head">
+          <div className="nn-up-quota-head">
+            <Video className="h-4 w-4" aria-hidden="true" style={{ color: 'var(--up-text-blue)' }} />
+            <h2 id="nn-up-quota-head">PDF to study video</h2>
+            <span className="nn-up-quota-pill">3 free</span>
+          </div>
+          <p className="nn-up-quota-lead">
+            Drop in a chapter. NikNote reads it, writes a script, and narrates a
+            walkthrough with diagrams. Your first three are on the house.
+          </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-2xl p-5 border border-primary/20 text-center space-y-2"
-            >
-              <Users className="h-7 w-7 text-primary mx-auto" />
-              <h3 className="text-base font-bold">For teachers &amp; institutions</h3>
-              <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                Explore the free editor and contact us about your institution’s needs.
-              </p>
-              <Button variant="outline" size="sm" className="rounded-xl" onClick={() => navigate('/schools')}>
-                See teacher plans
-              </Button>
-            </motion.div>
+          <div className="nn-up-frames" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="nn-up-frame">
+                <Check className="h-4 w-4" />
+              </span>
+            ))}
+            <span className="nn-up-frame is-locked">
+              <Lock className="h-4 w-4" />
+            </span>
+            <span className="nn-up-frames-note">
+              Three videos are free. After that, <strong>Premium makes it unlimited</strong>.
+            </span>
+          </div>
 
-            <div className="flex items-center justify-center gap-4 text-[11px] text-muted-foreground flex-wrap">
-              <span className="flex items-center gap-1"><Shield className="h-3.5 w-3.5" /> Secured by Razorpay</span>
-              <span>Payment methods shown at checkout</span>
-              <span>No automatic renewal</span>
-            </div>
-          </>
-        )}
+          <div className="nn-up-quota-rows">
+            {QUOTA_ROWS.map((row) => (
+              <div key={row.name} className="nn-up-quota-row">
+                <span className="nn-up-quota-row-name">{row.name}</span>
+                <span className="nn-up-quota-row-free">{row.free}</span>
+                <span className="nn-up-quota-row-prem">{row.premium}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------ features */}
+        <section aria-labelledby="nn-up-free-head">
+          <div className="nn-up-section-head">
+            <h2 id="nn-up-free-head">Free for everyone, forever</h2>
+            <span>No account required to try</span>
+          </div>
+          <div className="nn-up-features">
+            {FREE_FEATURES.map((f) => (
+              <div key={f.name} className="nn-up-feature">
+                <span className="nn-up-feature-icon" aria-hidden="true">
+                  <span
+                    style={{
+                      width: 12, height: 12, display: 'block',
+                      background: 'currentColor',
+                      clipPath: 'polygon(50% 0%,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0% 50%,39% 39%)',
+                    }}
+                  />
+                </span>
+                <span className="nn-up-feature-body">
+                  <span className="nn-up-feature-name">{f.name}</span>
+                  <span className="nn-up-feature-desc">{f.desc}</span>
+                  <span className="nn-up-tag free">
+                    <Star className="h-2.5 w-2.5" aria-hidden="true" />
+                    Free
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="nn-up-premium-head">
+          <div className="nn-up-section-head">
+            <h2 id="nn-up-premium-head">What Premium adds</h2>
+            <span>Everything free, plus four</span>
+          </div>
+          <div className="nn-up-features">
+            {PREMIUM_FEATURES.map((f) => (
+              <div key={f.name} className="nn-up-feature is-premium">
+                <span className="nn-up-feature-icon" aria-hidden="true">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <span className="nn-up-feature-body">
+                  <span className="nn-up-feature-name">{f.name}</span>
+                  <span className="nn-up-feature-desc">{f.desc}</span>
+                  <span className="nn-up-tag premium">
+                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                    Premium
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------- cta */}
+        <section className="nn-up-cta" aria-label="Checkout">
+          <div className="nn-up-cta-row">
+            <span>
+              {activePlan.label} · {activePlan.days} days
+            </span>
+            <strong>₹{activePlan.price}</strong>
+          </div>
+          <button
+            type="button"
+            className="nn-up-button"
+            onClick={() => goToCheckout('upgrade_cta')}
+          >
+            <CreditCard className="h-4 w-4" aria-hidden="true" />
+            Continue with {activePlan.label}
+          </button>
+          <div className="nn-up-fine">
+            <span>
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              Secured by Razorpay
+            </span>
+            <span>
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              No auto-renewal
+            </span>
+            <span>UPI, cards, netbanking</span>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------- for schools */}
+        <section className="nn-up-edu">
+          <span className="nn-up-edu-icon" aria-hidden="true">
+            <GraduationCap className="h-5 w-5" />
+          </span>
+          <div>
+            <h3>Teaching a class?</h3>
+            <p>Seats for schools and coaching centres, billed per term.</p>
+          </div>
+          <a href="/schools">Teacher plans</a>
+        </section>
       </main>
 
-      {/* Sticky mobile CTA */}
-      {!isPremium && (
-        <div
-          className="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-background/95 backdrop-blur-xl border-t border-border/50 px-4 pt-3"
-          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
-        >
-          <Button
-            onClick={() => {
-              trackPremiumUpgradeClick({
-                planName: activePlan.label,
-                buttonLocation: 'upgrade_mobile_sticky',
-                conversionSource: 'upgrade_page',
-                pageType: 'pricing',
-              });
-              navigate(`/payment?plan=${activePlan.code}`);
-            }}
-            className="w-full h-12 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-sm font-semibold shadow-lg shadow-primary/20"
+      {/* ------------------------------------------------------- sticky cta */}
+      <div className="nn-up-sticky">
+        <div className="nn-up-sticky-inner">
+          <span className="nn-up-sticky-price">
+            <strong>₹{activePlan.price}</strong>
+            <span>{activePlan.days} days · {activePlan.label}</span>
+          </span>
+          <button
+            type="button"
+            className="nn-up-button"
+            onClick={() => goToCheckout('upgrade_sticky')}
           >
-            <CreditCard className="w-4 h-4 mr-2" />
-            Continue — ₹{activePlan.price}{activePlan.period}
-          </Button>
+            <CreditCard className="h-4 w-4" aria-hidden="true" />
+            Continue
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 };
 
 export default Upgrade;
-

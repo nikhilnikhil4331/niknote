@@ -16,7 +16,8 @@ export type PremiumFeature =
   | "handwriting_styles"
   | "image_pdf_convert"
   | "voice_to_notes"
-  | "ai_flashcards";
+  | "ai_flashcards"
+  | "study_video";
 
 // Free tier limits — MUST match PremiumContext.tsx FREE_LIMITS
 // Tightened for better free→paid conversion (users must feel the need)
@@ -28,6 +29,11 @@ const FREE_LIMITS: Record<PremiumFeature, { limit: number; period: "day" | "mont
   image_pdf_convert: { limit: 2, period: "month" },
   voice_to_notes: { limit: 3, period: "month" },
   ai_flashcards: { limit: 1, period: "month" },
+  // PDF -> narrated study video. Three per month, not three ever: the upgrade
+  // page promises "3 free" and a lifetime cap would make that a lie the moment
+  // a student used them on a practice chapter. Monthly also gives the feature
+  // a reason to be re-tried after an exam week.
+  study_video: { limit: 3, period: "month" },
 };
 
 export function usePremium() {

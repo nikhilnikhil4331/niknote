@@ -3,11 +3,10 @@
 //   (a) a valid Supabase JWT belonging to a user with role 'admin', OR
 //   (b) an admin session token (x-admin-token header) stored in admin_sessions.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
+// CORS is resolved per request by _shared/cors.ts. A module-level
+// wildcard cannot express an allowlist: the header has to depend on the
+// caller's Origin, so it is built inside the handler.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -55,6 +54,12 @@ async function isAuthorizedAdmin(req: Request): Promise<boolean> {
 }
 
 Deno.serve(async (req) => {
+  // Origin allowlist. A disallowed Origin gets 403 and no
+  // Access-Control-Allow-Origin, so the browser never releases the body.
+  const corsResult = corsFor(req);
+  if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
+  const corsHeaders = corsResult.headers;
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

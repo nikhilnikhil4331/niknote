@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createHmac, webcrypto } from 'node:crypto';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
+import * as corsModule from './support/edgeCors';
 
 type Handler = (request: Request) => Promise<Response>;
 type StoredOrder = { order_id: string; user_id: string; plan_code: string; amount_paise: number; status?: string };
@@ -54,6 +55,9 @@ async function loadHandler(file: string, fetcher: typeof fetch, overrides: Recor
   const deno = { env: { get: (key: string) => ({ ...env, ...overrides })[key] }, serve: (fn: Handler) => { handler = fn; } };
   const require = (id: string) => {
     if (id.includes('payment-confirmation-email')) return loadPaymentEmailHelper();
+    // The functions now import the shared CORS allowlist. Hand back the real
+    // module so the tests exercise the actual origin policy rather than a stub.
+    if (id.includes('_shared/cors')) return { ...corsModule };
     throw new Error(`Unexpected Edge Function import: ${id}`);
   };
   new Function('Deno', 'fetch', 'crypto', 'btoa', 'Response', 'require', 'exports', code)(deno, fetcher, webcrypto, btoa, Response, require, {});

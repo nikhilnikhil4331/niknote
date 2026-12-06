@@ -23,6 +23,7 @@ import {
   sanitizeBrandSenderName,
 } from '@/lib/mailflareClient';
 import { AdminMailflareStudio } from '@/components/admin/AdminMailflareStudio';
+import { corsFor, preflightResponse, forbiddenOriginResponse } from './support/edgeCors';
 
 type EdgeHandler = (req: Request) => Promise<Response>;
 type MockCustomerEmailOptions = { body: { action: string; payload?: Record<string, unknown> } };
@@ -170,7 +171,10 @@ function setupCustomerEmailFunction(options: {
     throw new Error(`Unexpected fetch URL in test: ${url.toString()}`);
   });
 
-  const source = readFileSync('supabase/functions/customer-email/index.ts', 'utf8');
+  // The function now imports the shared CORS allowlist; strip imports so the
+  // body can be evaluated with the helpers injected below.
+  const source = readFileSync('supabase/functions/customer-email/index.ts', 'utf8')
+    .replace(/^\s*import .*;\s*$/gm, '');
   const transpiled = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
@@ -182,7 +186,7 @@ function setupCustomerEmailFunction(options: {
     SUPABASE_SERVICE_ROLE_KEY: 'service-key',
   };
 
-  new Function('Deno', 'fetch', 'crypto', 'Response', 'URL', 'URLSearchParams', transpiled)(
+  new Function('Deno', 'fetch', 'crypto', 'Response', 'URL', 'URLSearchParams', 'corsFor', 'preflightResponse', 'forbiddenOriginResponse', transpiled)(
     {
       env: { get: (k: string) => env[k] },
       serve: (h: EdgeHandler) => {
@@ -194,6 +198,10 @@ function setupCustomerEmailFunction(options: {
     Response,
     URL,
     URLSearchParams,
+    corsFor,
+    preflightResponse,
+    forbiddenOriginResponse,
+    transpiled,
   );
 
   return { handler: handler!, fetcher, sentMailflareBodies, loggedRows, webmailMessages, customMailboxes };

@@ -166,8 +166,15 @@ export function TrendLine({ points, height = 96, from = '#9333ea', to = '#ec4899
           <line key={f} x1={pad} x2={w - pad} y1={h * f} y2={h * f} stroke="var(--nnh-line)" strokeWidth="1" strokeDasharray="2 4" />
         ))}
         <motion.path d={area} fill={`url(#trend-area-${uid})`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} />
+        {/*
+          The draw-on animation. `pathLength` is a real Motion value for SVG
+          paths (Motion divides the geometry and animates the dash offset), but
+          the published types for `animate`/`initial` narrow it out, so the
+          objects are asserted. A cast here is honest: Motion reads the key at
+          runtime and the comment says why the types disagree.
+        */}
         <motion.path d={path} fill="none" stroke={`url(#trend-line-${uid})`} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
-          initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+          initial={reduced ? false : ({ pathLength: 0 } as never)} animate={{ pathLength: 1 } as never} transition={{ duration: 0.8, ease: 'easeOut' }} />
         {last && <circle cx={last.x} cy={last.y} r="3.6" fill={to} stroke="var(--nnh-card)" strokeWidth="2" />}
       </svg>
       <div className="mt-1 flex justify-between text-[9px] font-bold" aria-hidden="true" style={{ color: 'var(--nnh-sub)' }}>

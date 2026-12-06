@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readLimitedJson, requireAIUser } from '../../supabase/functions/_shared/aiSecurity';
 
-const cors = { 'Access-Control-Allow-Origin': '*' };
+// Fixture only: mirrors the shape a migrated function passes to its helper.
+// Real CORS headers come from supabase/functions/_shared/cors.ts (allowlisted).
+const cors = { 'Access-Control-Allow-Origin': 'https://niknote.online', Vary: 'Origin' };
 const url = 'https://unit-test.supabase.co';
 
 function request(token = 'user-token') {

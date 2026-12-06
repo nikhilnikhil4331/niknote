@@ -26,6 +26,7 @@ import { VideoStage } from '@/components/study/StudyViews';
 import { assemble, openPdfPipeline, validatePdf } from '@/lib/pdfPipeline';
 import { requestPaidHandwritingVision } from '@/lib/paidHandwritingVision';
 import { supabase } from '@/integrations/supabase/client';
+import { usePremiumContext } from '@/contexts/PremiumContext';
 import type { Block } from '@/types/block';
 
 export interface StudyPanelProps {
@@ -52,6 +53,12 @@ async function hasSession(): Promise<boolean> {
 }
 
 export const StudyPanel: React.FC<StudyPanelProps> = ({ onInsert, className }) => {
+  // The video quota is the one limit the upgrade page states as a number
+  // ("3 free"), so it has to be charged here — at the point the video is
+  // actually built — not when the player is opened. Reading a PDF is free;
+  // turning it into a narrated walkthrough is what costs a credit.
+  const { isPremium, checkFeatureAccess, incrementUsage } = usePremiumContext();
+  const [quotaError, setQuotaError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +88,29 @@ export const StudyPanel: React.FC<StudyPanelProps> = ({ onInsert, className }) =
       setPhase('error');
       return;
     }
+    // Charge the quota before doing the work. Charging after would let a user
+    // whose credit just ran out spend minutes reading a 200-page PDF and then
+    // be told no.
+    if (!isPremium) {
+      const access = checkFeatureAccess('study_video');
+      if (!access.allowed) {
+        setError(
+          `You have used all ${access.limit} free study videos this month. ` +
+          'Premium makes them unlimited.',
+        );
+        setQuotaError('used-up');
+        setPhase('error');
+        return;
+      }
+      const charged = await incrementUsage('study_video');
+      if (!charged) {
+        setError('Could not check your video allowance. Try again in a moment.');
+        setPhase('error');
+        return;
+      }
+    }
+    setQuotaError(null);
+
     setProgress('Working out what matters…');
     await new Promise((r) => setTimeout(r, 16));
     setResult(analyse(pages, name || 'Document'));
@@ -88,7 +118,7 @@ export const StudyPanel: React.FC<StudyPanelProps> = ({ onInsert, className }) =
     setPhase('ready');
     setProgress('');
     setTime(0);
-  }, []);
+  }, [isPremium, checkFeatureAccess, incrementUsage]);
 
   const readFile = useCallback(async (file: File) => {
     setError(null);
@@ -282,7 +312,15 @@ export const StudyPanel: React.FC<StudyPanelProps> = ({ onInsert, className }) =
         <div className="nn-study-error" role="alert">
           <AlertTriangle size={16} />
           <span>{error}</span>
-          <button type="button" onClick={() => { setPhase('idle'); setError(null); }}>Try again</button>
+          {quotaError === 'used-up' ? (
+            // A limit reached is not a dead end. Say what the way past it is
+            // and put the way there on the same line (brand.voice.md).
+            <button type="button" onClick={() => { window.location.assign('/upgrade'); }}>
+              See Premium
+            </button>
+          ) : (
+            <button type="button" onClick={() => { setPhase('idle'); setError(null); }}>Try again</button>
+          )}
         </div>
       )}
 

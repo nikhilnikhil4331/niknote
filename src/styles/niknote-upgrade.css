@@ -1,0 +1,809 @@
+/* ============================================================
+   NIKNOTE — the upgrade page, drawn from the logo.
+
+   The rest of the app leans on shadcn's slate/purple tokens, which makes a
+   pricing page look like every other SaaS page. This one is built from the
+   same five colours and the same geometry as the mark in the top-left corner:
+
+     coral disc        the price disc, the popular badge, the pointer
+     blue wave         the primary action, the "Premium" tick
+     compass star      the free-feature marker
+     ink outline       every border, 2px, never a hairline
+     hard offset       `5px 5px 0 ink` on cards, compressing to `2px 2px` on
+                       press — the same physical move as the logo's shadow
+
+   Colour roles follow brand/brand.tokens.css, not intuition: brand hues are
+   DISPLAY colours. Anything that renders body-size text uses a darkened
+   semantic token that clears AA on its own background. Yellow is a
+   highlighter behind ink, never a text colour. Coral is a shape, never 14px
+   text.
+
+   Scoped under `.nn-up` so nothing here can leak into the editor or the
+   mobile shell — the same rule the marketing site follows.
+   ============================================================ */
+
+.nn-up {
+  /* Core brand — sampled from the master artwork, never re-typed from memory. */
+  --up-blue: #3285ed;
+  --up-coral: #ff8884;
+  --up-yellow: #ffdf72;
+  --up-ink: #100c0a;
+  --up-ivory: #fffdf5;
+  --up-white: #ffffff;
+  --up-green: #9acb70;
+
+  /* Semantic — these are the ones allowed to carry text. */
+  --up-text: #100c0a;
+  --up-text-body: #343230;
+  --up-text-muted: #706d68;
+  --up-action: #175bc0;      /* 6.4:1 with white; --up-blue only reaches 3.1:1 */
+  --up-action-hover: #124b9f;
+  --up-text-blue: #1f63c8;
+  --up-text-coral: #b8352f;
+  --up-leaf: #397653;
+
+  --up-leaf-soft: #eef7e6;  /* the "you save" chip; pairs with --up-leaf at 4.9:1 */
+  --up-blue-soft: #e7f0ff;
+  --up-coral-soft: #ffe8e5;
+  --up-yellow-soft: #fff4cc;
+
+  --up-radius: 22px;
+  --up-radius-sm: 14px;
+  --up-shadow: 5px 5px 0 var(--up-ink);
+  --up-shadow-sm: 3px 3px 0 var(--up-ink);
+  --up-shadow-press: 2px 2px 0 var(--up-ink);
+
+  --up-fast: 120ms;
+  --up-normal: 180ms;
+  --up-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  min-height: 100dvh;
+  background: var(--up-ivory);
+  color: var(--up-text);
+  font-family: var(--nn-font-ui, 'Manrope', system-ui, sans-serif);
+  /* Paper grain: two very low-contrast dot grids, one ink one blue. Enough to
+     read as stock rather than a flat hex, invisible at normal viewing. */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(16, 12, 10, 0.055) 1px, transparent 0),
+    radial-gradient(circle at 1px 1px, rgba(50, 133, 237, 0.05) 1px, transparent 0);
+  background-size: 22px 22px, 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+.nn-up :is(h1, h2, h3, h4) {
+  font-family: Fredoka, 'Trebuchet MS', Georgia, serif;
+  color: var(--up-ink);
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  margin: 0;
+}
+
+.nn-up-wrap {
+  width: min(100% - 32px, 780px);
+  margin-inline: auto;
+  padding-block: 22px 40px;
+  display: grid;
+  gap: 18px;
+}
+
+/* ---------------------------------------------------------------- header -- */
+
+.nn-up-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 2px solid var(--up-ink);
+  background: rgba(255, 253, 245, 0.94);
+  backdrop-filter: blur(10px);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.nn-up-header-inner {
+  width: min(100% - 32px, 780px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+}
+
+.nn-up-back {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--up-ink);
+  border-radius: 12px;
+  background: var(--up-white);
+  color: var(--up-ink);
+  box-shadow: 2px 2px 0 var(--up-ink);
+  transition: transform var(--up-fast) var(--up-ease), box-shadow var(--up-fast) var(--up-ease);
+}
+
+.nn-up-back:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--up-ink);
+}
+
+.nn-up-back:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--up-ink);
+}
+
+.nn-up-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nn-up-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.nn-up-brand-text strong {
+  font-family: Fredoka, 'Trebuchet MS', Georgia, serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nn-up-brand-text span {
+  color: var(--up-text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ hero -- */
+
+.nn-up-hero {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--up-ink);
+  border-radius: var(--up-radius);
+  background: var(--up-yellow);
+  box-shadow: var(--up-shadow);
+  padding: 22px 20px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The disc behind the copy — the logo's coral circle, at 12% and no outline,
+   bleeding off the corner so it never competes with the text. */
+.nn-up-hero::after {
+  content: '';
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: -72px;
+  top: -92px;
+  border-radius: 50%;
+  background: var(--up-coral);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.nn-up-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 9px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--up-ink);
+  border-radius: 999px;
+  background: var(--up-white);
+  color: var(--up-text);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nn-up-hero h1 {
+  max-width: 15ch;
+  font-size: clamp(30px, 6vw, 44px);
+}
+
+.nn-up-hero-lead {
+  max-width: 42ch;
+  margin: 9px 0 0;
+  color: var(--up-text-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.nn-up-hero-mark {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 2px solid var(--up-ink);
+  border-radius: 26px;
+  background: var(--up-white);
+  box-shadow: var(--up-shadow-sm);
+}
+
+/* --------------------------------------------------------------- pricing -- */
+
+.nn-up-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.nn-up-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border: 2px solid var(--up-ink);
+  border-radius: var(--up-radius-sm);
+  background: var(--up-white);
+  color: var(--up-text);
+  text-align: left;
+  box-shadow: var(--up-shadow-sm);
+  transition:
+    transform var(--up-normal) var(--up-ease),
+    box-shadow var(--up-normal) var(--up-ease),
+    background var(--up-normal) var(--up-ease);
+}
+
+.nn-up-plan:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--up-ink);
+}
+
+.nn-up-plan[aria-pressed='true'] {
+  background: var(--up-yellow-soft);
+  box-shadow: var(--up-shadow);
+}
+
+/* The selected edge: a coral underline that reads as a drawn tick, not a
+   gradient glow. */
+.nn-up-plan[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: auto 14px 0;
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  background: var(--up-coral);
+}
+
+.nn-up-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nn-up-plan-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid var(--up-ink);
+  border-radius: 9px;
+  background: var(--up-blue-soft);
+  color: var(--up-text-blue);
+}
+
+.nn-up-plan[aria-pressed='true'] .nn-up-plan-icon {
+  background: var(--up-blue);
+  color: var(--up-white);
+}
+
+.nn-up-plan-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.nn-up-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: Fredoka, 'Trebuchet MS', Georgia, serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.nn-up-plan-price small {
+  font-family: var(--nn-font-ui, 'Manrope', system-ui, sans-serif);
+  color: var(--up-text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.nn-up-plan-note {
+  color: var(--up-text-body);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.nn-up-badge {
+  position: absolute;
+  top: -11px;
+  right: 12px;
+  padding: 3px 9px;
+  border: 1.5px solid var(--up-ink);
+  border-radius: 999px;
+  background: var(--up-coral);
+  color: var(--up-ink);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--up-ink);
+}
+
+.nn-up-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--up-leaf-soft);
+  color: var(--up-leaf);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------- features -- */
+
+.nn-up-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.nn-up-section-head h2 {
+  font-size: 21px;
+}
+
+.nn-up-section-head a,
+.nn-up-section-head span {
+  color: var(--up-text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.nn-up-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.nn-up-feature {
+  display: flex;
+  gap: 10px;
+  padding: 13px 13px 12px;
+  border: 1.5px solid rgba(16, 12, 10, 0.16);
+  border-radius: var(--up-radius-sm);
+  background: var(--up-white);
+}
+
+.nn-up-feature.is-premium {
+  border-color: var(--up-ink);
+  border-width: 2px;
+  box-shadow: var(--up-shadow-press);
+}
+
+.nn-up-feature-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid var(--up-ink);
+  border-radius: 10px;
+  background: var(--up-blue-soft);
+  color: var(--up-text-blue);
+}
+
+.nn-up-feature.is-premium .nn-up-feature-icon {
+  background: var(--up-coral-soft);
+  color: var(--up-text-coral);
+}
+
+.nn-up-feature-body {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nn-up-feature-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.nn-up-feature-desc {
+  color: var(--up-text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* The marker: a compass star for free, a blue tick for premium. Shape and
+   word together, never colour alone. */
+.nn-up-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nn-up-tag.free { color: var(--up-text-muted); }
+.nn-up-tag.premium { color: var(--up-text-blue); }
+
+/* ---------------------------------------------------------------- quota -- */
+
+.nn-up-quota {
+  border: 2px solid var(--up-ink);
+  border-radius: var(--up-radius);
+  background: var(--up-white);
+  box-shadow: var(--up-shadow);
+  padding: 18px;
+}
+
+.nn-up-quota-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 4px;
+}
+
+.nn-up-quota-head h2 {
+  font-size: 19px;
+}
+
+.nn-up-quota-pill {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1.5px solid var(--up-ink);
+  border-radius: 999px;
+  background: var(--up-yellow);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nn-up-quota-lead {
+  margin: 0 0 14px;
+  color: var(--up-text-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Three video frames, drawn. Filled = included, hollow = needs Premium. */
+.nn-up-frames {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.nn-up-frame {
+  position: relative;
+  display: grid;
+  width: 54px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--up-ink);
+  border-radius: 8px;
+  background: var(--up-blue-soft);
+  color: var(--up-text-blue);
+}
+
+.nn-up-frame::after {
+  /* sprocket dots, like a film strip */
+  content: '';
+  position: absolute;
+  inset: 3px 3px auto;
+  height: 3px;
+  background-image: radial-gradient(circle, var(--up-ink) 1px, transparent 1.2px);
+  background-size: 6px 3px;
+  opacity: 0.45;
+}
+
+.nn-up-frame.is-locked {
+  border-style: dashed;
+  background: transparent;
+  border-color: rgba(16, 12, 10, 0.35);
+  color: rgba(16, 12, 10, 0.35);
+}
+
+.nn-up-frame.is-locked::after { opacity: 0.2; }
+
+.nn-up-frames-note {
+  color: var(--up-text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.nn-up-frames-note strong { color: var(--up-text); font-weight: 800; }
+
+.nn-up-quota-rows {
+  display: grid;
+  gap: 2px;
+  border-top: 1.5px dashed rgba(16, 12, 10, 0.18);
+  padding-top: 11px;
+}
+
+.nn-up-quota-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 12px;
+}
+
+.nn-up-quota-row + .nn-up-quota-row {
+  border-top: 1px solid rgba(16, 12, 10, 0.07);
+}
+
+.nn-up-quota-row-name { flex: 1; min-width: 0; }
+.nn-up-quota-row-free { color: var(--up-text-muted); font-weight: 700; }
+.nn-up-quota-row-prem { color: var(--up-text-blue); font-weight: 800; }
+
+/* ------------------------------------------------------------------ cta -- */
+
+.nn-up-cta {
+  display: grid;
+  gap: 9px;
+  padding: 18px;
+  border: 2px solid var(--up-ink);
+  border-radius: var(--up-radius);
+  background: var(--up-white);
+  box-shadow: var(--up-shadow);
+}
+
+.nn-up-cta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--up-text-muted);
+}
+
+.nn-up-cta-row strong {
+  color: var(--up-ink);
+  font-family: Fredoka, 'Trebuchet MS', Georgia, serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nn-up-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 54px;
+  width: 100%;
+  padding: 0 20px;
+  border: 2px solid var(--up-ink);
+  border-radius: var(--up-radius-sm);
+  /* Action blue, not display blue. The brand token file is explicit: #3285ED
+     is a DISPLAY colour and only reaches 3.1:1 against white, which is under
+     AA for a 17px label. #175BC0 is the same hue, 6.4:1, and is what every
+     interactive surface is supposed to use. The bright blue stays where it
+     belongs — the selected plan icon, the film frames, the marks. */
+  background: var(--up-action);
+  color: var(--up-white);
+  font-family: Fredoka, 'Trebuchet MS', Georgia, serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 4px 4px 0 var(--up-ink);
+  transition:
+    transform var(--up-fast) var(--up-ease),
+    box-shadow var(--up-fast) var(--up-ease),
+    background var(--up-fast) var(--up-ease);
+}
+
+.nn-up-button:hover {
+  background: var(--up-action-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--up-ink);
+}
+
+.nn-up-button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--up-ink);
+}
+
+.nn-up-fine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  color: var(--up-text-muted);
+  font-size: 10.5px;
+}
+
+.nn-up-fine span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* -------------------------------------------------------------- for-edu -- */
+
+.nn-up-edu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 2px dashed rgba(16, 12, 10, 0.28);
+  border-radius: var(--up-radius);
+  background: var(--up-blue-soft);
+}
+
+.nn-up-edu-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--up-ink);
+  border-radius: 12px;
+  background: var(--up-white);
+  box-shadow: 2px 2px 0 var(--up-ink);
+}
+
+.nn-up-edu h3 { font-size: 15px; margin-bottom: 2px; }
+.nn-up-edu p { margin: 0; color: var(--up-text-body); font-size: 11.5px; line-height: 1.45; }
+
+.nn-up-edu a {
+  margin-left: auto;
+  flex: none;
+  padding: 9px 14px;
+  border: 2px solid var(--up-ink);
+  border-radius: 11px;
+  background: var(--up-white);
+  color: var(--up-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--up-ink);
+  transition: transform var(--up-fast) var(--up-ease), box-shadow var(--up-fast) var(--up-ease);
+}
+
+.nn-up-edu a:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--up-ink);
+}
+
+/* --------------------------------------------------------------- already -- */
+
+.nn-up-active {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 34px 22px;
+  border: 2px solid var(--up-ink);
+  border-radius: var(--up-radius);
+  background: var(--up-yellow);
+  box-shadow: var(--up-shadow);
+  text-align: center;
+}
+
+.nn-up-active-badge {
+  display: grid;
+  width: 66px;
+  height: 66px;
+  place-items: center;
+  border: 2px solid var(--up-ink);
+  border-radius: 50%;
+  background: var(--up-white);
+  box-shadow: var(--up-shadow-sm);
+}
+
+.nn-up-active h1 { font-size: clamp(26px, 5vw, 36px); }
+.nn-up-active p { margin: 0; max-width: 40ch; color: var(--up-text-body); font-size: 13px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- mobile -- */
+
+@media (max-width: 640px) {
+  .nn-up-wrap { width: min(100% - 24px, 780px); padding-bottom: 108px; }
+  .nn-up-hero { grid-template-columns: 1fr; padding: 18px 16px; }
+  .nn-up-hero-mark { display: none; }
+  .nn-up-plans { grid-template-columns: 1fr; gap: 12px; }
+  .nn-up-plan-price { font-size: 30px; }
+  .nn-up-features { grid-template-columns: 1fr; }
+  .nn-up-edu { flex-direction: column; align-items: flex-start; }
+  .nn-up-edu a { margin-left: 0; width: 100%; text-align: center; }
+  .nn-up-cta { display: none; } /* replaced by the sticky bar */
+}
+
+.nn-up-sticky {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  display: none;
+  border-top: 2px solid var(--up-ink);
+  background: rgba(255, 253, 245, 0.97);
+  backdrop-filter: blur(10px);
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+
+.nn-up-sticky-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 640px);
+  margin-inline: auto;
+}
+
+.nn-up-sticky-price {
+  display: grid;
+  flex: none;
+  line-height: 1.1;
+}
+
+.nn-up-sticky-price strong {
+  font-family: Fredoka, 'Trebuchet MS', Georgia, serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nn-up-sticky-price span { color: var(--up-text-muted); font-size: 10px; font-weight: 700; }
+.nn-up-sticky .nn-up-button { min-height: 48px; font-size: 15px; }
+
+@media (max-width: 640px) {
+  .nn-up-sticky { display: block; }
+}
+
+/* ---------------------------------------------------------------- focus -- */
+
+.nn-up :is(a, button, [role='button']):focus-visible {
+  outline: 3px solid var(--up-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------- motion -- */
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-up *,
+  .nn-up *::before,
+  .nn-up *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .nn-up-button:hover,
+  .nn-up-button:active,
+  .nn-up-plan:hover,
+  .nn-up-back:hover,
+  .nn-up-edu a:hover {
+    transform: none;
+  }
+}
