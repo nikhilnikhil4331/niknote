@@ -206,6 +206,11 @@
   align-items: center;
   gap: 8px;
   width: 100%;
+  /* Pinned explicitly: this inherits from whatever surface hosts the wheel,
+     and the notes editor ships user-selectable HANDWRITING families. One of
+     them leaked into these names on /home and they rendered in a script face.
+     Chrome never inherits the content's type. */
+  font-family: var(--nn-font-ui);
   /* 44px touch target — the real target, not a paddled 32px chip. */
   min-height: var(--nn-touch-target);
   padding: 0 9px;

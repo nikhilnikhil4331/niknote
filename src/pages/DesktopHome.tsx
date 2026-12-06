@@ -364,7 +364,7 @@ export default function DesktopHome() {
             label={workspaceWheel.name}
             purpose={workspaceWheel.purpose}
             segments={workspaceWheel.segments}
-            size={238}
+            size={200}
           />
         </section>
       </div>

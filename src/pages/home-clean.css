@@ -363,65 +363,81 @@
 
 /* ------------------------------------------------------------- the wheel */
 
-/* Full-width band under the three columns. The wheel used to be a 158px
-   dial wedged at the bottom of the writing column, which left no room for
-   its labels — they had to be painted onto the fills at 11px, where the
-   longer names clipped. A band gives the dial a real size and puts the
-   eight names beside it as 44px targets. */
+/* THE BAND.
+   This used to be a 2-column grid wrapping a `.nn-wheel` that was ITSELF a
+   2-column grid — so the inner grid was squeezed into the 238px the outer one
+   gave it, the dial ate all of that, and the launcher got the remaining zero.
+   Every name overlapped every other name in a ~40px column. One grid, once.
+
+   Composition: the dial and the names are two halves of one control, so they
+   sit side by side with the names in two columns of four. Four 44px rows plus
+   gaps is ~206px against a 200px dial — the two halves end up the same height
+   without either being forced. */
 .hc-wheel {
-  display: grid;
-  grid-template-columns: 238px minmax(0, 1fr);
-  align-items: center;
-  gap: 40px;
   margin-top: 34px;
-  padding: 30px 0 4px;
+  padding: 30px 0 6px;
   border-top: 1px solid var(--hc-line);
 }
 
-.hc-wheel > * { min-width: 0; }
-
-/* The launcher is a two-column grid on a wide band; on the dial's own column
-   it would be cramped, so it stretches and the rows get generous. */
 .hc-wheel .nn-wheel {
-  display: grid;
-  grid-template-columns: 238px minmax(0, 1fr);
-  grid-template-rows: auto;
+  display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 40px;
+  gap: 34px;
+  width: 100%;
 }
 
-.hc-wheel .nn-wheel-dial { grid-column: 1; grid-row: 1; }
+.hc-wheel .nn-wheel-dial {
+  flex: none;
+}
+
 .hc-wheel .nn-wheel-launcher {
-  grid-column: 2;
-  grid-row: 1;
-  max-width: none;
-  gap: 14px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  min-width: 0;
 }
 
+/* A label, not a headline: it names the control above the list. The serif
+   display face belongs on the page's own h1, not on a 13px caption. */
 .hc-wheel .nn-wheel-purpose {
+  margin: 0;
   text-align: left;
-  font-size: 20px;
-  line-height: 1.3;
-  color: var(--hc-ink);
-  font-family: var(--nn-font-text);
-  letter-spacing: -0.01em;
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--hc-muted);
 }
 
 .hc-wheel .nn-wheel-actions {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* The names are the readable half of the control, so they get a touch more
+   weight than a default list row. */
+.hc-wheel .nn-wheel-launch {
+  font-size: 13px;
 }
 
 @media (max-width: 1080px) {
-  .hc-wheel { grid-template-columns: minmax(0, 1fr); gap: 26px; justify-items: center; }
   .hc-wheel .nn-wheel {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    flex-direction: column;
+    align-items: center;
     gap: 24px;
   }
-  .hc-wheel .nn-wheel-dial { grid-row: 1; }
-  .hc-wheel .nn-wheel-launcher { grid-column: 1; grid-row: 2; width: 100%; max-width: 460px; }
+  .hc-wheel .nn-wheel-launcher {
+    width: 100%;
+    max-width: 460px;
+    flex: none;
+  }
   .hc-wheel .nn-wheel-purpose { text-align: center; }
+  .hc-wheel .nn-wheel-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
