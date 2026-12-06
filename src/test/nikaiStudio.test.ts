@@ -174,3 +174,26 @@ describe('the voice can actually reach its model', () => {
     expect(worker).toContain('blob:');
   });
 });
+
+describe('the neural voice can be installed and deployed', () => {
+  // kokoro-js pulls in onnxruntime-node, which runs a postinstall that
+  // downloads a CUDA build of ONNX Runtime from GitHub releases. On Vercel
+  // that download is a hard build failure — the linux-x64-gpu 1.21.0 tarball
+  // 404s, `npm install` exits 1, and the deployment dies before Vite ever
+  // runs. The browser build never loads the native runtime, so the download is
+  // pure cost. The flag below is read by the package's install script and
+  // short-circuits it; it has to live in the repo, because Vercel installs
+  // from the repo.
+  it('tells onnxruntime-node to skip its CUDA binary download', () => {
+    const npmrc = fs.readFileSync('.npmrc', 'utf8');
+    expect(npmrc).toMatch(/onnxruntime-node-install-cuda\s*=\s*skip/);
+  });
+
+  it('keeps the skip in npm terms, not some other runner', () => {
+    const npmrc = fs.readFileSync('.npmrc', 'utf8');
+    // npm turns `a-b=c` into npm_config_a_b, which is what install.js reads.
+    // Spelling it with capitals or underscores would be silently ignored.
+    expect(npmrc).not.toMatch(/onnxruntime-node-install-cuda\s*=\s*["'`]/);
+    expect(npmrc).not.toMatch(/ONNXRUNTIME_NODE_INSTALL_CUDA/);
+  });
+});
