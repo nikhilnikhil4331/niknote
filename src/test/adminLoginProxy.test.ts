@@ -18,12 +18,14 @@ import { describe, expect, it } from 'vitest';
 
 const source = readFileSync(resolve(process.cwd(), 'api/admin-login.ts'), 'utf8');
 const loginPage = readFileSync(resolve(process.cwd(), 'src/pages/AdminLogin.tsx'), 'utf8');
+const panelPage = readFileSync(resolve(process.cwd(), 'src/pages/AdminPanelNikhil.tsx'), 'utf8');
+const shared = readFileSync(resolve(process.cwd(), 'src/lib/adminLogin.ts'), 'utf8');
 const client = readFileSync(resolve(process.cwd(), 'src/integrations/supabase/client.ts'), 'utf8');
 
 describe('/api/admin-login proxy', () => {
-  it('forwards to the same function the page calls directly', () => {
+  it('forwards to the same function the client calls', () => {
     expect(source).toContain('/functions/v1/admin-auth');
-    expect(loginPage).toContain("supabase.functions.invoke('admin-auth'");
+    expect(shared).toContain("supabase.functions.invoke('admin-auth'");
   });
 
   it('never verifies the password itself', () => {
@@ -64,13 +66,33 @@ describe('/api/admin-login proxy', () => {
     expect(source).toMatch(/VITE_SUPABASE_URL/);
   });
 
-  it('keeps the direct call first and the proxy as the fallback', () => {
-    const directAt = loginPage.indexOf("supabase.functions.invoke('admin-auth'");
-    const proxyAt = loginPage.indexOf('signInThroughProxy(');
+  it('calls the edge function before the proxy, and only on a dead transport', () => {
+    // The order lives in one module now, because two screens gate the panel and
+    // the second one had drifted: it kept its own copy of the call and never
+    // got the fallback at all.
+    const loginAt = shared.indexOf('export async function adminLogin(');
+    const directAt = shared.indexOf("supabase.functions.invoke('admin-auth'", loginAt);
+    const proxyAt = shared.indexOf('async function throughProxy(');
+    expect(loginAt).toBeGreaterThan(-1);
     expect(directAt).toBeGreaterThan(-1);
-    expect(proxyAt).toBeGreaterThan(directAt);
-    // Only a transport failure (no HTTP status) may reach the fallback.
-    expect(loginPage).toContain('status === undefined');
+    expect(proxyAt).toBeGreaterThan(-1);
+    // The entry point must try the function first and only then the proxy.
+    expect(directAt).toBeLessThan(shared.indexOf('throughProxy(', loginAt));
+    // A function that ANSWERED (any status) must never reach the proxy: a 401
+    // is a wrong password and retrying it would spend another lockout attempt.
+    expect(shared).toContain('directStatus !== undefined');
+  });
+
+  it('is used by both admin gates, so neither can drift again', () => {
+    for (const [name, file] of [
+      ['/admin-login', loginPage],
+      ['/admin-panel-nikhil', panelPage],
+    ] as const) {
+      expect(file, `${name} must sign in through the shared module`).toContain("@/lib/adminLogin");
+      // Sign-in specifically. Reading an existing session is a separate,
+      // read-only call and calls no proxy, so it stays in the panel.
+      expect(file, `${name} must not sign in by itself`).not.toContain("action: 'login'");
+    }
   });
 
   it('lets a same-origin call through, because that is how the site uses it', () => {

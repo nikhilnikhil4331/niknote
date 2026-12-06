@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
-import { diagnoseTransport, functionsEndpoint } from '@/lib/adminLoginDiagnostics';
+import { adminLogin, storeAdminSession } from '@/lib/adminLogin';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -27,126 +26,27 @@ export default function AdminLogin() {
     }
   }, [navigate]);
 
-  /** Stores the session and moves on. Shared by the direct and proxied paths. */
-  const grantAccess = (token: string, expiresAt: number | string) => {
-    sessionStorage.setItem('admin_token', token);
-    sessionStorage.setItem('admin_expires', String(expiresAt));
-    toast.success('Admin access granted');
-    navigate('/admin-panel-nikhil');
-  };
-
-  /**
-   * Repeats the sign-in from our own server.
-   *
-   * Used only when the direct edge call produced no HTTP response at all. The
-   * route forwards the same credentials to the same function, so the outcome is
-   * identical — the difference is that there is no browser policy in the way.
-   * A real rejection (401, 429) comes back here as `ok: false` **with** a
-   * message, and that message is shown as-is rather than being replaced by a
-   * network error.
-   */
-  const signInThroughProxy = async (
-    user: string,
-    pass: string,
-  ): Promise<{ ok: boolean; data?: { success?: boolean; token?: string; expiresAt?: number }; message?: string }> => {
-    try {
-      const res = await fetch('/api/admin-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: user, password: pass }),
-      });
-      const body = (await res.json().catch(() => null)) as
-        | { success?: boolean; token?: string; expiresAt?: number; error?: string; message?: string }
-        | null;
-
-      if (res.ok && body?.success && body?.token) {
-        return { ok: true, data: { success: true, token: body.token, expiresAt: body.expiresAt } };
-      }
-
-      // The function's own wording is better than anything we could invent:
-      // it already distinguishes a lockout from a wrong password.
-      const message =
-        body?.message ||
-        body?.error ||
-        (res.status === 401
-          ? 'Invalid admin credentials'
-          : res.status === 429
-            ? 'Too many attempts. Try again later.'
-            : res.status === 502
-              ? 'The admin service is unreachable from the server. That is a deployment problem, not a password problem.'
-              : `The admin service answered HTTP ${res.status}.`);
-      return { ok: false, message };
-    } catch (err) {
-      // /api/admin-login itself failed: the deployment has no such route, or the
-      // visitor is offline. Nothing more to try.
-      console.error('[admin-login] proxy fallback failed', err);
-      return { ok: false };
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('admin-auth', {
-        body: { username, password }
-      });
+      // One implementation, shared with the gate inside /admin-panel-nikhil.
+      // That gate used to keep its own copy of this call and never got the
+      // server-side fallback, so the page an admin is most likely to open was
+      // the one that could not sign in when their network blocks Supabase.
+      const outcome = await adminLogin(username, password);
 
-      if (fnError || !data?.success || !data?.token) {
-        // Same reasoning as the AdminPanelNikhil gate: the old single
-        // "Invalid credentials" made a 500, a 429 lockout, a CORS rejection
-        // and a genuine wrong password look identical. The one case where the
-        // admin should retype something is 401, so say that only then.
-        const status = (fnError as { context?: { status?: number } } | null)?.context?.status;
-
-        // No HTTP status at all means the request never got an answer. The SDK
-        // flattens every one of those into "Failed to send a request", so pull
-        // the browser's real error out and log the endpoint that was tried.
-        // Without this an admin cannot tell a blocked origin from a dead
-        // network, and both look like a wrong password.
-        if (fnError && status === undefined) {
-          const diagnosis = diagnoseTransport(
-            fnError,
-            functionsEndpoint('admin-auth', SUPABASE_URL),
-          );
-          console.error('[admin-login] edge call failed before any response', diagnosis.raw);
-
-          // The direct path died before any response — a stale build URL, a
-          // rejected origin or a preflight the allowlist does not list. All of
-          // those are our faults, and none of them should be able to lock the
-          // admin out of the one panel that can fix the site. Repeat the same
-          // call from the server, where none of those policies apply.
-          const proxied = await signInThroughProxy(username, password);
-          if (proxied.ok && proxied.data?.success && proxied.data?.token) {
-            grantAccess(proxied.data.token, proxied.data.expiresAt);
-            return;
-          }
-
-          const msg = proxied.message || `Could not reach the admin service. ${diagnosis.cause} — ${diagnosis.advice} (Endpoint: ${diagnosis.endpoint})`;
-          setError(msg);
-          toast.error('Could not reach the admin service. See the error under the form.');
-          return;
-        }
-
-        const msg =
-          data?.error ||
-          (status === 500
-            ? 'Server error in the admin service — check the function logs.'
-            : status === 429
-              ? 'Too many attempts. Try again later.'
-              : status === 401
-                ? 'Invalid admin credentials'
-                : fnError
-                  ? `Could not reach the admin service (${fnError.message}).`
-                  : 'Invalid admin credentials');
-        setError(msg);
-        toast.error(msg);
+      if (!outcome.ok || !outcome.session) {
+        setError(outcome.message);
+        toast.error(outcome.message);
         return;
       }
 
-      grantAccess(data.token, data.expiresAt);
+      storeAdminSession(outcome.session);
+      toast.success('Admin access granted');
+      navigate('/admin-panel-nikhil');
     } catch (err) {
       console.error('Admin login error:', err);
       setError('Server error. Please try again.');
@@ -155,7 +55,6 @@ export default function AdminLogin() {
       setIsLoading(false);
     }
   };
-
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">

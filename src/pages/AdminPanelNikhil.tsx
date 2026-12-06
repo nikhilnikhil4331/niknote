@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { adminLogin, storeAdminSession, validateAdminSession } from '@/lib/adminLogin';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { AdminKPICards } from '@/components/admin/AdminKPICards';
@@ -87,34 +88,19 @@ const AdminGateForm: React.FC<{ onSuccess: () => void; onBack: () => void }> = (
     setError('');
     setSubmitting(true);
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('admin-auth', {
-        body: { username, password },
-      });
-      if (fnError || !data?.success || !data?.token) {
-        // Say what actually happened. The old fallback was a flat
-        // "Invalid admin credentials" for every one of these, so a 500, a 429
-        // lockout and a CORS rejection all looked like a wrong password — the
-        // one case where the admin should change what they are typing.
-        // `fnError` carries the transport status; `data` is present only when
-        // the function answered.
-        const status = (fnError as { context?: { status?: number } } | null)?.context?.status;
-        const msg =
-          data?.error ||
-          (status === 500
-            ? 'Server error in the admin service — check the function logs.'
-            : status === 429
-              ? 'Too many attempts. Try again later.'
-              : status === 401
-                ? 'Invalid admin credentials'
-                : fnError
-                  ? `Could not reach the admin service (${fnError.message}).`
-                  : 'Invalid admin credentials');
-        setError(msg);
-        toast.error(msg);
+      // Shared with /admin-login, so this gate gets the same server-side
+      // fallback when the browser cannot reach Supabase. It used to carry its
+      // own copy of the call and that copy never had the fallback — which made
+      // the page most admins open the one that could not sign in.
+      const outcome = await adminLogin(username, password);
+
+      if (!outcome.ok || !outcome.session) {
+        setError(outcome.message);
+        toast.error(outcome.message);
         return;
       }
-      sessionStorage.setItem('admin_token', data.token);
-      sessionStorage.setItem('admin_expires', String(data.expiresAt));
+
+      storeAdminSession(outcome.session);
       toast.success('Welcome back, Admin');
       onSuccess();
     } catch (err) {
@@ -355,18 +341,15 @@ const AdminPanelNikhil: React.FC = () => {
     // 1) Server-validated admin session token
     const adminToken = sessionStorage.getItem('admin_token');
     if (adminToken) {
-      try {
-        const { data } = await supabase.functions.invoke('admin-auth', {
-          body: { action: 'validate', token: adminToken },
-        });
-        if (data?.valid) {
-          sessionStorage.setItem('admin_expires', String(new Date(data.expiresAt).getTime()));
-          setIsAdmin(true);
-          setLoading(false);
-          return;
-        }
-      } catch (e) {
-        console.warn('Admin session validation failed:', e);
+      // Shared with the sign-in, so a network fault on the validation call
+      // cannot sign an admin out of a session they just created. The old code
+      // cleared the token whenever the call did not come back — which is
+      // exactly what happens when the browser cannot reach Supabase.
+      const valid = await validateAdminSession(adminToken);
+      if (valid) {
+        setIsAdmin(true);
+        setLoading(false);
+        return;
       }
       sessionStorage.removeItem('admin_token');
       sessionStorage.removeItem('admin_expires');
