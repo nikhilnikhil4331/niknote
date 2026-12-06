@@ -122,13 +122,14 @@ serve(async (req) => {
       return jsonResponse(
         { error: "Rate limit exceeded. Please try again later.", retryAfter: Math.ceil((resetAt.getTime() - Date.now()) / 1000) },
         429,
+        corsHeaders,
         { "X-RateLimit-Remaining": "0", "X-RateLimit-Reset": resetAt.toISOString() }
       );
     }
 
     const parsed = await readLimitedJson(req, MAX_BODY_BYTES);
     if (!parsed.ok) {
-      return jsonResponse({ error: parsed.reason === 'too_large' ? 'Request body too large' : 'Invalid JSON body' }, parsed.reason === 'too_large' ? 413 : 400, 200, corsHeaders);
+      return jsonResponse({ error: parsed.reason === 'too_large' ? 'Request body too large' : 'Invalid JSON body' }, parsed.reason === 'too_large' ? 413 : 400, corsHeaders);
     }
     const body = parsed.value && typeof parsed.value === 'object' && !Array.isArray(parsed.value)
       ? parsed.value as Record<string, unknown>
@@ -204,8 +205,9 @@ serve(async (req) => {
     return jsonResponse(
       { text: content, content: analysis.trim(), processMode },
       200,
+      corsHeaders,
       { "X-RateLimit-Remaining": String(remaining), "X-RateLimit-Reset": resetAt.toISOString() }
-    , 200, corsHeaders);
+    );
   } catch (error) {
     console.error("Document processing error:", error);
     return jsonResponse({ error: error instanceof Error ? error.message : "Unknown error" }, 500, corsHeaders);
