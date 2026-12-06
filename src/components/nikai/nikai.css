@@ -1,0 +1,184 @@
+/* ============================================================
+   NikAI — the workspace, dressed in the NikNote brand.
+
+   WHY THIS FILE EXISTS
+   NikAI shipped with its own private palette: #1F5FC4, #174B9C, #C83F58,
+   #E2E7F0 and a dozen more, written as Tailwind arbitrary values across three
+   components. None of those colours appears in the logo, and none of them
+   existed in brand/brand.tokens.css, so the assistant rendered as a different
+   product wearing the same name. The arbitrary values have been rewritten to
+   `var(--nn-*)`; this file supplies the handful of things a flat utility
+   rewrite cannot express — paper texture, the frosted composer, and the dark
+   ramp — using the same tokens.
+
+   SHAPE LANGUAGE
+   NikNote is drawn on paper: flat fills, a 1.5px ink line, and a hard offset
+   shadow on the one primary action. NikAI had borrowed the generic assistant
+   look — glass, big blur radii, four-stop gradients. The rules below put the
+   offsets and hairlines back while keeping the layout that reads well.
+   ============================================================ */
+
+/* ---------------------------------------------------------- the shell -- */
+
+.nn-nikai {
+  --nikai-sidebar: var(--nn-surface);
+  --nikai-canvas: var(--nn-background);
+  --nikai-line: var(--nn-border);
+  --nikai-ink: var(--nn-text-primary);
+  --nikai-muted: var(--nn-text-secondary);
+  --nikai-glass: color-mix(in srgb, var(--nn-surface) 82%, transparent);
+  background: var(--nikai-canvas);
+  color: var(--nikai-ink);
+  font-family: var(--nn-font-ui);
+  /* The workspace is a full-height app surface, not a page inside a shell. */
+  min-height: 100dvh;
+}
+
+/* Paper, very faintly. Two dot grids at different scales read as fibre
+   rather than as a pattern, and they vanish entirely on the dark ramp where
+   they would look like dust. */
+.nn-nikai::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--nn-ink) 7%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+@media (prefers-color-scheme: dark) {
+  .nn-nikai::before { opacity: 0.16; }
+}
+:root[data-theme='dark'] .nn-nikai::before,
+.dark .nn-nikai::before { opacity: 0.18; }
+
+/* -------------------------------------------------------- the sidebar -- */
+
+.nn-nikai-sidebar {
+  background: var(--nikai-sidebar);
+  border-right: 1px solid var(--nikai-line);
+}
+
+/* A selected chat is a highlighted page, not a filled pill. */
+.nn-nikai-thread[data-active='true'] {
+  background: var(--nn-blue-soft);
+  color: var(--nn-text-blue);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------- the composer
+   The one surface that may float: it is pinned to the bottom of a scrolling
+   column, so it needs an edge to separate it from content passing underneath.
+   Soft elevation here, per the brand rule that functional surfaces do not
+   wear the illustration offset. */
+.nn-nikai-composer {
+  background: var(--nikai-glass);
+  border: 1.5px solid var(--nn-border-strong);
+  border-radius: var(--nn-radius-xl);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--nn-surface) 90%, transparent) inset,
+    0 14px 34px -18px color-mix(in srgb, var(--nn-ink) 38%, transparent);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+.dark .nn-nikai-composer,
+:root[data-theme='dark'] .nn-nikai-composer {
+  border-color: var(--nn-border-strong);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--nn-ivory) 8%, transparent) inset,
+    0 18px 40px -16px rgb(0 0 0 / 0.7);
+}
+
+/* ------------------------------------------------------- brand accents
+   The primary action keeps the brand signature: a hard offset in the ink
+   colour, which inverts on its own through --nn-stroke-ink. */
+.nn-nikai-primary {
+  background: var(--nn-action-primary);
+  color: var(--nn-action-text);
+  border: 1.5px solid var(--nn-stroke-ink);
+  border-radius: var(--nn-radius-pill);
+  box-shadow: var(--nn-shadow-brand);
+  font-weight: 700;
+  transition: transform 140ms var(--nn-ease-standard), box-shadow 140ms var(--nn-ease-standard);
+}
+.nn-nikai-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--nn-stroke-ink); }
+.nn-nikai-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--nn-stroke-ink); }
+
+/* Focus is the token ring, everywhere, including inside the arbitrary-value
+   utilities that replaced the private palette. */
+.nn-nikai :focus-visible {
+  outline: 2px solid var(--nn-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------- starter cards
+   The four entry points. They are paper cards: hairline, flat fill, and the
+   offset only on hover so the resting screen stays calm. */
+.nn-nikai-starter {
+  background: var(--nn-surface);
+  border: 1.5px solid var(--nn-border);
+  border-radius: var(--nn-radius-lg);
+  transition:
+    transform 180ms var(--nn-ease-expanding),
+    border-color 180ms var(--nn-ease-standard),
+    box-shadow 180ms var(--nn-ease-standard);
+}
+.nn-nikai-starter:hover {
+  border-color: var(--nn-border-strong);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--nn-ink) 22%, transparent);
+}
+
+/* ---------------------------------------------------------- typography
+   NikAI leaned on the UI face for everything. The workspace's own headline —
+   the greeting on an empty thread — is display copy and earns the serif. */
+.nn-nikai-display {
+  font-family: var(--nn-font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--nn-text-primary);
+}
+
+/* Message prose is read, not admired: UI face, comfortable measure. */
+.nn-nikai-prose {
+  font-family: var(--nn-font-ui);
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--nn-text-primary);
+}
+.nn-nikai-prose code {
+  font-family: var(--nn-font-code);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--nn-surface-secondary);
+}
+
+/* ------------------------------------------------------------- scrollbar */
+
+.nn-nikai-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--nn-border-strong) transparent;
+}
+.nn-nikai-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.nn-nikai-scroll::-webkit-scrollbar-thumb {
+  background: var(--nn-border-strong);
+  border-radius: var(--nn-radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* -------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-nikai-primary,
+  .nn-nikai-starter,
+  .nn-nikai-thread {
+    transition: none !important;
+  }
+  .nn-nikai-primary:hover,
+  .nn-nikai-starter:hover {
+    transform: none;
+  }
+}

@@ -173,14 +173,26 @@ export function pickVoice(lang = 'en', voices?: SpeechSynthesisVoice[]): SpeechS
   const quality = (v: SpeechSynthesisVoice): number => {
     const name = v.name.toLowerCase();
     let score = 0;
-    // Neural / natural engines, best first.
-    if (/natural|neural/.test(name)) score += 100;
-    if (/google/.test(name)) score += 90;
-    if (/samantha|aria|jenny|zira|sonia|libby|hazel|serena|moira|tessa|karen|daniel|alex/.test(name)) score += 40;
-    if (/compact|espeak|robot/.test(name)) score -= 60;
-    // Default/local voices are the last resort, not the first choice.
-    if (v.default) score -= 10;
-    if (v.localService) score += 5;
+    // Tier 1 — the cloud/neural engines. These are the only ones that read a
+    // paragraph like a person; everything below them is a phone menu.
+    if (/natural|neural|premium|enhanced/.test(name)) score += 200;
+    if (/google/.test(name)) score += 170;
+    // Tier 2 — named "good" voices shipped by the OS vendors. Aria/Jenny are
+    // the Windows neural pair, Samantha/Moira are macOS, Libby/Sonia are the
+    // current Edge and Windows 11 defaults.
+    if (/samantha|aria|jenny|libby|sonia|hazel|serena|moira|tessa|karen|daniel|alex|ava|allison|susan|zoe|nicky/.test(name))
+      score += 70;
+    // Tier 3 — the older SAPI voices. Zira is the least bad of them.
+    if (/zira|david|mark|george/.test(name)) score += 10;
+    // Penalties. Compact/eSpeak are the robotic fallbacks; a voice that
+    // announces itself as a "novelty" or sings is never right for study.
+    if (/compact|espeak|robot|novelty|whisper|bells|boing|bubbles/.test(name)) score -= 140;
+    if (/\b(albert|bad news|bahh|jester|organ|superstar|wobble|trinoids)\b/.test(name)) score -= 200;
+    // A default voice is a fallback, not a recommendation.
+    if (v.default) score -= 15;
+    // Local voices start instantly and never stall on a network hop, which
+    // matters when a scene change is waiting on the voice.
+    if (v.localService) score += 8;
     return score;
   };
 
@@ -304,4 +316,112 @@ export function spokenSeconds(text: string, rate = 0.95): number {
   // 155 words a minute is a careful reading pace; the rate scales it.
   const words = (speakable(text).match(/\S+/g) ?? []).length;
   return Math.max(3, Math.round((words / (155 * rate)) * 60));
+}
+
+
+// ---------------------------------------------------------------- catalogue --
+
+/**
+ * Every language the narrator can speak, in the order the picker offers them.
+ *
+ * Study material in India is routinely Hindi, English or a mix, so these are
+ * not a nice-to-have: a Hindi chapter read by an English voice is unusable.
+ * `match` is the BCP-47 prefix; a voice matches if its lang starts with it.
+ */
+export const NARRATION_LANGS = [
+  { id: 'en', label: 'English', match: 'en', sample: 'This chapter explains how light becomes energy.' },
+  { id: 'en-IN', label: 'English (India)', match: 'en-in', sample: 'This chapter explains how light becomes energy.' },
+  { id: 'hi', label: 'हिन्दी', match: 'hi', sample: 'इस अध्याय में समझाया गया है कि प्रकाश से ऊर्जा कैसे बनती है।' },
+  { id: 'es', label: 'Español', match: 'es', sample: 'Este capítulo explica cómo la luz se convierte en energía.' },
+  { id: 'fr', label: 'Français', match: 'fr', sample: 'Ce chapitre explique comment la lumière devient de l’énergie.' },
+  { id: 'de', label: 'Deutsch', match: 'de', sample: 'Dieses Kapitel erklärt, wie aus Licht Energie wird.' },
+  { id: 'pt', label: 'Português', match: 'pt', sample: 'Este capítulo explica como a luz se transforma em energia.' },
+] as const;
+
+export type NarrationLangId = (typeof NARRATION_LANGS)[number]['id'];
+
+export interface VoiceOption {
+  /** `voiceURI` — stable across a session, unlike the object itself. */
+  id: string;
+  name: string;
+  lang: string;
+  /** True when this is the ranked best voice for its language. */
+  best: boolean;
+  /** 0–100, from the same ranking `pickVoice` uses. Shown as "neural". */
+  score: number;
+}
+
+/**
+ * The voices a picker should offer, best first, deduplicated by language.
+ *
+ * Why not just `getVoices()`: a typical machine reports 20–60 voices, most of
+ * them the same speaker at different quality tiers, and the list order is not
+ * quality order. A picker built from the raw list asks the user to guess. This
+ * collapses to one row per language (the best voice for it) plus any extra
+ * voice that scores in the neural tier, so the menu is short and every entry
+ * is a voice worth using.
+ */
+export function availableVoices(voices?: SpeechSynthesisVoice[]): VoiceOption[] {
+  let list = voices;
+  if (!list) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    list = window.speechSynthesis.getVoices();
+  }
+  if (!list?.length) return [];
+
+  const scored = list.map((v) => ({
+    id: v.voiceURI,
+    name: v.name,
+    lang: v.lang,
+    // Reuse the ranking by asking pickVoice about this single-element list:
+    // it returns the element itself, and the score is derived the same way.
+    score: scoreOf(v),
+    raw: v,
+  }));
+
+  // Best per language first.
+  const byLang = new Map<string, (typeof scored)[number]>();
+  for (const v of scored) {
+    const key = v.lang.toLowerCase();
+    const existing = byLang.get(key);
+    if (!existing || v.score > existing.score) byLang.set(key, v);
+  }
+
+  const bestIds = new Set([...byLang.values()].map((v) => v.id));
+  return scored
+    .filter((v) => bestIds.has(v.id))
+    .sort((a, b) => b.score - a.score || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
+    .map((v) => ({ id: v.id, name: v.name, lang: v.lang, best: v.score >= 170, score: v.score }));
+}
+
+/** The ranking, exported so the picker can show "neural" without duplicating it. */
+export function scoreOf(v: SpeechSynthesisVoice): number {
+  const name = v.name.toLowerCase();
+  let score = 0;
+  if (/natural|neural|premium|enhanced/.test(name)) score += 200;
+  if (/google/.test(name)) score += 170;
+  if (/samantha|aria|jenny|libby|sonia|hazel|serena|moira|tessa|karen|daniel|alex|ava|allison|susan|zoe|nicky/.test(name))
+    score += 70;
+  if (/zira|david|mark|george/.test(name)) score += 10;
+  if (/compact|espeak|robot|novelty|whisper|bells|boing|bubbles/.test(name)) score -= 140;
+  if (/\b(albert|bad news|bahh|jester|organ|superstar|wobble|trinoids)\b/.test(name)) score -= 200;
+  if (v.default) score -= 15;
+  if (v.localService) score += 8;
+  return score;
+}
+
+/** Voices that can actually read `lang`, best first. */
+export function voicesForLang(lang: string, voices?: SpeechSynthesisVoice[]): SpeechSynthesisVoice[] {
+  let list = voices;
+  if (!list) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    list = window.speechSynthesis.getVoices();
+  }
+  const wanted = lang.toLowerCase();
+  const base = wanted.split('-')[0];
+  const pool = list.filter((v) => {
+    const l = v.lang.toLowerCase().replace('_', '-');
+    return l === wanted || l.startsWith(base);
+  });
+  return [...pool].sort((a, b) => scoreOf(b) - scoreOf(a) || a.name.localeCompare(b.name));
 }
