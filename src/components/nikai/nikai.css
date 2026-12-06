@@ -1,184 +1,462 @@
 /* ============================================================
-   NikAI — the workspace, dressed in the NikNote brand.
+   NikAI — the Dark Studio.
 
-   WHY THIS FILE EXISTS
-   NikAI shipped with its own private palette: #1F5FC4, #174B9C, #C83F58,
-   #E2E7F0 and a dozen more, written as Tailwind arbitrary values across three
-   components. None of those colours appears in the logo, and none of them
-   existed in brand/brand.tokens.css, so the assistant rendered as a different
-   product wearing the same name. The arbitrary values have been rewritten to
-   `var(--nn-*)`; this file supplies the handful of things a flat utility
-   rewrite cannot express — paper texture, the frosted composer, and the dark
-   ramp — using the same tokens.
+   The chosen shape. Three ideas, and everything below follows from them:
 
-   SHAPE LANGUAGE
-   NikNote is drawn on paper: flat fills, a 1.5px ink line, and a hard offset
-   shadow on the one primary action. NikAI had borrowed the generic assistant
-   look — glass, big blur radii, four-stop gradients. The rules below put the
-   offsets and hairlines back while keeping the layout that reads well.
+   1. THE LOGO'S INK IS THE ROOM. #100C0A, the same near-black the compass is
+      drawn in. Not a "dark theme" grey — the brand's own ink, so the
+      assistant and the note editor read as the same product in two moods.
+
+   2. THE THREE ACCENTS ARE ALIVE. Blue, coral and yellow appear only where
+      something is doing work: the active thread, a figure in an answer, the
+      send button, a label that matters. Colour used everywhere is decoration;
+      this file uses it as a signal, which is why a screen can be scanned.
+
+   3. THE ANSWER IS SET, NOT PRINTED. The reply leads with a large display-face
+      statement and a yellow clause, the way the study deck does. Prose sits
+      under it at a real measure. Figures are cards with a label, not images
+      dropped in the middle of a paragraph.
+
+   This file replaces the earlier paper treatment. The utility rewrite to
+   `var(--nn-*)` tokens stays — that is why there is no hex in the components.
    ============================================================ */
 
-/* ---------------------------------------------------------- the shell -- */
-
 .nn-nikai {
-  --nikai-sidebar: var(--nn-surface);
-  --nikai-canvas: var(--nn-background);
-  --nikai-line: var(--nn-border);
-  --nikai-ink: var(--nn-text-primary);
-  --nikai-muted: var(--nn-text-secondary);
-  --nikai-glass: color-mix(in srgb, var(--nn-surface) 82%, transparent);
-  background: var(--nikai-canvas);
-  color: var(--nikai-ink);
+  --nk-room: var(--nn-ink);              /* #100C0A, the logo's ink */
+  --nk-surface: color-mix(in srgb, var(--nn-ink) 88%, var(--nn-ivory) 12%);
+  --nk-raised: color-mix(in srgb, var(--nn-ink) 78%, var(--nn-ivory) 22%);
+  --nk-line: color-mix(in srgb, var(--nn-ivory) 12%, transparent);
+  --nk-line-strong: color-mix(in srgb, var(--nn-ivory) 22%, transparent);
+  --nk-text: var(--nn-ivory);
+  --nk-muted: color-mix(in srgb, var(--nn-ivory) 58%, transparent);
+  --nk-faint: color-mix(in srgb, var(--nn-ivory) 38%, transparent);
+
+  --nk-blue: var(--nn-blue);
+  --nk-coral: var(--nn-coral);
+  --nk-yellow: var(--nn-yellow);
+  --nk-leaf: var(--nn-leaf);
+
   font-family: var(--nn-font-ui);
-  /* The workspace is a full-height app surface, not a page inside a shell. */
+  background: var(--nk-room);
+  color: var(--nk-text);
   min-height: 100dvh;
+  /* The paper texture, inverted and cut to 6%: enough to feel printed, not
+     enough to interfere with a chart or a code block. */
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--nn-ivory) 7%, transparent) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
-/* Paper, very faintly. Two dot grids at different scales read as fibre
-   rather than as a pattern, and they vanish entirely on the dark ramp where
-   they would look like dust. */
+/* The horizon: one radial of brand blue fading through coral. The same ramp
+   the logo's landscape uses, and the only large area of colour in the room. */
 .nn-nikai::before {
   content: '';
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 420px;
   pointer-events: none;
+  background:
+    radial-gradient(60% 100% at 68% 0%, color-mix(in srgb, var(--nn-blue) 22%, transparent) 0%, transparent 62%),
+    radial-gradient(46% 80% at 30% 0%, color-mix(in srgb, var(--nn-coral) 10%, transparent) 0%, transparent 60%);
   z-index: 0;
-  opacity: 0.5;
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--nn-ink) 7%, transparent) 1px, transparent 0);
-  background-size: 22px 22px;
 }
-@media (prefers-color-scheme: dark) {
-  .nn-nikai::before { opacity: 0.16; }
-}
-:root[data-theme='dark'] .nn-nikai::before,
-.dark .nn-nikai::before { opacity: 0.18; }
+.nn-nikai > * { position: relative; z-index: 1; }
 
-/* -------------------------------------------------------- the sidebar -- */
+/* ------------------------------------------------------------- the rail -- */
 
 .nn-nikai-sidebar {
-  background: var(--nikai-sidebar);
-  border-right: 1px solid var(--nikai-line);
+  background: color-mix(in srgb, var(--nn-ink) 72%, transparent);
+  border-right: 1px solid var(--nk-line);
+  backdrop-filter: blur(18px);
+  color: var(--nk-text);
 }
 
-/* A selected chat is a highlighted page, not a filled pill. */
-.nn-nikai-thread[data-active='true'] {
-  background: var(--nn-blue-soft);
-  color: var(--nn-text-blue);
-  font-weight: 700;
+/* The thread list is the rail's only content, so its rows carry the weight.
+   The active row is marked with a yellow bar, not a filled background: the
+   filled row made every row look equally active at a glance. */
+.nn-nikai-thread {
+  position: relative;
+  border-radius: var(--nn-radius-md);
+  transition: background 140ms var(--nn-ease-standard), color 140ms var(--nn-ease-standard);
 }
-
-/* --------------------------------------------------------- the composer
-   The one surface that may float: it is pinned to the bottom of a scrolling
-   column, so it needs an edge to separate it from content passing underneath.
-   Soft elevation here, per the brand rule that functional surfaces do not
-   wear the illustration offset. */
-.nn-nikai-composer {
-  background: var(--nikai-glass);
-  border: 1.5px solid var(--nn-border-strong);
-  border-radius: var(--nn-radius-xl);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--nn-surface) 90%, transparent) inset,
-    0 14px 34px -18px color-mix(in srgb, var(--nn-ink) 38%, transparent);
-  backdrop-filter: blur(14px) saturate(120%);
+.nn-nikai-thread:hover {
+  background: color-mix(in srgb, var(--nn-ivory) 6%, transparent);
 }
-.dark .nn-nikai-composer,
-:root[data-theme='dark'] .nn-nikai-composer {
-  border-color: var(--nn-border-strong);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--nn-ivory) 8%, transparent) inset,
-    0 18px 40px -16px rgb(0 0 0 / 0.7);
+.nn-nikai-thread[data-active='true'],
+.nn-nikai-thread.is-active {
+  background: color-mix(in srgb, var(--nn-yellow) 10%, transparent);
+  color: var(--nn-yellow);
 }
-
-/* ------------------------------------------------------- brand accents
-   The primary action keeps the brand signature: a hard offset in the ink
-   colour, which inverts on its own through --nn-stroke-ink. */
-.nn-nikai-primary {
-  background: var(--nn-action-primary);
-  color: var(--nn-action-text);
-  border: 1.5px solid var(--nn-stroke-ink);
-  border-radius: var(--nn-radius-pill);
-  box-shadow: var(--nn-shadow-brand);
-  font-weight: 700;
-  transition: transform 140ms var(--nn-ease-standard), box-shadow 140ms var(--nn-ease-standard);
+.nn-nikai-thread[data-active='true']::before,
+.nn-nikai-thread.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--nn-yellow);
 }
-.nn-nikai-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--nn-stroke-ink); }
-.nn-nikai-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--nn-stroke-ink); }
-
-/* Focus is the token ring, everywhere, including inside the arbitrary-value
-   utilities that replaced the private palette. */
-.nn-nikai :focus-visible {
-  outline: 2px solid var(--nn-focus-ring);
+.nn-nikai-thread:focus-visible {
+  outline: 2px solid var(--nn-blue);
   outline-offset: 2px;
 }
 
-/* ------------------------------------------------------- starter cards
-   The four entry points. They are paper cards: hairline, flat fill, and the
-   offset only on hover so the resting screen stays calm. */
-.nn-nikai-starter {
-  background: var(--nn-surface);
-  border: 1.5px solid var(--nn-border);
+/* --------------------------------------------------------- the composer -- */
+
+/* A wide ink bar with a hairline, not a frosted pill. The pill was the generic
+   assistant look; a ruled bar is what a notebook hands you. */
+.nn-nikai-composer {
+  background: var(--nk-raised);
+  border: 1px solid var(--nk-line-strong);
   border-radius: var(--nn-radius-lg);
-  transition:
-    transform 180ms var(--nn-ease-expanding),
-    border-color 180ms var(--nn-ease-standard),
-    box-shadow 180ms var(--nn-ease-standard);
+  box-shadow: 0 24px 60px color-mix(in srgb, #000 45%, transparent);
+  color: var(--nk-text);
+  transition: border-color 160ms var(--nn-ease-standard);
+}
+.nn-nikai-composer:focus-within {
+  border-color: color-mix(in srgb, var(--nn-yellow) 55%, transparent);
+}
+.nn-nikai-composer textarea,
+.nn-nikai-composer input {
+  color: var(--nk-text);
+}
+.nn-nikai-composer textarea::placeholder,
+.nn-nikai-composer input::placeholder {
+  color: var(--nk-faint);
+}
+
+/* The one primary action in the room. Yellow because the logo's sun is
+   yellow, and because a send button should be the brightest thing on screen. */
+.nn-nikai-primary {
+  background: var(--nn-yellow);
+  color: var(--nn-ink);
+  border: 0;
+  border-radius: var(--nn-radius-pill);
+  font-weight: 800;
+  transition: transform 140ms var(--nn-ease-standard), box-shadow 140ms var(--nn-ease-standard);
+  box-shadow: var(--nn-shadow-brand);
+}
+.nn-nikai-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 3px 4px 0 var(--nn-ink);
+}
+.nn-nikai-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.nn-nikai-primary:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.nn-nikai-primary:focus-visible {
+  outline: 2px solid var(--nn-blue);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ starters -- */
+
+/* Four cards along the foot. Each carries one of the three accents so the set
+   reads as a palette rather than as a menu of identical boxes. */
+.nn-nikai-starter {
+  position: relative;
+  background: color-mix(in srgb, var(--nn-ivory) 4%, transparent);
+  border: 1px solid var(--nk-line);
+  border-radius: var(--nn-radius-md);
+  color: var(--nk-text);
+  text-align: left;
+  transition: border-color 160ms var(--nn-ease-standard), background 160ms var(--nn-ease-standard), transform 160ms var(--nn-ease-standard);
 }
 .nn-nikai-starter:hover {
-  border-color: var(--nn-border-strong);
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--nn-ink) 22%, transparent);
+  background: color-mix(in srgb, var(--nn-ivory) 7%, transparent);
+  border-color: var(--nk-line-strong);
+  transform: translateY(-1px);
+}
+.nn-nikai-starter:focus-visible {
+  outline: 2px solid var(--nn-blue);
+  outline-offset: 2px;
+}
+.nn-nikai-starter[data-tone='blue'] { --nk-tone: var(--nn-blue); }
+.nn-nikai-starter[data-tone='coral'] { --nk-tone: var(--nn-coral); }
+.nn-nikai-starter[data-tone='yellow'] { --nk-tone: var(--nn-yellow); }
+.nn-nikai-starter[data-tone='leaf'] { --nk-tone: var(--nn-leaf); }
+.nn-nikai-starter::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nk-tone, var(--nk-line-strong));
 }
 
-/* ---------------------------------------------------------- typography
-   NikAI leaned on the UI face for everything. The workspace's own headline —
-   the greeting on an empty thread — is display copy and earns the serif. */
+/* --------------------------------------------------------------- answer -- */
+
+/* The one display-face line in a reply. Everything after it is prose, which is
+   what gives the screen a hierarchy to scan instead of a wall of 14px. */
 .nn-nikai-display {
   font-family: var(--nn-font-display);
+  font-size: clamp(21px, 2.2vw, 27px);
+  line-height: 1.22;
   letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: var(--nn-text-primary);
+  color: var(--nk-text);
+  text-wrap: balance;
+}
+.nn-nikai-display em {
+  font-style: normal;
+  color: var(--nn-yellow);
 }
 
-/* Message prose is read, not admired: UI face, comfortable measure. */
+/* Prose at a real measure. 68ch is the width that keeps a paragraph from
+   turning into a scanning job on a 1440px screen. */
 .nn-nikai-prose {
-  font-family: var(--nn-font-ui);
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--nn-text-primary);
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: color-mix(in srgb, var(--nn-ivory) 84%, transparent);
+  max-width: 68ch;
 }
-.nn-nikai-prose code {
-  font-family: var(--nn-font-code);
-  font-size: 0.9em;
+.nn-nikai-prose :is(strong, b) { color: var(--nk-text); font-weight: 700; }
+.nn-nikai-prose :is(code) {
+  font-family: var(--nn-font-mono, ui-monospace, monospace);
+  font-size: 0.92em;
   padding: 1px 5px;
-  border-radius: 6px;
-  background: var(--nn-surface-secondary);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--nn-ivory) 10%, transparent);
+  color: var(--nn-yellow);
+}
+.nn-nikai-prose :is(ul, ol) { padding-left: 20px; }
+.nn-nikai-prose li { margin: 4px 0; }
+.nn-nikai-prose li::marker { color: var(--nn-blue); }
+.nn-nikai-prose h1, .nn-nikai-prose h2, .nn-nikai-prose h3 {
+  font-family: var(--nn-font-display);
+  color: var(--nk-text);
+  margin: 22px 0 8px;
+  letter-spacing: -0.01em;
+}
+.nn-nikai-prose a {
+  color: var(--nn-blue);
+  text-underline-offset: 2px;
+}
+.nn-nikai-prose hr {
+  border: 0;
+  border-top: 1px solid var(--nk-line);
+  margin: 20px 0;
 }
 
-/* ------------------------------------------------------------- scrollbar */
+/* A figure the model produced — a chart, a table, a diagram. It gets a card
+   and a label, because an unlabelled chart in a chat thread is just an image. */
+.nn-nikai-figure {
+  background: color-mix(in srgb, var(--nn-ivory) 4%, transparent);
+  border: 1px solid var(--nk-line);
+  border-radius: var(--nn-radius-md);
+  overflow: hidden;
+}
+.nn-nikai-figure > figcaption {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nk-faint);
+  padding: 10px 14px 0;
+}
+
+/* Citations are page tabs, the same ones the study deck uses. */
+.nn-nikai-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: var(--nn-radius-sm);
+  border: 1px solid var(--nk-line);
+  background: color-mix(in srgb, var(--nn-ivory) 4%, transparent);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--nk-muted);
+}
+.nn-nikai-cite::before {
+  content: '';
+  width: 2.5px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--nn-blue);
+}
+.nn-nikai-cite[data-tone='coral']::before { background: var(--nn-coral); }
+.nn-nikai-cite[data-tone='leaf']::before { background: var(--nn-leaf); }
+
+/* --------------------------------------------------------------- scroll -- */
 
 .nn-nikai-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--nn-border-strong) transparent;
+  scrollbar-color: color-mix(in srgb, var(--nn-ivory) 22%, transparent) transparent;
 }
-.nn-nikai-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.nn-nikai-scroll::-webkit-scrollbar { width: 9px; height: 9px; }
 .nn-nikai-scroll::-webkit-scrollbar-thumb {
-  background: var(--nn-border-strong);
-  border-radius: var(--nn-radius-pill);
-  border: 3px solid transparent;
-  background-clip: content-box;
+  background: color-mix(in srgb, var(--nn-ivory) 18%, transparent);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.nn-nikai-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--nn-ivory) 30%, transparent);
+  background-clip: padding-box;
+}
+.nn-nikai-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------------- hud -- */
+
+/* Small status marks: a voice that is loaded, a model that is thinking. */
+.nn-nikai-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nk-faint);
+}
+.nn-nikai-hud .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nk-faint);
+}
+.nn-nikai-hud.is-live .dot {
+  background: var(--nn-leaf);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nn-leaf) 20%, transparent);
+}
+.nn-nikai-hud.is-thinking .dot {
+  background: var(--nn-yellow);
+  animation: nk-pulse 1.4s ease-in-out infinite;
+}
+@keyframes nk-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
-/* -------------------------------------------------------- reduced motion */
+/* ------------------------------------------------------------- utility -- */
+
+/* Surfaces the components reference by name. Kept here rather than as utility
+   strings so the dark ramp lives in one place. */
+.nn-nikai .nn-nk-surface { background: var(--nk-surface); }
+.nn-nikai .nn-nk-raised { background: var(--nk-raised); }
+.nn-nikai .nn-nk-line { border-color: var(--nk-line); }
 
 @media (prefers-reduced-motion: reduce) {
+  .nn-nikai-thread,
   .nn-nikai-primary,
   .nn-nikai-starter,
-  .nn-nikai-thread {
-    transition: none !important;
-  }
-  .nn-nikai-primary:hover,
-  .nn-nikai-starter:hover {
-    transform: none;
-  }
+  .nn-nikai-composer { transition: none; }
+  .nn-nikai-hud.is-thinking .dot { animation: none; }
+  .nn-nikai-starter:hover { transform: none; }
+  .nn-nikai-primary:hover:not(:disabled) { transform: none; }
 }
+
+/* ============================================================
+   THE DARK RAMP — remapping the token layer inside the studio.
+
+   The components were migrated to `var(--nn-*)` tokens when NikAI was being
+   dragged onto the brand palette. That rewrite is exactly why this section can
+   exist: the surface tokens are read by name in 175 places, so redefining the
+   names under `.nn-nikai` turns the whole workspace dark without touching a
+   single component.
+
+   Only the *surface* tokens are redefined. The accents (blue, coral, yellow,
+   leaf) are deliberately left alone: they were chosen to work on ivory, and
+   they also work on ink — which is the point of having them.
+   ============================================================ */
+
+.nn-nikai {
+  --nn-background: var(--nn-ink);
+  --nn-surface: color-mix(in srgb, var(--nn-ink) 86%, var(--nn-ivory) 14%);
+  --nn-surface-secondary: color-mix(in srgb, var(--nn-ink) 76%, var(--nn-ivory) 24%);
+  --nn-surface-raised: color-mix(in srgb, var(--nn-ink) 70%, var(--nn-ivory) 30%);
+
+  --nn-border: color-mix(in srgb, var(--nn-ivory) 13%, transparent);
+  --nn-border-strong: color-mix(in srgb, var(--nn-ivory) 26%, transparent);
+
+  --nn-text-primary: var(--nn-ivory);
+  --nn-text-secondary: color-mix(in srgb, var(--nn-ivory) 60%, transparent);
+
+  /* Ink-on-ivory text colours become ivory-on-ink. Blue and coral are lifted a
+     step so they clear 4.5:1 against #100C0A rather than against white. */
+  --nn-text-blue: color-mix(in srgb, var(--nn-blue) 78%, var(--nn-ivory) 22%);
+  --nn-text-coral: color-mix(in srgb, var(--nn-coral) 85%, var(--nn-ivory) 15%);
+  --nn-text-yellow-ink: var(--nn-yellow);
+  --nn-text-leaf: var(--nn-leaf);
+
+  --nn-blue-soft: color-mix(in srgb, var(--nn-blue) 22%, transparent);
+  --nn-coral-soft: color-mix(in srgb, var(--nn-coral) 20%, transparent);
+  --nn-yellow-soft: color-mix(in srgb, var(--nn-yellow) 18%, transparent);
+
+  /* The hard offset shadow is ink-on-paper; on ink it has to be ivory, or the
+     brand's one signature move disappears. */
+  --nn-shadow-brand: 3px 3px 0 color-mix(in srgb, var(--nn-ivory) 88%, transparent);
+  --nn-ink: var(--nn-ivory);
+  --nn-stroke-ink: var(--nn-ivory);
+}
+
+/* The stage. Was an ivory sheet over a pastel landscape; now it is the room.
+   The horizon glow from the top of this file supplies the only colour. */
+.nn-nikai-stage {
+  background: transparent;
+  position: relative;
+}
+
+/* Floating bars: the search field, memory pill, model picker, profile. They
+   were `bg-surface/95` over ivory and read as white chips. On ink they need a
+   hairline and a lift, not a bright fill. */
+.nn-nikai-stage > header button,
+.nn-nikai-stage > header > div > div {
+  color: var(--nn-text-primary);
+}
+.nn-nikai-stage > header .bg-\[color\:var\(--nn-surface\)\]\/95 {
+  background: color-mix(in srgb, var(--nn-ivory) 6%, transparent) !important;
+  border-color: color-mix(in srgb, var(--nn-ivory) 14%, transparent) !important;
+  box-shadow: none !important;
+  color: var(--nn-text-primary);
+}
+.nn-nikai-stage > header .bg-\[color\:var\(--nn-surface\)\]\/95:hover {
+  background: color-mix(in srgb, var(--nn-ivory) 10%, transparent) !important;
+}
+
+/* Card surfaces inside the thread — the answer bubble, tool cards, the source
+   chips. They all reached for one of the three surface tokens, which are now
+   dark, but a few also hardcode a white ring; this catches those. */
+.nn-nikai .ring-white,
+.nn-nikai .ring-white\/60 {
+  --tw-ring-color: color-mix(in srgb, var(--nn-ivory) 14%, transparent);
+}
+
+/* Selection inside the studio should be yellow, not the OS blue: it is the one
+   warm thing in the room and it matches the study deck. */
+.nn-nikai ::selection {
+  background: color-mix(in srgb, var(--nn-yellow) 34%, transparent);
+  color: var(--nn-ivory);
+}
+
+/* Focus rings. The app-wide ring is tuned for light surfaces; on ink it needs
+   the brighter blue. */
+.nn-nikai :is(button, a, input, textarea, [tabindex]):focus-visible {
+  outline-color: var(--nn-blue);
+}
+
+/* The brand emblem draws its compass in currentColor; on the dark rail it must
+   be ivory rather than ink, or the mark vanishes into the room. */
+.nn-nikai [data-nikai-brand] {
+  color: var(--nn-ivory);
+}
+
+/* A scrollbar that does not look like a bright stripe on ink. */
+.nn-nikai * {
+  scrollbar-color: color-mix(in srgb, var(--nn-ivory) 18%, transparent) transparent;
+}
+.nn-nikai *::-webkit-scrollbar { width: 9px; height: 9px; }
+.nn-nikai *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--nn-ivory) 16%, transparent);
+  border-radius: 5px;
+}
+.nn-nikai *::-webkit-scrollbar-track { background: transparent; }

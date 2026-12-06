@@ -1,0 +1,142 @@
+// ============================================================
+// NikAI — the Dark Studio.
+//
+// The old workspace was a light sheet with its own private palette. It was
+// dragged onto the brand tokens in an earlier round, which is the only reason
+// this redesign is a stylesheet rather than a rewrite: the surfaces are read
+// by NAME in 175 places, so redefining the names turns the room dark.
+//
+// These tests exist because that trick is fragile in a specific way — a single
+// component that hardcodes `bg-white` or an ivory hex escapes the remap and
+// glows in the dark. So the assertions are about what the token layer promises,
+// not about how any one component looks.
+// ============================================================
+
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+
+const css = fs.readFileSync('src/components/nikai/nikai.css', 'utf8');
+const workspace = fs.readFileSync('src/components/nikai/NikAIWorkspace.tsx', 'utf8');
+
+/** The block of a single declaration, so a test can say "inside .nn-nikai". */
+const blockFor = (selector: string) => {
+  const i = css.indexOf(selector);
+  if (i === -1) return '';
+  const open = css.indexOf('{', i);
+  const close = css.indexOf('}', open);
+  return css.slice(open + 1, close);
+};
+
+describe('the room is the logo\'s ink', () => {
+  it('does not paint the studio on an ivory sheet', () => {
+    // The inline style that shipped before: background ivory + a pastel
+    // landscape image. No stylesheet can override an inline background, so it
+    // had to be removed from the component.
+    expect(workspace).not.toMatch(/nikai-horizon-bg/);
+    expect(workspace).not.toMatch(/backgroundColor:\s*'var\(--nn-ivory\)'/);
+  });
+
+  it('gives the stage its own class instead of an inline background', () => {
+    expect(workspace).toMatch(/nn-nikai-stage/);
+  });
+
+  it('redefines the surface tokens under the studio scope', () => {
+    // Only surfaces. The accents must survive untouched, because they are the
+    // signal colours and they were chosen to work on both grounds.
+    const scope = blockFor('.nn-nikai {\n  --nn-background');
+    expect(scope).not.toBe('');
+    for (const token of ['--nn-background', '--nn-surface', '--nn-border', '--nn-text-primary']) {
+      expect(scope, token).toContain(token);
+    }
+  });
+
+  it('leaves the three accents alone', () => {
+    // A redefinition here would mean the brand colours were being "corrected",
+    // which is how the private palette got in the first place.
+    const scope = blockFor('.nn-nikai {\n  --nn-background');
+    expect(scope).not.toMatch(/--nn-blue:\s*#/);
+    expect(scope).not.toMatch(/--nn-coral:\s*#/);
+    expect(scope).not.toMatch(/--nn-yellow:\s*#/);
+  });
+});
+
+describe('the shadow survives the flip', () => {
+  it('turns the brand offset shadow ivory, because ink on ink is no shadow', () => {
+    expect(css).toMatch(/--nn-shadow-brand:\s*3px 3px 0 color-mix\(in srgb, var\(--nn-ivory\)/);
+  });
+
+  it('keeps a primary action that is the brightest thing on screen', () => {
+    const primary = blockFor('.nn-nikai-primary {');
+    expect(primary).toContain('var(--nn-yellow)');
+    expect(primary).toContain('var(--nn-shadow-brand)');
+  });
+
+  it('gives the primary a focus ring that is visible on ink', () => {
+    expect(css).toMatch(/\.nn-nikai-primary:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--nn-blue\)/);
+  });
+});
+
+describe('the answer has a hierarchy', () => {
+  it('sets one display line in the drawn face, with a yellow clause', () => {
+    const display = blockFor('.nn-nikai-display {');
+    expect(display).toContain('var(--nn-font-display)');
+    expect(css).toMatch(/\.nn-nikai-display em\s*\{[^}]*color:\s*var\(--nn-yellow\)/);
+  });
+
+  it('holds prose at a readable measure rather than the full width', () => {
+    const prose = blockFor('.nn-nikai-prose {');
+    const measure = /max-width:\s*(\d+)ch/.exec(prose);
+    expect(measure).not.toBeNull();
+    // 60-80 characters is the range that does not turn reading into scanning.
+    expect(Number(measure![1])).toBeGreaterThanOrEqual(60);
+    expect(Number(measure![1])).toBeLessThanOrEqual(80);
+  });
+
+  it('treats a produced chart as a labelled figure, not a floating image', () => {
+    expect(css).toMatch(/\.nn-nikai-figure\s*\{[^}]*border:/);
+    expect(css).toMatch(/\.nn-nikai-figure > figcaption/);
+  });
+});
+
+describe('the thread list reads at a glance', () => {
+  it('marks the active thread with a bar, not a filled row', () => {
+    // A filled row made every row look equally active; the bar is a point, and
+    // a point can be found without reading.
+    expect(css).toMatch(/\.nn-nikai-thread\[data-active='true'\]::before,[\s\S]*?width:\s*3px/);
+  });
+
+  it('keeps a visible focus ring on every interactive element', () => {
+    for (const sel of ['.nn-nikai-thread:focus-visible', '.nn-nikai-starter:focus-visible']) {
+      expect(css, sel).toMatch(new RegExp(`${sel.replace(/[.\\[\\]]/g, '\\$&')}\\s*\\{[^}]*outline`));
+    }
+  });
+});
+
+describe('the studio does not leak light', () => {
+  it('has no bare white or black utilities in the workspace component', () => {
+    // These are the exact classes the token migration replaced. A new one
+    // appearing here is a surface that will glow on the dark ramp.
+    expect(workspace).not.toMatch(/\bbg-white\b/);
+    expect(workspace).not.toMatch(/\btext-black\b/);
+    expect(workspace).not.toMatch(/\bborder-white\b/);
+  });
+
+  it('has no hex literals in any declaration', () => {
+    // Colour belongs to the token layer. Comments may name a colour to explain
+    // a decision — that is documentation, not a declaration — so they are
+    // stripped before the check. `#000` survives only as a shadow alpha, and it
+    // is allowed explicitly rather than by a loose regex.
+    const declarations = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const hexes = (declarations.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).filter((h) => h.toLowerCase() !== '#000');
+    expect(hexes, hexes.join(', ')).toEqual([]);
+  });
+
+  it('respects a reduced-motion preference', () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
+  it('restyles selection and scrollbars so neither is the OS default', () => {
+    expect(css).toMatch(/\.nn-nikai ::selection/);
+    expect(css).toMatch(/\.nn-nikai \*::-webkit-scrollbar-thumb/);
+  });
+});

@@ -1288,14 +1288,7 @@ const NikAIWorkspaceContent: React.FC<NikAIWorkspaceProps & { userId?: string; i
 
       {/* Main Stage with Dreamy Pastel Horizon Background */}
       <div
-        className="flex-1 flex flex-col min-w-0 relative overflow-hidden"
-        style={{
-          backgroundColor: 'var(--nn-ivory)',
-          backgroundImage: `url('/nikai-horizon-bg.jpg')`,
-          backgroundPosition: 'center bottom',
-          backgroundSize: 'cover',
-          backgroundRepeat: 'no-repeat',
-        }}
+        className="nn-nikai-stage flex-1 flex flex-col min-w-0 relative overflow-hidden"
       >
         {/* Top Floating Bar */}
         <header className="h-16 px-4 sm:px-7 flex items-center justify-between gap-3 shrink-0 z-20">
