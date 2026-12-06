@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { readLimitedJson, requireAIUser } from '../_shared/aiSecurity.ts';
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
@@ -27,7 +26,7 @@ const AGENT_PROMPTS: Record<string, string> = {
   code: `You are NikNote Principal Software Architect — write clean, complete, production-ready code with explanations, edge cases, and Big-O complexity.`,
 };
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Origin allowlist. A disallowed Origin gets 403 and no
   // Access-Control-Allow-Origin, so the browser never releases the body.
   const corsResult = corsFor(req);

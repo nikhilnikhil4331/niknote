@@ -194,7 +194,7 @@ describe('createClient behaviour', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     const { createClient } = await loadShim();
     const client = createClient('https://proj.supabase.co', 'service-key');
@@ -218,7 +218,7 @@ describe('createClient behaviour', () => {
 
   it('returns null rather than throwing for maybeSingle with no match', async () => {
     globalThis.fetch = (async () =>
-      new Response('[]', { status: 200 })) as typeof fetch;
+      new Response('[]', { status: 200 })) as unknown as typeof fetch;
     const { createClient } = await loadShim();
     const { data, error } = await createClient('https://proj.supabase.co', 'k')
       .from('mailflare_config')
@@ -229,9 +229,24 @@ describe('createClient behaviour', () => {
     expect(data).toBeNull();
   });
 
+  it('authenticates getUser() with an explicit bearer token', async () => {
+    const calls: Array<{ url: string; headers: Record<string, string> }> = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), headers: init?.headers as Record<string, string> });
+      return new Response(JSON.stringify({ id: 'u1' }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const { createClient } = await loadShim();
+    const { data, error } = await createClient('https://proj.supabase.co', 'k').auth.getUser('jwt-abc');
+    expect(error).toBeNull();
+    expect(data?.user?.id).toBe('u1');
+    // The caller's token must replace the service key, not sit beside it.
+    expect(calls[0].headers.Authorization).toBe('Bearer jwt-abc');
+    expect(calls[0].headers.apikey).toBe('k');
+  });
+
   it('surfaces a GoTrue 401 as an error, not an exception', async () => {
     globalThis.fetch = (async () =>
-      new Response('{"msg":"invalid token"}', { status: 401 })) as typeof fetch;
+      new Response('{"msg":"invalid token"}', { status: 401 })) as unknown as typeof fetch;
     const { createClient } = await loadShim();
     const { data, error } = await createClient('https://proj.supabase.co', 'k').auth.getUser();
     expect(data).toBeNull();
@@ -240,7 +255,7 @@ describe('createClient behaviour', () => {
 
   it('reads the GoTrue admin user list as { users }', async () => {
     globalThis.fetch = (async () =>
-      new Response(JSON.stringify({ users: [{ id: 'u1' }] }), { status: 200 })) as typeof fetch;
+      new Response(JSON.stringify({ users: [{ id: 'u1' }] }), { status: 200 })) as unknown as typeof fetch;
     const { createClient } = await loadShim();
     const { data } = await createClient('https://proj.supabase.co', 'k').auth.admin.listUsers({
       page: 2,
@@ -252,7 +267,7 @@ describe('createClient behaviour', () => {
   it('turns a transport failure into an error rather than a rejected promise', async () => {
     globalThis.fetch = (async () => {
       throw new TypeError('Failed to fetch');
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
     const { createClient } = await loadShim();
     const { data, error } = await createClient('https://proj.supabase.co', 'k')
       .from('user_roles')

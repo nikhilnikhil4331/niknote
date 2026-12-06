@@ -46,7 +46,8 @@ function env(name: string): string {
   return String(runtime.Deno?.env?.get?.(name) || '').trim();
 }
 
-function fail(message: string, status?: number): QueryResult<never> {
+// `never` would make `data: null` unassignable; the failure path is typed loosely on purpose.
+function fail(message: string, status?: number): QueryResult {
   return { data: null, error: { message, status } };
 }
 
@@ -364,6 +365,21 @@ class AuthAdmin {
     }
   }
 
+  async updateUserById(id: string, payload: Row): Promise<QueryResult<{ user: any }>> {
+    try {
+      const res = await fetch(`${this.base}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { ...this.serviceHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const text = await res.text();
+      if (!res.ok) return fail(`updateUserById failed: ${text.slice(0, 200)}`, res.status);
+      return { data: { user: text ? JSON.parse(text) : null }, error: null };
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : 'updateUserById failed');
+    }
+  }
+
   async deleteUser(id: string): Promise<QueryResult<null>> {
     try {
       const res = await fetch(`${this.base}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
@@ -378,6 +394,61 @@ class AuthAdmin {
   }
 }
 
+/**
+ * The two Storage calls `secure-image-upload` makes.
+ *
+ * Uploading is a plain PUT to the object endpoint; the public URL is derived
+ * locally, which is why the real client can answer it without a request.
+ */
+class StorageBucket {
+  constructor(
+    private readonly base: string,
+    private readonly bucket: string,
+    private readonly headers: () => Record<string, string>,
+  ) {}
+
+  async upload(path: string, body: Uint8Array | ArrayBuffer, options: { contentType?: string; upsert?: boolean } = {}) {
+    try {
+      const res = await fetch(`${this.base}/storage/v1/object/${this.bucket}/${encodeURI(path)}`, {
+        method: 'POST',
+        headers: {
+          ...this.headers(),
+          ...(options.contentType ? { 'Content-Type': options.contentType } : {}),
+          'x-upsert': options.upsert ? 'true' : 'false',
+        },
+        body: body as BodyInit,
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        return { data: null, error: { message: `upload failed: ${text.slice(0, 200)}`, status: res.status } };
+      }
+      return { data: text ? JSON.parse(text) : null, error: null };
+    } catch (error) {
+      return {
+        data: null,
+        error: { message: error instanceof Error ? error.message : 'upload failed' },
+      };
+    }
+  }
+
+  getPublicUrl(path: string) {
+    return {
+      data: { publicUrl: `${this.base}/storage/v1/object/public/${this.bucket}/${encodeURI(path)}` },
+    };
+  }
+}
+
+class Storage {
+  constructor(
+    private readonly base: string,
+    private readonly headers: () => Record<string, string>,
+  ) {}
+
+  from(bucket: string) {
+    return new StorageBucket(this.base, bucket, this.headers);
+  }
+}
+
 class Auth {
   readonly admin: AuthAdmin;
 
@@ -389,12 +460,48 @@ class Auth {
     this.admin = new AuthAdmin(base, globalHeaders);
   }
 
-  /** The signed-in user for this request's Authorization header, if any. */
-  async getUser(): Promise<QueryResult<{ user: any }>> {
+  /**
+   * Password sign-in, as GoTrue's `/token?grant_type=password`.
+   *
+   * Returns the same `{ session, user }` shape the client does, because the
+   * guest-session function hands both halves straight to the browser.
+   */
+  async signInWithPassword(credentials: { email: string; password: string }): Promise<
+    QueryResult<{ session: { access_token: string; refresh_token: string } | null; user: any }>
+  > {
     try {
-      const res = await fetch(`${this.base}/auth/v1/user`, {
-        headers: { ...this.globalHeaders(), Accept: 'application/json' },
+      const res = await fetch(`${this.base}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { apikey: this.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: credentials.email, password: credentials.password }),
       });
+      const text = await res.text();
+      const parsed = text ? JSON.parse(text) : null;
+      if (!res.ok) {
+        return fail(String(parsed?.error_description || parsed?.msg || parsed?.message || 'Sign-in failed'), res.status);
+      }
+      const session = {
+        access_token: String(parsed?.access_token || ''),
+        refresh_token: String(parsed?.refresh_token || ''),
+      };
+      return { data: { session, user: parsed?.user ?? null }, error: null };
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : 'Sign-in failed');
+    }
+  }
+
+  /**
+   * The signed-in user.
+   *
+   * `getUser(jwt)` is also accepted: a server-side caller that already holds a
+   * bearer token passes it here rather than setting it on the client.
+   */
+  async getUser(jwt?: string): Promise<QueryResult<{ user: any }>> {
+    try {
+      const headers = jwt
+        ? { apikey: this.anonKey, Authorization: `Bearer ${jwt}`, Accept: 'application/json' }
+        : { ...this.globalHeaders(), Accept: 'application/json' };
+      const res = await fetch(`${this.base}/auth/v1/user`, { headers });
       if (res.status === 401 || res.status === 403) return fail('Not signed in', res.status);
       const text = await res.text();
       if (!res.ok) return fail(`getUser failed: ${text.slice(0, 200)}`, res.status);
@@ -410,6 +517,7 @@ export interface ShimClient {
   from: (table: string) => QueryBuilder;
   rpc: (name: string, args?: Row) => Promise<QueryResult>;
   auth: Auth;
+  storage: Storage;
 }
 
 export interface ShimOptions {
@@ -464,5 +572,6 @@ export function createClient(url: string, key: string, options: ShimOptions = {}
       }
     },
     auth: new Auth(base, apikey, queryHeaders),
+    storage: new Storage(base, queryHeaders),
   };
 }

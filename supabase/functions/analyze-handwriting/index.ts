@@ -1,5 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from '../_shared/supabaseRest.ts';
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
 // CORS is resolved per request by _shared/cors.ts. A module-level
@@ -50,7 +49,7 @@ async function checkRateLimit(
   return { allowed: true, remaining, resetAt };
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Origin allowlist. A disallowed Origin gets 403 and no
   // Access-Control-Allow-Origin, so the browser never releases the body.
   const corsResult = corsFor(req);

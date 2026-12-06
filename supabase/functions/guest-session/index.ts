@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from '../_shared/supabaseRest.ts';
 import { readLimitedJson } from '../_shared/aiSecurity.ts';
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 

@@ -1,12 +1,11 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { createClient } from '../_shared/supabaseRest.ts';
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
 // CORS is resolved per request by _shared/cors.ts. A module-level
 // wildcard cannot express an allowlist: the header has to depend on the
 // caller's Origin, so it is built inside the handler.
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Origin allowlist. A disallowed Origin gets 403 and no
   // Access-Control-Allow-Origin, so the browser never releases the body.
   const corsResult = corsFor(req);
