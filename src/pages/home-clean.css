@@ -363,15 +363,70 @@
 
 /* ------------------------------------------------------------- the wheel */
 
+/* Full-width band under the three columns. The wheel used to be a 158px
+   dial wedged at the bottom of the writing column, which left no room for
+   its labels — they had to be painted onto the fills at 11px, where the
+   longer names clipped. A band gives the dial a real size and puts the
+   eight names beside it as 44px targets. */
 .hc-wheel {
   display: grid;
-  justify-items: center;
-  margin-top: 26px;
-  padding-top: 22px;
+  grid-template-columns: 238px minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  margin-top: 34px;
+  padding: 30px 0 4px;
   border-top: 1px solid var(--hc-line);
 }
 
-.hc-wheel > * { max-width: 100%; }
+.hc-wheel > * { min-width: 0; }
+
+/* The launcher is a two-column grid on a wide band; on the dial's own column
+   it would be cramped, so it stretches and the rows get generous. */
+.hc-wheel .nn-wheel {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 40px;
+}
+
+.hc-wheel .nn-wheel-dial { grid-column: 1; grid-row: 1; }
+.hc-wheel .nn-wheel-launcher {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: none;
+  gap: 14px;
+}
+
+.hc-wheel .nn-wheel-purpose {
+  text-align: left;
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--hc-ink);
+  font-family: var(--nn-font-text);
+  letter-spacing: -0.01em;
+}
+
+.hc-wheel .nn-wheel-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+@media (max-width: 1080px) {
+  .hc-wheel { grid-template-columns: minmax(0, 1fr); gap: 26px; justify-items: center; }
+  .hc-wheel .nn-wheel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 24px;
+  }
+  .hc-wheel .nn-wheel-dial { grid-row: 1; }
+  .hc-wheel .nn-wheel-launcher { grid-column: 1; grid-row: 2; width: 100%; max-width: 460px; }
+  .hc-wheel .nn-wheel-purpose { text-align: center; }
+}
+
+@media (max-width: 620px) {
+  .hc-wheel .nn-wheel-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ------------------------------------------------------------- the rail */
 

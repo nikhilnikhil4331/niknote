@@ -3,43 +3,49 @@
 //
 // WHAT WAS WRONG, AND WHY IT MATTERS
 //
-// The wheel rendered with `opacity: 0` on every segment unless `open` was
-// true, and `open` defaulted to false. So the home page showed a lone brand
-// symbol in the middle of a 268px hole: the ring, the labels and the eight
-// actions were all in the DOM and none of them were visible. The only way to
-// discover the wheel was to click the one part of it that was drawn.
+// Reported: "text katne ka lag raha, logo bhi ulta hai, animation kuch nahi,
+// select karne pe kuch open nahi ho raha."
 //
-// Worse, nothing animated. `transition` was declared on the segments, but the
-// only state that changed was `opacity` and a `scale` on an SVG <g>, which
-// does nothing useful. So even after opening there was no motion, no feedback
-// on hover, and no sense that the segments were pressable.
+//   * CLICKS DID NOTHING. `activate()` returned early for any segment with an
+//     `href` — the comment said "the <a> handles navigation itself", but the
+//     petals had no <a> around them. The only real links were in the <details>
+//     list further down the page. So the 158px wheel, the one thing on /home
+//     that looks pressable, swallowed every click.
+//   * THE TEXT WAS ILLEGITIMATE. 11px labels were painted directly on brand
+//     fills; "AI assistant" wrapped to three lines and "Focus timer" ran off
+//     the rim on a 158px dial.
+//   * THE MARK ROTATED 180° when the wheel opened and sat low inside its hub
+//     (a `padding: 10% 0 0`), so the logo was both upside down and off-centre.
 //
 // WHAT IT DOES NOW
 //
-//   * The ring is always drawn. The segments breathe in on mount, staggered
-//     clockwise from north, so the wheel announces itself as an instrument
-//     rather than as a logo with hidden parts.
-//   * Hover lifts a segment and its label; press pushes it in; the active
-//     segment is named in the caption, so a pointer user always knows what
-//     they are about to open.
-//   * Clicking the hub still collapses the ring — but it is now a real
-//     affordance: the hub says "Open", rotates 180° and the segments fan out.
-//   * Every segment is also a real <a>/<button> in the list below, which is
-//     what keyboard and screen-reader users get.
+//   * Every petal is a real <a href> / <button> drawn INSIDE the SVG, so the
+//     painted shape is the thing you press. No separate hit test, no dead ring.
+//   * Petals carry one icon and no text. Names live in a launcher grid under
+//     the dial (44px targets, real links) which is what a screen reader and a
+//     keyboard get, and what a visitor reads.
+//   * The wheel is no longer collapsed/expanded by clicking the hub. "Closed"
+//     only dimmed the ring, and the hub click was the only affordance that
+//     looked interactive — which is why people clicked it, nothing happened,
+//     and the wheel felt broken. The ring is always open.
+//   * Hovering either a petal or its launcher lights BOTH, so the two views
+//     are visibly one control.
+//   * The hub is a plain decorative disc. No rotation, no padding hack.
 //
-// Input methods required by the brand bible, all still here:
-//   pointer / touch  tap a segment, tap the hub to open or close
-//   keyboard         roving tabindex; arrows step, Home/End jump, Enter opens
-//   screen reader    each segment is a real link/button with an accessible name,
-//                    and the <ul> below the dial mirrors the same order
+// Input methods, all kept:
+//   pointer    hover lights petal + launcher, click activates
+//   keyboard   <a>/<button> are natively focusable and tab-ordered
+//   screen reader  each petal carries the segment name via aria-label, and the
+//                  launcher mirrors the same order
 // ============================================================
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import type { WheelSegment } from '@/lib/wheelGeometry';
-import { nextSegment, petalPath, segmentFromPoint, segmentPoint } from '@/lib/wheelGeometry';
+import { petalPath } from '@/lib/wheelGeometry';
 import { BrandMark } from './BrandMark';
+import { SegmentIcon } from './segmentIcons';
 
 type Tone = WheelSegment['tone'];
 
@@ -53,7 +59,10 @@ const TONE_FILL: Record<Tone, string> = {
   blueSoft: 'var(--nn-blue-soft)',
 };
 
-/** Label ink that stays legible on each fill (AA for 14px bold). */
+/**
+ * Icon ink per fill. Icons sit on brand display colours, which do not flip
+ * with the theme — so this stays ink/ivory, not a semantic token.
+ */
 const TONE_INK: Record<Tone, string> = {
   blue: '#FFFFFF',
   coral: 'var(--nn-ink)',
@@ -76,10 +85,10 @@ const TONE_PRESSED: Record<Tone, string> = {
 export interface NikNoteWheelProps {
   /** Accessible name, e.g. "Workspace wheel". */
   label: string;
-  /** What the wheel is for, rendered under the dial and used as the summary. */
+  /** What the wheel is for. Rendered as the launcher heading. */
   purpose: string;
   segments: readonly WheelSegment[];
-  /** Diameter in CSS pixels. */
+  /** Diameter of the dial in CSS pixels. */
   size?: number;
   /** Segment activation. `href` segments navigate; the rest call this. */
   onSelect?: (segment: WheelSegment, index: number) => void;
@@ -87,13 +96,12 @@ export interface NikNoteWheelProps {
   activeId?: string;
   className?: string;
   /**
-   * Whether the ring starts drawn open.
-   *
-   * The ring is ALWAYS visible nowadays — this only controls whether it opens
-   * with the display animation (true) or rests as a compact ring the visitor
-   * can open themselves (false). It no longer hides the actions.
+   * Kept for API compatibility. The ring is always drawn and always open;
+   * opening used to mean "reveal the actions", which is now their default.
    */
   defaultOpen?: boolean;
+  /** Show the labelled launcher grid under the dial. Default true. */
+  launcher?: boolean;
 }
 
 export function NikNoteWheel({
@@ -104,18 +112,15 @@ export function NikNoteWheel({
   onSelect,
   activeId,
   className,
-  defaultOpen = true,
+  launcher = true,
 }: NikNoteWheelProps) {
-  const [open, setOpen] = useState(defaultOpen);
-  const [focused, setFocused] = useState(0);
+  const [focused, setFocused] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
-  const [pressed, setPressed] = useState<number | null>(null);
-  // The mount flag drives the stagger. It flips one frame after paint so the
-  // browser has a "before" state to animate from — setting it during render
-  // would render the final state first and skip the animation entirely.
+  const [dragging, setDragging] = useState(false);
+  // One frame after paint, so the browser has a "before" state to animate
+  // from. Setting this during render would paint the final state first.
   const [entered, setEntered] = useState(false);
   const dialRef = useRef<HTMLDivElement>(null);
-  const baseId = useId();
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setEntered(true));
@@ -125,103 +130,116 @@ export function NikNoteWheel({
   const outer = size / 2;
   const inner = outer * 0.42;
 
-  // W1 — "Petal Bloom". Eight rounded petals that meet at the hub and part at
-  // the rim, rather than eight donut slices with a hairline gap. The petal is
-  // drawn from the same centre angles the hit test uses, so pointing and
-  // drawing still agree to the pixel.
+  // W1 — "Petal Bloom". Eight petals that meet at the hub and part at the rim,
+  // drawn with exact rim arcs and filleted corners (see petalPath).
   const paths = useMemo(
-    () =>
-      segments.map((_, i) =>
-        petalPath(i, segments.length, inner - 2, outer - 3, { spread: 0.96, round: 0.3 }),
-      ),
+    () => segments.map((_, i) => petalPath(i, segments.length, inner, outer * 0.985)),
     [segments, inner, outer],
   );
 
-  // The bloom's resting rotation. Petals are drawn at whole-slice angles, and
-  // an odd rotate on the group would put them out of step with the pointer
-  // hit test — so this stays 0 and the sweep below animates the group itself.
-  const bloomSweep = 'data-bloom' as const;
-
-  // What the caption names: the thing under the pointer, else the thing the
-  // keyboard is on, else what the product has marked active.
-  const activeIndex = open ? (hovered ?? focused) : null;
-  const activeSegment = activeIndex === null ? null : segments[activeIndex];
-  const caption = activeSegment?.label ?? (open ? purpose : `${segments.length} actions — open`);
-
-  function handlePointer(event: React.PointerEvent<HTMLDivElement>) {
-    const rect = dialRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = event.clientX - (rect.left + rect.width / 2);
-    const dy = event.clientY - (rect.top + rect.height / 2);
-    const index = segmentFromPoint(dx, dy, segments.length, inner);
-    if (index === null) {
-      setOpen((v) => !v); // hub toggles, never fires an action
-      return;
-    }
-    setOpen(true);
-    setFocused(index);
-    activate(index);
-  }
+  // Which petal and which launcher are lit. Petal + launcher are one control
+  // seen twice, so they share one index.
+  const litIndex = hovered ?? focused ?? (activeId ? segments.findIndex((s) => s.id === activeId) : -1);
 
   function activate(index: number) {
     const segment = segments[index];
     if (!segment) return;
-    if (segment.href) return; // the <a> handles navigation itself
+    if (segment.href) return; // the <a> around the petal navigates for us
     onSelect?.(segment, index);
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      const target = event.target as HTMLElement;
-      if (target === dialRef.current) {
-        event.preventDefault();
-        setOpen((v) => !v);
-      }
-      return;
-    }
-    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-      return;
-    }
-    event.preventDefault();
-    setOpen(true);
-    setFocused((current) => nextSegment(current, segments.length, event.key as never));
-  }
+  /** The SVG petal itself: a link when we have a destination, else a button. */
+  function petal(segment: WheelSegment, i: number) {
+    const lit = litIndex === i;
+    const path = paths[i];
+    const iconSize = Math.max(15, Math.round((inner + outer * 0.5) * 0.3));
+    const ink = TONE_INK[segment.tone];
 
-  /**
-   * Which segment is drawn "lit".
-   *
-   * In descending order: the segment under the pointer, the pressed one, the
-   * one the keyboard is on, then the product's active id. The last of those is
-   * a persistent state and never goes away, so a wheel showing the current ink
-   * still says so when nothing is hovered.
-   */
-  function isLit(i: number) {
-    if (hovered === i || pressed === i) return true;
-    if (activeIndex === i) return true;
-    return segments[i].id === activeId;
+    // Icons ride at the middle of the petal's own spoke, which is where the
+    // shape is widest and the label used to be unreadable.
+    const midRadius = (inner + outer * 0.985) / 2;
+    const angle = ((i * 360) / segments.length - 90) * (Math.PI / 180);
+    const iconX = Math.cos(angle) * midRadius;
+    const iconY = Math.sin(angle) * midRadius;
+
+    const shared = {
+      className: 'nn-wheel-segment',
+      'data-lit': lit || undefined,
+      // The stagger delay, so petals bloom clockwise instead of popping.
+      style: { ['--nn-wheel-i' as string]: i },
+      onPointerEnter: () => setHovered(i),
+      onPointerLeave: () => setHovered((h) => (h === i ? null : h)),
+      onFocus: () => setFocused(i),
+      onBlur: () => setFocused((f) => (f === i ? null : f)),
+    };
+
+    const body = (
+      <>
+        <path
+          d={path}
+          fill={dragging && lit ? TONE_PRESSED[segment.tone] : TONE_FILL[segment.tone]}
+          stroke="var(--nn-stroke-ink)"
+          strokeWidth={lit ? 3.4 : 2.2}
+          strokeLinejoin="round"
+          className="nn-wheel-petal"
+        />
+        <g
+          className="nn-wheel-glyph"
+          transform={`translate(${iconX.toFixed(2)} ${iconY.toFixed(2)})`}
+          data-tone={segment.tone}
+        >
+          <SegmentIcon
+            segmentId={segment.id}
+            size={iconSize}
+            strokeWidth={2.1}
+            color={ink}
+            aria-hidden="true"
+            focusable="false"
+          />
+        </g>
+      </>
+    );
+
+    if (segment.href) {
+      return (
+        <Link
+          key={segment.id}
+          to={segment.href}
+          {...shared}
+          onPointerDown={() => setDragging(true)}
+          onPointerUp={() => setDragging(false)}
+          aria-label={segment.label}
+        >
+          {body}
+        </Link>
+      );
+    }
+    return (
+      <button
+        key={segment.id}
+        type="button"
+        {...shared}
+        onPointerDown={() => setDragging(true)}
+        onPointerUp={() => setDragging(false)}
+        onClick={() => activate(i)}
+        aria-label={segment.label}
+        aria-pressed={segment.id === activeId ? true : undefined}
+      >
+        {body}
+      </button>
+    );
   }
 
   return (
-    <div className={cn('nn-wheel', className)} data-open={open || undefined} data-entered={entered || undefined}>
+    <div className={cn('nn-wheel', className)} data-entered={entered || undefined}>
       <div
         ref={dialRef}
         className="nn-wheel-dial"
         style={{ width: size, height: size }}
         role="group"
         aria-label={label}
-        tabIndex={0}
-        onPointerDown={handlePointer}
-        onPointerUp={() => setPressed(null)}
-        onPointerLeave={() => {
-          setPressed(null);
-          setHovered(null);
-        }}
-        onKeyDown={handleKeyDown}
-        onFocus={() => setOpen(true)}
         data-nn-wheel-dial=""
       >
-        {/* Guide orbits: atmosphere, never information. Drawn under the bloom
-            and stopped entirely under prefers-reduced-motion. */}
         <span className="nn-wheel-orbit" aria-hidden="true" />
 
         <svg
@@ -233,96 +251,60 @@ export function NikNoteWheel({
           className="nn-wheel-svg"
         >
           <g transform={`translate(${outer} ${outer})`}>
-            {segments.map((segment, i) => {
-              const lit = isLit(i);
-              const isPressed = pressed === i;
-              return (
-                <path
-                  key={segment.id}
-                  d={paths[i]}
-                  fill={isPressed ? TONE_PRESSED[segment.tone] : TONE_FILL[segment.tone]}
-                  stroke="var(--nn-stroke-ink)"
-                  strokeWidth={lit ? 3.5 : 2}
-                  className="nn-wheel-segment"
-                  data-lit={lit || undefined}
-                  // The stagger is the whole reason the wheel reads as an
-                  // instrument: segments sweep in clockwise from north, with
-                  // the delay set per index in CSS via --nn-wheel-i.
-                  style={{ ['--nn-wheel-i' as string]: i }}
-                  onPointerEnter={() => setHovered(i)}
-                  onPointerLeave={() => setHovered((h) => (h === i ? null : h))}
-                  onPointerDown={() => setPressed(i)}
-                />
-              );
-            })}
+            {segments.map((segment, i) => petal(segment, i))}
           </g>
         </svg>
 
-        {/* Labels ride on the segments, so they are positioned rather than
-            drawn in SVG text (which cannot wrap or inherit font weights). */}
-        {open && (
-          <div className="nn-wheel-labels" aria-hidden="true">
-            {segments.map((segment, i) => {
-              const p = segmentPoint(i, segments.length, (inner + outer) / 2);
-              const lit = isLit(i);
-              return (
-                <span
-                  key={segment.id}
-                  className="nn-wheel-label"
-                  data-lit={lit || undefined}
-                  style={{
-                    left: `calc(50% + ${p.x}px)`,
-                    top: `calc(50% + ${p.y}px)`,
-                    color: TONE_INK[segment.tone],
-                    ['--nn-wheel-i' as string]: i,
-                  }}
-                >
-                  {segment.label}
-                </span>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Centre hub: the brand symbol. Clicking it toggles the ring, which
-            is why the hit test has a dead zone here. */}
+        {/* The hub is the brand symbol on paper with the signature hard
+            offset. Decorative: the wheel does not open or close any more, and
+            making the logo a button is what taught people to click a hole. */}
         <span className="nn-wheel-hub" aria-hidden="true">
-          <BrandMark size={Math.round(inner * 0.92)} />
+          <BrandMark size={Math.round(inner * 1.5)} />
         </span>
       </div>
 
-      <p className="nn-wheel-caption" aria-live="polite">
-        {caption}
-      </p>
-
-      {/* The linear alternative. Always rendered, always in segment order. */}
-      <details className="nn-wheel-list" id={`${baseId}-list`}>
-        <summary>{label} actions</summary>
-        <ul>
-          {segments.map((segment, i) => (
-            <li key={segment.id}>
-              {segment.href ? (
-                <Link to={segment.href} onFocus={() => setFocused(i)}>
-                  {segment.label}
-                </Link>
+      {launcher && (
+        <div className="nn-wheel-launcher">
+          <p className="nn-wheel-purpose">{purpose}</p>
+          <ul className="nn-wheel-actions">
+            {segments.map((segment, i) =>
+              segment.href ? (
+                <li key={segment.id}>
+                  <Link
+                    to={segment.href}
+                    className={cn('nn-wheel-launch', litIndex === i && 'is-lit')}
+                    style={{ ['--nn-wheel-i' as string]: i }}
+                    onPointerEnter={() => setHovered(i)}
+                    onPointerLeave={() => setHovered((h) => (h === i ? null : h))}
+                    onFocus={() => setFocused(i)}
+                    onBlur={() => setFocused((f) => (f === i ? null : f))}
+                  >
+                    <span className="nn-wheel-launch-dot" data-tone={segment.tone} aria-hidden="true" />
+                    {segment.label}
+                  </Link>
+                </li>
               ) : (
-                <button
-                  type="button"
-                  onFocus={() => setFocused(i)}
-                  onClick={() => {
-                    setFocused(i);
-                    setOpen(true);
-                    onSelect?.(segment, i);
-                  }}
-                  aria-pressed={segment.id === activeId ? true : undefined}
-                >
-                  {segment.label}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </details>
+                <li key={segment.id}>
+                  <button
+                    type="button"
+                    className={cn('nn-wheel-launch', litIndex === i && 'is-lit')}
+                    style={{ ['--nn-wheel-i' as string]: i }}
+                    onPointerEnter={() => setHovered(i)}
+                    onPointerLeave={() => setHovered((h) => (h === i ? null : h))}
+                    onFocus={() => setFocused(i)}
+                    onBlur={() => setFocused((f) => (f === i ? null : f))}
+                    onClick={() => activate(i)}
+                    aria-pressed={segment.id === activeId ? true : undefined}
+                  >
+                    <span className="nn-wheel-launch-dot" data-tone={segment.tone} aria-hidden="true" />
+                    {segment.label}
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

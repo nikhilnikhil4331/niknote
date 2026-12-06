@@ -224,14 +224,6 @@ export default function DesktopHome() {
               )}
             </div>
 
-            <div className="hc-wheel">
-              <NikNoteWheel
-                label={workspaceWheel.name}
-                purpose={workspaceWheel.purpose}
-                segments={workspaceWheel.segments}
-                size={158}
-              />
-            </div>
           </section>
 
           {/* The wall, in the middle of the page. A sticky written here is the
@@ -359,6 +351,22 @@ export default function DesktopHome() {
             </div>
           </aside>
         </div>
+
+        {/* ---------------------------------------------------- the wheel
+            Full width, under the three columns, instead of wedged at the
+            bottom of the writing column. At 158px the dial could hold eight
+            petals and nothing else — the labels had to be painted on the
+            fills, where "AI assistant" broke into three lines and "Focus
+            timer" ran past the rim. Given its own band the wheel can be a
+            real size, and the eight names sit beside it as 44px targets. */}
+        <section className="hc-wheel" aria-label={workspaceWheel.name}>
+          <NikNoteWheel
+            label={workspaceWheel.name}
+            purpose={workspaceWheel.purpose}
+            segments={workspaceWheel.segments}
+            size={238}
+          />
+        </section>
       </div>
     </DesktopShell>
   );

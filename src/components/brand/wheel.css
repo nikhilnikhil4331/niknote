@@ -8,7 +8,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--nn-space-2);
+  gap: var(--nn-space-3);
+  width: 100%;
 }
 
 .nn-wheel-dial {
@@ -16,12 +17,9 @@
   display: grid;
   place-items: center;
   border-radius: var(--nn-radius-circle);
-  /* Focus is drawn on the hub, not as a square ring around a circle. */
+  /* The petals are the controls now, each with its own focus ring. A square
+     ring around the whole dial would draw over eight of them at once. */
   outline: none;
-}
-.nn-wheel-dial:focus-visible .nn-wheel-hub {
-  outline: 3px solid var(--nn-focus-ring);
-  outline-offset: 4px;
 }
 
 .nn-wheel-svg {
@@ -31,90 +29,88 @@
 }
 
 /* ---------- the petals (W1 · Petal Bloom) ----------
-   THE RING IS ALWAYS DRAWN.
 
-   This used to be the home-page wheel's worst bug: every segment carried
-   `opacity: 0` unless the wheel had been opened, and the wheel opened closed —
-   so the page rendered a brand symbol in an empty ring and hid eight actions
-   inside it. A control that has to be discovered by clicking the one part of
-   it that is painted is not a control, it is an easter egg.
+   THE RING IS ALWAYS DRAWN — and each petal is a link or a button, so the
+   painted shape is the thing you press. That is the fix for the reported
+   bug: the old component computed which petal a click landed in and then
+   returned without doing anything, because it expected an <a> that was never
+   rendered. Now the browser does the hit testing.
 
-   The shape is now a petal, not a donut slice: the two long edges bow and the
-   far end is a rounded arc, so eight of them read as one bloom that parts at
-   the rim. Petals meet the hub, which is what lets the cream centre look
-   inset into the flower rather than floating in a hole.
-
-   MOTION — "bold & cinematic", per the chosen direction:
-     1. On mount the whole bloom sweeps in from -54deg while the petals fade
-        and unscale, staggered clockwise from north. The spring easing
-        overshoots very slightly, which is what makes it feel wound up rather
-        than faded in.
-     2. Hovering lifts the petal, thickens its outline and lets a soft shadow
-        fall away from it. The label lifts with it.
-     3. Opening the wheel spins the hub a half turn — the brand star is
-        eight-fold symmetric, so it reads as an instrument spinning up.
-     4. A slow idle rotation on the guide rings behind the dial suggests the
-        thing is alive without ever demanding attention.
+   MOTION — "bold & cinematic":
+     1. On mount the bloom sweeps in, staggered clockwise from north, with a
+        slight overshoot so it feels wound up rather than faded in.
+     2. Hover lifts the petal and thickens its outline.
+     3. Press pushes it in and swaps to the deeper tone.
+     4. The guide rings behind the dial turn slowly, as atmosphere.
    All of it collapses under prefers-reduced-motion at the bottom of the file. */
+
 .nn-wheel-segment {
   cursor: pointer;
   transform-box: fill-box;
   transform-origin: center;
+  /* A 44px target on an 8-petal dial means the whole petal is the target; the
+     petal is far larger than that at every size the wheel is used at. */
   transition:
-    transform 220ms cubic-bezier(.22, 1, .36, 1),
+    transform 260ms cubic-bezier(.34, 1.56, .64, 1),
     opacity 200ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    fill 160ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    stroke-width 160ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    filter 220ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1));
+    filter 240ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1));
+  outline: none;
   /* Before the mount flag flips: collapsed toward the centre, so the sweep
-     below has somewhere to travel from. */
+     has somewhere to travel from. */
   opacity: 0;
-  transform: scale(.7);
-  animation: none;
+  transform: scale(.72);
 }
 
-/* The staggered sweep. `both` keeps the "from" state during the delay, so the
-   petals appear one after another instead of all snapping in at once. */
 .nn-wheel[data-entered] .nn-wheel-segment {
   animation: nn-petal-in 620ms cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: calc(var(--nn-wheel-i, 0) * 52ms);
 }
 
 @keyframes nn-petal-in {
-  0%   { opacity: 0; transform: scale(.62) rotate(-14deg); }
-  62%  { opacity: 1; transform: scale(1.035) rotate(2.5deg); }
-  82%  { transform: scale(.995) rotate(-1deg); }
+  0%   { opacity: 0; transform: scale(.62) rotate(-13deg); }
+  62%  { opacity: 1; transform: scale(1.04) rotate(2.4deg); }
+  82%  { transform: scale(.996) rotate(-.9deg); }
   100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
-/* Closed: the bloom stays, it just settles back and dims. The actions are
-   never invisible — only quieter — which keeps a closed wheel legible as a
-   control instead of a hole. */
-.nn-wheel:not([data-open]) .nn-wheel-segment {
-  opacity: .5;
-  transform: scale(.955);
-  filter: saturate(.75);
+/* The outline is drawn on the path, so hover/press changes to stroke width
+   animate here rather than on the group. */
+.nn-wheel-petal {
+  transition:
+    stroke-width 160ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1)),
+    fill 150ms var(--nn-ease-standard, cubic-bezier(.2, 0, 0, 1));
 }
 
-/* Lit: the petal under the pointer, the pressed one, the keyboard's one, or
-   the product's active id. The lift is the strongest affordance a radial
-   control has, so it is the one thing that is allowed to be loud. */
+/* Lit: the petal under the pointer, the focused one, or the product's active
+   id. The lift is the strongest affordance a radial control has. */
 .nn-wheel-segment[data-lit] {
   transform: scale(1.055);
-  filter: drop-shadow(0 5px 9px rgb(16 12 10 / .27)) drop-shadow(0 1px 0 rgb(16 12 10 / .12));
-  stroke-width: 3.4;
+  filter: drop-shadow(0 5px 10px rgb(16 12 10 / .3));
 }
 
 .nn-wheel-segment:active {
   transform: scale(.965);
-  transition-duration: 90ms;
+  transition-duration: 100ms;
+}
+
+/* The icon turns with its petal, so a lit petal looks picked up rather than
+   painted on. */
+.nn-wheel-glyph {
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* Focus is drawn per petal, in the focus-ring token, not clipped to the SVG
+   (the SVG overflows on purpose so the lift shadow is not cropped). */
+.nn-wheel-segment:focus-visible .nn-wheel-petal {
+  stroke: var(--nn-focus-ring);
+  stroke-width: 3.6;
 }
 
 /* ---------- the guide rings ----------
    Two dashed orbits behind the bloom. They turn at 42s and 64s in opposite
    directions: slow enough to be atmosphere rather than a spinner, and they
-   stop entirely under reduced motion (and when the tab is hidden — the
-   animation is on the dial, which the browser pauses off-screen). */
+   stop entirely under reduced motion. */
 .nn-wheel-orbit {
   position: absolute;
   inset: 0;
@@ -140,187 +136,156 @@
   to { transform: rotate(360deg); }
 }
 
-/* Labels sit over the segments. Pointer events pass through to the dial so
-   the pointer hit test in wheelGeometry.ts stays the single source of truth. */
-.nn-wheel-labels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.nn-wheel-label {
-  position: absolute;
-  max-width: 74px;
-  font-family: var(--nn-font-ui);
-  font-size: 11px;
-  font-weight: var(--nn-weight-semibold);
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  text-align: center;
-  text-wrap: balance;
-  pointer-events: none;
-  /* Centred by transform, so the lift below can share the same property
-     instead of fighting it. */
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform var(--nn-motion-fast, 160ms) var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)),
-    text-shadow var(--nn-motion-fast, 160ms) linear;
-  animation: nn-wheel-label-in 320ms var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)) both;
-  animation-delay: calc(var(--nn-wheel-i, 0) * 34ms + 80ms);
-}
-
-@keyframes nn-wheel-label-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.86);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-/* The label belongs to its segment: when the segment lifts, so does the word,
-   and a soft halo keeps it readable over the fill it sits on. */
-.nn-wheel-label[data-lit] {
-  transform: translate(-50%, -50%) scale(1.08);
-  text-shadow: 0 1px 2px rgb(16 12 10 / 0.18);
-  font-weight: var(--nn-weight-bold, 700);
-}
-
-/* The hub is the brand symbol on paper, with the signature hard offset.
-   Its box must be the ring's real inner diameter: geometry puts `inner` at
-   42% of the dial, so the CSS has to agree or a band of page background
-   shows between the hub and the segments — invisible on ivory, a hard black
-   annulus on graphite. Slightly oversized in dark because the stroke is
-   drawn centred, so half of it falls inside the hole. */
+/* ---------- the hub ----------
+   The brand symbol on paper. It used to rotate 180deg when the wheel opened
+   — but the mark is a scroll with a W and a star, nothing about it is
+   rotationally symmetric, so the logo simply rendered upside down. It also
+   carried `padding-top: 10%`, which pushed the mark below centre. Both gone:
+   the hub is decorative and sits still. */
 .nn-wheel-hub {
   position: relative;
   display: grid;
   place-items: center;
+  /* The ring's inner radius is 42% of the dial (pinned by a test); 44% gives
+     the petal necks something to hide under. */
   width: 44%;
   aspect-ratio: 1;
-  padding: 10% 0 0;
   border-radius: var(--nn-radius-circle);
   background: var(--nn-ivory);
   border: var(--nn-border-brand);
   box-shadow: var(--nn-shadow-illustration);
-  transition:
-    transform 520ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)),
-    box-shadow var(--nn-motion-fast) var(--nn-ease-standard);
-  cursor: pointer;
+  pointer-events: none;
 }
-/* Opening turns the hub a half turn — the brand star is eight-fold symmetric,
-   so this reads as the instrument spinning up rather than as a flipbook. */
-.nn-wheel[data-open] .nn-wheel-hub {
-  transform: rotate(180deg);
-  box-shadow: var(--nn-shadow-brand);
-}
+
 .nn-wheel[data-entered] .nn-wheel-hub {
   animation: nn-wheel-hub-in 520ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)) both;
 }
+
 @keyframes nn-wheel-hub-in {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.nn-wheel[data-open][data-entered] .nn-wheel-hub {
-  animation: nn-wheel-hub-in 520ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1)) both;
-  transform: rotate(180deg);
-}
-.nn-wheel-dial:active .nn-wheel-hub {
-  transform: translate(3px, 3px);
-  box-shadow: none;
+  from { opacity: 0; transform: scale(.8); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
-.nn-wheel-caption {
-  min-height: 1.4em;
-  font-variant-numeric: tabular-nums;
+/* ---------- launcher ----------
+   The names. This is not a fallback for accessibility bolted on afterwards —
+   it is where the text went when it left the petals. A grid of real 44px
+   links sits under the dial, in segment order, and lighting either view
+   lights both. */
+.nn-wheel-launcher {
+  display: grid;
+  gap: var(--nn-space-2);
+  width: 100%;
+  max-width: 340px;
+}
+
+.nn-wheel-purpose {
   margin: 0;
   font-family: var(--nn-font-ui);
   font-size: var(--nn-text-label);
   line-height: var(--nn-text-label-line);
   color: var(--nn-text-secondary);
   text-align: center;
+  letter-spacing: .01em;
 }
 
-/* ---------- linear alternative ---------- */
-.nn-wheel-list {
-  width: 100%;
-  max-width: 320px;
-  font-family: var(--nn-font-ui);
-  font-size: var(--nn-text-label);
-  color: var(--nn-text-secondary);
-}
-.nn-wheel-list > summary {
-  cursor: pointer;
-  padding: var(--nn-space-2) var(--nn-space-3);
-  border-radius: var(--nn-radius-sm);
-  text-align: center;
-  list-style: none;
-}
-.nn-wheel-list > summary::-webkit-details-marker {
-  display: none;
-}
-.nn-wheel-list > summary:hover {
-  color: var(--nn-text-primary);
-  background: var(--nn-surface-secondary);
-}
-.nn-wheel-list > summary:focus-visible {
-  outline: 2px solid var(--nn-focus-ring);
-  outline-offset: 2px;
-}
-.nn-wheel-list ul {
+.nn-wheel-actions {
   display: grid;
-  gap: 2px;
-  margin: var(--nn-space-2) 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.nn-wheel-list li > a,
-.nn-wheel-list li > button {
-  display: block;
+
+@media (max-width: 380px) {
+  .nn-wheel-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+.nn-wheel-launch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: var(--nn-space-2) var(--nn-space-3);
-  border: 0;
+  /* 44px touch target — the real target, not a paddled 32px chip. */
+  min-height: var(--nn-touch-target);
+  padding: 0 9px;
+  border: 1.4px solid var(--nn-border);
   border-radius: var(--nn-radius-sm);
-  background: transparent;
+  background: var(--nn-surface);
   color: var(--nn-text-primary);
-  font: inherit;
+  font-family: var(--nn-font-ui);
+  font-size: var(--nn-text-label);
+  font-weight: var(--nn-weight-semibold, 600);
+  line-height: 1.15;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  /* 44px touch target per the accessibility target, without shouting. */
-  min-height: var(--nn-touch-target);
-  display: flex;
-  align-items: center;
+  transition:
+    background-color 160ms var(--nn-ease-standard, cubic-bezier(.2,0,0,1)),
+    border-color 160ms var(--nn-ease-standard, cubic-bezier(.2,0,0,1)),
+    color 160ms var(--nn-ease-standard, cubic-bezier(.2,0,0,1)),
+    transform 160ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1));
+  animation: nn-launch-in 380ms var(--nn-ease-standard, cubic-bezier(.2,.7,.3,1)) both;
+  animation-delay: calc(var(--nn-wheel-i, 0) * 36ms + 220ms);
 }
-.nn-wheel-list li > a:hover,
-.nn-wheel-list li > button:hover {
-  background: var(--nn-surface-secondary);
+
+@keyframes nn-launch-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
 }
-.nn-wheel-list li > a:focus-visible,
-.nn-wheel-list li > button:focus-visible {
+
+.nn-wheel-launch:hover,
+.nn-wheel-launch.is-lit {
+  border-color: var(--nn-ink);
+  background: var(--nn-ivory);
+  color: var(--nn-ink);
+  transform: translateY(-1px);
+}
+
+.nn-wheel-launch:active {
+  transform: translateY(1px);
+}
+
+.nn-wheel-launch:focus-visible {
   outline: 2px solid var(--nn-focus-ring);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
-.nn-wheel-list li > button[aria-pressed='true'] {
-  font-weight: var(--nn-weight-semibold);
-  background: var(--nn-blue-soft);
+
+/* The colour key. Same dot the wheel and the brand use: colour never carries
+   meaning alone, so the label is always present next to it. */
+.nn-wheel-launch-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: var(--nn-radius-circle);
+  border: 1.4px solid var(--nn-stroke-ink);
+  background: var(--nn-surface-secondary);
+  transition: transform 160ms var(--nn-ease-expanding, cubic-bezier(.22,1,.36,1));
+}
+.nn-wheel-launch-dot[data-tone='blue']     { background: var(--nn-blue); }
+.nn-wheel-launch-dot[data-tone='coral']    { background: var(--nn-coral); }
+.nn-wheel-launch-dot[data-tone='yellow']   { background: var(--nn-yellow); }
+.nn-wheel-launch-dot[data-tone='leaf']     { background: var(--nn-leaf); }
+.nn-wheel-launch-dot[data-tone='ivory']    { background: var(--nn-ivory); }
+.nn-wheel-launch-dot[data-tone='blueSoft'] { background: var(--nn-blue-soft); }
+
+.nn-wheel-launch.is-lit .nn-wheel-launch-dot {
+  transform: scale(1.35);
 }
 
 /* ---------- reduced motion ----------
-   The wheel still opens and works; it simply stops animating. */
+   The wheel still works; it simply stops animating. Every state change
+   remains, at zero duration. */
 @media (prefers-reduced-motion: reduce) {
-  /* The wheel still opens, still answers the pointer and the keyboard; it
-     simply stops spinning. Every state change remains, at zero duration. */
   .nn-wheel-segment,
-  .nn-wheel-label,
-  .nn-wheel-hub {
+  .nn-wheel-petal,
+  .nn-wheel-glyph,
+  .nn-wheel-hub,
+  .nn-wheel-launch,
+  .nn-wheel-launch-dot,
+  .nn-wheel-orbit,
+  .nn-wheel-orbit::before,
+  .nn-wheel-orbit::after {
     transition: none !important;
     animation: none !important;
   }
@@ -328,22 +293,15 @@
     opacity: 1;
     transform: none;
   }
-  .nn-wheel:not([data-open]) .nn-wheel-segment {
-    opacity: 0.55;
-  }
   .nn-wheel-segment[data-lit] {
     transform: none;
+    filter: none;
+  }
+  .nn-wheel-segment[data-lit] .nn-wheel-petal {
     stroke-width: 4;
   }
-  .nn-wheel-label {
-    transform: translate(-50%, -50%);
-  }
-  .nn-wheel-label[data-lit] {
-    transform: translate(-50%, -50%);
-  }
-  .nn-wheel[data-open] .nn-wheel-hub,
-  .nn-wheel[data-entered] .nn-wheel-hub {
-    animation: none !important;
-    transform: rotate(180deg);
+  .nn-wheel-launch {
+    opacity: 1;
+    transform: none;
   }
 }

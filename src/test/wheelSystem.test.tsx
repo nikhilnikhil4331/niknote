@@ -108,11 +108,21 @@ describe('wheel catalogue', () => {
 describe('wheel interaction contract', () => {
   const wheel = workspaceWheel;
 
-  it('renders a focusable dial with an accessible name', () => {
+  it('names the dial, and puts the focus stops on the petals themselves', () => {
+    // The dial used to be the single tab stop, with arrow keys moving a
+    // roving focus and the hub toggling the ring. The petals are real
+    // links/buttons now, so they ARE the tab order — a second roving tabindex
+    // on the dial would put a focus stop on a shape that does nothing.
     mount(<NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />);
     const dial = screen.getByRole('group', { name: wheel.name });
     expect(dial).toBeTruthy();
-    expect(dial.getAttribute('tabindex')).toBe('0');
+    expect(dial.getAttribute('tabindex')).toBeNull();
+    const petals = dial.querySelectorAll('.nn-wheel-segment');
+    expect(petals.length).toBe(wheel.segments.length);
+    for (const p of petals) {
+      expect(p.getAttribute('tabindex')).not.toBe('-1');
+      expect(p.getAttribute('aria-label')).toBeTruthy();
+    }
   });
 
   it('exposes every segment as a real link or button, not only as SVG', () => {
@@ -149,66 +159,77 @@ describe('wheel interaction contract', () => {
     expect(onSelect.mock.calls[0][0].id).toBe('p25');
   });
 
-  it('moves focus with the arrow keys and never traps it', () => {
-    mount(<NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />);
-    const dial = screen.getByRole('group', { name: wheel.name });
-    fireEvent.keyDown(dial, { key: 'ArrowRight' });
-    fireEvent.keyDown(dial, { key: 'ArrowRight' });
-    fireEvent.keyDown(dial, { key: 'ArrowLeft' });
-    // No throw, and the dial is still focusable: the control does not swallow
-    // Tab because it never calls preventDefault outside its own keys.
-    expect(dial.getAttribute('tabindex')).toBe('0');
-  });
-
-  it('shows the purpose until the visitor points at a segment', () => {
-    // defaultOpen reveals the ring, so the caption already names the segment
-    // under the resting focus (index 0) instead of repeating the purpose.
-    mount(
-      <NikNoteWheel
-        label={wheel.name}
-        purpose={wheel.purpose}
-        segments={wheel.segments}
-        defaultOpen
-      />,
+  it('does not trap the keyboard: every action is in the normal tab order', () => {
+    // A radial control is allowed to listen for arrows, but it must never
+    // preventDefault Tab or swallow keys that belong to the browser. The new
+    // wheel has no key handler at all — native anchor/button behaviour is the
+    // specification — so the only thing worth pinning is that the stops exist
+    // and the dial itself is not a focus trap.
+    const { container } = mount(
+      <NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />,
     );
-    // The label appears twice — once on the dial, once in the linear list —
-    // which is the accessible redundancy the design asks for. Assert presence,
-    // not uniqueness.
-    expect(screen.getAllByText(wheel.segments[0].label).length).toBeGreaterThanOrEqual(2);
+    const dial = screen.getByRole('group', { name: wheel.name });
+    fireEvent.keyDown(dial, { key: 'Tab' });
+    const reachable = container.querySelectorAll('.nn-wheel a, .nn-wheel button');
+    expect(reachable.length).toBeGreaterThanOrEqual(wheel.segments.length);
+    for (const el of reachable) expect(el.getAttribute('tabindex')).not.toBe('-1');
   });
 
-  it('draws the ring by default, because a wheel that opens closed hides itself', () => {
+  it('shows the purpose, and every action name, without needing a hover', () => {
+    // The names left the petals because 11px text on a brand fill could not be
+    // read at 158px. They live in the launcher now, which means every name is
+    // present at rest — not revealed on hover, not announced only after a
+    // pointer arrives.
+    const { container } = mount(
+      <NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />,
+    );
+    expect(screen.getByText(wheel.purpose)).toBeTruthy();
+    const names = [...container.querySelectorAll('.nn-wheel-launch')].map((el) => el.textContent?.trim());
+    expect(names).toEqual(wheel.segments.map((s) => s.label));
+  });
+
+  it('draws every petal and every name on mount, with no open/close state', () => {
     // THE HOME-PAGE BUG, PINNED.
     //
-    // Every segment used to render with `opacity: 0` unless the wheel had been
+    // Every segment used to render at `opacity: 0` unless the wheel had been
     // opened, and it defaulted to closed — so the page showed a brand symbol in
-    // an empty circle and eight actions were invisible. The caption said the
-    // purpose, which told nobody that there was anything to click.
+    // an empty circle and eight actions were invisible. Then, once drawn, the
+    // only affordance that looked pressable was the hub, which toggled that
+    // state and fired nothing.
+    //
+    // There is no state to get wrong now: the bloom is always drawn and every
+    // name is always in the launcher.
+    const focus = getWheel('focus')!;
     const { container } = mount(
-      <NikNoteWheel label="Focus wheel" purpose="Session length" segments={getWheel('focus')!.segments} />,
+      <NikNoteWheel label="Focus wheel" purpose="Session length" segments={focus.segments} />,
     );
 
-    // The ring is drawn: segments exist and none of them is marked hidden.
-    const segments = container.querySelectorAll('.nn-wheel-segment');
-    expect(segments.length).toBe(getWheel('focus')!.segments.length);
-    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(true);
+    const petals = container.querySelectorAll('.nn-wheel-segment');
+    expect(petals.length).toBe(focus.segments.length);
+    // No collapsed mode exists to hide them behind.
+    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(false);
+    expect(container.querySelector('.nn-wheel-caption')).toBeNull();
 
-    // And the labels are in the DOM, not gated behind `open`.
-    const labels = [...container.querySelectorAll('.nn-wheel-label')].map((el) => el.textContent);
-    expect(labels).toEqual(getWheel('focus')!.segments.map((s) => s.label));
+    const names = [...container.querySelectorAll('.nn-wheel-launch')].map((el) => el.textContent?.trim());
+    expect(names).toEqual(focus.segments.map((s) => s.label));
   });
 
-  it('says how to open the ring when the visitor closes it', () => {
-    // Closed is no longer a dead symbol: the caption names the action.
+  it('keeps the hub decorative — the logo is not a button', () => {
+    // Clicking the hub used to collapse the ring. Because the hub was the only
+    // painted thing that changed on hover, it read as "the button", so people
+    // pressed it, the ring collapsed, and nothing opened. It is a picture now.
     const { container } = mount(
       <NikNoteWheel label="Focus wheel" purpose="Session length" segments={getWheel('focus')!.segments} />,
     );
-    const dial = container.querySelector('[data-nn-wheel-dial]') as HTMLElement;
-    fireEvent.keyDown(dial, { key: 'Enter', target: dial });
-    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(false);
-    expect(container.querySelector('.nn-wheel-caption')?.textContent).toBe(
-      `${getWheel('focus')!.segments.length} actions — open`,
-    );
+    const hub = container.querySelector('.nn-wheel-hub');
+    expect(hub).toBeTruthy();
+    expect(hub?.getAttribute('aria-hidden')).toBe('true');
+    expect(hub?.closest('a, button')).toBeNull();
+    // And the mark inside it is upright: no rotate transform on the hub.
+    const css = require('node:fs').readFileSync('src/components/brand/wheel.css', 'utf8');
+    const hubRule = css.slice(css.indexOf('.nn-wheel-hub {'), css.indexOf('.nn-wheel[data-entered] .nn-wheel-hub'));
+    expect(hubRule).not.toMatch(/rotate\(180deg\)/);
+    expect(hubRule).not.toContain('padding: 10% 0 0');
   });
 
   it('marks the product-selected segment with aria-pressed in the list', () => {
@@ -243,106 +264,86 @@ describe('wheel interaction contract', () => {
 
 describe('wheel — clicking a painted option actually acts', () => {
   /**
-   * THE REPORTED BUG: "option pe click ho" — clicking an option did nothing.
+   * THE REPORTED BUG: "select karne pe kuch open nahi ho rha".
    *
-   * The cause was ordering. `handlePointer` ran on `pointerDown`, computed the
-   * segment under the finger, and immediately activated it — but the wheel
-   * rendered its segments at `opacity: 0` while closed, so the first click a
-   * visitor made landed on a segment they could not see, navigated away, and
-   * looked like a mis-click. Once the ring is drawn, the same handler has to
-   * be checked for the thing that matters: a real pointer at a real angle
-   * activates the right segment.
-   */
-  const rect = { left: 0, top: 0, width: 260, height: 260 };
-
-  function dialOf(container: HTMLElement): HTMLElement {
-    return container.querySelector('[data-nn-wheel-dial]') as HTMLElement;
-  }
-
-  /**
-   * Dispatch a real pointer event at a point.
+   * The old component did its own hit test on `pointerDown`, found the segment
+   * under the finger, and then returned without doing anything for anything
+   * with an `href` — on the assumption that an <a> wrapped the petal. It never
+   * did. The links only existed in a collapsed <details> further down the page,
+   * so the wheel that looked like eight buttons was eight pictures.
    *
-   * `fireEvent.pointerDown(el, { clientX })` does not set clientX in jsdom —
-   * the property is dropped when the event is constructed, so every synthetic
-   * pointer landed at (0,0) and the hit test was a coin flip. Constructing the
-   * event and then assigning the coordinates is the only way to get a pointer
-   * that is actually where we say it is.
+   * These tests assert the thing that failed: pressing a petal performs the
+   * action. Not that a handler exists somewhere — that a click on the element
+   * the visitor sees has an effect.
    */
-  function pointerAt(el: HTMLElement, clientX: number, clientY: number) {
-    const event = new Event('pointerdown', { bubbles: true, cancelable: true }) as PointerEvent;
-    Object.defineProperty(event, 'clientX', { value: clientX });
-    Object.defineProperty(event, 'clientY', { value: clientY });
-    Object.defineProperty(event, 'pointerType', { value: 'mouse' });
-    fireEvent(el, event);
-  }
+  it('every petal is a real link or button inside the SVG', () => {
+    const { container } = mount(
+      <NikNoteWheel label={workspaceWheel.name} purpose={workspaceWheel.purpose} segments={workspaceWheel.segments} />,
+    );
+    const svg = container.querySelector('.nn-wheel-svg')!;
+    const petals = svg.querySelectorAll('a, button');
+    expect(petals.length).toBe(workspaceWheel.segments.length);
+    // And each one carries its own name — the icon in the petal is decoration.
+    const names = [...petals].map((p) => p.getAttribute('aria-label'));
+    expect(names).toEqual(workspaceWheel.segments.map((s) => s.label));
+  });
 
-  /** A point inside segment `i`, in client coordinates, for a 260px dial. */
-  function pointIn(i: number, count: number, radius: number) {
-    const angle = (i * 360) / count - 90;
-    const rad = (angle * Math.PI) / 180;
-    return { x: 130 + Math.cos(rad) * radius, y: 130 + Math.sin(rad) * radius };
-  }
+  it('a link petal points at its route, so clicking it navigates', () => {
+    const { container } = mount(
+      <NikNoteWheel label={workspaceWheel.name} purpose={workspaceWheel.purpose} segments={workspaceWheel.segments} />,
+    );
+    const svg = container.querySelector('.nn-wheel-svg')!;
+    const first = svg.querySelector('a')!;
+    expect(first.getAttribute('href')).toBe(workspaceWheel.segments[0].href);
+  });
 
-  it('activates the segment under the pointer', () => {
+  it('a button petal fires onSelect, which is what the old wheel swallowed', () => {
     const onSelect = vi.fn();
     const w = getWheel('focus')!;
     const { container } = mount(
-      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} onSelect={onSelect} />,
+      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} onSelect={onSelect} />,
     );
-    const dial = dialOf(container);
-    dial.getBoundingClientRect = () => rect as DOMRect;
-
-    // Segment 2 is a quarter-turn round the dial; 85px is between the hub
-    // (54.6px) and the outer edge (126px), so it is unambiguously segment.
-    const p = pointIn(2, w.segments.length, 85);
-    pointerAt(dial, p.x, p.y);
-
+    const svg = container.querySelector('.nn-wheel-svg')!;
+    const buttons = svg.querySelectorAll('button');
+    expect(buttons.length).toBe(w.segments.length);
+    fireEvent.click(buttons[2]);
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect.mock.calls[0][0].id).toBe(w.segments[2].id);
   });
 
-  it('does not activate when the pointer is in the hub', () => {
-    // The hub toggles the ring. Firing an action from the dead zone would mean
-    // the centre of the wheel is both "open/close" and "the first tool".
-    const onSelect = vi.fn();
-    const w = getWheel('focus')!;
+  it('a chosen segment lights in the wheel and in the launcher together', () => {
+    // The two views are one control. Hovering the petal must light the name,
+    // and hovering the name must light the petal, or the wheel reads as a
+    // picture sitting next to a list.
     const { container } = mount(
-      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} onSelect={onSelect} />,
+      <NikNoteWheel label={workspaceWheel.name} purpose={workspaceWheel.purpose} segments={workspaceWheel.segments} />,
     );
-    const dial = dialOf(container);
-    dial.getBoundingClientRect = () => rect as DOMRect;
+    const petals = container.querySelectorAll('.nn-wheel-segment');
+    const launches = container.querySelectorAll('.nn-wheel-launch');
 
-    pointerAt(dial, 130, 130);
-    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.pointerEnter(petals[3]);
+    expect(petals[3].hasAttribute('data-lit')).toBe(true);
+    expect(launches[3].classList.contains('is-lit')).toBe(true);
+
+    fireEvent.pointerLeave(petals[3]);
+    expect(petals[3].hasAttribute('data-lit')).toBe(false);
+
+    fireEvent.pointerEnter(launches[5]);
+    expect(petals[5].hasAttribute('data-lit')).toBe(true);
+    expect(launches[5].classList.contains('is-lit')).toBe(true);
   });
 
-  it('opens the ring when a segment is clicked while closed', () => {
-    // A closed wheel must still answer a click: first click opens it, and the
-    // segment under the pointer is named in the caption.
-    const w = getWheel('focus')!;
+  it('draws one icon per petal instead of a text label', () => {
+    // THE OTHER REPORTED BUG: "text katne ka lag raha".
+    // 11px words sat on brand fills; "AI assistant" wrapped to three lines and
+    // "Focus timer" ran past the rim on the 158px home dial.
     const { container } = mount(
-      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} defaultOpen={false} />,
+      <NikNoteWheel label={workspaceWheel.name} purpose={workspaceWheel.purpose} segments={workspaceWheel.segments} />,
     );
-    const dial = dialOf(container);
-    dial.getBoundingClientRect = () => rect as DOMRect;
-
-    // The focus wheel has four segments; index 3 is the last of them.
-    const p = pointIn(3, w.segments.length, 85);
-    pointerAt(dial, p.x, p.y);
-    expect(container.querySelector('.nn-wheel')?.hasAttribute('data-open')).toBe(true);
-    expect(container.querySelector('.nn-wheel-caption')?.textContent).toBe(w.segments[3].label);
-  });
-
-  it('names the hovered segment before the click', () => {
-    // Feedback has to come before the action, not after it.
-    const w = getWheel('focus')!;
-    const { container } = mount(
-      <NikNoteWheel label={w.name} purpose={w.purpose} segments={w.segments} size={260} />,
-    );
-    const segments = container.querySelectorAll('.nn-wheel-segment');
-    fireEvent.pointerEnter(segments[3]);
-    expect(container.querySelector('.nn-wheel-caption')?.textContent).toBe(w.segments[3].label);
-    // And the segment is marked lit, which is what the CSS lifts.
-    expect(segments[3].hasAttribute('data-lit')).toBe(true);
+    const glyphs = container.querySelectorAll('.nn-wheel-glyph');
+    expect(glyphs.length).toBe(workspaceWheel.segments.length);
+    // No SVG <text> anywhere in the dial: text belongs in the launcher, where
+    // it can wrap, scale and be read by a screen reader.
+    expect(container.querySelector('.nn-wheel-svg text')).toBeNull();
   });
 });

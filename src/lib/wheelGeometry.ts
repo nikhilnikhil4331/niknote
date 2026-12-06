@@ -133,40 +133,53 @@ export function segmentPath(
 }
 
 /**
- * SVG path for a single rounded petal.
+ * SVG path for a single petal.
  *
- * The W1 wheel is eight petals that touch at the hub and part at the rim, so a
- * petal is not a donut slice — its two long edges converge as they travel
- * outward and the outer edge is a wide, shallow arc rather than a chord. The
- * shape is drawn as a closed cubic loop with the same `round` distance applied
- * at the outer corners, which is what gives it the sticker look without
- * needing eight separate corner arcs.
+ * THE SHAPE. The W1 wheel is eight petals that meet at the hub and part at
+ * the rim, so a petal is not a donut slice: its long edges converge as they
+ * travel outward, and the outer edge is an EXACT arc on `outerRadius`, not a
+ * chord that pokes through it.
  *
- * `round` is a fraction of the petal's own length, not a pixel count, so the
- * corner radius scales with the dial and the 158px home-page wheel looks the
- * same shape as the 260px one.
+ * WHY THE ARC MATTERS. The first attempt drew the rim end as two quadratic
+ * curves whose control points sat at `outerRadius + r * 0.5`. A quadratic
+ * control point is a magnet, not a waypoint, but pulling it past the rim still
+ * bulges the drawn curve outward — so eight petals each grew a small lobe at
+ * the circumference and the dial read as scalloped. Now the rim is a true
+ * `A` command at exactly `outerRadius`, and only the two corners are rounded,
+ * with quadratic fillets that stay inside it. The silhouette is a circle.
+ *
+ * WHY `round` IS A FRACTION. It is a share of the petal's own length, so the
+ * 158px home wheel and the 268px display wheel are the same shape at
+ * different sizes, and neither needs a pixel constant.
+ *
+ * Geometry, in drawing order:
+ *   1. left side, a cubic from the hub shoulder out to the filleted corner
+ *   2. quadratic fillet across the corner
+ *   3. the rim arc, clockwise
+ *   4. quadratic fillet across the other corner
+ *   5. right side, a cubic back to the hub
+ *   6. the hub end, an arc at `innerRadius`
  */
 export function petalPath(
   index: number,
   count: number,
   innerRadius: number,
   outerRadius: number,
-  options: { spread?: number; round?: number } = {},
+  options: { spread?: number; round?: number; neck?: number } = {},
 ): string {
   if (count <= 0) return '';
-  // spread: the half-angle of the outer edge, as a fraction of the slice's
-  // own half-angle. Below 1 the petals part at the rim, which is what makes
-  // them read as eight separate petals instead of one contiguous disc.
-  const spread = options.spread ?? 0.94;
-  const round = options.round ?? 0.34;
+  // Half-angle of the petal's rim edge as a fraction of the slice's own
+  // half-angle. Below 1 the petals part at the rim instead of touching.
+  const spread = options.spread ?? 0.95;
+  // Corner fillet, as a fraction of the rim half-angle.
+  const fillet = options.round ?? 0.14;
+  // How wide the petal is where it meets the hub, against its rim width.
+  const neck = options.neck ?? 0.46;
 
-  const size = 360 / count;
   const centre = segmentAngle(index, count);
-  const half = (size / 2) * spread;
-
-  const mid = (innerRadius + outerRadius) / 2;
+  const half = (180 / count) * spread;
+  const hubHalf = half * neck;
   const length = outerRadius - innerRadius;
-  const r = length * round;
 
   const at = (angleDeg: number, radius: number) => {
     const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -174,46 +187,47 @@ export function petalPath(
   };
   const fmt = (p: { x: number; y: number }) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
 
-  // Shoulder points: where the petal leaves the hub, and where it reaches the
-  // rim. The hub end is narrower than the rim end, so the petal widens out.
-  const hubHalf = half * 0.52;
-  const hubL = at(centre - hubHalf, innerRadius);
-  const hubR = at(centre + hubHalf, innerRadius);
-  const rimL = at(centre - half, outerRadius);
-  const rimR = at(centre + half, outerRadius);
-
-  // Control points for the long edges: pulled outward at the middle so the
-  // sides bow instead of running straight, which is the difference between a
-  // petal and a slice of pie.
-  const bow = 0.16;
-  const midL = at(centre - half * 0.86, mid);
-  const midR = at(centre + half * 0.86, mid);
-  const hubMid = at(centre, innerRadius);
-
-  const ctrlL = {
-    x: hubL.x + (midL.x - hubMid.x) * bow * 4,
-    y: hubL.y + (midL.y - hubMid.y) * bow * 4,
-  };
-  const ctrlR = {
-    x: hubR.x + (midR.x - hubMid.x) * bow * 4,
-    y: hubR.y + (midR.y - hubMid.y) * bow * 4,
+  type Pt = { x: number; y: number };
+  const cubicAt = (p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): Pt => {
+    const u = 1 - t;
+    return {
+      x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+      y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+    };
   };
 
-  // Outer edge: a shallow arc through the rim, so the far end is curved.
-  const rimMid = at(centre, outerRadius);
+  // Left side: hub shoulder -> rim corner, bowing outward as it travels.
+  const l0 = at(centre - hubHalf, innerRadius);
+  const l1 = at(centre - hubHalf - (half - hubHalf) * 0.16, innerRadius + length * 0.34);
+  const l2 = at(centre - half + (half - hubHalf) * 0.12, innerRadius + length * 0.68);
+  const l3 = at(centre - half, outerRadius);
+
+  // Right side, mirrored.
+  const r0 = at(centre + hubHalf, innerRadius);
+  const r1 = at(centre + hubHalf + (half - hubHalf) * 0.16, innerRadius + length * 0.34);
+  const r2 = at(centre + half - (half - hubHalf) * 0.12, innerRadius + length * 0.68);
+  const r3 = at(centre + half, outerRadius);
+
+  // The side stops a hair short of the corner so the fillet has a tangent to
+  // meet; `0.945` of the cubic is close enough to the corner to be invisible
+  // and far enough to leave room for the curve.
+  const sideStop = 0.945;
+  const lStop = cubicAt(l0, l1, l2, l3, sideStop);
+  const rStop = cubicAt(r0, r1, r2, r3, sideStop);
+
+  const lFil = at(centre - half + half * fillet, outerRadius);
+  const rFil = at(centre + half - half * fillet, outerRadius);
+  const arcSpan = half * 2 - half * fillet * 2;
+  const largeArc = arcSpan > 180 ? 1 : 0;
 
   return [
-    `M ${fmt(hubL)}`,
-    // left edge, bowing outward
-    `C ${fmt(ctrlL)} ${fmt(midL)} ${fmt(rimL)}`,
-    // rounded outer corner, then the outer arc
-    `Q ${fmt(at(centre - half * 0.55, outerRadius + r * 0.5))} ${fmt(rimMid)}`,
-    `Q ${fmt(at(centre + half * 0.55, outerRadius + r * 0.5))} ${fmt(rimR)}`,
-    // right edge back to the hub
-    `C ${fmt(midR)} ${fmt(ctrlR)} ${fmt(hubR)}`,
-    // rounded hub end
-    `Q ${fmt(at(centre + hubHalf * 0.55, innerRadius - r * 0.28))} ${fmt(at(centre, innerRadius - r * 0.36))}`,
-    `Q ${fmt(at(centre - hubHalf * 0.55, innerRadius - r * 0.28))} ${fmt(hubL)}`,
+    `M ${fmt(l0)}`,
+    `C ${fmt(l1)} ${fmt(l2)} ${fmt(lStop)}`,
+    `Q ${fmt(l3)} ${fmt(lFil)}`,
+    `A ${outerRadius.toFixed(2)} ${outerRadius.toFixed(2)} 0 ${largeArc} 1 ${fmt(rFil)}`,
+    `Q ${fmt(r3)} ${fmt(rStop)}`,
+    `C ${fmt(r2)} ${fmt(r1)} ${fmt(r0)}`,
+    `A ${innerRadius.toFixed(2)} ${innerRadius.toFixed(2)} 0 0 0 ${fmt(l0)}`,
     'Z',
   ].join(' ');
 }
