@@ -175,6 +175,10 @@ export function NikNoteWheel({
 
     const body = (
       <>
+        {/* A hover tooltip for the pointer. Not an accessible name: the launcher
+            is what assistive tech reads, so this deliberately does not double
+            the announcement. */}
+        <title>{segment.label}</title>
         <path
           d={path}
           fill={dragging && lit ? TONE_PRESSED[segment.tone] : TONE_FILL[segment.tone]}
@@ -200,15 +204,20 @@ export function NikNoteWheel({
       </>
     );
 
+    // The SVG is `aria-hidden`, so nothing in here is announced — a screen
+    // reader gets the launcher below instead, once. Both remain real
+    // interactive elements for the pointer, which is the point: the painted
+    // petal is pressable. `tabIndex={-1}` keeps them out of the tab order so
+    // keyboard users do not walk the same eight actions twice.
     if (segment.href) {
       return (
         <Link
           key={segment.id}
           to={segment.href}
           {...shared}
+          tabIndex={-1}
           onPointerDown={() => setDragging(true)}
           onPointerUp={() => setDragging(false)}
-          aria-label={segment.label}
         >
           {body}
         </Link>
@@ -219,11 +228,10 @@ export function NikNoteWheel({
         key={segment.id}
         type="button"
         {...shared}
+        tabIndex={-1}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}
         onClick={() => activate(i)}
-        aria-label={segment.label}
-        aria-pressed={segment.id === activeId ? true : undefined}
       >
         {body}
       </button>

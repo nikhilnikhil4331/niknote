@@ -108,20 +108,32 @@ describe('wheel catalogue', () => {
 describe('wheel interaction contract', () => {
   const wheel = workspaceWheel;
 
-  it('names the dial, and puts the focus stops on the petals themselves', () => {
-    // The dial used to be the single tab stop, with arrow keys moving a
-    // roving focus and the hub toggling the ring. The petals are real
-    // links/buttons now, so they ARE the tab order — a second roving tabindex
-    // on the dial would put a focus stop on a shape that does nothing.
-    mount(<NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />);
+  it('gives assistive tech one list of actions, not two', () => {
+    // The dial is a *picture* of the control and the launcher is the control.
+    // Without this the same eight actions were exposed twice — once from the
+    // <a>/<button> tucked inside the SVG and once from the launcher — so a
+    // screen reader read "Write note, Write note, AI assistant, AI assistant".
+    // The petals stay pressable for the pointer; they leave the tab order and
+    // the accessibility tree.
+    const { container } = mount(
+      <NikNoteWheel label={wheel.name} purpose={wheel.purpose} segments={wheel.segments} />,
+    );
     const dial = screen.getByRole('group', { name: wheel.name });
     expect(dial).toBeTruthy();
     expect(dial.getAttribute('tabindex')).toBeNull();
-    const petals = dial.querySelectorAll('.nn-wheel-segment');
-    expect(petals.length).toBe(wheel.segments.length);
-    for (const p of petals) {
-      expect(p.getAttribute('tabindex')).not.toBe('-1');
-      expect(p.getAttribute('aria-label')).toBeTruthy();
+
+    const svg = container.querySelector('.nn-wheel-svg')!;
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    for (const petal of svg.querySelectorAll('a, button')) {
+      expect(petal.getAttribute('tabindex'), 'petals must not be a second tab stop').toBe('-1');
+    }
+
+    // The launcher is the real one: eight named, focusable controls.
+    const launches = [...container.querySelectorAll('.nn-wheel-launch')];
+    expect(launches.length).toBe(wheel.segments.length);
+    for (const el of launches) {
+      expect(el.getAttribute('tabindex')).not.toBe('-1');
+      expect(el.textContent?.trim()).toBeTruthy();
     }
   });
 
@@ -170,9 +182,12 @@ describe('wheel interaction contract', () => {
     );
     const dial = screen.getByRole('group', { name: wheel.name });
     fireEvent.keyDown(dial, { key: 'Tab' });
-    const reachable = container.querySelectorAll('.nn-wheel a, .nn-wheel button');
-    expect(reachable.length).toBeGreaterThanOrEqual(wheel.segments.length);
-    for (const el of reachable) expect(el.getAttribute('tabindex')).not.toBe('-1');
+    // The launcher is the tab order. The petals inside the aria-hidden SVG are
+    // pointer-only on purpose (tabIndex -1), so walking Tab does not traverse
+    // the same eight actions twice.
+    const reaches = container.querySelectorAll('.nn-wheel-launch');
+    expect(reaches.length).toBe(wheel.segments.length);
+    for (const el of reaches) expect(el.getAttribute('tabindex')).not.toBe('-1');
   });
 
   it('shows the purpose, and every action name, without needing a hover', () => {
@@ -277,15 +292,17 @@ describe('wheel — clicking a painted option actually acts', () => {
    * the visitor sees has an effect.
    */
   it('every petal is a real link or button inside the SVG', () => {
+    // Not a <g> with a pointer handler: a real element, so the browser does
+    // the hit testing and the painted shape is what you press.
     const { container } = mount(
       <NikNoteWheel label={workspaceWheel.name} purpose={workspaceWheel.purpose} segments={workspaceWheel.segments} />,
     );
     const svg = container.querySelector('.nn-wheel-svg')!;
     const petals = svg.querySelectorAll('a, button');
     expect(petals.length).toBe(workspaceWheel.segments.length);
-    // And each one carries its own name — the icon in the petal is decoration.
-    const names = [...petals].map((p) => p.getAttribute('aria-label'));
-    expect(names).toEqual(workspaceWheel.segments.map((s) => s.label));
+    // Each carries its label as a title, for the pointer's tooltip; the
+    // accessible name lives on the launcher so it is announced only once.
+    for (const p of petals) expect(p.querySelector('title')?.textContent).toBeTruthy();
   });
 
   it('a link petal points at its route, so clicking it navigates', () => {
