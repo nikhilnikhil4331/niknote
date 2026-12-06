@@ -140,3 +140,37 @@ describe('the studio does not leak light', () => {
     expect(css).toMatch(/\.nn-nikai \*::-webkit-scrollbar-thumb/);
   });
 });
+
+describe('the voice can actually reach its model', () => {
+  // Kokoro's weights live on the Hugging Face CDN. If connect-src does not
+  // list it, the fetch fails silently in the browser and the neural voice
+  // simply never arrives — which looks like a slow network, not like a
+  // misconfiguration. So the policy is asserted here, next to the engine.
+  const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  const header = vercel.headers
+    .flatMap((h: { headers: { key: string; value: string }[] }) => h.headers)
+    .find((h: { key: string }) => h.key === 'Content-Security-Policy');
+
+  it('lists the model CDN in connect-src', () => {
+    const connect = /connect-src([^;]*)/.exec(header.value)?.[1] ?? '';
+    expect(connect).toContain('https://huggingface.co');
+    expect(connect).toContain('*.huggingface.co');
+  });
+
+  it('still refuses arbitrary origins', () => {
+    const connect = /connect-src([^;]*)/.exec(header.value)?.[1] ?? '';
+    // A wildcard of everything would defeat the point of having the header.
+    expect(connect).not.toMatch(/connect-src[^;]*\shttps:\/\/\*\s/);
+    expect(connect).not.toContain("*'");
+  });
+
+  it('permits wasm-unsafe-eval, which the ONNX runtime needs', () => {
+    const script = /script-src([^;]*)/.exec(header.value)?.[1] ?? '';
+    expect(script).toContain("'wasm-unsafe-eval'");
+  });
+
+  it('permits blob workers, which is how transformers.js runs the model', () => {
+    const worker = /worker-src([^;]*)/.exec(header.value)?.[1] ?? '';
+    expect(worker).toContain('blob:');
+  });
+});
