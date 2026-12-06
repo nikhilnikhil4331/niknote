@@ -19,7 +19,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, FileText, Pause, Play, Upload, RotateCcw, Volume2, VolumeX,
-  ChevronRight, AlertTriangle, Network, ListChecks, HelpCircle, Clock,
+  ChevronRight, AlertTriangle, Network, ListChecks, HelpCircle, Clock, Mic,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { analyse } from '@/lib/study/analyse';
@@ -28,6 +28,9 @@ import { requestPaidHandwritingVision } from '@/lib/paidHandwritingVision';
 import { supabase } from '@/integrations/supabase/client';
 import { createNarrator, pickVoice, clock, sceneAt, nextPause, type NarrationState } from '@/lib/study/narrate';
 import { DiagramView, VideoStage } from '@/components/study/StudyViews';
+import { AiSummary, QuestionList, SeriesChart, StudyTableView } from '@/components/study/StudyAIViews';
+import { generateStudySheet, type StudyAI } from '@/lib/study/aiStudy';
+import { NARRATION_LANGS, availableVoices, voicesForLang } from '@/lib/study/narrate';
 import type { DiagramKind } from '@/lib/study/diagrams';
 import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
 import { MobileBack } from '@/components/mobile/MobileBack';
@@ -58,6 +61,19 @@ export default function StudyStudio() {
   const [playing, setPlaying] = useState(false);
   const [narrState, setNarrState] = useState<NarrationState>('idle');
   const [voiceOn, setVoiceOn] = useState(true);
+
+  // ---- the AI study sheet ----
+  // The local analyser runs first and always produces something, because it is
+  // instant and works offline. The AI sheet lands on top of it when it arrives,
+  // so a slow or rate-limited model costs a spinner and never a blank page.
+  const [aiStudy, setAiStudy] = useState<StudyAI | null>(null);
+  const [aiNote, setAiNote] = useState('');
+  const [aiPending, setAiPending] = useState(false);
+  const [openQuestion, setOpenQuestion] = useState<number | null>(null);
+  const [studyLang, setStudyLang] = useState<string>('en');
+  const [voiceLang, setVoiceLang] = useState<string>('en');
+  const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
+  const [voiceList, setVoiceList] = useState(() => availableVoices());
 
   const inputRef = useRef<HTMLInputElement>(null);
   const tickRef = useRef<number | null>(null);
@@ -132,9 +148,24 @@ export default function StudyStudio() {
       setProgress('Working out what matters…');
       // One frame, so the progress line paints before the analysis blocks.
       await new Promise((r) => setTimeout(r, 16));
-      const analysis = analyse(pages, file.name.replace(/\.pdf$/i, '') || 'Document');
+      const title = file.name.replace(/\.pdf$/i, '') || 'Document';
+      const analysis = analyse(pages, title);
       setResult(analysis);
       setPhase('ready');
+
+      // The on-device digest is already on screen. Now ask the model for the
+      // version that can paraphrase, build tables and write real questions.
+      // This is deliberately fire-and-forget: the page is usable before it
+      // returns, and every failure path keeps what is already rendered.
+      setAiPending(true);
+      setAiStudy(null);
+      setAiNote('');
+      void generateStudySheet({ title, text: pages.join('\n\n'), language: studyLang })
+        .then(({ study, note }) => {
+          if (study) setAiStudy(study);
+          setAiNote(note);
+        })
+        .finally(() => setAiPending(false));
       setProgress(failed.length ? `Page${failed.length > 1 ? 's' : ''} ${failed.join(', ')} could not be read — the rest is complete.` : '');
       setTime(0);
     } catch (e) {
@@ -171,23 +202,44 @@ export default function StudyStudio() {
     // spoken.
     { rate: 0.95 });
     n.refresh();
-    narratorRef.current = n;
     // Voices load asynchronously in most browsers: resolve now, and resolve
     // again the moment the list arrives, so a fast press of Play does not lock
     // in the browser's default voice for the whole video.
-    voiceRef.current = pickVoice('en');
+    voiceRef.current = pickVoice(voiceLang);
+    n.setVoice(voiceRef.current);
+    narratorRef.current = n;
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => { voiceRef.current = pickVoice('en'); };
+      window.speechSynthesis.onvoiceschanged = () => {
+        voiceRef.current = pickVoice(voiceLang);
+        // The panel may be open and showing "still loading"; fill it in.
+        setVoiceList(availableVoices());
+      };
     }
     return () => { n.cancel(); if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [script]);
 
+  // A language change re-picks a voice unless the reader chose one by hand,
+  // which is what `voiceRef` holds. Do it eagerly so the choice applies to the
+  // very next scene rather than at the end of the chapter.
+  useEffect(() => {
+    const n = narratorRef.current;
+    if (!n) return;
+    n.setLang(voiceLang);
+    if (voiceRef.current && voiceRef.current.lang.toLowerCase().startsWith(voiceLang)) {
+      n.setVoice(voiceRef.current);
+    } else {
+      voiceRef.current = pickVoice(voiceLang);
+      n.setVoice(voiceRef.current);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceLang]);
+
   // Speak the scene that is on screen whenever it changes while playing.
   useEffect(() => {
     if (!playing || !activeScene || !narratorRef.current) return;
     if (!voiceOn) return;
-    if (!voiceRef.current) voiceRef.current = pickVoice('en');
+    if (!voiceRef.current) voiceRef.current = pickVoice(voiceLang);
     narratorRef.current.speak(activeSceneIndex, activeScene.narration);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSceneIndex, playing, voiceOn]);
@@ -329,74 +381,202 @@ export default function StudyStudio() {
               {/* ---------------- summary ---------------- */}
               <section className="nn-study-card" aria-labelledby="study-sum">
                 <div className="nn-study-card-head">
-                  <h2 className="nn-study-card-title" id="study-sum">Summary</h2>
-                  <span className="nn-study-badge">{result.summary.wordCount.toLocaleString()} words read</span>
+                  <h2 className="nn-study-card-title" id="study-sum">
+                    {aiStudy ? 'Summary' : 'Summary'}
+                  </h2>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {aiPending && (
+                      <span className="nn-study-badge is-working">
+                        <span className="nn-ai-spinner" aria-hidden /> NikAI writing…
+                      </span>
+                    )}
+                    {aiStudy && !aiPending && (
+                      <span className="nn-study-badge is-ai">NikAI</span>
+                    )}
+                    <span className="nn-study-badge">{result.summary.wordCount.toLocaleString()} words read</span>
+                  </div>
                 </div>
 
-                <p className="nn-study-thesis">{result.summary.thesis}</p>
-
-                <ol className="nn-study-points">
-                  {result.summary.keyPoints.map((p, i) => (
-                    <li className="nn-study-point" key={i}>
-                      <span className="nn-study-point-num">{i + 1}</span>
-                      <div>
-                        <div className="nn-study-point-text">{p.text}</div>
-                        <div className="nn-study-point-meta">
-                          <span>page {p.page}</span>
-                          <button
-                            className="nn-study-jump"
-                            onClick={() => {
-                              const scene = script?.scenes.find((x) => x.bullets.includes(p.text));
-                              if (scene) {
-                                seek(scene.start);
-                              } else {
-                                // Not spoken in this cut (the script shows the
-                                // top few points); say so instead of doing
-                                // nothing when tapped.
-                                setOpenTerm(null);
-                                seek(0);
-                              }
-                            }}
-                          >
-                            hear it
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-
-                {result.summary.terms.length > 0 && (
+                {/* Until the model answers, the on-device digest is the page.
+                    It is real content, not a skeleton, so the reader is never
+                    staring at grey bars. */}
+                {aiStudy ? (
+                  <AiSummary
+                    summary={aiStudy.summary}
+                    thesis={aiStudy.thesis}
+                    outcomes={aiStudy.outcomes}
+                    warnings={aiStudy.warnings}
+                    provider={aiStudy.provider}
+                    note={aiNote}
+                  />
+                ) : (
                   <>
-                    <h3 className="nn-study-card-title" style={{ fontSize: 14, marginTop: 18 }}>
-                      Words to keep
-                    </h3>
-                    <div className="nn-study-terms">
-                      {result.summary.terms.map((t) => (
-                        <button
-                          key={t.term}
-                          className={cn('nn-study-term', openTerm === t.term && 'is-open')}
-                          onClick={() => setOpenTerm(openTerm === t.term ? null : t.term)}
-                          aria-expanded={openTerm === t.term}
-                        >
-                          {t.term} <small>p{t.page}</small>
-                        </button>
+                    <p className="nn-study-thesis">{result.summary.thesis}</p>
+
+                    <ol className="nn-study-points">
+                      {result.summary.keyPoints.map((p, i) => (
+                        <li className="nn-study-point" key={i}>
+                          <span className="nn-study-point-num">{i + 1}</span>
+                          <div>
+                            <div className="nn-study-point-text">{p.text}</div>
+                            <div className="nn-study-point-meta">
+                              <span>page {p.page}</span>
+                              <button
+                                className="nn-study-jump"
+                                onClick={() => {
+                                  const scene = script?.scenes.find((x) => x.bullets.includes(p.text));
+                                  if (scene) {
+                                    seek(scene.start);
+                                  } else {
+                                    setOpenTerm(null);
+                                    seek(0);
+                                  }
+                                }}
+                              >
+                                hear it
+                              </button>
+                            </div>
+                          </div>
+                        </li>
                       ))}
-                    </div>
-                    {openTerm && (
-                      <p className="nn-study-term-context">
-                        {result.summary.terms.find((t) => t.term === openTerm)?.context}
-                      </p>
-                    )}
+                    </ol>
                   </>
                 )}
+
+                {/* Key points: the AI version has a heading per idea, which is
+                    what makes a long chapter scannable. */}
+                {aiStudy && aiStudy.keyPoints.length > 0 && (
+                  <div className="nn-ai-points">
+                    <h3 className="nn-ai-sub">The ideas, in order</h3>
+                    <ol className="nn-ai-points-list">
+                      {aiStudy.keyPoints.map((p, i) => (
+                        <li key={`${p.heading}-${i}`}>
+                          <span className="nn-ai-point-num">{i + 1}</span>
+                          <div>
+                            <h4 className="nn-ai-point-head">{p.heading}</h4>
+                            <p className="nn-ai-point-body">{p.explanation}</p>
+                            {p.page > 0 && <span className="nn-ai-point-page">page {p.page}</span>}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+
+                {/* Terms. The AI gives a definition in plain language; the local
+                    analyser only had the sentence the word came from. */}
+                {aiStudy && aiStudy.keyTerms.length > 0 ? (
+                  <div className="nn-ai-terms">
+                    <h3 className="nn-ai-sub">Words to keep</h3>
+                    <dl className="nn-ai-terms-list">
+                      {aiStudy.keyTerms.map((t) => (
+                        <div key={t.term} className="nn-ai-term">
+                          <dt>{t.term}</dt>
+                          <dd>{t.definition}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : (
+                  result.summary.terms.length > 0 && !aiStudy && (
+                    <>
+                      <h3 className="nn-study-card-title" style={{ fontSize: 14, marginTop: 18 }}>
+                        Words to keep
+                      </h3>
+                      <div className="nn-study-terms">
+                        {result.summary.terms.map((t) => (
+                          <button
+                            key={t.term}
+                            className={cn('nn-study-term', openTerm === t.term && 'is-open')}
+                            onClick={() => setOpenTerm(openTerm === t.term ? null : t.term)}
+                            aria-expanded={openTerm === t.term}
+                          >
+                            {t.term} <small>p{t.page}</small>
+                          </button>
+                        ))}
+                      </div>
+                      {openTerm && (
+                        <p className="nn-study-term-context">
+                          {result.summary.terms.find((t) => t.term === openTerm)?.context}
+                        </p>
+                      )}
+                    </>
+                  )
+                )}
+
+                {/* Tables and charts the document actually supports. Both are
+                    empty when the model judged the source had none. */}
+                {aiStudy && aiStudy.tables.length > 0 && (
+                  <div className="nn-ai-tables">
+                    <h3 className="nn-ai-sub">At a glance</h3>
+                    {aiStudy.tables.map((t, i) => (
+                      <StudyTableView key={`${t.caption}-${i}`} table={t} />
+                    ))}
+                  </div>
+                )}
+
+                {aiStudy && aiStudy.series.length > 0 && (
+                  <div className="nn-ai-charts">
+                    <h3 className="nn-ai-sub">The numbers</h3>
+                    {aiStudy.series.map((s, i) => (
+                      <SeriesChart key={`${s.title}-${i}`} series={s} />
+                    ))}
+                  </div>
+                )}
               </section>
+
+              {/* ---------------- questions ---------------- */}
+              {((aiStudy && aiStudy.questions.length > 0) || result.summary.questions.length > 0) && (
+                <section className="nn-study-card" aria-labelledby="study-questions">
+                  <div className="nn-study-card-head">
+                    <h2 className="nn-study-card-title" id="study-questions">Test yourself</h2>
+                    <span className="nn-study-badge">
+                      {aiStudy ? aiStudy.questions.length : result.summary.questions.length} questions
+                    </span>
+                  </div>
+
+                  {aiStudy ? (
+                    <QuestionList
+                      questions={aiStudy.questions}
+                      openIndex={openQuestion}
+                      onToggle={(i) => setOpenQuestion(openQuestion === i ? null : i)}
+                    />
+                  ) : (
+                    <ol className="nn-study-questions">
+                      {result.summary.questions.map((q, i) => (
+                        <li className="nn-study-question" key={i}>
+                          <span className="nn-study-question-mark">{i + 1}</span>
+                          <div>
+                            <p className="nn-study-question-text">{q.text}</p>
+                            <p className="nn-study-hint">{q.hint}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
+              )}
 
               {/* ---------------- video ---------------- */}
               <section className="nn-study-card" aria-labelledby="study-video">
                 <div className="nn-study-card-head">
                   <h2 className="nn-study-card-title" id="study-video">Walkthrough</h2>
                   <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      className={`nn-study-quiet${voiceMenuOpen ? ' is-on' : ''}`}
+                      onClick={() => {
+                        setVoiceMenuOpen((v) => !v);
+                        // The voice list fills in asynchronously in most
+                        // browsers; refresh it each time the panel opens so the
+                        // menu is never stale.
+                        setVoiceList(availableVoices());
+                      }}
+                      aria-expanded={voiceMenuOpen}
+                      aria-controls="study-voice-panel"
+                      title="Choose the voice and language"
+                    >
+                      <Mic size={13} /> Voice
+                    </button>
                     <button
                       className="nn-study-quiet"
                       onClick={() => setVoiceOn((v) => !v)}
@@ -407,6 +587,79 @@ export default function StudyStudio() {
                     </button>
                   </div>
                 </div>
+
+                {/* The reader's choice of voice and language. A Hindi chapter
+                    read by an English voice is not a small defect; it makes the
+                    walkthrough useless, and the old build had no way to say so. */}
+                {voiceMenuOpen && (
+                  <div className="nn-voice-panel" id="study-voice-panel">
+                    <div className="nn-voice-row">
+                      <span className="nn-voice-label">Language</span>
+                      <div className="nn-voice-chips">
+                        {NARRATION_LANGS.map((l) => {
+                          const available = voicesForLang(l.match).length > 0;
+                          return (
+                            <button
+                              key={l.id}
+                              type="button"
+                              className={`nn-voice-chip${voiceLang === l.id ? ' is-on' : ''}`}
+                              onClick={() => setVoiceLang(l.id)}
+                              disabled={!available}
+                              title={available ? l.sample : `No installed voice for ${l.label}`}
+                            >
+                              {l.label}
+                              {!available && <span className="nn-voice-missing"> ·</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="nn-voice-row">
+                      <span className="nn-voice-label">Voice</span>
+                      <div className="nn-voice-chips">
+                        {voicesForLang(voiceLang).length === 0 ? (
+                          <span className="nn-voice-empty">
+                            This browser has no installed voice for that language. English is used instead.
+                          </span>
+                        ) : (
+                          voicesForLang(voiceLang).slice(0, 5).map((v) => {
+                            const score = availableVoices().find((o) => o.id === v.voiceURI)?.score ?? 0;
+                            return (
+                              <button
+                                key={v.voiceURI}
+                                type="button"
+                                className={`nn-voice-chip${
+                                  voiceRef.current?.voiceURI === v.voiceURI ? ' is-on' : ''
+                                }`}
+                                onClick={() => {
+                                  voiceRef.current = v;
+                                  // Speak a line now, so the choice is audible
+                                  // before the video is restarted.
+                                  const n = narratorRef.current;
+                                  if (n && voiceOn) {
+                                    n.cancel();
+                                    n.speak(-1, NARRATION_LANGS.find((l) => l.id === voiceLang)?.sample ?? 'This is how I read.');
+                                  }
+                                }}
+                                title={`${v.lang}${score >= 170 ? ' · neural' : ''}`}
+                              >
+                                {v.name}
+                                {score >= 170 && <span className="nn-voice-neural">neural</span>}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="nn-voice-note">
+                      {voiceList.length === 0
+                        ? 'This browser is still loading its voice list. Reopen this panel in a moment.'
+                        : `${voiceList.length} voices installed on this device. Better voices come from the OS: Edge and Chrome ship neural ones; install a Hindi voice in your system settings to read Hindi chapters.`}
+                    </p>
+                  </div>
+                )}
 
                 {activeScene && (
                   <VideoStage
@@ -549,28 +802,6 @@ export default function StudyStudio() {
                   </div>
                 );
               })()}
-            </section>
-
-            {/* ---------------- questions ---------------- */}
-            <section className="nn-study-card" style={{ marginTop: 18 }} aria-labelledby="study-q">
-              <div className="nn-study-card-head">
-                <h2 className="nn-study-card-title" id="study-q">
-                  <HelpCircle size={15} style={{ marginRight: 7, verticalAlign: -2 }} />
-                  Test yourself
-                </h2>
-                <span className="nn-study-badge">
-                  <ListChecks size={11} /> {result.summary.questions.length} questions
-                </span>
-              </div>
-              {result.summary.questions.map((q, i) => (
-                <div className="nn-study-question" key={i}>
-                  <span className="nn-study-question-mark">{i + 1}</span>
-                  <div>
-                    <div>{q.text}</div>
-                    <div className="nn-study-hint">page {q.page} · {q.hint}</div>
-                  </div>
-                </div>
-              ))}
             </section>
 
             <div style={{ marginTop: 18, display: 'flex', gap: 8 }}>

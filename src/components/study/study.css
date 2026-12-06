@@ -1166,3 +1166,436 @@
 .nn-study-insert { display: grid; gap: 8px; }
 .nn-study-insert p { margin: 0; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--nn-muted, #6D6862); font-weight: 700; }
 .nn-study-insert > div { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ============================================================
+   AI study sheet — the parts the local analyser never produced.
+
+   Same rules as the rest of this file: one accent per region, hairlines for
+   structure, and the display face only where a reader is meant to stop and
+   read rather than scan.
+   ============================================================ */
+
+/* ------------------------------------------------------------- summary -- */
+
+.nn-ai-summary { display: grid; gap: 14px; }
+
+/* The one-line answer. Sized like a pull quote, not a paragraph, because it is
+   the sentence a student should be able to repeat from memory. */
+.nn-ai-thesis {
+  margin: 0;
+  font-family: var(--nn-font-text);
+  font-size: 17.5px;
+  line-height: 1.42;
+  color: var(--study-ink);
+  letter-spacing: -0.012em;
+  padding-left: 14px;
+  border-left: 3px solid var(--study-blue);
+}
+
+/* Three to five sentences. 62ch is the measure that stops a 4-line paragraph
+   becoming a 9-line one on a wide card. */
+.nn-ai-body {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--study-ink);
+  max-width: 62ch;
+}
+
+.nn-ai-sub {
+  margin: 6px 0 8px;
+  font-family: var(--nn-font-ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+}
+
+.nn-ai-outcomes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.nn-ai-outcomes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.nn-ai-tick {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nn-leaf);
+  border: 1.5px solid var(--nn-stroke-ink);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--nn-ink);
+}
+
+/* A warning is not an error: yellow note, not red. Red is for the page's own
+   failures (a PDF that would not open), which is why the brand reserves it. */
+.nn-ai-warnings {
+  padding: 11px 13px;
+  border: 1.5px solid var(--nn-yellow);
+  border-radius: var(--nn-radius-md);
+  background: var(--nn-yellow-soft);
+}
+.nn-ai-warnings ul {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nn-ink);
+}
+
+.nn-ai-credit {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--study-muted);
+}
+
+/* --------------------------------------------------------------- chart -- */
+
+.nn-chart { margin: 0; display: grid; gap: 8px; }
+.nn-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.nn-chart-grid { stroke: var(--study-line); stroke-width: 1; stroke-dasharray: 2 4; }
+.nn-chart-tick { font-family: var(--nn-font-ui); font-size: 10px; fill: var(--study-muted); }
+.nn-chart-label { font-family: var(--nn-font-ui); font-size: 10.5px; font-weight: 600; fill: var(--study-muted); }
+.nn-chart-value { font-family: var(--nn-font-ui); font-size: 11px; font-weight: 800; fill: var(--study-ink); }
+.nn-chart-unit { font-family: var(--nn-font-ui); font-size: 10px; font-weight: 700; fill: var(--study-muted); letter-spacing: .06em; text-transform: uppercase; }
+
+.nn-chart-line { fill: none; stroke: var(--study-blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nn-chart-area { fill: var(--study-blue); opacity: 0.1; }
+.nn-chart-dot { fill: var(--study-panel); stroke: var(--study-blue); stroke-width: 2.4; }
+.nn-chart-bar { fill: var(--study-blue); opacity: 0.9; }
+
+.nn-chart-caption {
+  font-family: var(--nn-font-ui);
+  font-size: 11.5px;
+  color: var(--study-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- table -- */
+
+.nn-table-wrap { margin: 0; display: grid; gap: 8px; }
+.nn-table-scroll { overflow-x: auto; border-radius: var(--nn-radius-md); }
+
+.nn-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 12.5px;
+  border: 1px solid var(--study-line);
+  border-radius: var(--nn-radius-md);
+  overflow: hidden;
+}
+.nn-table thead th {
+  background: var(--nn-surface-secondary);
+  text-align: left;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--study-line);
+  white-space: nowrap;
+}
+.nn-table tbody th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--study-ink);
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--study-line);
+  background: color-mix(in srgb, var(--nn-surface-secondary) 55%, transparent);
+  white-space: nowrap;
+}
+.nn-table tbody td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--study-line);
+  color: var(--study-ink);
+  line-height: 1.45;
+}
+.nn-table tbody tr:last-child th,
+.nn-table tbody tr:last-child td { border-bottom: 0; }
+.nn-table tbody tr:hover td { background: var(--nn-surface-secondary); }
+
+/* ----------------------------------------------------------- questions -- */
+
+.nn-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.nn-question {
+  border: 1.5px solid var(--study-line);
+  border-radius: var(--nn-radius-md);
+  background: var(--study-panel);
+  transition: border-color 160ms var(--nn-ease-standard), background 160ms var(--nn-ease-standard);
+}
+.nn-question.is-open { border-color: var(--nn-border-strong); background: var(--nn-surface-secondary); }
+
+.nn-question-head {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--study-ink);
+  /* 44px is the touch floor; eleven pixels of padding plus two lines of text
+     clears it, but the floor is asserted rather than assumed. */
+  min-height: var(--nn-touch-target);
+}
+.nn-question-head:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; border-radius: var(--nn-radius-md); }
+
+.nn-question-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nn-blue-soft);
+  color: var(--nn-text-blue);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+.nn-question-text { flex: 1; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+
+.nn-question-tag {
+  flex: none;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--nn-radius-pill);
+  border: 1.2px solid currentColor;
+}
+.nn-question-tag.is-recall { color: var(--nn-text-blue); }
+.nn-question-tag.is-understanding { color: var(--nn-forest); }
+.nn-question-tag.is-application { color: var(--nn-text-coral); }
+
+.nn-question-answer {
+  margin: 0;
+  padding: 0 12px 12px 42px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--study-ink);
+  animation: nn-answer-in 200ms var(--nn-ease-standard) both;
+}
+@keyframes nn-answer-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-question-answer { animation: none; }
+  .nn-question { transition: none; }
+}
+
+/* ------------------------------------------------ AI key points + terms -- */
+
+.nn-ai-points, .nn-ai-terms, .nn-ai-tables, .nn-ai-charts {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--study-line);
+}
+
+.nn-ai-points-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.nn-ai-points-list > li { display: flex; gap: 11px; align-items: flex-start; }
+
+.nn-ai-point-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nn-ink);
+  color: var(--nn-ivory);
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+.nn-ai-point-head {
+  margin: 0 0 3px;
+  font-family: var(--nn-font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--study-ink);
+}
+.nn-ai-point-body {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--study-ink);
+  max-width: 60ch;
+}
+.nn-ai-point-page {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--nn-font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--study-muted);
+}
+
+.nn-ai-terms-list { margin: 0; display: grid; gap: 0; }
+.nn-ai-term {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--study-line);
+  align-items: baseline;
+}
+.nn-ai-term:last-child { border-bottom: 0; }
+.nn-ai-term dt {
+  font-family: var(--nn-font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--study-ink);
+}
+.nn-ai-term dd {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--study-ink);
+}
+
+@media (max-width: 560px) {
+  .nn-ai-term { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+.nn-ai-tables, .nn-ai-charts { display: grid; gap: 16px; }
+
+/* A working badge: the model is still writing while the local digest shows. */
+.nn-study-badge.is-working { gap: 6px; color: var(--nn-text-blue); border-color: var(--nn-blue-soft); background: var(--nn-blue-soft); }
+.nn-study-badge.is-ai { color: var(--nn-forest); border-color: var(--nn-leaf); background: var(--nn-yellow-soft); }
+
+.nn-ai-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.6px solid currentColor;
+  border-top-color: transparent;
+  animation: nn-ai-spin 700ms linear infinite;
+}
+@keyframes nn-ai-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-ai-spinner { animation: none; }
+}
+
+/* --------------------------------------------------------- the questions -- */
+
+.nn-study-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nn-study-question { display: flex; gap: 10px; align-items: flex-start; }
+.nn-study-question-text { margin: 0; font-family: var(--nn-font-ui); font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--study-ink); }
+
+/* ------------------------------------------------------------ voice panel -- */
+
+.nn-voice-panel {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--study-line);
+  border-radius: var(--nn-radius-md);
+  background: var(--nn-surface-secondary);
+  display: grid;
+  gap: 13px;
+  animation: nn-answer-in 180ms var(--nn-ease-standard) both;
+}
+
+.nn-voice-row { display: grid; gap: 7px; }
+.nn-voice-label {
+  font-family: var(--nn-font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+}
+
+.nn-voice-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.nn-voice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1.5px solid var(--study-line);
+  border-radius: var(--nn-radius-pill);
+  background: var(--study-panel);
+  font-family: var(--nn-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--study-ink);
+  cursor: pointer;
+  transition: border-color 140ms var(--nn-ease-standard), background 140ms var(--nn-ease-standard);
+}
+.nn-voice-chip:hover:not(:disabled) { border-color: var(--nn-border-strong); }
+.nn-voice-chip.is-on {
+  background: var(--nn-ink);
+  border-color: var(--nn-stroke-ink);
+  color: var(--nn-ivory);
+}
+.nn-voice-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.nn-voice-chip:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; }
+
+.nn-voice-missing { opacity: 0.5; }
+
+.nn-voice-neural {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: var(--nn-radius-pill);
+  background: var(--nn-leaf);
+  color: var(--nn-ink);
+}
+.nn-voice-chip.is-on .nn-voice-neural { background: var(--nn-yellow); }
+
+.nn-voice-empty { font-size: 12px; line-height: 1.5; color: var(--study-muted); }
+
+.nn-voice-note {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--study-muted);
+  padding-top: 9px;
+  border-top: 1px dashed var(--study-line);
+}
+
+.nn-study-quiet.is-on { background: var(--nn-ink); color: var(--nn-ivory); border-color: var(--nn-stroke-ink); }

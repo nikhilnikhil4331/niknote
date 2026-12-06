@@ -60,6 +60,8 @@ vi.mock('@/lib/study/narrate', async () => {
       resume: () => {},
       cancel: () => {},
       refresh: () => {},
+      setVoice: () => {},
+      setLang: () => {},
     }),
   };
 });

@@ -28,6 +28,14 @@ export interface Narrator {
   state(): NarrationState;
   /** Re-resolve the voice list. Browsers fill it asynchronously. */
   refresh(): void;
+  /**
+   * Use a specific voice, or null to re-pick for the current language.
+   * The picker calls this so a choice takes effect on the next sentence
+   * instead of on the next page load.
+   */
+  setVoice(voice: SpeechSynthesisVoice | null): void;
+  /** Change the language, which re-picks a voice unless one was set by hand. */
+  setLang(lang: string): void;
   /** Whether this browser can speak at all. */
   available(): boolean;
 }
@@ -73,6 +81,16 @@ export function createNarrator(cb: NarrationCallbacks = {}, options: SpeakOption
     state: () => current,
 
     refresh() {
+      voice = null;
+      resolveVoice();
+    },
+
+    setVoice(next) {
+      voice = next ?? pickVoice(options.lang ?? 'en');
+    },
+
+    setLang(lang) {
+      options.lang = lang;
       voice = null;
       resolveVoice();
     },
