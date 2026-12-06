@@ -93,12 +93,12 @@
       "destination": "/study/index.html"
     },
     {
-      "source": "/((?!assets/|icons/|images/|fonts/|brand/|ocr/|promo/|downloads/)(.*))",
-      "destination": "/index.html"
-    },
-    {
       "source": "/assets/(.*)",
       "destination": "/assets/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

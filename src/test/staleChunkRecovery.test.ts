@@ -28,20 +28,29 @@ const boundary = fs.readFileSync('src/components/RouteErrorBoundary.tsx', 'utf8'
 describe('the catch-all rewrite leaves static assets alone', () => {
   const rewrites: { source: string; destination: string }[] = vercel.rewrites;
 
-  it('does not send every path to index.html', () => {
-    // The literal `/(.*)` catch-all is the bug: it cannot tell a route from a
-    // missing chunk. Whatever replaces it must be narrower than that.
-    const nakedCatchAll = rewrites.some(r => r.source === '/(.*)' && r.destination === '/index.html');
-    expect(nakedCatchAll).toBe(false);
+  it('matches /assets before the catch-all, so no asset can reach index.html', () => {
+    // The catch-all is still a literal `/(.*)` — Vercel rejects lookaheads, so
+    // narrowing it was not an option. What protects assets is ORDER: the
+    // /assets rule is earlier in the list and therefore wins every /assets
+    // request that a static file does not already answer.
+    const assetIndex = rewrites.findIndex(r => r.source === '/assets/(.*)');
+    const catchAllIndex = rewrites.findIndex(r => r.source === '/(.*)');
+    expect(assetIndex).toBeGreaterThan(-1);
+    expect(catchAllIndex).toBeGreaterThan(-1);
+    expect(assetIndex).toBeLessThan(catchAllIndex);
+    expect(rewrites[assetIndex].destination).toBe('/assets/$1');
   });
 
-  it('excludes the asset directories from the SPA fallback', () => {
-    const fallback = rewrites.find(r => r.destination === '/index.html' && r.source !== '/');
-    expect(fallback).toBeDefined();
-    // A negative lookahead is the only way to express "anything except these"
-    // in Vercel's path-to-regexp dialect without listing every extension.
-    expect(fallback!.source).toContain('(?!');
-    expect(fallback!.source).toContain('assets/');
+  it('never uses a negative lookahead in a source pattern', () => {
+    // The first attempt at this fix was `/((?!assets/|...)(.*))`. It is valid
+    // path-to-regexp, but Vercel's deployment API rejects it outright:
+    // "Rewrite at index 23 has invalid `source` pattern". The whole deploy
+    // failed to even start — a build-level outage would have been quieter.
+    // Guarding it because the pattern looks correct in isolation.
+    for (const rule of rewrites) {
+      expect(rule.source, `${rule.source} uses a lookahead`).not.toContain('(?!');
+      expect(rule.source).not.toContain('(?=');
+    }
   });
 
   it('keeps /assets paths resolvable as real files', () => {
@@ -53,12 +62,15 @@ describe('the catch-all rewrite leaves static assets alone', () => {
   });
 
   it('still falls back to index.html for ordinary client routes', () => {
+    // The catch-all must remain the last rewrite, so every prerendered route
+    // above it wins first and only genuinely unknown paths reach index.html.
     const fallback = rewrites.find(r => r.destination === '/index.html' && r.source !== '/');
     expect(fallback).toBeDefined();
-    // The fallback must not accidentally exclude real app routes.
-    const excluded = /\(\?!([^)]*)\)/.exec(fallback!.source)?.[1] ?? '';
-    expect(excluded).not.toContain('study');
-    expect(excluded).not.toContain('nikai');
+    expect(fallback!.source).toBe('/(.*)');
+    expect(rewrites[rewrites.length - 1]).toBe(fallback);
+    // Every public route is matched before it (prerender.test.ts asserts this
+    // in detail; here it is only about ordering).
+    expect(rewrites.indexOf(fallback!)).toBeGreaterThan(0);
   });
 });
 
@@ -149,5 +161,38 @@ describe('hard reload actually clears a poisoned cache', () => {
     // Habits, notes and settings are in localStorage. Losing them to fix a
     // cache would be a worse bug than the one being fixed.
     expect(boundary).not.toMatch(/localStorage\.(clear|removeItem)/);
+  });
+});
+
+describe('vercel.json would actually be accepted by the API', () => {
+  // A rejected vercel.json does not fail the build — the deployment never
+  // starts. That is strictly worse than a compile error: there is no log to
+  // read, just a 400 from an API the repo cannot see. The lookahead pattern was
+  // caught here only because a deploy was attempted; this block makes the next
+  // one catchable by `npm test`.
+  const rewrites: { source: string; destination: string }[] = vercel.rewrites;
+
+  it('uses only path-to-regexp features Vercel accepts in source', () => {
+    for (const rule of rewrites) {
+      // Vercel rejects lookaheads and lookbehinds outright.
+      expect(rule.source, `${rule.source}: lookahead`).not.toMatch(/\(\?[=!<]/);
+      // A source must be an absolute path pattern.
+      expect(rule.source.startsWith('/')).toBe(true);
+      // Destinations are file paths, never patterns.
+      expect(rule.destination).not.toMatch(/[?*+[\]{}]/);
+      expect(rule.destination.startsWith('/')).toBe(true);
+    }
+  });
+
+  it('uses only the :param syntax in blog slugs', () => {
+    // `:slug` is supported; wildcards beyond (.*) are not worth risking.
+    const blog = rewrites.find(r => r.source === '/blog/:slug');
+    expect(blog).toBeDefined();
+    expect(blog!.destination).toBe('/blog/:slug/index.html');
+  });
+
+  it('does not duplicate a source', () => {
+    const sources = rewrites.map(r => r.source);
+    expect(new Set(sources).size).toBe(sources.length);
   });
 });

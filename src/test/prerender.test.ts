@@ -175,7 +175,11 @@ describe('prerender output', () => {
       (r) => r.destination === '/index.html' && r.source !== '/',
     );
     expect(catchAllIndex, 'SPA catch-all rewrite must exist').toBeGreaterThan(-1);
-    expect(rewrites[catchAllIndex].source).toContain('assets/')
+    // Assets are protected by an earlier rule rather than by narrowing the
+    // catch-all: Vercel rejects negative lookaheads in `source` outright.
+    const assetIndex = rewrites.findIndex((r) => r.source === '/assets/(.*)');
+    expect(assetIndex, '/assets must be matched before the catch-all').toBeGreaterThan(-1);
+    expect(assetIndex).toBeLessThan(catchAllIndex);
 
     const destinations = new Set(rewrites.slice(0, catchAllIndex).map((r) => r.destination));
     const uncovered: string[] = [];
