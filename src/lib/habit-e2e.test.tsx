@@ -1323,8 +1323,13 @@ describe('Production build verification', () => {
     // It is no longer rewrite[0] because prerendered routes are matched first;
     // src/test/prerender.test.ts asserts that every public route is covered
     // before this fallback.
+    // The fallback to index.html must exist, but it is no longer the literal
+    // `/(.*)` — it excludes static asset directories so a missing chunk 404s
+    // instead of being answered with HTML. See src/test/prerender.test.ts for
+    // the route-coverage half of this contract.
     const catchAll = vercel.rewrites.find(
-      (r: { source: string }) => r.source === '/(.*)',
+      (r: { source: string; destination: string }) =>
+        r.destination === '/index.html' && r.source !== '/',
     );
     expect(catchAll).toBeDefined();
     expect(catchAll.destination).toBe('/index.html');

@@ -165,8 +165,17 @@ describe('prerender output', () => {
     const cfg = JSON.parse(readIfExists(path.join(root, 'vercel.json')) || '{}');
     const rewrites: { source: string; destination: string }[] = cfg.rewrites || [];
 
-    const catchAllIndex = rewrites.findIndex((r) => r.source === '/(.*)');
+    // The SPA fallback used to be a literal `/(.*)`. It carries a negative
+    // lookahead now so that a missing chunk under /assets is answered with a
+    // 404 instead of the app shell — serving HTML to a code request is what
+    // produced the "App update ho raha hai" trap. What this test cares about is
+    // unchanged: a fallback exists, it lands on index.html, and every public
+    // route is matched before it.
+    const catchAllIndex = rewrites.findIndex(
+      (r) => r.destination === '/index.html' && r.source !== '/',
+    );
     expect(catchAllIndex, 'SPA catch-all rewrite must exist').toBeGreaterThan(-1);
+    expect(rewrites[catchAllIndex].source).toContain('assets/')
 
     const destinations = new Set(rewrites.slice(0, catchAllIndex).map((r) => r.destination));
     const uncovered: string[] = [];

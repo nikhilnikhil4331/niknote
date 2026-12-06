@@ -142,9 +142,21 @@ describe('when the download fails', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('says so and lets the caller fall back', async () => {
-    // In this environment there is no window/node_modules resolution for the
-    // model, so prepare returns false — which is exactly the path a phone with
-    // a blocked CDN takes.
+    // kokoro-js is mocked rather than imported for real. Importing it boots
+    // phonemizer, which spawns an Emscripten worker and pulls a multi-megabyte
+    // espeak-ng blob; in a test process that worker can be killed for memory
+    // and vitest reports "Worker exited unexpectedly", failing the whole run
+    // for a reason that has nothing to do with this assertion.
+    //
+    // The failure being pinned here is the shape of the recovery, not the
+    // loader: when the model cannot be fetched, prepare reports false so the
+    // caller falls back to the device voice instead of going silent.
+    vi.doMock('kokoro-js', () => ({
+      KokoroTTS: {
+        from_pretrained: vi.fn().mockRejectedValue(new Error('no network')),
+      },
+    }));
+
     const ok = await prepareNeuralVoice();
     expect(ok).toBe(false);
   });
