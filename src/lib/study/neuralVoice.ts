@@ -24,6 +24,7 @@
 // ============================================================
 
 import { createNarrator, speakable, type NarrationCallbacks } from './narrate';
+import { isHindiText, synthesiseHindi } from './supertonic';
 
 /**
  * The surface the player talks to. Both engines implement it, which is the
@@ -42,6 +43,12 @@ export interface StudyNarrator {
   available(): boolean;
   setVoice(voice: string): void;
   setLang(lang: string): void;
+  /**
+   * Swap the Supertonic style used for Devanagari scenes without rebuilding
+   * the narrator. Kokoro's `setVoice` would be the wrong hook for this: the
+   * two ids are different namespaces (`af_heart` vs `F1`).
+   */
+  setHindiVoice(voice: string): void;
 }
 
 /** The knobs the neural narrator reads. Deliberately not narrate's SpeakOptions:
@@ -51,6 +58,14 @@ export interface NeuralSpeakOptions {
   voice?: string;
   /** 1 is Kokoro's own pace; 0.95 is the study default. */
   rate?: number;
+  /** A `SUPERTONIC_VOICES` id, used only for Devanagari scenes. */
+  hindiVoice?: string;
+  /**
+   * Called while the Hindi model streams in for the first time. Without this
+   * the first Devanagari scene looks frozen: the download is ~400 MB and the
+   * video is paused on a still frame for the whole of it.
+   */
+  onHindiLoad?: (fraction: number, stage: string) => void;
 }
 
 /** Why a call to the neural engine did not produce audio. */
@@ -271,12 +286,35 @@ export function createNeuralNarrator(cb: NarrationCallbacks = {}, options: Neura
       let firstStart = startAt;
       let queued = 0;
 
+      // Which engine speaks is decided per scene, not per video. A study sheet
+      // routinely mixes a Hindi explanation with an English term, and the
+      // reader expects each line in the language it is written in. Devanagari
+      // goes to Supertonic; everything else stays on Kokoro, which has the
+      // better English prosody and a quarter of the download.
+      const hindi = isHindiText(speakable(text));
+
       for (const part of parts) {
         if (mine !== generation) return;
         let wav: ArrayBuffer;
         try {
-          const out = await model.generate(part, { voice: options.voice ?? 'af_heart', speed: options.rate ?? 0.95 });
-          wav = out.toWav();
+          if (hindi) {
+            // First Hindi scene in a session pays the ~400 MB download, with
+            // the video paused on the current frame. If it fails the scene
+            // still has to be spoken, so it falls through to Kokoro rather
+            // than going silent.
+            wav = await synthesiseHindi(part, {
+              voice: options.hindiVoice as never,
+              speed: options.rate ?? 0.95,
+              onProgress: options.onHindiLoad,
+            }).catch(async (err) => {
+              if (typeof console !== 'undefined') console.warn('[study] Hindi voice unavailable, using Kokoro', err);
+              const out = await model.generate(part, { voice: options.voice ?? 'af_heart', speed: options.rate ?? 0.95 });
+              return out.toWav();
+            });
+          } else {
+            const out = await model.generate(part, { voice: options.voice ?? 'af_heart', speed: options.rate ?? 0.95 });
+            wav = out.toWav();
+          }
         } catch (error) {
           lastFailure = 'synthesis-failed';
           if (typeof console !== 'undefined') console.warn('[study] sentence failed to synthesise', error);
@@ -338,6 +376,10 @@ export function createNeuralNarrator(cb: NarrationCallbacks = {}, options: Neura
 
     setLang(lang: string) {
       options.voice = kokoroVoiceFor(lang);
+    },
+
+    setHindiVoice(voice: string) {
+      options.hindiVoice = voice;
     },
   };
 }
@@ -441,6 +483,12 @@ export function createFallbackNarrator(cb: NarrationCallbacks = {}, options: { r
     setLang(lang: string) {
       options.lang = lang;
       n.refresh();
+    },
+    // The device voice has no Hindi engine of its own, so this is a no-op.
+    // It exists because the narrator interface is shared with the neural path,
+    // and a caller should not have to know which one it is holding.
+    setHindiVoice(_voice: string) {
+      /* nothing to swap: this path never reaches Supertonic */
     },
   };
 }

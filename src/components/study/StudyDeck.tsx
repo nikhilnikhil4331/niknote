@@ -26,6 +26,7 @@ import type { analyse } from '@/lib/study/analyse';
 type StudyResult = ReturnType<typeof analyse>;
 import type { StudyAI } from '@/lib/study/aiStudy';
 import { KOKORO_VOICES, type NeuralStatus } from '@/lib/study/neuralVoice';
+import { SUPERTONIC_VOICES, type SupertonicVoice } from '@/lib/study/supertonic';
 import { NARRATION_LANGS } from '@/lib/study/narrate';
 import { SeriesChart, StudyTableView } from './StudyAIViews';
 import { ConceptMap, DiagramView, VideoStage } from './StudyViews';
@@ -55,6 +56,14 @@ export interface StudyDeckProps {
   kokoroVoice: string;
   onKokoroVoice: (id: string) => void;
   onPreviewVoice: (id: string) => void;
+  hindiVoice: SupertonicVoice;
+  onHindiVoice: (id: SupertonicVoice) => void;
+  /**
+   * Progress of the ~400 MB Hindi model. `null` means it is not loading;
+   * `ready` means a scene in Devanagari has already paid the cost.
+   */
+  hindiLoad: { fraction: number; stage: string } | null;
+  hindiReady: boolean;
 
   openQuestion: number | null;
   onToggleQuestion: (i: number) => void;
@@ -68,6 +77,7 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
   time, playing, activeSceneIndex, onTogglePlay, onSeek,
   voiceOn, onToggleVoice, neural, onEnableNeural,
   voiceLang, onVoiceLang, kokoroVoice, onKokoroVoice, onPreviewVoice,
+  hindiVoice, onHindiVoice, hindiLoad, hindiReady,
   openQuestion, onToggleQuestion, onRevealAll,
   onReset,
 }) => {
@@ -280,6 +290,50 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
                   </p>
                 )}
               </div>
+            </div>
+
+            {/*
+              Hindi is a second engine, not a reskin of the first.
+              Kokoro's Hindi voices are graded C on its own model card — it is
+              strongest in English and thin elsewhere — so a Devanagari scene is
+              routed to Supertonic instead. Both live in this panel because from
+              the reader's side it is one decision: which voice reads my sheet.
+            */}
+            <div className="nn-deck-field">
+              <span className="nn-deck-label">
+                Hindi voice
+                <span className="nn-deck-label-note">Devanagari scenes only</span>
+              </span>
+              <div className="nn-deck-voices">
+                {SUPERTONIC_VOICES.map((v) => (
+                  <div key={v.id} className={cn('nn-deck-voice', hindiVoice === v.id && 'is-on')}>
+                    <button className="nn-deck-voice-pick" onClick={() => onHindiVoice(v.id)}>
+                      <span className="nn-deck-voice-name">
+                        {v.name}
+                        <span className="nn-deck-voice-note">
+                          {v.gender === 'female' ? 'female' : 'male'}
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {hindiLoad ? (
+                <div className="nn-deck-download nn-deck-download--hindi">
+                  <div className="nn-deck-download-bar">
+                    <span style={{ width: `${hindiLoad.fraction * 100}%` }} />
+                  </div>
+                  <span>
+                    {Math.round(hindiLoad.fraction * 100)}% · {hindiLoad.stage}
+                  </span>
+                </div>
+              ) : (
+                <p className="nn-deck-hint">
+                  {hindiReady
+                    ? 'Loaded. Devanagari scenes are read by this voice.'
+                    : 'About 400 MB, downloaded only the first time a scene is in Devanagari. English scenes stay on the small model, so a sheet with no Hindi in it never pays for this.'}
+                </p>
+              )}
             </div>
 
             <p className="nn-deck-privacy">

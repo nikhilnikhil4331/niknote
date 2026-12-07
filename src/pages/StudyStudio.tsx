@@ -43,6 +43,7 @@ import {
   previewVoice,
   type NeuralStatus,
 } from '@/lib/study/neuralVoice';
+import type { SupertonicVoice } from '@/lib/study/supertonic';
 import type { DiagramKind } from '@/lib/study/diagrams';
 import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
 import { MobileBack } from '@/components/mobile/MobileBack';
@@ -97,6 +98,15 @@ export default function StudyStudio() {
     voice: kokoroVoiceFor('en'),
   });
   const engineRef = useRef<'device' | 'neural'>('device');
+  // Which Supertonic style reads Devanagari scenes. Held separately from
+  // `neural.voice` because the two ids live in different namespaces (Kokoro's
+  // `af_heart` vs Supertonic's `F1`) and mixing them would silently pick a
+  // voice that does not exist on the model being called.
+  const [hindiVoice, setHindiVoice] = useState<SupertonicVoice>('F1');
+  // `null` = not loading. The model's 400 MB only moves when a Devanagari
+  // scene is actually reached, so this stays null on an English-only sheet.
+  const [hindiLoad, setHindiLoad] = useState<{ fraction: number; stage: string } | null>(null);
+  const [hindiReady, setHindiReady] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const tickRef = useRef<number | null>(null);
@@ -225,7 +235,15 @@ export default function StudyStudio() {
 
     // Kokoro if this tab has already loaded it, the device voice otherwise.
     const n = engineRef.current === 'neural'
-      ? createNeuralNarrator(advance, { voice: kokoroVoiceFor(voiceLang), rate: 0.95 })
+      ? createNeuralNarrator(advance, {
+        voice: kokoroVoiceFor(voiceLang),
+        rate: 0.95,
+        hindiVoice,
+        onHindiLoad: (fraction, stage) => {
+          setHindiReady(fraction >= 1);
+          setHindiLoad(fraction >= 1 ? null : { fraction, stage });
+        },
+      })
       : createFallbackNarrator(advance, { rate: 0.95, lang: voiceLang });
     // Slower than default by a hair: a study video read at conversation speed
     // is a study video you have to replay. 0.95 is the pace that still sounds
@@ -246,7 +264,7 @@ export default function StudyStudio() {
     }
     return () => { n.cancel(); if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [script, neural.state]);
+  }, [script, neural.state, hindiVoice]);
 
   // A language change re-picks a voice unless the reader chose one by hand,
   // which is what `voiceRef` holds. Do it eagerly so the choice applies to the
@@ -452,6 +470,15 @@ export default function StudyStudio() {
               setNeural((n) => ({ ...n, voice: id }));
               narratorRef.current?.setVoice(id);
             }}
+            hindiVoice={hindiVoice}
+            onHindiVoice={(id) => {
+              setHindiVoice(id);
+              // The picker's values are swapped live while a scene plays, so
+              // the change has to reach the narrator already in flight.
+              narratorRef.current?.setHindiVoice?.(id);
+            }}
+            hindiLoad={hindiLoad}
+            hindiReady={hindiReady}
             onPreviewVoice={(id) => {
               void previewVoice(id, KOKORO_VOICES.find((v) => v.id === id)?.note
                 ? `This is ${id.split('_')[1]}, reading your study notes. Water moves across the membrane toward the saltier side.`

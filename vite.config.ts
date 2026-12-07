@@ -85,6 +85,53 @@ function niknoteLocalAIPlugin(): Plugin {
   };
 }
 
+/**
+ * Copies every ONNX Runtime WebAssembly build into the output.
+ *
+ * Rollup only emits the wasm variant that the static import graph can reach,
+ * and for `onnxruntime-web` that is `ort-wasm-simd-threaded.jsep.wasm` — the
+ * JSEP build. Study Studio needs a second, different file at runtime:
+ *
+ *   Kokoro         → the JSEP build (it asks for WebGPU-capable ops)
+ *   Supertonic     → `ort-wasm-simd-threaded.wasm`, because it pins
+ *                    numThreads: 1 and cannot use the threaded/JSEP build
+ *
+ * Without this, the Hindi voice fails at load with a 404 for a file that was
+ * never copied — a failure that only appears the first time a reader opens a
+ * Devanagari study sheet, which is exactly the path least likely to be tested
+ * by hand. Copying both is ~41 MB of build output that never enters the
+ * browser unless a model is actually loaded.
+ */
+function onnxRuntimeWasmPlugin(): Plugin {
+  return {
+    name: 'niknote-onnxruntime-wasm',
+    apply: 'build',
+    async closeBundle() {
+      const fs = await import('node:fs/promises');
+      const src = path.resolve(__dirname, 'node_modules/onnxruntime-web/dist');
+      const out = path.resolve(__dirname, 'dist/assets');
+      let names: string[] = [];
+      try {
+        names = await fs.readdir(src);
+      } catch {
+        return; // package absent: nothing to copy, and not this plugin's job to say so
+      }
+      const wasm = names.filter((n) => n.endsWith('.wasm'));
+      if (wasm.length === 0) return;
+      await fs.mkdir(out, { recursive: true });
+      await Promise.all(
+        wasm.map(async (name) => {
+          const target = path.join(out, name);
+          // Rollup already emitted a content-hashed copy of one variant. Always
+          // write the canonical name too, because onnxruntime-web resolves its
+          // wasm by that name at runtime and knows nothing about hashes.
+          await fs.copyFile(path.join(src, name), target);
+        }),
+      );
+    },
+  };
+}
+
 // https://vitejs.org/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -116,6 +163,7 @@ export default defineConfig(({ mode }) => {
     react(),
     niknoteLocalAIPlugin(),
     gscVerificationPlugin(env.VITE_GSC_VERIFICATION),
+    onnxRuntimeWasmPlugin(),
   ],
   resolve: {
     alias: {

@@ -439,6 +439,26 @@
 
 .nn-deck-empty { margin: 0; font-size: 11.5px; color: rgb(255 253 245 / 0.45); }
 
+/* The Hindi engine deserves a caption, not a second identical list sitting
+   under the first one. These two classes keep that hierarchy readable: the
+   label carries the engine's scope, the hint carries the download cost. */
+.nn-deck-label-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgb(255 253 245 / 0.28);
+}
+.nn-deck-hint {
+  margin: 9px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: rgb(255 253 245 / 0.42);
+  max-width: 46ch;
+}
+
 .nn-deck-privacy {
   display: flex;
   align-items: center;
