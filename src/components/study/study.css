@@ -12,6 +12,9 @@
    ============================================================ */
 
 .nn-study {
+  /* Brand ink that the "selected" chips fill with. Defined here so the value
+     is never the hardcoded fallback further down the sheet. */
+  --nn-tile-ink: var(--nn-ink, #100c0a);
   --study-line: var(--nn-border, #e4e1d9);
   --study-line-strong: var(--nn-ink, #100c0a);
   --study-panel: var(--nn-surface, #ffffff);
@@ -21,9 +24,49 @@
   --study-blue: var(--nn-blue, #3285ed);
   --study-coral: var(--nn-coral, #ff8884);
   --study-yellow: var(--nn-yellow, #ffdf72);
-  background: var(--nn-ivory, #fffdf5);
+  --study-bg: var(--nn-ivory, #fffdf5);
+  background: var(--study-bg);
   color: var(--study-ink);
   min-height: 100dvh;
+}
+
+/*
+  Midnight Studio.
+  The palette above is paper: ivory ground, near-black ink, warm hairlines.
+  Flipped to dark it cannot simply invert, because coral-on-charcoal at the
+  same lightness reads as a warning rather than an accent. So the inks lift,
+  the accent keeps its hue but gains lightness, and the ground stops being
+  paper. The Study Deck already solves this for the player; this brings the
+  page around it into the same room.
+*/
+.dark .nn-study {
+  --study-line: color-mix(in srgb, var(--nn-ivory) 14%, transparent);
+  --study-line-strong: color-mix(in srgb, var(--nn-ivory) 42%, transparent);
+  --study-panel: color-mix(in srgb, var(--nn-ink) 74%, #ffffff 8%);
+  --study-sunk: color-mix(in srgb, var(--nn-ink) 88%, #ffffff 4%);
+  --study-ink: var(--nn-ivory);
+  --study-muted: color-mix(in srgb, var(--nn-ivory) 62%, transparent);
+  --study-blue: color-mix(in srgb, var(--nn-blue) 74%, #ffffff 26%);
+  --study-coral: color-mix(in srgb, var(--nn-coral) 82%, #ffffff 18%);
+  --study-yellow: color-mix(in srgb, var(--nn-yellow) 88%, #ffffff 12%);
+  --study-bg: var(--nn-ink);
+
+  /* The inverse pair is the one that actually broke.
+     `--nn-ink` (near-black) and `--nn-ivory` (near-white) are literal brand
+     colours and do not flip in dark mode — only the semantic roles like
+     `--nn-surface` do. That is correct for a logo and wrong for a control:
+     an active chip painted ink-on-ivory in light mode becomes
+     ivory-on-ivory in dark, i.e. invisible text. So the *inverse* roles are
+     redefined here, and the rules below use them instead of the raw pair. */
+  --study-inverse-bg: var(--nn-ivory);
+  --study-inverse-ink: var(--nn-ink);
+
+  /* `--nn-tile-ink` is defined by the mobile brand sheet and is undefined
+     here, so every use fell back to the hardcoded #100C0A — near-black on a
+     near-black page in dark mode, with no error anywhere. Defining it against
+     the inverse role makes the "selected" chips and scene tabs legible in
+     both studios instead of only one. */
+  --nn-tile-ink: var(--study-inverse-bg);
 }
 
 .nn-study-shell {
@@ -659,7 +702,7 @@
 .nn-study-tab.is-active {
   background: var(--study-ink, #100C0A);
   border-color: var(--study-ink, #100C0A);
-  color: var(--nn-ivory, #FFFDF5);
+  color: var(--study-inverse-ink, var(--nn-ink, #100C0A));
 }
 
 .nn-study-question {
@@ -925,7 +968,7 @@
 }
 
 .nn-sketch-tools button:hover { background: rgba(23, 19, 19, .06); color: var(--nn-text, #100C0A); }
-.nn-sketch-tools button.is-on { background: var(--nn-tile-ink, #100C0A); color: var(--nn-ivory, #FFFDF5); }
+.nn-sketch-tools button.is-on { background: var(--nn-tile-ink, #100C0A); color: var(--study-inverse-ink, var(--nn-ink, #100C0A)); }
 .nn-sketch-tools button:disabled { opacity: .3; cursor: not-allowed; }
 
 /* The board is a box with a bottom padding that sets its aspect ratio, so the
@@ -1161,7 +1204,7 @@
 }
 
 .nn-study-scene small { opacity: .6; font-size: 9.5px; }
-.nn-study-scene.is-on { background: var(--nn-tile-ink, #100C0A); border-color: var(--nn-tile-ink, #100C0A); color: var(--nn-ivory, #FFFDF5); }
+.nn-study-scene.is-on { background: var(--nn-tile-ink, #100C0A); border-color: var(--nn-tile-ink, #100C0A); color: var(--study-inverse-ink, var(--nn-ink, #100C0A)); }
 
 .nn-study-insert { display: grid; gap: 8px; }
 .nn-study-insert p { margin: 0; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--nn-muted, #6D6862); font-weight: 700; }

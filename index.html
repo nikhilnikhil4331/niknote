@@ -162,6 +162,31 @@
         } catch (e) { /* private mode: the React hook resolves it instead */ }
       })();
     </script>
+    <!-- Application theme, before first paint.
+         This runs before any React so it covers every route, not just the ones
+         that happen to sit inside DesktopShell — dark mode used to install
+         itself from that shell alone, which is why Study, the editor and NikAI
+         stayed light while the dashboard was dark. Duplicated here on purpose:
+         a module import would arrive after the first paint, and the whole point
+         is that a dark-mode reader never sees a white frame. The keys and the
+         resolution order MUST match src/lib/theme.ts. -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var pref = localStorage.getItem('niknote.workspace.theme');
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'system') {
+            var legacy = localStorage.getItem('theme');
+            pref = legacy === 'dark' || legacy === 'light' ? legacy : 'system';
+          }
+          var dark = pref === 'dark' || (pref === 'system' &&
+            !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.setAttribute('data-nks-studio', dark ? 'midnight' : 'paper');
+          root.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) { /* private mode: useWorkspaceTheme resolves it on mount */ }
+      })();
+    </script>
   </head>
 
   <body>

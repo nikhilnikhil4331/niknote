@@ -46,9 +46,14 @@ describe('inline boot script is allowed by hash, not by unsafe-inline', () => {
 
   it('lists a hash for every inline script in index.html', () => {
     const scripts = inlineScripts(html);
-    // One, and only one, is expected: the theme bootstrap. A second one means
-    // someone added inline JS that the CSP will block in production.
-    expect(scripts).toHaveLength(1);
+    // Two are expected, and each has a documented job:
+    //   1. the marketing site's theme bootstrap (data-nks-boot-theme);
+    //   2. the application's theme bootstrap (class + data-nks-studio), which
+    //      has to run before React so a dark-mode reader never sees a white
+    //      frame on any route.
+    // A third one means someone added inline JS that the CSP will block in
+    // production, which is the case this assertion exists to catch.
+    expect(scripts).toHaveLength(2);
 
     const scriptSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src ')) ?? '';
     for (const body of scripts) {
@@ -58,12 +63,22 @@ describe('inline boot script is allowed by hash, not by unsafe-inline', () => {
     }
   });
 
-  it('keeps the theme bootstrap doing its one job', () => {
-    const [script] = inlineScripts(html);
-    expect(script).toContain('niknote.site.theme');
-    expect(script).toContain('data-nks-boot-theme');
-    // It must not become a place to put other logic.
-    expect(script).not.toMatch(/fetch\(|XMLHttpRequest|eval\(|document\.write/i);
-    expect(script.length).toBeLessThan(1200);
+  it('keeps each theme bootstrap doing only its own job', () => {
+    const [site, app] = inlineScripts(html);
+
+    expect(site).toContain('niknote.site.theme');
+    expect(site).toContain('data-nks-boot-theme');
+
+    // The application bootstrap must agree with src/lib/theme.ts: same keys,
+    // same resolution order, same three things painted.
+    expect(app).toContain('niknote.workspace.theme');
+    expect(app).toContain('data-nks-studio');
+    expect(app).toContain('colorScheme');
+
+    // Neither may become a place to put other logic.
+    for (const script of [site, app]) {
+      expect(script).not.toMatch(/fetch\(|XMLHttpRequest|eval\(|document\.write/i);
+      expect(script.length).toBeLessThan(1200);
+    }
   });
 });

@@ -37,6 +37,11 @@
   --nk-leaf: var(--nn-leaf);
 
   font-family: var(--nn-font-ui);
+  /* The backdrops are composed exactly as they were; only the room token is
+     allowed to move. In Midnight Studio nothing changes — the room is already
+     the logo's ink. In Paper Studio the room lifts to the ivory page so the
+     assistant stops being the one surface in the app that ignores the
+     reader's chosen studio. */
   background: var(--nk-room);
   color: var(--nk-text);
   min-height: 100dvh;
@@ -49,6 +54,24 @@
 
 /* The horizon: one radial of brand blue fading through coral. The same ramp
    the logo's landscape uses, and the only large area of colour in the room. */
+/*
+   Paper Studio. Only the room tokens move: the accents, the type and the
+   layout are the assistant's identity and stay put. Text, lines and muted
+   inks are recomputed from the ink rather than the ivory, because ivory text
+   on an ivory page is the same invisible-text bug the Study sheet had.
+*/
+html:not(.dark) .nn-nikai,
+html[data-nks-studio='paper'] .nn-nikai {
+  --nk-room: var(--nn-ivory);
+  --nk-surface: color-mix(in srgb, var(--nn-ivory) 92%, var(--nn-ink) 8%);
+  --nk-raised: var(--nn-ivory);
+  --nk-line: color-mix(in srgb, var(--nn-ink) 12%, transparent);
+  --nk-line-strong: color-mix(in srgb, var(--nn-ink) 24%, transparent);
+  --nk-text: var(--nn-ink);
+  --nk-muted: color-mix(in srgb, var(--nn-ink) 62%, transparent);
+  --nk-faint: color-mix(in srgb, var(--nn-ink) 40%, transparent);
+}
+
 .nn-nikai::before {
   content: '';
   position: absolute;

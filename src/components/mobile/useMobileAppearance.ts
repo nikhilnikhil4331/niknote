@@ -1,4 +1,10 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
+// Keys and resolution order come from @/lib/theme so this shell, the desktop
+// header, the boot script and the handwriting page can never disagree about
+// which key is authoritative.
+import { LEGACY_THEME_KEY, WORKSPACE_THEME_KEY } from '@/lib/theme';
+
+export { WORKSPACE_THEME_KEY };
 
 export interface MobileAppearance {
   theme: 'light' | 'dark';
@@ -17,11 +23,6 @@ const defaults: MobileAppearance = {
   animations: true,
   realPen: true,
 };
-
-/** The workspace preference key — one source of truth for the whole app. */
-export const WORKSPACE_THEME_KEY = 'niknote.workspace.theme';
-/** Legacy key written by the mobile Light/Dark switch and useDarkMode. */
-const LEGACY_THEME_KEY = 'theme';
 
 function readStoredTheme(): 'light' | 'dark' {
   try {
