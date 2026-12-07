@@ -233,3 +233,24 @@ describe('the wasm the Hindi voice asks for is in the build', () => {
     expect(config).toMatch(/plugins:\s*\[[\s\S]{0,400}onnxRuntimeWasmPlugin\(\)/);
   });
 });
+
+describe('the runtime Supertonic imports is a first-class dependency', () => {
+  // onnxruntime-web arrives transitively today (kokoro → transformers → ort).
+  // Relying on that would be a latent outage: a dedupe change, a transformer
+  // version bump, or a hosting install that hoists differently and the Hindi
+  // voice stops resolving an import that nothing in package.json promises.
+  it('is declared in dependencies', async () => {
+    const fs = await import('node:fs/promises');
+    const pkg = JSON.parse(await fs.readFile('package.json', 'utf8'));
+    expect(pkg.dependencies['onnxruntime-web']).toBeTruthy();
+  });
+
+  it('is pinned to the version kokoro already resolves, so there is one copy', async () => {
+    const fs = await import('node:fs/promises');
+    const pkg = JSON.parse(await fs.readFile('package.json', 'utf8'));
+    const installed = JSON.parse(
+      await fs.readFile('node_modules/onnxruntime-web/package.json', 'utf8'),
+    );
+    expect(pkg.dependencies['onnxruntime-web']).toBe(installed.version);
+  });
+});
