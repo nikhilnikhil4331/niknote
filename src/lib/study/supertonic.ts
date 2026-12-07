@@ -82,6 +82,8 @@ type OrtSession = { run(feeds: Record<string, unknown>): Promise<Record<string, 
 type OrtModule = {
   Tensor: new (type: string, data: ArrayLike<number | bigint>, dims: number[]) => unknown;
   InferenceSession: { create(path: string, options?: Record<string, unknown>): Promise<OrtSession> };
+  /** Runtime configuration: thread count, proxy worker, wasm path overrides. */
+  env: { wasm?: Record<string, unknown> } & Record<string, unknown>;
 };
 
 type Style = { ttl: unknown; dp: unknown };
@@ -205,6 +207,21 @@ export async function prepareSupertonic(
     // iframes that cross-origin isolation would break. Threads without that
     // isolation silently produce scrambled audio — the upstream demo documents
     // exactly that failure. One thread is slower and correct.
+    // wasmPaths is deliberately left alone.
+    //
+    // The bundle resolves its own binary through
+    //   new URL('ort-wasm-simd-threaded.jsep.wasm', import.meta.url)
+    // which Vite rewrites at build time to the content-hashed file it emitted.
+    // Overriding wasmPaths skips that inline path and makes the runtime fetch
+    // an external .mjs glue file by a fixed name — a file the build does not
+    // emit, so it would 404. Serving from our own origin is already what the
+    // rewrite does, which is what matters for CSP and offline.
+    ort.env.wasm = {
+      ...(ort.env.wasm ?? {}),
+      numThreads: 1,
+      proxy: false,
+    };
+
     const sessionOptions = {
       executionProviders: ['wasm'],
       graphOptimizationLevel: 'all',

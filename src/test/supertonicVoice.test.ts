@@ -207,15 +207,12 @@ describe('the catalogue', () => {
   });
 });
 
-describe('the wasm the Hindi voice asks for is in the build', () => {
-  // Rollup emits only the wasm variant its static import graph reaches, and for
-  // onnxruntime-web that is the JSEP build. Supertonic cannot use it: it pins
-  // numThreads: 1, and the threaded build needs cross-origin isolation this app
-  // deliberately does not have (it would break the auth and payment iframes).
-  //
-  // So the model loads a *different* file, by its canonical name, at runtime.
-  // If the build does not copy it the Hindi voice 404s — and only on the first
-  // Devanagari scene, which is the least-exercised path in the product.
+describe('the wasm the runtime asks for by name is in the build', () => {
+  // Rollup emits the variant its import graph reaches, under a content hash.
+  // The runtime also asks for a canonical, unhashed name at certain points
+  // (Kokoro can select the wasm-only backend from device capability). A name
+  // the build never emits is a 404 that only appears for readers whose device
+  // takes that branch, so it has to be asserted rather than assumed.
   it('copies every onnxruntime wasm variant, not just the one Rollup reaches', async () => {
     const fs = await import('node:fs/promises');
     const dist = await fs.readdir('dist/assets').catch(() => [] as string[]);
@@ -252,5 +249,27 @@ describe('the runtime Supertonic imports is a first-class dependency', () => {
       await fs.readFile('node_modules/onnxruntime-web/package.json', 'utf8'),
     );
     expect(pkg.dependencies['onnxruntime-web']).toBe(installed.version);
+  });
+});
+
+describe('the runtime is allowed to resolve its own wasm', () => {
+  // The bundle rewrites `new URL('ort-wasm-...jsep.wasm', import.meta.url)` at
+  // build time to the hashed file it emits. Setting wasmPaths skips that
+  // inline path and makes the library fetch an external .mjs glue file by a
+  // fixed name that the build never emits — a 404 on first use. This test
+  // exists because a well-meant "pin the wasm path" change is exactly how it
+  // gets reintroduced.
+  it('does not override wasmPaths', async () => {
+    const fs = await import('node:fs/promises');
+    const src = await fs.readFile('src/lib/study/supertonic.ts', 'utf8');
+    // Only the assignments count; prose explaining why it is not set is fine.
+    expect(src).not.toMatch(/wasmPaths\s*[:=]/);
+  });
+
+  it('still pins one thread and disables the proxy worker', async () => {
+    const fs = await import('node:fs/promises');
+    const src = await fs.readFile('src/lib/study/supertonic.ts', 'utf8');
+    expect(src).toMatch(/numThreads:\s*1/);
+    expect(src).toMatch(/proxy:\s*false/);
   });
 });

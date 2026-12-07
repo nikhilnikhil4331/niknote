@@ -86,21 +86,22 @@ function niknoteLocalAIPlugin(): Plugin {
 }
 
 /**
- * Copies every ONNX Runtime WebAssembly build into the output.
+ * Copies the wasm build that Kokoro and Supertonic *disagree* about.
  *
- * Rollup only emits the wasm variant that the static import graph can reach,
- * and for `onnxruntime-web` that is `ort-wasm-simd-threaded.jsep.wasm` — the
- * JSEP build. Study Studio needs a second, different file at runtime:
+ * `import('onnxruntime-web')` resolves to ort.bundle.min.mjs, and that bundle
+ * only ever names one binary: ort-wasm-simd-threaded.jsep.wasm. Vite rewrites
+ * the bundle's `new URL(..., import.meta.url)` to the hashed copy it emits, so
+ * that file is handled — and it is the one this plugin must not disturb.
  *
- *   Kokoro         → the JSEP build (it asks for WebGPU-capable ops)
- *   Supertonic     → `ort-wasm-simd-threaded.wasm`, because it pins
- *                    numThreads: 1 and cannot use the threaded/JSEP build
+ * The wasm-only build (ort.wasm.bundle.min.mjs, what `onnxruntime-web/wasm`
+ * resolves to) names ort-wasm-simd-threaded.wasm instead. Kokoro selects its
+ * backend from device capability and can land on that path, at which point the
+ * canonical, unhashed name is requested at runtime. Rollup emitted no such
+ * file, so the request 404s — and only for readers whose device takes that
+ * branch, which is exactly the class of bug that survives a happy-path test.
  *
- * Without this, the Hindi voice fails at load with a 404 for a file that was
- * never copied — a failure that only appears the first time a reader opens a
- * Devanagari study sheet, which is exactly the path least likely to be tested
- * by hand. Copying both is ~41 MB of build output that never enters the
- * browser unless a model is actually loaded.
+ * Shipping both costs ~31 MB of build output that a reader never downloads
+ * unless a model actually initialises on the variant that needs it.
  */
 function onnxRuntimeWasmPlugin(): Plugin {
   return {
@@ -116,17 +117,13 @@ function onnxRuntimeWasmPlugin(): Plugin {
       } catch {
         return; // package absent: nothing to copy, and not this plugin's job to say so
       }
+      // Canonical names only. The hashed copies are Rollup's business; these
+      // exist because the runtime asks for them by name and knows no hashes.
       const wasm = names.filter((n) => n.endsWith('.wasm'));
       if (wasm.length === 0) return;
       await fs.mkdir(out, { recursive: true });
       await Promise.all(
-        wasm.map(async (name) => {
-          const target = path.join(out, name);
-          // Rollup already emitted a content-hashed copy of one variant. Always
-          // write the canonical name too, because onnxruntime-web resolves its
-          // wasm by that name at runtime and knows nothing about hashes.
-          await fs.copyFile(path.join(src, name), target);
-        }),
+        wasm.map((name) => fs.copyFile(path.join(src, name), path.join(out, name))),
       );
     },
   };
