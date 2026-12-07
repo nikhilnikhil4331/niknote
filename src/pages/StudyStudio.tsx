@@ -309,6 +309,71 @@ export default function StudyStudio() {
   useEffect(() => { timeRef.current = time; }, [time]);
 
   /**
+   * Player keyboard shortcuts.
+   *
+   * A narrated study sheet is watched like a video, so it should answer to the
+   * same keys: space to play or pause, arrows to step a scene, J/K/L for the
+   * -10s / play / +10s pattern that video editors and YouTube share.
+   *
+   * Two rules keep this from being a nuisance:
+   *   · typing wins — if focus is in an input, textarea or contenteditable,
+   *     space belongs to the person writing, not to the player;
+   *   · a focused button keeps its own activation, so space on a focused
+   *     control does not also toggle playback (that would fire twice).
+   */
+  useEffect(() => {
+    if (phase !== 'ready' || !script) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const typing =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable === true;
+      if (typing) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const isButton = tag === 'BUTTON';
+      const jump = (delta: number) => {
+        event.preventDefault();
+        setTime((t) => Math.max(0, Math.min(script.durationSeconds, t + delta)));
+      };
+
+      switch (event.key) {
+        case ' ':
+        case 'k':
+        case 'K':
+          // Space on a focused button activates that button by itself; taking
+          // it here too would fire twice (once as a click, once as playback).
+          if (isButton && event.key === ' ') return;
+          event.preventDefault();
+          setPlaying((p) => !p);
+          break;
+        case 'ArrowRight':
+          // Shift+arrow jumps a scene's worth instead of a nudge.
+          jump(event.shiftKey ? 30 : 10);
+          break;
+        case 'ArrowLeft':
+          jump(event.shiftKey ? -30 : -10);
+          break;
+        case 'j':
+        case 'J':
+          jump(-10);
+          break;
+        case 'l':
+        case 'L':
+          jump(10);
+          break;
+        default:
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, script]);
+
+  /**
    * Load the neural voice, on an explicit press only.
    *
    * This is the one place in the app that fetches ~90 MB, so it is never

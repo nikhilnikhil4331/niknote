@@ -168,6 +168,14 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
 
           <div className="nn-deck-track-wrap">
             <span className="nn-deck-time">{clock(time)}</span>
+            {/*
+              A native range input already gives arrow-key seeking, Home/End and
+              a focus ring for free, which is why this is an input and not a
+              div with a click handler. What it does not give is the behaviour
+              people expect from a video player: arrows of one second are too
+              small to be useful, and the labels were never announced. Both are
+              fixed here rather than reimplementing the control.
+            */}
             <input
               className="nn-deck-track"
               type="range"
@@ -176,7 +184,26 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
               step={1}
               value={Math.round(time)}
               onChange={(e) => onSeek(Number(e.target.value))}
+              onKeyDown={(e) => {
+                // ±5s / ±15s on arrows and PageUp/PageDown, matching the
+                // convention of every video scrubber people already use.
+                const step = e.shiftKey ? 15 : 5;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  onSeek(Math.min(duration, time + step));
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  onSeek(Math.max(0, time - step));
+                } else if (e.key === 'PageUp') {
+                  e.preventDefault();
+                  onSeek(Math.min(duration, time + 30));
+                } else if (e.key === 'PageDown') {
+                  e.preventDefault();
+                  onSeek(Math.max(0, time - 30));
+                }
+              }}
               aria-label="Video position"
+              aria-valuetext={`${clock(time)} of ${clock(duration)}`}
               style={{ ['--pct' as string]: `${pct}%` }}
             />
             <span className="nn-deck-time">{clock(duration)}</span>

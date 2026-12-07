@@ -142,3 +142,45 @@ describe('the editor is readable in both studios', () => {
     expect(editor).toContain('var(--nn-border)');
   });
 });
+
+describe('the player answers the keyboard, not only the pointer', () => {
+  const deck = readFileSync('src/components/study/StudyDeck.tsx', 'utf8');
+  const studio = readFileSync('src/pages/StudyStudio.tsx', 'utf8');
+
+  it('keeps the scrubber a native range input, so arrows and Home/End work', () => {
+    // A div with an onClick would look identical and be unusable without a
+    // mouse. `type="range"` is the reason keyboard seeking works at all.
+    expect(deck).toMatch(/type="range"/);
+    expect(deck).toContain('nn-deck-track');
+  });
+
+  it('gives the scrubber a real value announcement', () => {
+    // Screen readers otherwise announce "37" with no unit and no total.
+    expect(deck).toContain('aria-valuetext');
+    expect(deck).toMatch(/aria-valuetext=\{`\$\{clock\(time\)\} of \$\{clock\(duration\)\}`\}/);
+  });
+
+  it('seeks in useful steps rather than one second at a time', () => {
+    expect(deck).toMatch(/shiftKey \? 15 : 5/);
+    expect(deck).toMatch(/time \+ 30/);
+  });
+
+  it('binds space / arrows / J-K-L at the page level', () => {
+    expect(studio).toContain("case ' '");
+    expect(studio).toContain("case 'ArrowRight'");
+    expect(studio).toMatch(/case 'j':/);
+    expect(studio).toMatch(/case 'l':/);
+  });
+
+  it('never steals keys from someone typing', () => {
+    // Space is the most common character in an answer box. Hijacking it for
+    // play/pause would make the page hostile to the people using it.
+    expect(studio).toMatch(/tag === 'INPUT'/);
+    expect(studio).toMatch(/tag === 'TEXTAREA'/);
+    expect(studio).toMatch(/isContentEditable/);
+  });
+
+  it('does not double-fire when a button already has focus', () => {
+    expect(studio).toContain("isButton && event.key === ' '");
+  });
+});
