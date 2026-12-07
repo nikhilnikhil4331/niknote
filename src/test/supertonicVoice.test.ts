@@ -146,23 +146,26 @@ describe('float PCM becomes a playable WAV', () => {
     };
   };
 
-  it('writes a well-formed 24 kHz mono 16-bit header', async () => {
-    const wav = await readWav(pcmToWav([0, 0.5, -0.5], 24000));
+  // The rate is whatever tts.json declares (ae.sample_rate = 44100 for
+  // Supertonic 3), read at runtime rather than hardcoded. The writer itself is
+  // rate-agnostic, so this pins the header maths at a rate the model uses.
+  it('writes a well-formed mono 16-bit header at the model rate', async () => {
+    const wav = await readWav(pcmToWav([0, 0.5, -0.5], 44100));
     expect(wav.riff).toBe('RIFF');
     expect(wav.wave).toBe('WAVE');
     expect(wav.fmt).toBe('fmt ');
     expect(wav.data).toBe('data');
     expect(wav.audioFormat).toBe(1); // PCM, not float
     expect(wav.channels).toBe(1);
-    expect(wav.sampleRate).toBe(24000);
+    expect(wav.sampleRate).toBe(44100);
     expect(wav.bitsPerSample).toBe(16);
     // The byte rate has to agree with the other fields or players desync.
-    expect(wav.byteRate).toBe(24000 * 1 * 2);
+    expect(wav.byteRate).toBe(44100 * 1 * 2);
   });
 
   it('sizes the file from the sample count, not a guess', async () => {
     const n = 1000;
-    const wav = await readWav(pcmToWav(new Array(n).fill(0), 24000));
+    const wav = await readWav(pcmToWav(new Array(n).fill(0), 44100));
     expect(wav.dataSize).toBe(n * 2);
     expect(wav.totalBytes).toBe(44 + n * 2);
   });
@@ -170,7 +173,7 @@ describe('float PCM becomes a playable WAV', () => {
   it('clamps instead of wrapping when the vocoder overshoots', async () => {
     // A diffusion vocoder can emit values outside [-1, 1]. Scaled blindly into
     // Int16 they wrap to the opposite rail — an audible click on every peak.
-    const wav = await readWav(pcmToWav([2.5, -2.5, 0], 24000));
+    const wav = await readWav(pcmToWav([2.5, -2.5, 0], 44100));
     const v = new DataView(wav.buf);
     expect(v.getInt16(44, true)).toBe(32767);
     expect(v.getInt16(46, true)).toBe(-32768);
@@ -178,7 +181,7 @@ describe('float PCM becomes a playable WAV', () => {
   });
 
   it('handles an empty utterance without crashing', async () => {
-    const wav = await readWav(pcmToWav([], 24000));
+    const wav = await readWav(pcmToWav([], 44100));
     expect(wav.dataSize).toBe(0);
     expect(wav.totalBytes).toBe(44);
   });
