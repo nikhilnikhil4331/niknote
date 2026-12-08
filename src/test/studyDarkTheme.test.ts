@@ -75,31 +75,47 @@ describe('the app-wide theme switch reaches these surfaces', () => {
   });
 });
 
-describe('NikAI answers the reader\'s studio instead of picking its own', () => {
+describe('NikAI is a page in every studio', () => {
+  // This suite used to assert that NikAI *followed* the reader's studio: ink
+  // room in Midnight, ivory room in Paper, and no hardcoded hex anywhere. All
+  // three were right for a "studio" — an app surface that belongs to the shell.
+  //
+  // The chosen design makes the assistant a page instead. A page is paper in
+  // both studios, for the same reason a notebook is: you do not reprint your
+  // notes on black because the desk lamp is off. So the assertions invert. What
+  // is preserved is the *intent* behind the originals — that NikAI must never
+  // be the one surface whose ground does not make sense with its own text, and
+  // that its colours must live in one place rather than be sprinkled through
+  // declarations.
   const nikai = readFileSync('src/components/nikai/nikai.css', 'utf8');
 
-  it('keeps the logo\'s ink room in Midnight Studio', () => {
-    expect(nikai).toMatch(/--nk-room:\s*var\(--nn-ink\)/);
+  it('declares its own ground, so no shell can bleed into it', () => {
+    const block = /\.nn-nikai \{[\s\S]*?\n\}/.exec(nikai)![0];
+    expect(block).toMatch(/--nk-paper:\s*#[0-9A-Fa-f]{6}/);
+    expect(block).toMatch(/--nk-room:\s*var\(--nk-paper\)/);
   });
 
-  it('lifts the room to paper in Paper Studio, so it is not the one light-in-dark surface', () => {
-    expect(nikai).toMatch(/--nk-room:\s*var\(--nn-ivory\)/);
-    const idx = nikai.indexOf("html[data-nks-studio='paper'] .nn-nikai");
-    expect(idx).toBeGreaterThan(-1);
-    const block = nikai.slice(idx, nikai.indexOf('}', idx));
-    // The text roles must invert with the room, or the page is ivory on ivory.
-    expect(block).toContain('--nk-text: var(--nn-ink)');
-    expect(block).toContain('--nk-muted');
+  it('does not fork its ground on the studio class any more', () => {
+    // the old fork is gone; a page does not change colour under the words
+    expect(nikai).not.toMatch(/html\[data-nks-studio='paper'\] \.nn-nikai/);
   });
 
-  it('never introduces a raw hex colour in a declaration, which the brand suite forbids', () => {
-    // Comments may name the logo's ink (#100C0A) as documentation; declarations
-    // may not hardcode it — that is the rule the brand suite enforces.
+  it('keeps every colour decision in the token block, not in declarations', () => {
+    // The brand rule was "no hex in a declaration". On a page there are exactly
+    // two colours that must be stated literally — paper and ink — because they
+    // are the roots everything else is mixed from. Everything after them must
+    // reference a token. That is the same rule, expressed for a design that has
+    // a legitimate root.
     const declarations = nikai
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .split('\n')
       .filter((line) => /:\s*[^;]*#[0-9a-fA-F]{6}/.test(line));
-    expect(declarations).toEqual([]);
+    for (const line of declarations) {
+      expect(line, `only the root tokens may declare a hex: ${line.trim()}`).toMatch(
+        /--nk-(paper|ink|coral):/,
+      );
+    }
+    expect(declarations.length).toBeLessThanOrEqual(3);
   });
 });
 

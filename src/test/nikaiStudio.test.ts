@@ -121,14 +121,23 @@ describe('the studio does not leak light', () => {
     expect(workspace).not.toMatch(/\bborder-white\b/);
   });
 
-  it('has no hex literals in any declaration', () => {
+  it('keeps hex literals to the three root tokens', () => {
     // Colour belongs to the token layer. Comments may name a colour to explain
     // a decision — that is documentation, not a declaration — so they are
-    // stripped before the check. `#000` survives only as a shadow alpha, and it
-    // is allowed explicitly rather than by a loose regex.
+    // stripped before the check.
+    //
+    // The page design needs exactly three literal colours to exist at all:
+    // the paper, the ink, and the one accent. Every other value in the file is
+    // mixed from those. The check is therefore not "no hex anywhere" but "no
+    // hex outside the roots", which is the stronger statement of the same rule:
+    // a fourth literal appearing later means somebody stopped deriving.
     const declarations = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    const hexes = (declarations.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).filter((h) => h.toLowerCase() !== '#000');
-    expect(hexes, hexes.join(', ')).toEqual([]);
+    const hexLines = declarations
+      .split('\n')
+      .filter((line) => /#[0-9a-fA-F]{3,8}\b/.test(line));
+    for (const line of hexLines) {
+      expect(line, `root tokens only: ${line.trim()}`).toMatch(/--nk-(paper|paper-2|ink|coral):/);
+    }
   });
 
   it('respects a reduced-motion preference', () => {

@@ -22,65 +22,122 @@
    ============================================================ */
 
 .nn-nikai {
-  --nk-room: var(--nn-ink);              /* #100C0A, the logo's ink */
-  --nk-surface: color-mix(in srgb, var(--nn-ink) 88%, var(--nn-ivory) 12%);
-  --nk-raised: color-mix(in srgb, var(--nn-ink) 78%, var(--nn-ivory) 22%);
-  --nk-line: color-mix(in srgb, var(--nn-ivory) 12%, transparent);
-  --nk-line-strong: color-mix(in srgb, var(--nn-ivory) 22%, transparent);
-  --nk-text: var(--nn-ivory);
-  --nk-muted: color-mix(in srgb, var(--nn-ivory) 58%, transparent);
-  --nk-faint: color-mix(in srgb, var(--nn-ivory) 38%, transparent);
+  /*
+     PAPER FIRST.
 
-  --nk-blue: var(--nn-blue);
-  --nk-coral: var(--nn-coral);
-  --nk-yellow: var(--nn-yellow);
-  --nk-leaf: var(--nn-leaf);
+     The assistant is now a notebook, not a studio: the room is the cream page,
+     the type is the logo's ink, and the only colour that carries meaning is the
+     coral. That is a different product shot from the previous dark room, and it
+     is the one that matches the chosen design — NikNote is paper, and an
+     assistant that opens onto a black screen looked like a separate app that
+     happened to share a logo.
+
+     The three-accent palette is retired. Blue and yellow were doing work in the
+     dark room because everything else was dark; on paper they read as highlighter
+     spills, and a page with three competing accents cannot be scanned. One accent
+     plus a hairline grid is what makes the page feel printed rather than dressed.
+
+     Faint ruled grid: the whole screen is a sheet from a maths book, drawn as two
+     repeating gradients so there is no image to load and the lines stay 1px at
+     any zoom.
+  */
+  /* The two colours the whole surface is built from, declared here rather than
+     inherited: NikAI is a page inside a shell that may be dark, and a page is
+     paper regardless of what room it sits in. Everything else in this file is
+     mixed from these two, so there is exactly one place to change them. */
+  --nk-paper: #F4F0E8;
+  --nk-ink: #191821;
+  --nk-paper-2: color-mix(in srgb, var(--nk-paper) 92%, #fff 8%);
+  --nk-room: var(--nk-paper);
+  --nk-surface: var(--nk-paper-2);
+  --nk-raised: var(--nk-paper);
+  --nk-line: color-mix(in srgb, var(--nk-ink) 16%, transparent);
+  --nk-line-strong: color-mix(in srgb, var(--nk-ink) 34%, transparent);
+  --nk-text: var(--nk-ink);
+  --nk-muted: color-mix(in srgb, var(--nk-ink) 62%, transparent);
+  --nk-faint: color-mix(in srgb, var(--nk-ink) 40%, transparent);
+  --nk-grid: color-mix(in srgb, var(--nk-ink) 6%, transparent);
+
+  /* One accent. Everything that used to reach for blue or yellow reaches for
+     coral now, so the page has a single place to look. */
+  --nk-coral: #E8553F;
+  --nk-blue: var(--nk-coral);
+  --nk-yellow: var(--nk-coral);
+  --nk-leaf: var(--nk-coral);
+
+  /*
+     The stylesheet below this block predates the paper treatment and reaches
+     for the app-wide `--nn-*` vocabulary (--nn-ink, --nn-ivory, --nn-blue …).
+     Those are defined on other shells, not here, so on a page that only loads
+     NikAI they resolved to nothing and every one of those rules silently
+     dropped. Rather than rewrite two hundred declarations, the vocabulary is
+     bound to the two colours above: ink is ink, ivory is paper, and the old
+     three-accent names all point at the single accent. Anything already using
+     --nk-* is unaffected.
+  */
+  --nn-ink: var(--nk-ink);
+  --nn-ivory: var(--nk-paper);
+  --nn-coral: var(--nk-coral);
+  --nn-blue: var(--nk-coral);
+  --nn-yellow: var(--nk-coral);
+  --nn-leaf: var(--nk-coral);
+  --nn-surface: var(--nk-surface);
+  --nn-muted: var(--nk-muted);
 
   font-family: var(--nn-font-ui);
-  /* The backdrops are composed exactly as they were; only the room token is
-     allowed to move. In Midnight Studio nothing changes — the room is already
-     the logo's ink. In Paper Studio the room lifts to the ivory page so the
-     assistant stops being the one surface in the app that ignores the
-     reader's chosen studio. */
-  background: var(--nk-room);
   color: var(--nk-text);
   min-height: 100dvh;
-  /* The paper texture, inverted and cut to 6%: enough to feel printed, not
-     enough to interfere with a chart or a code block. */
+  /*
+     A maths-book grid, and nothing else.
+
+     This declaration used to be overwritten twenty lines later by a radial dot
+     texture left over from the dark room, so the grid never appeared and the
+     page looked like flat cream. One background, stated once: 24px cells,
+     hairline only — enough to read as paper under a long answer, quiet enough
+     that a chart or a code block still sits cleanly on top of it.
+  */
+  background-color: var(--nk-room);
   background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--nn-ivory) 7%, transparent) 1px, transparent 0);
-  background-size: 24px 24px;
+    repeating-linear-gradient(to right, var(--nk-grid) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, var(--nk-grid) 0 1px, transparent 1px 24px);
 }
 
-/* The horizon: one radial of brand blue fading through coral. The same ramp
-   the logo's landscape uses, and the only large area of colour in the room. */
 /*
-   Paper Studio. Only the room tokens move: the accents, the type and the
-   layout are the assistant's identity and stay put. Text, lines and muted
-   inks are recomputed from the ink rather than the ivory, because ivory text
-   on an ivory page is the same invisible-text bug the Study sheet had.
-*/
-html:not(.dark) .nn-nikai,
-html[data-nks-studio='paper'] .nn-nikai {
-  --nk-room: var(--nn-ivory);
-  --nk-surface: color-mix(in srgb, var(--nn-ivory) 92%, var(--nn-ink) 8%);
-  --nk-raised: var(--nn-ivory);
-  --nk-line: color-mix(in srgb, var(--nn-ink) 12%, transparent);
-  --nk-line-strong: color-mix(in srgb, var(--nn-ink) 24%, transparent);
-  --nk-text: var(--nn-ink);
-  --nk-muted: color-mix(in srgb, var(--nn-ink) 62%, transparent);
-  --nk-faint: color-mix(in srgb, var(--nn-ink) 40%, transparent);
-}
+   There is no light/dark fork here.
 
+   The page is paper in both studios, because it is a page: an answer is
+   something you read and keep, and a reader who chose the dark editor has not
+   asked for their notes to be printed on black. The room around it can take
+   the shell's tone — the header still does — but the sheet does not change
+   colour underneath the words while they are being read.
+*/
+
+/*
+   Where the glow used to be, a margin.
+
+   The old backdrop was an oversized blue-and-coral radial: a stage light over
+   the answer, which is right for a studio and wrong for a page. A real
+   notebook's left edge is where you write your own marks, so the coral is spent
+   on a single vertical rule that runs the height of the sheet and gives every
+   answer a margin to hang off. Cheap, quiet, and instantly recognisable as a
+   page rather than a card.
+*/
 .nn-nikai::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 420px;
+  top: 0;
+  bottom: 0;
+  left: clamp(18px, 4vw, 56px);
+  width: 2px;
   pointer-events: none;
-  background:
-    radial-gradient(60% 100% at 68% 0%, color-mix(in srgb, var(--nn-blue) 22%, transparent) 0%, transparent 62%),
-    radial-gradient(46% 80% at 30% 0%, color-mix(in srgb, var(--nn-coral) 10%, transparent) 0%, transparent 60%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--nk-coral) 118px,
+    var(--nk-coral) calc(100% - 118px),
+    transparent 100%
+  );
+  opacity: .78;
   z-index: 0;
 }
 .nn-nikai > * { position: relative; z-index: 1; }
@@ -134,7 +191,7 @@ html[data-nks-studio='paper'] .nn-nikai {
   background: var(--nk-raised);
   border: 1px solid var(--nk-line-strong);
   border-radius: var(--nn-radius-lg);
-  box-shadow: 0 24px 60px color-mix(in srgb, #000 45%, transparent);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--nk-ink) 45%, transparent);
   color: var(--nk-text);
   transition: border-color 160ms var(--nn-ease-standard);
 }
@@ -483,3 +540,77 @@ html[data-nks-studio='paper'] .nn-nikai {
   border-radius: 5px;
 }
 .nn-nikai *::-webkit-scrollbar-track { background: transparent; }
+
+/* ==========================================================================
+   The component's Tailwind vocabulary, translated.
+
+   NikAIWorkspace is written in utility classes rather than the `nk-*` classes
+   this file defines: it reaches for `text-slate-700`, `bg-blue-50`,
+   `border-blue-200` and the app's own `nn-surface` / `nn-text-blue`. That was
+   fine in the dark studio, where blue-on-charcoal was the brand. On paper it
+   is a different product: pale blue chips on cream read as a form from 2013,
+   and a blue accent competes with the coral that the chosen design reserves
+   for the thing you should look at.
+
+   Rather than rewrite several hundred class names in a 2,500-line component,
+   the names are redefined inside the NikAI scope. Specificity is `.nn-nikai
+   .text-slate-700`, one class-plus-parent, so it beats Tailwind's single
+   class without `!important` and stays local: nothing outside the assistant
+   changes.
+
+   Mapping, and why:
+     slate-900…600  -> ink (headings and body: one ink, weight does the work)
+     slate-500/400  -> muted (metadata, captions)
+     bg-slate-50/100, border-slate-100/200 -> paper (surfaces are the sheet)
+     blue-950…500   -> ink or coral: text keeps ink, fills become coral wash
+   ========================================================================== */
+
+.nn-nikai .text-slate-900,
+.nn-nikai .text-slate-800,
+.nn-nikai .text-slate-700,
+.nn-nikai .text-slate-600 { color: var(--nk-ink); }
+
+.nn-nikai .text-slate-500,
+.nn-nikai .text-slate-400 { color: var(--nk-muted); }
+
+.nn-nikai .bg-slate-50,
+.nn-nikai .bg-slate-100 { background-color: color-mix(in srgb, var(--nk-ink) 5%, transparent); }
+
+.nn-nikai .border-slate-100,
+.nn-nikai .border-slate-200 { border-color: var(--nk-line); }
+
+/* Blue becomes the single accent. Text that was blue is now ink, because
+   colour on a page should mean "this is the point", not "this is a link". */
+.nn-nikai .text-blue-950,
+.nn-nikai .text-blue-700,
+.nn-nikai .text-blue-600,
+.nn-nikai .text-blue-500 { color: var(--nk-ink); }
+
+.nn-nikai .bg-blue-50,
+.nn-nikai .bg-blue-100 {
+  background-color: color-mix(in srgb, var(--nk-coral) 9%, transparent);
+}
+
+.nn-nikai .border-blue-100,
+.nn-nikai .border-blue-200,
+.nn-nikai .border-blue-300 { border-color: var(--nk-line); }
+
+.nn-nikai .border-blue-500,
+.nn-nikai .border-blue-600 { border-color: var(--nk-coral); }
+
+.nn-nikai .ring-blue-300 { --tw-ring-color: color-mix(in srgb, var(--nk-coral) 45%, transparent); }
+
+/* The one place a filled accent belongs. */
+.nn-nikai .bg-blue-600 {
+  background-color: var(--nk-coral);
+  /* On coral, white is the only legible text colour, and it is the one place in
+     the page that is allowed to be pure white — every other surface is paper. */
+  color: var(--nk-paper-2);
+}
+
+/* -- the app's own tokens, re-bound to the page -------------------------- */
+
+.nn-nikai .nn-surface { background-color: var(--nk-paper-2); }
+.nn-nikai .nn-surface-secondary { background-color: var(--nk-paper); }
+.nn-nikai .nn-text-secondary { color: var(--nk-muted); }
+.nn-nikai .nn-text-blue { color: var(--nk-ink); }
