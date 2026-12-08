@@ -423,6 +423,38 @@
   overflow: hidden;
 }
 
+/* The camera. One transform moves the entire picture — subject, grid and all
+   — which is what makes the frame feel filmed rather than laid out. It is
+   driven per-frame from shotAt(), so seeking lands on the same position that
+   playback would have reached. The transition only smooths the tiny gap
+   between rAF ticks; it is short on purpose, because a long one would lag the
+   camera behind the scrubbing finger. */
+.nn-stage-camera {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 46%;
+  will-change: transform;
+  transition: transform .12s linear;
+}
+.nn-stage.is-paused .nn-stage-camera { transition: none; }
+
+/* A faint paper grid inside the moving frame. It gives the camera something to
+   move *against* — without a textured ground, a 3% push-in is invisible. */
+.nn-stage-grid {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--study-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--study-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: .5;
+  transform: translate3d(0, 0, 0);
+}
+
 .nn-stage.is-paused { background: var(--study-sunk); }
 
 .nn-stage-chrome {
@@ -454,6 +486,15 @@
 
 .nn-stage-title p { margin: 0; font-size: 12px; color: var(--study-muted); max-width: 52ch; }
 
+/*
+   Karaoke emphasis: the word being said is inked, the rest stay muted. This is
+   the cheapest thing that makes a narrated frame feel followed rather than
+   merely captioned, and it needs no extra timing data — direction.ts derives
+   the word index from the same beat clock the voice is running on.
+*/
+.nn-word { transition: color .12s linear; }
+.nn-word.is-spoken { color: var(--study-ink); }
+
 .nn-stage-heading {
   margin: 0 0 8px;
   font-family: var(--nn-font-text);
@@ -469,7 +510,10 @@
   gap: 8px;
   font-size: 12px;
   line-height: 1.5;
-  animation: nn-stage-in .28s ease-out both;
+  /* Arrival is computed per bullet in VideoStage so it can be tied to the
+     sentence that introduces it. A CSS animation here would fire once on
+     mount and then be wrong for every frame that follows. */
+  will-change: opacity, transform;
 }
 
 .nn-stage-bullet { width: 7px; height: 7px; border-radius: 2px; background: var(--study-yellow); margin-top: 6px; }
@@ -1557,6 +1601,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nn-ai-spinner { animation: none; }
+
+  /*
+     The camera is a small movement, but it is a movement that runs for the
+     whole video and never stops, which is exactly the kind of thing a person
+     with vestibular sensitivity turned this setting on to avoid. The stage
+     still changes — the words still light up, the bullets still arrive — it
+     just stops gliding between shots.
+  */
+  .nn-stage-camera { transform: none !important; transition: none !important; }
+  .nn-stage-grid { transform: none !important; }
+  .nn-word { transition: none !important; }
 }
 
 /* --------------------------------------------------------- the questions -- */

@@ -69,6 +69,10 @@ export interface StudyDeckProps {
   onToggleQuestion: (i: number) => void;
   onRevealAll: () => void;
 
+  /** false = revision cut, true = full lesson. */
+  detail: boolean;
+  onChangeDetail: (next: boolean) => void;
+
   onReset: () => void;
 }
 
@@ -79,6 +83,7 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
   voiceLang, onVoiceLang, kokoroVoice, onKokoroVoice, onPreviewVoice,
   hindiVoice, onHindiVoice, hindiLoad, hindiReady,
   openQuestion, onToggleQuestion, onRevealAll,
+  detail, onChangeDetail,
   onReset,
 }) => {
   const [voicePanel, setVoicePanel] = useState(false);
@@ -101,7 +106,7 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
     return { lead: first ?? '', tail: rest.join(' ') };
   }, [aiStudy, result]);
 
-  const chapters = scenes.slice(0, 8);
+  const chapters = scenes;
 
   return (
     <div className="nn-deck">
@@ -234,6 +239,31 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
               aria-controls="nn-deck-chapters"
             >
               Chapters <ChevronRight size={13} className={cn('nn-deck-chev', chapterPanel && 'is-open')} />
+            </button>
+          </div>
+
+          {/*
+            Depth is a property of the walkthrough, not a settings page, so it
+            lives in the player's own toolbar. Two named cuts beat one checkbox:
+            "Revision" says what the short version is FOR, "Full lesson" says
+            what the long one does, and neither needs a tooltip.
+          */}
+          <div className="nn-deck-depth" role="group" aria-label="How detailed the walkthrough is">
+            <button
+              type="button"
+              className={cn('nn-deck-depth-btn', !detail && 'is-on')}
+              onClick={() => onChangeDetail(false)}
+              aria-pressed={!detail}
+            >
+              Revision
+            </button>
+            <button
+              type="button"
+              className={cn('nn-deck-depth-btn', detail && 'is-on')}
+              onClick={() => onChangeDetail(true)}
+              aria-pressed={detail}
+            >
+              Full lesson
             </button>
           </div>
         </div>

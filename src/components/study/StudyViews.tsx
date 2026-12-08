@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import type { Diagram, Scene, VideoScript } from '@/lib/study/analyse';
 import type { DiagramFrame } from '@/lib/study/diagrams';
 import { clock } from '@/lib/study/narrate';
+import { easeOut, shotAt } from '@/lib/study/direction';
 
 // ------------------------------------------------------------- concept map --
 
@@ -283,59 +284,124 @@ export interface VideoStageProps {
 /**
  * One frame of the video.
  *
- * The frame is a 16:9 card that shows exactly what the narration is saying:
- * a title card, the points as bullets, the map, the terms, or the recap. Text
- * appears at the pace of the scene rather than all at once, so a paused frame
- * is still readable.
+ * This used to be a slide: a heading, then bullets appended 1.6 seconds
+ * apart, then nothing. The user's complaint was exact — "you are only doing
+ * summary text-to-speech" — because a 40-second scene was 40 seconds of one
+ * unchanging card.
+ *
+ * Now every frame is computed by `shotAt`, which returns a camera transform,
+ * the live beats and the word being spoken. The stage draws those numbers and
+ * nothing else, so the picture is always in step with the narration, always
+ * seekable, and — the part that was missing — never still.
  */
 export const VideoStage: React.FC<VideoStageProps> = ({ scene, script, time, playing, className, diagram, frame }) => {
-  const local = Math.max(0, time - scene.start);
-  const progress = Math.min(1, local / Math.max(1, scene.duration));
-  // How many bullets should be visible by now — one every 1.6s after a beat.
-  const visibleBullets = Math.min(
-    scene.bullets.length,
-    Math.max(0, Math.floor((local - 1.2) / 1.6) + 1),
-  );
+  const shot = useMemo(() => shotAt(scene, time), [scene, time]);
+
+  // The visible bullets are the ones whose beat has started. Tying them to the
+  // sentences rather than to a fixed 1.6s tick is what makes the text land on
+  // the word that introduces it instead of drifting behind the voice.
+  const visibleBullets = scene.bullets.length
+    ? Math.min(
+        scene.bullets.length,
+        Math.max(1, Math.ceil(shot.progress <= 0 ? 1 : shot.beats.length * shot.progress)),
+      )
+    : 0;
+
+  const cameraTransform = `scale(${shot.cameraStyle.scale}) translate3d(${shot.cameraStyle.x}%, ${shot.cameraStyle.y}%, 0)`;
 
   return (
-    <div className={cn('nn-stage', `is-${scene.visual}`, !playing && 'is-paused', className)}>
+    <div
+      className={cn('nn-stage', `is-${scene.visual}`, `cam-${shot.camera}`, !playing && 'is-paused', className)}
+      data-settling={shot.settling ? 'true' : 'false'}
+    >
       <div className="nn-stage-chrome">
         <span className="nn-stage-kicker">{playing ? 'Now playing' : 'Paused'}</span>
-        <span className="nn-stage-clock">{clock(scene.start + local)} / {clock(script.durationSeconds)}</span>
+        <span className="nn-stage-clock">{clock(scene.start + shot.local)} / {clock(script.durationSeconds)}</span>
       </div>
 
-      {scene.visual === 'title' && (
-        <div className="nn-stage-body nn-stage-title">
-          <h3>{scene.title}</h3>
-          <p>{scene.narration}</p>
-        </div>
-      )}
+      {/* Everything that moves lives inside the camera, so a single transform
+          drives the whole frame and the picture cannot drift apart from itself. */}
+      <div
+        className="nn-stage-camera"
+        style={{ transform: cameraTransform, opacity: shot.reveal.decoration }}
+      >
+        <div className="nn-stage-grid" aria-hidden />
 
-      {scene.visual !== 'title' && scene.visual !== 'diagram' && (
-        <div className="nn-stage-body">
-          <h3 className="nn-stage-heading">{scene.title}</h3>
-          <ul className="nn-stage-points">
-            {scene.bullets.slice(0, visibleBullets).map((b, i) => (
-              <li key={i} className="nn-stage-point">
-                <span className="nn-stage-bullet" aria-hidden />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {scene.visual === 'title' && (
+          <div className="nn-stage-body nn-stage-title">
+            <h3 style={{ opacity: shot.reveal.heading, transform: `translateY(${(1 - shot.reveal.heading) * 14}px)` }}>
+              {scene.title}
+            </h3>
+            <p style={{ opacity: shot.reveal.body }}>
+              {shot.current
+                ? shot.current.words.map((w, i) => (
+                    <span key={i} className={cn('nn-word', i <= shot.wordIndex && 'is-spoken')}>
+                      {w}{' '}
+                    </span>
+                  ))
+                : scene.narration}
+            </p>
+          </div>
+        )}
 
-      {scene.visual === 'diagram' && diagram && (
-        <div className="nn-stage-body nn-stage-map">
-          {/* The frame decides the drawing. The concept map used to be the only
-              option, so every diagram scene — including the ones about a
-              process or a timeline — showed a map of something else. */}
-          {frame ? <DiagramView frame={frame} diagram={diagram} /> : <ConceptMap diagram={diagram} />}
-        </div>
-      )}
+        {scene.visual !== 'title' && scene.visual !== 'diagram' && (
+          <div className="nn-stage-body">
+            <h3
+              className="nn-stage-heading"
+              style={{ opacity: shot.reveal.heading, transform: `translateY(${(1 - shot.reveal.heading) * 12}px)` }}
+            >
+              {scene.title}
+            </h3>
+            <ul className="nn-stage-points">
+              {scene.bullets.slice(0, visibleBullets).map((b, i) => {
+                // Each bullet arrives on its own beat, eased, never popped.
+                const beat = shot.beats[Math.min(i, shot.beats.length - 1)];
+                const arrive = beat ? easeOut((shot.local - beat.at) / 0.42) : shot.reveal.body;
+                return (
+                  <li
+                    key={i}
+                    className="nn-stage-point"
+                    style={{
+                      opacity: arrive,
+                      transform: `translateX(${(1 - arrive) * -18}px)`,
+                    }}
+                  >
+                    <span className="nn-stage-bullet" aria-hidden />
+                    {/*
+                      The bullet is spoken word by word too. Text that is
+                      merely *present* is a caption; text that lights up at the
+                      speed of the voice is the thing that makes a lecture
+                      followable at 1 a.m. Words before the live one stay inked.
+                    */}
+                    <span>
+                      {b.split(/\s+/).filter(Boolean).map((word, k) => (
+                        <span
+                          key={k}
+                          className={cn('nn-word', k <= (shot.bulletWord[i] ?? -1) && 'is-spoken')}
+                        >
+                          {word}{' '}
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        {scene.visual === 'diagram' && diagram && (
+          <div className="nn-stage-body nn-stage-map" style={{ opacity: shot.reveal.body }}>
+            {/* The frame decides the drawing. The concept map used to be the only
+                option, so every diagram scene — including the ones about a
+                process or a timeline — showed a map of something else. */}
+            {frame ? <DiagramView frame={frame} diagram={diagram} /> : <ConceptMap diagram={diagram} />}
+          </div>
+        )}
+      </div>
 
       <div className="nn-stage-progress" aria-hidden>
-        <i style={{ width: `${progress * 100}%` }} />
+        <i style={{ width: `${shot.progress * 100}%` }} />
       </div>
     </div>
   );

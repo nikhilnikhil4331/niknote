@@ -683,7 +683,23 @@ export function buildVideoScript(
   diagram: Diagram,
   title: string,
   framesIn: DiagramFrame[] = [],
+  /**
+   * `detail` is the difference between a trailer and a lesson.
+   *
+   * In the default mode the walkthrough is deliberately small — five ideas, at
+   * most two sentences each — because it was designed to be a *revision*
+   * pass: something you watch the night before and still remember. That is a
+   * fine thing to be, but it is not "a video about my PDF". In detail mode
+   * every idea the document states gets its own scene, every scene carries all
+   * of its sentences, and a scene that names several sub-topics splits into
+   * one shot per sub-topic the way a lecturer would walk a syllabus: intro,
+   * then each heading in turn, then the diagrams, then the terms, then a
+   * recap. The cost is length; the gain is that nothing in the source is left
+   * out of the video.
+   */
+  options: { detail?: boolean } = {},
 ): VideoScript {
+  const detail = options.detail === true;
   // One frame per diagram, with the scene that will explain it. The frame list
   // is what the player steps through, so the video and the still page always
   // agree about which diagrams exist.
@@ -710,7 +726,7 @@ export function buildVideoScript(
     // The opening says three things a listener wants before they commit:
     // what this is, how long it takes, and how much there is to hold.
     narration: [
-      `This is ${articleFor(title)}${title || 'document'}, walked through in about ${estimateMinutes(wordCount)} minute${estimateMinutes(wordCount) === 1 ? '' : 's'}.`,
+      `This is ${articleFor(title)}${title || 'document'}, walked through in ${detail ? 'full' : 'about'} ${estimateMinutes(wordCount, detail)} minute${estimateMinutes(wordCount, detail) === 1 ? '' : 's'}.`,
       `It covers ${Math.max(1, summary.concepts.length || summary.keyPoints.length)} main idea${Math.max(1, summary.concepts.length || summary.keyPoints.length) === 1 ? '' : 's'}, across ${summary.wordCount} words.`,
       'You can pause at any point, and every diagram in it can be kept in your note.',
     ].join(' '),
@@ -736,10 +752,12 @@ export function buildVideoScript(
   // cycle" was introduced in one scene and finished in the next. A scene per
   // concept keeps one idea on screen, which is also what makes the pause
   // points land where a learner actually wants to stop.
-  const ideas = (summary.concepts.length
+  const allIdeas = summary.concepts.length
     ? summary.concepts
-    : summary.keyPoints.map((_, i) => ({ phrase: '', members: [i] }))
-  ).slice(0, 5);
+    : summary.keyPoints.map((_, i) => ({ phrase: '', members: [i] }));
+  // Detail mode keeps every idea the digest found; the revision pass keeps the
+  // five strongest, because a five-minute recap is the point of that mode.
+  const ideas = detail ? allIdeas : allIdeas.slice(0, 5);
 
   ideas.forEach((idea, i) => {
     const members = idea.members.map((m) => summary.keyPoints[m]).filter(Boolean);
@@ -749,16 +767,34 @@ export function buildVideoScript(
     // An idea can own three long sentences, which would make one scene run for
     // half a minute. Split it into parts of at most two sentences so the frame
     // always changes at a human pace.
-    for (let start = 0; start < members.length; start += 2) {
-      const part = members.slice(start, start + 2);
+    // Revision packs an idea into two-sentence scenes. Detail walks it one
+    // sentence at a time, because that is the cadence of a lecture — one claim,
+    // said fully, shown fully, then the next. Same material, cut finer, which
+    // is exactly what "detail" has to mean when the source is already a digest.
+    const step = detail ? 1 : 2;
+    for (let start = 0; start < members.length; start += step) {
+      const part = members.slice(start, start + step);
       const spoken = part
         .map((m, k) => {
-          if (part.length === 1) return start === 0 ? m.text : `Also: ${m.text}`;
+          if (part.length === 1) {
+            // Detail continues an idea across several one-sentence scenes, so
+            // the second and later parts need a soft link rather than "Also:".
+            if (detail) return start === 0 ? m.text : `${continuation(start)} ${m.text}`;
+            return start === 0 ? m.text : `Also: ${m.text}`;
+          }
           return `${k === 0 ? 'First' : 'Then'}: ${m.text}`;
         })
         .join(' ');
       const isFirstPart = start === 0;
-      const suffix = members.length > 2 ? (isFirstPart ? ' — the setup' : ' — continued') : '';
+      const suffix = detail
+        ? members.length > 1
+          ? ` (${start + 1} of ${members.length})`
+          : ''
+        : members.length > 2
+          ? isFirstPart
+            ? ' — the setup'
+            : ' — continued'
+          : '';
 
       push({
         title: name ? titleCase(name) + suffix : `Idea ${i + 1}`,
@@ -799,13 +835,13 @@ export function buildVideoScript(
   }
 
   // Terms worth remembering.
-  const terms = summary.terms.slice(0, 5);
+  const terms = detail ? summary.terms : summary.terms.slice(0, 5);
   if (terms.length) {
     push({
       title: 'Words to keep',
       duration: 5 + terms.length * 2.5,
       narration: [
-        `${terms.length === 5 ? 'Five' : String(terms.length)} words carry most of this document.`,
+        `${countWord(terms.length)} words carry most of this document.`,
         listOut(terms.map((x) => x.term)),
         terms[0] ? `Take the first one. ${terms[0].term}: it appears in this line — "${trimSentence(terms[0].context, 150)}"` : '',
         'If you can explain these in your own words, you have the document.',
@@ -817,7 +853,7 @@ export function buildVideoScript(
   }
 
   // Recap with the questions as self-test.
-  const questions = summary.questions.slice(0, 3);
+  const questions = summary.questions.slice(0, detail ? 6 : 3);
   push({
     title: 'Before you go',
     duration: 6 + questions.length * 3,
@@ -928,6 +964,38 @@ function listOut(items: string[]): string {
 }
 
 /** Lowercase the first letter, unless it is a name the text capitalised. */
+/**
+ * Small counts, spoken.
+ *
+ * "5 words carry most of this document" is what a screen reader says; "five
+ * words" is what a person says. Only the small numbers are worth a lookup —
+ * above twelve the numeral reads correctly out loud anyway.
+ */
+function countWord(n: number): string {
+  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  return words[n] ?? String(n);
+}
+
+/**
+ * The connective that opens the nth scene of a multi-scene idea.
+ *
+ * A lecture does not restart at every sentence — it says "and then", "from
+ * there", "on top of that". Cycling a fixed list by index keeps the walkthrough
+ * deterministic (the same PDF always produces the same script, which the tests
+ * assert) while avoiding the machine cadence of using one word everywhere.
+ */
+function continuation(index: number): string {
+  const links = [
+    'Building on that:',
+    'From there:',
+    'The next piece:',
+    'And on top of that:',
+    'Carrying it further:',
+    'Then there is this:',
+  ];
+  return links[(index - 1) % links.length];
+}
+
 function lower(s: string): string {
   if (/^[A-Z][a-z]+$/.test(s.split(/\s+/)[0] ?? '') && s.split(/\s+/).length === 1) return s;
   return s.charAt(0).toLowerCase() + s.slice(1);
@@ -939,8 +1007,13 @@ function sceneTime(text: string): number {
   return Math.max(4, Math.min(18, Math.round((words / 150) * 60) + 2));
 }
 
-function estimateMinutes(words: number): number {
-  return Math.max(1, Math.round(words / 150));
+function estimateMinutes(words: number, detail = false): number {
+  // Speaking rate, then a correction for the non-narration time in a script:
+  // the openings, the diagrams and the recap all carry pauses that a words/rate
+  // division does not see. Detail mode additionally keeps sentences the
+  // revision pass drops, so the same document runs long.
+  const spoken = words / 150;
+  return Math.max(1, Math.round(spoken * (detail ? 1.8 : 1) + (detail ? 2 : 1)));
 }
 
 /**
@@ -951,10 +1024,10 @@ function estimateMinutes(words: number): number {
  * is the fuller set — map, process, comparison, outline, timeline — and is what
  * the diagram gallery and the video walk through.
  */
-export function analyse(pages: string[], title: string) {
+export function analyse(pages: string[], title: string, options: { detail?: boolean } = {}) {
   const summary = summarise(pages);
   const diagram = buildDiagram(summary, title);
   const frames = buildFrames(summary, diagram, pages);
-  const script = buildVideoScript(summary, diagram, title, frames);
-  return { summary, diagram, frames, script };
+  const script = buildVideoScript(summary, diagram, title, frames, { detail: options.detail });
+  return { summary, diagram, frames, script, detail: options.detail === true };
 }

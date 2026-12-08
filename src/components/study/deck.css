@@ -78,7 +78,51 @@
   white-space: nowrap;
   max-width: 42ch;
 }
-.nn-deck-topright { display: flex; gap: 7px; }
+.nn-deck-topright { display: flex; gap: 7px; align-items: center; }
+
+/*
+   The depth switch. A segmented pill, not two loose buttons: the point is that
+   these are two settings of ONE thing, and the shared track says so before any
+   label is read. It sits in the top bar beside the chapters button because
+   changing it re-cuts the video, and a control that reshapes the page should
+   live where the page's own identity is.
+*/
+.nn-deck-depth {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--nn-radius-pill);
+  border: 1px solid rgb(255 253 245 / 0.14);
+  background: rgb(255 253 245 / 0.04);
+}
+
+.nn-deck-depth-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgb(255 253 245 / 0.6);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--nn-radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease;
+}
+
+.nn-deck-depth-btn:hover { color: var(--deck-paper); }
+
+.nn-deck-depth-btn.is-on {
+  background: var(--deck-paper);
+  color: #14110d;
+}
+
+.nn-deck-depth-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(255 253 245 / 0.45);
+}
 .nn-deck-chip {
   display: inline-flex;
   align-items: center;

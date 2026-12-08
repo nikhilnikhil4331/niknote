@@ -69,6 +69,14 @@ export default function StudyStudio() {
   const [openTerm, setOpenTerm] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
+  // ---- how deep the walkthrough goes ----
+  // The digest is computed once, but the SCRIPT is cheap to rebuild from it, so
+  // the depth switch does not re-parse the PDF — it re-cuts the same material.
+  // `pagesRef` holds the extracted text only for that rebuild; nothing else
+  // needs it after analysis and it is cleared when the file is reset.
+  const pagesRef = useRef<string[]>([]);
+  const [detail, setDetail] = useState(true);
+
   // ---- player ----
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -182,7 +190,8 @@ export default function StudyStudio() {
       // One frame, so the progress line paints before the analysis blocks.
       await new Promise((r) => setTimeout(r, 16));
       const title = file.name.replace(/\.pdf$/i, '') || 'Document';
-      const analysis = analyse(pages, title);
+      pagesRef.current = pages;
+      const analysis = analyse(pages, title, { detail });
       setResult(analysis);
       setPhase('ready');
 
@@ -430,7 +439,28 @@ export default function StudyStudio() {
     setPhase('idle');
     setError(null);
     setFileName('');
+    pagesRef.current = [];
   };
+
+  /**
+   * Re-cut the walkthrough at a different depth.
+   *
+   * Cheap on purpose: the digest is already in hand, so this is a synchronous
+   * rebuild of the script — no re-parsing, no network, no spinner. Playback
+   * restarts at zero because the old timestamps no longer mean anything, and
+   * the narrator has to be cancelled for the same reason.
+   */
+  const changeDetail = useCallback((next: boolean) => {
+    if (!pagesRef.current.length) {
+      setDetail(next);
+      return;
+    }
+    narratorRef.current?.cancel();
+    setPlaying(false);
+    setTime(0);
+    setDetail(next);
+    setResult(analyse(pagesRef.current, fileName || 'Document', { detail: next }));
+  }, [fileName]);
 
   useEffect(() => () => narratorRef.current?.cancel(), []);
 
@@ -552,6 +582,8 @@ export default function StudyStudio() {
             openQuestion={openQuestion}
             onToggleQuestion={(i) => setOpenQuestion(openQuestion === i ? null : i)}
             onRevealAll={() => setOpenQuestion(-1)}
+            detail={detail}
+            onChangeDetail={changeDetail}
             onReset={reset}
           />
         )}
