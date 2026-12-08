@@ -182,7 +182,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
             className={cn(
               "nn-sidebar-nav-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left transition-all group",
               editorChrome
-                ? item.active ? "bg-[#FFE59B] text-[#171717]" : "text-gray-900 hover:bg-gray-100"
+                ? item.active ? "nn-nav-active" : "text-gray-900 hover:bg-gray-100"
                 : item.active ? "bg-blue-50 text-blue-800" : "text-gray-600 hover:bg-gray-100"
             )}
           >
