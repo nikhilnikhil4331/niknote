@@ -1725,3 +1725,183 @@
 }
 
 .nn-study-quiet.is-on { background: var(--nn-ink); color: var(--nn-ivory); border-color: var(--nn-stroke-ink); }
+
+/* ================================ the chart ============================== */
+
+/*
+   A bar chart on a lecture slide has one job the other frames do not: the
+   length of the bar IS the information. So the track is a fixed-width column
+   on the right and the bar grows inside it — never a bar whose container also
+   grows, which would rescale the whole picture and make every value look equal.
+*/
+.nn-chart { margin: 0; display: grid; gap: 10px; width: 100%; }
+
+.nn-chart-plot { display: grid; gap: 9px; }
+
+.nn-chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.nn-chart-label {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--nn-ink-muted, rgb(23 22 27 / 0.72));
+  /* two lines maximum: a bar chart with paragraph labels is a table */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nn-chart-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  border-left: 1px solid rgb(23 22 27 / 0.18);
+  padding-left: 2px;
+}
+
+.nn-chart-bar {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--nn-coral, #FF7A6B);
+  /* a bar that eases in on its own line reads as growth, not as a flash */
+  transition: width .5s cubic-bezier(.22, 1, .36, 1);
+  min-width: 4px;
+}
+
+.nn-chart-row:first-child .nn-chart-bar { background: var(--nn-ink, #17161B); }
+
+.nn-chart-value {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--nn-ink, #17161B);
+  white-space: nowrap;
+}
+
+.nn-chart-foot {
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: rgb(23 22 27 / 0.45);
+}
+
+/* On the dark stage the ink is cream and the grid is light. */
+.nn-stage-map .nn-chart-label,
+.nn-stage-map .nn-chart-value { color: var(--nn-ivory, #F4F0E8); }
+.nn-stage-map .nn-chart-label { color: rgb(244 240 232 / 0.7); }
+.nn-stage-map .nn-chart-track { border-left-color: rgb(244 240 232 / 0.22); }
+.nn-stage-map .nn-chart-row:first-child .nn-chart-bar { background: var(--nn-ivory, #F4F0E8); }
+.nn-stage-map .nn-chart-foot { color: rgb(244 240 232 / 0.4); }
+
+/* ============================== the points rail ========================== */
+
+/*
+   The spine is drawn per node rather than as one line behind the list. That
+   way the rail literally grows as each point arrives — the line for point
+   three does not exist until point three does — which is the difference
+   between a diagram that is being built while you watch and a slide you are
+   looking at.
+*/
+.nn-rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nn-rail-node {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 14px;
+  will-change: opacity, transform;
+}
+
+.nn-rail-spine {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  align-self: stretch;
+  padding-top: 5px;
+}
+
+/* the segment of spine belonging to this node */
+.nn-rail-spine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -14px;
+  width: 1.5px;
+  background: rgb(244 240 232 / 0.16);
+}
+
+.nn-rail-node.is-in .nn-rail-spine::before { background: rgb(255 122 107 / 0.42); }
+.nn-rail-node:last-of-type .nn-rail-spine::before { bottom: 50%; }
+
+.nn-rail-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--nn-ivory, #F4F0E8);
+  /* hollow until the point lands, then filled: state carried by shape, so it
+     survives a colourblind reader and a projector */
+  box-shadow: 0 0 0 1.5px rgb(244 240 232 / 0.3) inset;
+  background: transparent;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+
+.nn-rail-node.is-in .nn-rail-dot {
+  background: var(--nn-coral, #FF7A6B);
+  box-shadow: 0 0 0 3px rgb(255 122 107 / 0.18);
+}
+
+.nn-rail-body { display: grid; gap: 4px; min-width: 0; }
+
+/*
+   A number is the first thing the eye should catch. Set at 26px and in the
+   accent, it turns "42% of students fail the first test" into a figure with a
+   caption, which is what a lecture slide does and a subtitle does not.
+*/
+.nn-rail-figure {
+  font-size: clamp(22px, 3.4vw, 30px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--nn-coral, #FF7A6B);
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-rail-text {
+  font-size: clamp(12px, 1.2vw, 14.5px);
+  line-height: 1.5;
+  color: rgb(244 240 232 / 0.8);
+}
+
+.nn-rail-node.has-figure .nn-rail-text { font-size: clamp(11.5px, 1.05vw, 13px); }
+
+.nn-rail-tail {
+  display: block;
+  width: 1.5px;
+  height: 10px;
+  margin-left: 10.5px;
+  background: linear-gradient(to bottom, rgb(255 122 107 / 0.42), transparent);
+}
+
+/* On paper cards the rail inverts: ink dots on a paper spine. */
+.nn-deck-card .nn-rail-text { color: rgb(23 22 27 / 0.78); }
+.nn-deck-card .nn-rail-spine::before { background: rgb(23 22 27 / 0.14); }
+.nn-deck-card .nn-rail-node.is-in .nn-rail-spine::before { background: rgb(255 122 107 / 0.5); }
+.nn-deck-card .nn-rail-dot { box-shadow: 0 0 0 1.5px rgb(23 22 27 / 0.3) inset; }

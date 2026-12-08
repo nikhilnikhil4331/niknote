@@ -22,7 +22,7 @@ import type { Summary, Diagram, DiagramNode, DiagramEdge, KeyPoint } from './ana
 import { sentences } from './analyse';
 
 /** Every shape a Study Studio diagram can take. */
-export type DiagramKind = 'concept' | 'flow' | 'compare' | 'timeline' | 'hierarchy';
+export type DiagramKind = 'concept' | 'flow' | 'compare' | 'timeline' | 'hierarchy' | 'chart';
 
 export interface DiagramFrame {
   kind: DiagramKind;
@@ -49,6 +49,14 @@ export interface DiagramMeta {
   events?: { when: string; label: string; page: number }[];
   /** hierarchy: depth-first outline, each entry with its indent level. */
   outline?: { label: string; level: number; page: number }[];
+  /**
+   * chart: numbers the document states, as bars.
+   *
+   * `value` is always the parsed quantity and `unit` what it counted, so the
+   * axis label reads "42%" rather than "42" — a bar chart with a bare number
+   * is a lie about what was measured.
+   */
+  series?: { label: string; value: number; unit: string; page: number }[];
 }
 
 // -------------------------------------------------------------- detection --
@@ -360,6 +368,83 @@ export function buildHierarchy(summary: Summary, pages: string[]): DiagramFrame 
  * outline, then the timeline (what happened). Frames that do not apply are
  * simply absent.
  */
+/**
+ * Numbers, drawn.
+ *
+ * Until now the only diagram kinds were structural — map, flow, contrast,
+ * timeline, outline. All of them arrange words, so a lesson about a budget or
+ * an exam scorecard came out as five pictures of nouns. A document that states
+ * "42% of students", "1.2 lakh tonnes", "three times more" is making a
+ * quantitative claim, and the only honest picture of a quantity is a bar whose
+ * length is proportional to it.
+ *
+ * Two rules keep this from inventing data:
+ *   - every bar is a number that literally appears in a key point, with the
+ *     sentence it came from kept as the label;
+ *   - bars are only drawn when at least two values are comparable, because one
+ *     bar is a stat, not a chart, and a chart of one number is decoration.
+ */
+export function buildChart(summary: Summary): DiagramFrame | null {
+  const found: { raw: string; value: number; unit: string; label: string; page: number }[] = [];
+
+  for (const kp of summary.keyPoints) {
+    // Match "42%", "1,200", "1.2 lakh", "3 crore", "$40". The unit is whatever
+    // followed the digits, and matters as much as the digits: percentages,
+    // money and counts cannot share an axis, so they are grouped below.
+    const re = /(₹|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*(%|percent|lakh|crore|million|billion|thousand|kg|km|million tonnes)?/gi;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(kp.text)) !== null) {
+      const value = Number(m[2].replace(/,/g, ''));
+      if (!Number.isFinite(value) || value === 0) continue;
+      // Bare years and page numbers are not data. A four-digit number between
+      // 1900 and 2100 with no unit is a date, and charting dates as bars is the
+      // classic way to produce a meaningless graph.
+      if (!m[3] && value >= 1900 && value <= 2100) continue;
+      const unit = (m[3] ?? (m[1] ? 'money' : 'count')).toLowerCase();
+      // The label is the noun phrase around the number, trimmed to something a
+      // bar can carry. Falling back to the whole sentence is fine: it is still
+      // the true source of the number.
+      const sentence = kp.text.trim();
+      const label = sentence.length > 46 ? `${sentence.slice(0, 43).trimEnd()}…` : sentence;
+      found.push({ raw: m[0].trim(), value, unit, label, page: kp.page });
+      break; // one number per sentence, or a sentence with three numbers becomes three bars of the same label
+    }
+  }
+
+  if (found.length < 2) return null;
+
+  // Only group values that share a unit. Mixing 42% and 1,200 tonnes on one
+  // axis is not a comparison, it is a rescaling of one number into noise.
+  const byUnit = new Map<string, typeof found>();
+  for (const f of found) {
+    const list = byUnit.get(f.unit) ?? [];
+    list.push(f);
+    byUnit.set(f.unit, list);
+  }
+  let best: typeof found = [];
+  for (const list of byUnit.values()) if (list.length > best.length) best = list;
+  if (best.length < 2) return null;
+
+  const series = best
+    .slice(0, 6)
+    .sort((a, b) => b.value - a.value)
+    .map((f) => ({ label: f.label, value: f.value, unit: f.unit, page: f.page }));
+
+  const question =
+    series[0].unit === '%'
+      ? 'How do the percentages compare?'
+      : 'How do the numbers compare?';
+
+  return {
+    kind: 'chart',
+    label: 'Numbers',
+    question,
+    nodes: [],
+    edges: [],
+    meta: { series },
+  };
+}
+
 export function buildFrames(summary: Summary, conceptMap: Diagram, pages: string[]): DiagramFrame[] {
   const frames: DiagramFrame[] = [];
 
@@ -383,6 +468,9 @@ export function buildFrames(summary: Summary, conceptMap: Diagram, pages: string
 
   const hierarchy = buildHierarchy(summary, pages);
   if (hierarchy) frames.push(hierarchy);
+
+  const chart = buildChart(summary);
+  if (chart) frames.push(chart);
 
   const timeline = buildTimeline(summary, pages);
   if (timeline) frames.push(timeline);

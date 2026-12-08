@@ -17,7 +17,7 @@
 // Type-only: erased at compile, so analyse.ts never imports diagrams.ts at
 // runtime. diagrams.ts imports THIS module, and a runtime cycle between the
 // two would make whichever loaded second see a half-built module.
-import type { DiagramFrame } from './diagrams';
+import type { DiagramFrame, DiagramKind } from './diagrams';
 import { buildFrames } from './diagrams';
 
 export interface KeyPoint {
@@ -107,7 +107,9 @@ export interface Scene {
  */
 export interface VideoFrame {
   id: string;
-  kind: 'concept' | 'flow' | 'compare' | 'timeline' | 'hierarchy';
+  // Widened with the DiagramKind rather than re-listed, so adding a kind in
+  // diagrams.ts never leaves this copy behind again.
+  kind: DiagramKind;
   label: string;
   question: string;
   /** Scene id that explains this frame. */
@@ -1005,6 +1007,19 @@ function narrateFrame(frame: DiagramFrame): string {
     const events = meta.events;
     const spoken = events.map((e) => `in ${e.when}, ${lower(e.label)}`).join('; ');
     return `In sequence. ${spoken}. The order carries meaning here: a later event often only makes sense because of the one before it.`;
+  }
+
+  if (frame.kind === 'chart' && meta.series && meta.series.length >= 2) {
+    // Speak the comparison, not the list. "Forty-two percent, then thirty,
+    // then eighteen" is a recital; naming which is bigger and by how much is
+    // the reading of the chart that the frame exists to support.
+    const series = meta.series;
+    const top = series[0];
+    const rest = series.slice(1);
+    const say = (s2: { value: number; unit: string }) =>
+      s2.unit === '%' ? `${s2.value} percent` : `${s2.value} ${s2.unit}`;
+    const others = listOut(rest.map((s2) => say(s2)));
+    return `Look at the size of these, because the sizes are the argument. ${top.label} is the largest at ${say(top)}; then it falls to ${others}. The bars are drawn from zero, so the difference you see is the difference in the numbers, not a trick of the axis.`;
   }
 
   if (frame.kind === 'hierarchy' && meta.outline) {

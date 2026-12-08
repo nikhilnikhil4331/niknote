@@ -277,6 +277,50 @@ export const TimelineDiagram: React.FC<{ frame: DiagramFrame; className?: string
 };
 
 /**
+ * The bar chart.
+ *
+ * The other frames arrange words; this one has to arrange a magnitude, and the
+ * only honest way to draw a magnitude is a length proportional to it. Three
+ * choices follow from that:
+ *
+ *   - bar length is `value / max`, not a log or a rank, so twice the number is
+ *     visibly twice as long;
+ *   - the value is printed at the end of every bar, because a bar you have to
+ *     measure against an axis is a bar you cannot read on a phone;
+ *   - the baseline is a real zero. A chart that starts at the smallest value
+ *     exaggerates differences, which is how a 3% gap ends up looking decisive.
+ */
+export const BarChart: React.FC<{ frame: DiagramFrame; className?: string }> = ({ frame, className }) => {
+  const series = frame.meta.series ?? [];
+  if (!series.length) return null;
+  const max = Math.max(...series.map((d) => d.value)) || 1;
+  const format = (v: number, unit: string) => {
+    const rounded = v >= 100 ? Math.round(v).toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    return unit === '%' ? `${rounded}%` : unit === 'money' ? `₹${rounded}` : `${rounded} ${unit}`;
+  };
+  return (
+    <figure className={cn('nn-chart', className)} aria-label={frame.question}>
+      <div className="nn-chart-plot">
+        {series.map((d, i) => {
+          const pct = Math.max(2, (d.value / max) * 100);
+          return (
+            <div className="nn-chart-row" key={`${d.label}-${i}`}>
+              <span className="nn-chart-label" title={d.label}>{d.label}</span>
+              <span className="nn-chart-track">
+                {/* width as a percentage of the largest value = an axis at zero */}
+                <span className="nn-chart-bar" style={{ width: `${pct}%` }} />
+                <span className="nn-chart-value">{format(d.value, d.unit)}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="nn-chart-foot">Values as stated in the document · p{series[0].page}</figcaption>
+    </figure>
+  );
+};
+
+/**
  * The outline.
  *
  * Indentation is the whole diagram, so it is set as text with a scaled left
@@ -307,7 +351,68 @@ export const DiagramView: React.FC<{ frame: DiagramFrame; diagram: Diagram; clas
     case 'compare': return <CompareDiagram frame={frame} className={className} />;
     case 'timeline': return <TimelineDiagram frame={frame} className={className} />;
     case 'hierarchy': return <OutlineDiagram frame={frame} className={className} />;
+    case 'chart': return <BarChart frame={frame} className={className} />;
   }
+};
+
+/**
+ * The points rail.
+ *
+ * A body scene used to be a heading and a `<ul>`: the same shape for a thesis
+ * and a five-step mechanism, and visually identical to a captioned slide. The
+ * user's verdict on that was blunt and correct — it plays like text-to-speech,
+ * because the picture never says anything the voice is not already saying.
+ *
+ * This rail gives the frame a structure of its own: bullets become nodes on a
+ * spine, the spine grows as the points arrive, and the number in a point is
+ * lifted out and set large, because a number is what the eye should catch
+ * first. It is still honest — every node is a sentence from the document.
+ */
+export const PointsRail: React.FC<{
+  points: string[];
+  beats: number[];
+  local: number;
+  ease: (t: number) => number;
+  reveal: number | undefined;
+  wordIndexes?: number[];
+}> = ({ points, beats, local, ease, reveal, wordIndexes = [] }) => {
+  if (!points.length) return null;
+  return (
+    <ol className="nn-rail" aria-label="Key points">
+      {points.map((point, i) => {
+        const at = beats[Math.min(i, beats.length - 1)] ?? 0;
+        const arrive = ease((local - at) / 0.42);
+        // A leading quantity is the point's own visual: "42% of students" is
+        // remembered as 42, so the 42 is drawn at display size and the rest of
+        // the sentence runs beneath it.
+        const lead = /^\s*(₹?\d[\d.,]*\s*(?:%|percent|lakh|crore|million|billion|thousand|kg|km)?)/i.exec(point);
+        const figure = lead ? lead[1].trim() : null;
+        const rest = figure ? point.slice(lead![0].length).trim() : point;
+        return (
+          <li
+            key={i}
+            className={cn('nn-rail-node', arrive > 0.35 && 'is-in', figure && 'has-figure')}
+            style={{ opacity: arrive, transform: `translateY(${(1 - arrive) * 16}px)` }}
+          >
+            <span className="nn-rail-spine" aria-hidden>
+              <span className="nn-rail-dot" />
+            </span>
+            <span className="nn-rail-body">
+              {figure && <strong className="nn-rail-figure">{figure}</strong>}
+              <span className="nn-rail-text">
+                {(figure ? rest : point).split(/\s+/).filter(Boolean).map((w, k) => (
+                  <span key={k} className={cn('nn-word', k <= (wordIndexes[i] ?? -1) && 'is-spoken')}>{w}{' '}</span>
+                ))}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+      {/* the spine's open end: it reads as a list that is still going, which is
+          what a chapter is */}
+      <li className="nn-rail-tail" aria-hidden style={{ opacity: reveal ?? 0 }} />
+    </ol>
+  );
 };
 
 export interface VideoStageProps {
@@ -393,41 +498,22 @@ export const VideoStage: React.FC<VideoStageProps> = ({ scene, script, time, pla
             >
               {scene.title}
             </h3>
-            <ul className="nn-stage-points">
-              {scene.bullets.slice(0, visibleBullets).map((b, i) => {
-                // Each bullet arrives on its own beat, eased, never popped.
-                const beat = shot.beats[Math.min(i, shot.beats.length - 1)];
-                const arrive = beat ? easeOut((shot.local - beat.at) / 0.42) : shot.reveal.body;
-                return (
-                  <li
-                    key={i}
-                    className="nn-stage-point"
-                    style={{
-                      opacity: arrive,
-                      transform: `translateX(${(1 - arrive) * -18}px)`,
-                    }}
-                  >
-                    <span className="nn-stage-bullet" aria-hidden />
-                    {/*
-                      The bullet is spoken word by word too. Text that is
-                      merely *present* is a caption; text that lights up at the
-                      speed of the voice is the thing that makes a lecture
-                      followable at 1 a.m. Words before the live one stay inked.
-                    */}
-                    <span>
-                      {b.split(/\s+/).filter(Boolean).map((word, k) => (
-                        <span
-                          key={k}
-                          className={cn('nn-word', k <= (shot.bulletWord[i] ?? -1) && 'is-spoken')}
-                        >
-                          {word}{' '}
-                        </span>
-                      ))}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            {/*
+              Every body scene is built from the same rail. It used to be a
+              <ul> of bullets that appeared one by one — structurally a caption,
+              which is why these scenes read as narration with subtitles. The
+              rail gives the frame its own geometry, lifts any number into
+              display type, and keeps the per-word highlight, so the picture
+              tracks the voice instead of merely accompanying it.
+            */}
+            <PointsRail
+              points={scene.bullets.slice(0, visibleBullets)}
+              beats={shot.beats.map((b) => b.at)}
+              local={shot.local}
+              ease={easeOut}
+              reveal={shot.reveal.body}
+              wordIndexes={shot.bulletWord}
+            />
           </div>
         )}
 
