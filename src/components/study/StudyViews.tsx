@@ -70,8 +70,20 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
   const pos = useMemo(() => layoutDiagram(diagram), [diagram]);
   const byId = useMemo(() => new Map(diagram.nodes.map((n) => [n.id, n])), [diagram]);
 
-  const wrap = (text: string, max = 18) => {
-    const words = text.split(' ');
+  /*
+     Label wrapping, sized to the box the label actually gets.
+
+     The old map put every node inside a circle — 54 px for the title, 44 for a
+     branch — and wrapped at 18 characters. A document title is longer than
+     that, so the root was three cramped lines inside a small disc and the
+     branches were clipped at the edge of their circle. That is what made the
+     diagram look badly drawn: not the geometry, the text.
+     
+     Cards have width, so wrapping can be generous and the shape can be sized
+     from the text instead of the other way round.
+  */
+  const wrap = (text: string, max: number) => {
+    const words = text.split(/\s+/).filter(Boolean);
     const lines: string[] = [];
     let line = '';
     for (const w of words) {
@@ -79,7 +91,9 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
       else line = (line + ' ' + w).trim();
     }
     if (line) lines.push(line);
-    return lines.slice(0, 3);
+    // Two lines on a leaf keeps the map from turning into a wall of text; a
+    // longer label is the summary's job, not the diagram's.
+    return lines.slice(0, 2);
   };
 
   return (
@@ -113,9 +127,22 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
         {diagram.nodes.map((n) => {
           const p = pos.get(n.id);
           if (!p) return null;
-          const lines = wrap(n.label);
           const isRoot = n.depth === 0;
-          const r = isRoot ? 54 : n.depth === 1 ? 44 : 33;
+          // A card is sized by its content: the root gets the most room because
+          // it carries the document's own title, a branch a little less, a leaf
+          // the least. Widths are in viewBox units, so they scale with the
+          // frame instead of needing a media query per breakpoint.
+          const maxChars = isRoot ? 22 : n.depth === 1 ? 16 : 13;
+          const lines = wrap(n.label, maxChars);
+          const padX = isRoot ? 20 : 14;
+          const padY = isRoot ? 15 : 11;
+          const fontSize = isRoot ? 15 : n.depth === 1 ? 12 : 10.5;
+          const lineH = fontSize * 1.32;
+          const w = Math.min(
+            isRoot ? 250 : n.depth === 1 ? 190 : 150,
+            Math.max(isRoot ? 130 : 96, Math.max(...lines.map((l) => l.length)) * fontSize * 0.56 + padX * 2),
+          );
+          const h = lines.length * lineH + padY * 2;
           return (
             <g
               key={n.id}
@@ -124,18 +151,32 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
               onClick={onSelect ? () => onSelect(n.id, n.page) : undefined}
               style={onSelect ? { cursor: 'pointer' } : undefined}
             >
-              <circle r={r} />
-              {lines.map((line, i) => (
-                <text
-                  key={i}
-                  y={-((lines.length - 1) * 11) / 2 + i * 11}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  className={cn('nn-map-label', isRoot && 'is-root')}
-                >
-                  {line}
-                </text>
-              ))}
+              {/* An inverted radius reads as a note pinned to a wall, which is
+                  the brand's own shape language, rather than a bubble chart. */}
+              <rect
+                x={-w / 2}
+                y={-h / 2}
+                width={w}
+                height={h}
+                rx={isRoot ? 12 : 9}
+                ry={isRoot ? 12 : 9}
+              />
+              <text
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className={cn('nn-map-label', isRoot && 'is-root')}
+                style={{ fontSize, fontWeight: isRoot ? 700 : 600 }}
+              >
+                {lines.map((line, i) => (
+                  <tspan
+                    key={i}
+                    x={0}
+                    y={(i - (lines.length - 1) / 2) * lineH}
+                  >
+                    {line}
+                  </tspan>
+                ))}
+              </text>
             </g>
           );
         })}
@@ -147,7 +188,7 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
           const p = pos.get(n.id);
           if (!p) return null;
           return (
-            <text key={`p-${n.id}`} x={p.x} y={p.y + 33} textAnchor="middle" className="nn-map-page">
+            <text key={`p-${n.id}`} x={p.x} y={p.y + 46} textAnchor="middle" className="nn-map-page">
               p{n.page}
             </text>
           );

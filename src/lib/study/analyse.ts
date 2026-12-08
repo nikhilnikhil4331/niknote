@@ -89,6 +89,15 @@ export interface Scene {
   visual: 'title' | 'points' | 'diagram' | 'terms' | 'recap';
   /** Bullets shown in the frame, for the points/terms/recap scenes. */
   bullets: string[];
+  /**
+   * For a diagram scene, which frame to draw.
+   *
+   * Set at the moment the scene is pushed, because that is the only place both
+   * facts exist. The player used to show `frames[0]` for every diagram scene,
+   * so a lesson with a flow, a comparison and a timeline drew the same concept
+   * map three times.
+   */
+  frameId?: string;
 }
 
 /**
@@ -103,6 +112,15 @@ export interface VideoFrame {
   question: string;
   /** Scene id that explains this frame. */
   sceneId: string;
+  /**
+   * The drawing itself.
+   *
+   * It used to live only in `analyse().frames` (the DiagramFrame list) and the
+   * player could not reach it while rendering a scene, so it passed the first
+   * one every time. Carrying the frame here means the scene and the picture it
+   * should show travel together and cannot get out of step.
+   */
+  diagram: DiagramFrame;
 }
 
 export interface VideoScript {
@@ -740,7 +758,14 @@ export function buildVideoScript(
   // One frame per diagram, with the scene that will explain it. The frame list
   // is what the player steps through, so the video and the still page always
   // agree about which diagrams exist.
-  const frames = framesIn.map((f, i) => ({ ...f, id: f.kind + i, title: frameTitle(f), bullets: frameBullets(f), sceneId: '' }));
+  const frames: (VideoFrame & { title: string; bullets: string[] })[] = framesIn.map((f, i) => ({
+    ...f,
+    id: f.kind + i,
+    title: frameTitle(f),
+    bullets: frameBullets(f),
+    sceneId: '',
+    diagram: f,
+  }));
 
   const scenes: Scene[] = [];
   const pauseAt: number[] = [];
@@ -861,7 +886,7 @@ export function buildVideoScript(
   // side has these properties and the other side has those, that these events
   // happened in this sequence.
   for (const frame of frames) {
-    const spoken = narrateFrame(frame);
+    const spoken = narrateFrame(frame.diagram);
     if (!spoken) continue;
     push({
       title: frame.title,
@@ -869,6 +894,10 @@ export function buildVideoScript(
       narration: spoken,
       visual: 'diagram',
       bullets: frame.bullets,
+      // Recorded here, where the frame is actually known. Pairing them later
+      // by matching titles was fragile and produced an off-by-one that showed
+      // the wrong drawing.
+      frameId: frame.id,
     });
     // A diagram is a place to stop and look, so every frame gets a pause mark.
     pauseAt.push(scenes[scenes.length - 1].start);

@@ -76,13 +76,31 @@ describe('concept map geometry', () => {
 describe('concept map markup', () => {
   beforeEach(() => cleanup());
 
-  it('keeps every label short enough to fit its circle', async () => {
+  it('keeps every label inside the card that holds it', async () => {
     const a = analyse(PAGES, 'Photosynthesis');
     const { container } = render(<ConceptMap diagram={a.diagram} />);
-    for (const t of Array.from(container.querySelectorAll('.nn-map-label')) as SVGTextElement[]) {
-      // the longest word in a label decides whether it overflows a 33px circle
-      const longest = Math.max(...(t.textContent ?? '').split(/\s+/).map((w) => w.length));
-      expect(longest).toBeLessThan(16);
+    /*
+       This used to assert that no label contained a word longer than 15
+       characters, because the map drew nodes as circles and a long word
+       overflowed a 33 px one. The nodes are cards now, sized from their own
+       text, so the question changes: does the rendered text fit the box it is
+       in? Asserting a character budget against a shape that no longer exists
+       would only have kept a stale constraint alive.
+    */
+    for (const node of Array.from(container.querySelectorAll('.nn-map-node'))) {
+      const rect = node.querySelector('rect')!;
+      const label = node.querySelector('.nn-map-label')!;
+      const width = Number(rect.getAttribute('width'));
+      const height = Number(rect.getAttribute('height'));
+      expect(width).toBeGreaterThan(0);
+      expect(height).toBeGreaterThan(0);
+      // one line of 10.5px text plus 11 units of padding either side is 35;
+      // two lines is 49. Anything thinner has clipped the label.
+      expect(height).toBeGreaterThanOrEqual(34);
+      expect(label.textContent?.trim().length).toBeGreaterThan(0);
+      // and a card is wider than the text's own narrowest plausible fit
+      const longest = Math.max(...(label.textContent ?? '').split(/\s+/).map((w) => w.length));
+      expect(width).toBeGreaterThan(longest * 4);
     }
   });
 

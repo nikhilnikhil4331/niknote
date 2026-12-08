@@ -379,26 +379,42 @@
 
 .nn-map-edge.is-active { stroke: var(--study-blue); stroke-width: 2.6; }
 
-.nn-map-node circle {
-  fill: var(--study-sunk);
+/*
+   Nodes are cards, not discs.
+
+   The map used to be bubbles: a 54 px circle for the title and 44 px for a
+   branch, with the label wrapped at 18 characters inside it. A document title
+   does not fit in 54 px — it arrived as three cramped lines spilling past the
+   circle, and a branch label was clipped at the rim. The drawing was never the
+   problem; the type was being squeezed into a shape that had no room for it.
+
+   A rounded rectangle has width, so the label sets the shape. The radius is the
+   brand's own, which also makes the map read as pinned notes rather than a
+   bubble chart.
+*/
+.nn-map-node rect {
+  fill: var(--study-panel);
   stroke: var(--study-line);
-  stroke-width: 1.5;
-  transition: fill .15s, stroke .15s;
+  stroke-width: 1.4;
+  transition: fill .15s, stroke .15s, opacity .15s;
 }
 
-.nn-map-node.is-depth-0 circle { fill: var(--study-ink); stroke: var(--study-ink); }
-.nn-map-node.is-depth-1 circle { fill: #fff; stroke: var(--study-ink); }
-.nn-map-node.is-active circle { fill: var(--study-yellow); stroke: var(--study-ink); }
+.nn-map-node.is-depth-0 rect { fill: var(--study-ink); stroke: var(--study-ink); }
+.nn-map-node.is-depth-1 rect { fill: var(--study-panel); stroke: var(--study-ink); stroke-width: 1.6; }
+.nn-map-node.is-active rect { fill: var(--study-yellow); stroke: var(--study-ink); }
 
 .nn-map-label {
   font-family: var(--nn-font-ui);
-  font-size: 10.5px;
-  font-weight: 700;
   fill: var(--study-ink);
   pointer-events: none;
+  letter-spacing: -0.005em;
 }
 
-.nn-map-label.is-root { fill: #fff; font-size: 12px; }
+.nn-map-label.is-root { fill: var(--study-panel); }
+
+/* Leaves are supporting detail: present, legible, quieter than the branches. */
+.nn-map-node.is-depth-2 rect { fill: var(--study-sunk); }
+.nn-map-node.is-depth-2 .nn-map-label { fill: var(--study-muted); }
 
 .nn-map-page {
   font-family: var(--nn-font-ui);
@@ -518,8 +534,20 @@
 
 .nn-stage-bullet { width: 7px; height: 7px; border-radius: 2px; background: var(--study-yellow); margin-top: 6px; }
 
-.nn-stage-map { display: grid; place-items: center; }
-.nn-stage-map .nn-map { max-height: 100%; }
+.nn-stage-map { display: grid; place-items: center; min-height: 0; }
+/*
+   `max-height: 100%` on an SVG with a viewBox made the browser letterbox it to
+   whatever height the flex row had left, which on a short frame is a sliver —
+   the map appeared as a thin band of unreadable text. Giving the box a real
+   aspect ratio and letting the SVG fill it keeps the drawing at its designed
+   proportions, and `contain` keeps the whole map visible rather than cropped.
+*/
+.nn-stage-map .nn-map {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
 
 .nn-stage-progress {
   position: absolute;

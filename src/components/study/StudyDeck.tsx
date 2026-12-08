@@ -91,6 +91,31 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
 
   const scenes = result.script.scenes;
   const active = scenes[activeSceneIndex] ?? scenes[0];
+
+  /*
+     Which diagram belongs to the scene on screen.
+     
+     This was `result.script.frames[0]` — a constant. Every diagram scene in the
+     walkthrough therefore drew the FIRST frame, so a lesson that had a flow, a
+     comparison and a timeline showed the same concept map three times. The
+     script already records the pairing in `sceneId`; nothing was reading it.
+     That is the whole reason the diagrams looked wrong: the drawing was fine,
+     it was simply never the drawing the narration was talking about.
+  */
+  const activeFrame = useMemo(() => {
+    if (!active || active.visual !== 'diagram') return null;
+    // The scene knows its own frame id, so this is a lookup rather than a
+    // guess. The fallbacks only cover scripts built before frameId existed.
+    return (
+      result.script.frames.find((f) => f.id === active.frameId) ??
+      result.script.frames.find((f) => f.sceneId === active.id) ??
+      result.script.frames[
+        Math.max(0, scenes.slice(0, activeSceneIndex).filter((s) => s.visual === 'diagram').length - 1)
+      ] ??
+      result.script.frames[0] ??
+      null
+    );
+  }, [active, activeSceneIndex, result.script.frames, scenes]);
   const duration = Math.max(1, result.script.durationSeconds);
   const pct = Math.min(100, (time / duration) * 100);
 
@@ -140,7 +165,7 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
               time={time}
               playing={playing}
               diagram={result.diagram}
-              frame={result.frames[0]}
+              frame={activeFrame?.diagram}
             />
           )}
         </div>
@@ -528,7 +553,7 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
           )}
 
           <div className="nn-deck-figure is-diagram">
-            <DiagramView diagram={result.diagram} frame={result.frames[0]} />
+            <DiagramView diagram={result.diagram} frame={(activeFrame ?? result.script.frames[0])?.diagram} />
           </div>
 
           {/* The concept map is the one view that shows the document's shape

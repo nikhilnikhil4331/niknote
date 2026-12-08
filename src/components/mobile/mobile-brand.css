@@ -21,10 +21,40 @@
   --input: 218 22% 89%;
   --border: 218 22% 89%;
   color: var(--nn-text);
-  background:
-    radial-gradient(ellipse at 96% 46%, rgba(255, 136, 132, .13) 0, transparent 58%),
-    radial-gradient(ellipse at 5% 82%, rgba(50, 133, 237, .11) 0, transparent 56%),
-    linear-gradient(150deg, #fffdf5, #fff8f3 58%, #eef4ff);
+  background: var(--nn-ground);
+}
+
+/*
+   The phone's own ground.
+   
+   The chosen design is a charcoal frame with cream cards sitting inside it —
+   the note is the bright object, the shell is the dark room around it. That is
+   a different idea from the old phone skin, which was cream everywhere with a
+   blue tint, so the cards could not stand out no matter how they were styled.
+   
+   Kept as tokens rather than literals so the four surfaces below (home, note,
+   editor, study) all read from one palette.
+*/
+.nn-mobile {
+  --nn-ground: #16151A;
+  --nn-ground-soft: #1E1D23;
+  --nn-card: #F4F0E8;
+  --nn-card-2: #EDE8DE;
+  --nn-on-card: #17161B;
+  --nn-on-ground: #F4F0E8;
+  --nn-on-ground-muted: #9A96A3;
+  --nn-accent: #FF7A6B;
+  --nn-accent-bright: #FF9184;
+  --nn-text: var(--nn-on-ground);
+  --nn-muted: var(--nn-on-ground-muted);
+  --nn-surface: var(--nn-ground-soft);
+  --nn-border: rgba(244, 240, 232, 0.09);
+  --nn-soft: rgba(244, 240, 232, 0.06);
+  --background: 252 8% 9%;
+  --foreground: 40 30% 94%;
+  --muted-foreground: 260 5% 62%;
+  --input: 252 8% 16%;
+  --border: 252 8% 20%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -104,7 +134,36 @@
   border-color: var(--nn-border);
   box-shadow: 0 5px 16px rgba(31, 54, 91, .055);
 }
-.nn-mobile .nn-note-icon { background-color: #eaf2ff; color: #1F5FC4; }
+.nn-note,
+.nn-quick,
+.nn-ai-action {
+  background: var(--nn-card) !important;
+  color: var(--nn-on-card) !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 10px 26px rgba(0, 0, 0, .22);
+}
+
+/*
+   The coral tab on the top-left of each note is the design's signature: it
+   marks "this is a piece of paper" without adding an icon or a border. It is a
+   pseudo-element rather than markup so no component has to know about it.
+*/
+.nn-note { position: relative; overflow: hidden; }
+.nn-note::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 34px;
+  border-bottom-right-radius: 12px;
+  background: var(--nn-accent);
+}
+
+.nn-note-icon { background-color: var(--nn-card-2) !important; color: var(--nn-on-card) !important; }
+.nn-note-copy strong { color: var(--nn-on-card) !important; }
+.nn-note-copy span,
+.nn-note-meta { color: rgba(23, 22, 27, 0.55) !important; }
 .nn-mobile .nn-tone-pink { background: #fff0f0; color: #b92d48; }
 .nn-mobile .nn-tone-gold,
 .nn-mobile .nn-tone-orange { background: #fff8dc; color: #836108; }
@@ -129,10 +188,16 @@
 .nn-mobile .nn-robot-body { background: linear-gradient(145deg, #ffffff, #eaf2ff); }
 
 /* Ruled paper remains a calm, readable writing surface on phones. */
+/*
+   The editor is the one screen that stays paper.
+   
+   The chosen design puts the writing surface inside a cream sheet even though
+   the shell around it is charcoal — you write on paper, you do not write on
+   the desk. Keeping the page light here is deliberate, not an oversight.
+*/
 .nn-mobile.nn-editor-root {
-  background:
-    radial-gradient(ellipse at 90% 35%, rgba(255, 136, 132, .1) 0, transparent 62%),
-    linear-gradient(155deg, #fffdf5, #eef4ff) !important;
+  background: var(--nn-card) !important;
+  color: var(--nn-on-card) !important;
 }
 .nn-mobile .nn-editor-canvas { background-color: rgba(255, 253, 245, .78); }
 .nn-mobile .nn-editor-canvas [data-nn-highlight=true] { background: rgba(255, 223, 114, .45); }
@@ -191,8 +256,9 @@
   height: 42px !important;
   border: 1px solid var(--nn-border);
   border-radius: 12px;
-  background: var(--nn-surface);
-  box-shadow: 0 2px 0 rgba(23, 19, 19, .06);
+  background: var(--nn-ground-soft);
+  color: var(--nn-on-ground);
+  box-shadow: none;
 }
 
 .nn-mobile .nn-home-toolbar {
@@ -470,10 +536,13 @@
 .nn-mobile .nn-fab,
 .nn-mobile .nn-create {
   border-radius: 18px !important;
-  background: var(--nn-coral, #FF8884) !important;
-  color: var(--nn-ink, #100C0A) !important;
-  border: 2.5px solid var(--nn-ink, #100C0A) !important;
-  box-shadow: 3px 3px 0 var(--nn-ink, #100C0A);
+  background: var(--nn-accent, #FF7A6B) !important;
+  color: #17161B !important;
+  /* The hard offset shadow and the ink outline were the paper theme's way of
+     making a button sit on white. On charcoal they read as a smudge, so the
+     button gets a plain soft lift instead. */
+  border: 0 !important;
+  box-shadow: 0 8px 20px rgba(255, 122, 107, 0.28);
 }
 
 .nn-mobile .nn-fab:active,
@@ -484,8 +553,15 @@
 }
 
 /* Nav: selected item gets the coral dot, not a colour swap on the label. */
+.nn-mobile .nn-nav-item {
+  color: var(--nn-on-ground-muted, #9A96A3) !important;
+}
+
 .nn-mobile .nn-nav-item.nn-active {
-  color: var(--nn-ink, #100C0A) !important;
+  /* On the dark shell the label is cream. This said `--nn-ink` — the near-black
+     used on paper — so the selected tab was black text on a black bar: the one
+     item you most needed to see was the one you could not. */
+  color: var(--nn-on-ground, #F4F0E8) !important;
 }
 
 .nn-mobile .nn-nav-item.nn-active::after {
