@@ -199,9 +199,52 @@
   background: var(--nn-card) !important;
   color: var(--nn-on-card) !important;
 }
-.nn-mobile .nn-editor-canvas { background-color: rgba(255, 253, 245, .78); }
+/*
+   The writing surface is ruled paper.
+
+   The reference puts visible rule lines on the page, and they are doing real
+   work: a blank cream rectangle at phone width reads as a disabled text area,
+   while lines announce "write here" without a placeholder or a border. Drawn
+   with a repeating gradient so the spacing stays exact at any font size.
+*/
+.nn-mobile .nn-editor-canvas {
+  background-color: var(--nn-card, #F4F0E8);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgba(23, 22, 27, 0.09) 31px,
+    rgba(23, 22, 27, 0.09) 32px
+  );
+  border-radius: 16px;
+}
 .nn-mobile .nn-editor-canvas [data-nn-highlight=true] { background: rgba(255, 223, 114, .45); }
-.nn-mobile .nn-editor-toolbar { border-color: var(--nn-border); }
+/*
+   The format bar floats as a dark pill, the way it does in the reference: a
+   detached control over the paper rather than a strip welded to the bottom
+   edge. On a cream page a dark pill is also the only version of these icons
+   that stays legible against the rules.
+*/
+.nn-mobile .nn-editor-toolbar {
+  border: 0;
+  border-radius: 999px;
+  background: var(--nn-ground, #16151A);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .26);
+  padding: 6px;
+  margin: 0 14px 12px;
+}
+
+.nn-mobile .nn-editor-tool {
+  color: rgba(244, 240, 232, .72);
+  border-radius: 999px;
+}
+
+.nn-mobile .nn-editor-tool:hover { color: var(--nn-on-ground); background: rgba(244, 240, 232, .08); }
+
+.nn-mobile .nn-editor-tool.nn-tool-active {
+  background: var(--nn-accent, #FF7A6B) !important;
+  color: #17161B !important;
+}
 .nn-mobile .nn-drawer-active { background: var(--nn-soft) !important; }
 .nn-mobile .nn-drawer-link:hover,
 .nn-mobile .nn-note-open:hover { background: var(--nn-soft) !important; color: var(--nn-text) !important; }

@@ -430,7 +430,7 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
             {chapters.map((s, i) => (
               <button
                 key={s.start}
-                className={cn('nn-deck-chapter', i === activeSceneIndex && 'is-now')}
+                className={cn('nn-deck-chapter', i === activeSceneIndex && 'is-now', i < activeSceneIndex && 'is-past')}
                 onClick={() => {
                   onSeek(s.start);
                   setChapterPanel(false);
