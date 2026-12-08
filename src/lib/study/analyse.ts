@@ -477,16 +477,28 @@ function pickThesis(points: KeyPoint[], joined: string): string {
 function nounPhrase(sentence: string): string {
   const clean = sentence.replace(/^["“'(]/, '').trim();
   const words = clean.split(/\s+/);
-  const verbAt = words.findIndex((w, i) =>
-    i > 0 && /^(is|are|was|were|has|have|had|uses|use|runs|run|happens|happen|takes|make|makes|means|refers|absorbs|stores|converts|convert|power|powers|build|builds|splits|split|raise|raises|increase|increases|come|comes|depends|depend)$/i.test(w),
-  );
+  const verbAt = words.findIndex((w, i) => i > 0 && VERBS.test(w));
   const kept = verbAt > 0 ? words.slice(0, verbAt) : words.slice(0, 3);
-  const label = kept
-    .map((w) => w.replace(/[.,;:!?]+$/, ''))
-    .filter((w) => w && !/^(the|a|an|this|these|those)$/i.test(w) === false || true)
+  const cleaned = kept.map((w) => w.replace(/[.,;:!?]+$/, '')).filter(Boolean);
+  // A name does not open with a preposition, an article or a pronoun. "During
+  // G1 the cell" and "In metaphase chromosomes" are sentences with their
+  // beginnings intact; "G1 checkpoint" and "Metaphase chromosomes" are names.
+  // Strip the lead-ins, then strip the articles they were hiding behind.
+  const LEADIN = /^(in|during|after|before|at|on|by|for|with|from|when|while|as|if|then|each|every|both|all|the|a|an|this|these|those|its|their|it|they)$/i;
+  const PRONOUN = /^(it|they|this|that|these|those|there)$/i;
+  for (;;) {
+    while (cleaned.length > 1 && LEADIN.test(cleaned[0])) cleaned.shift();
+    // An article can sit behind a preposition: "In the chloroplast" leaves
+    // "the chloroplast", so the lead-in strip has to run until it stops moving.
+    if (cleaned.length > 1 && PRONOUN.test(cleaned[0])) cleaned.shift();
+    else break;
+  }
+  if (cleaned.length < 2) return '';
+  // "G1 the cell" — an article that was not first is still not a name.
+  return cleaned
+    .filter((w, i) => i === 0 || !/^(the|a|an|its|their)$/i.test(w))
     .join(' ')
     .replace(/[.,;:!?]+$/, '');
-  return label;
 }
 
 /**
@@ -498,16 +510,41 @@ function nounPhrase(sentence: string): string {
  * ideas; "Chlorophyll" was only half of "green pigment". A one-word label is
  * usually a wrong label, so the caller falls back to the whole point instead.
  */
+/**
+ * The verbs that end a subject.
+ *
+ * Both `subjectOf` and `nounPhrase` cut a sentence at the same place, so they
+ * share one list. They used to carry separate, differently-incomplete copies,
+ * and the result was headings like "Metaphase chromosomes line along":
+ * `subjectOf` split on the verb, `nounPhrase` did not know it was a verb, and
+ * whichever ran first decided whether the title was a name or a truncation.
+ */
+const VERBS =
+  /^(is|are|was|were|has|have|had|can|will|then|uses|use|runs|run|happens|happen|takes|take|make|makes|means|refer|refers|absorbs|stores|converts|convert|power|powers|build|builds|splits|split|raise|raises|increase|increases|come|comes|depends|depend|produces|produce|occurs|occur|divides|divide|grows|grow|carries|carry|lines|line|pulls|pull|reforms|reform|condenses|condense|begins|begin|forms|form|attaches|attach|breaks|break|occupies|occupy|halves|halve|replicates|replicate|verifies|verify|enters|enter|finishes|finish|contains|contain|allows|allow|requires|require|lets|show|shows)g?$/i;
+
 function subjectOf(sentence: string): string {
+  // The verb list is what decides where the subject ends, so it has to cover
+  // the verbs these documents actually use. Missing one — "line", "pull",
+  // "reforms", "condense" — meant the split never fired and the caller got the
+  // first four words of the sentence as a chapter title: "Metaphase
+  // chromosomes line along". Subject extraction is a heuristic, but a
+  // heuristic with a short verb list is just a truncation.
   const head =
     sentence
       .replace(/^["“'(]/, '')
-      .split(/\s+(?:is|are|was|were|runs|uses|happens|means|refers|absorbs|stores)\s|:|;/)[0] ?? '';
-  const words = head
+      .split(/[|;:]|\s+(?=\S+\s)/)[0] ?? '';
+  // cut at the first word that is one of those verbs
+  const headWords = head.split(/\s+/);
+  const cut = headWords.findIndex((w, i) => i > 0 && VERBS.test(w.replace(/[.,;:!?]+$/, '')));
+  const headOnly = cut > 0 ? headWords.slice(0, cut).join(' ') : head;
+  const words = headOnly
     .split(/\s+/)
     .map((w) => w.replace(/[.,;:!?]+$/, ''))
     .filter((w) => w && !STOP_WORDS.has(w.toLowerCase().replace(/[^a-z']/g, '')));
+  // A pronoun is not a subject: "It is used for growth" would name a chapter
+  // after the word "It", which is worse than admitting there is no name.
   if (words.length < 2) return '';
+  if (/^(it|this|that|these|those|they|there|we|you)$/i.test(words[0])) return '';
   return words.slice(0, 4).join(' ');
 }
 
@@ -762,7 +799,10 @@ export function buildVideoScript(
   ideas.forEach((idea, i) => {
     const members = idea.members.map((m) => summary.keyPoints[m]).filter(Boolean);
     if (!members.length) return;
-    const name = idea.phrase || subjectOf(members[0].text);
+    // A chapter needs a name. The phrase the digest grouped under is the best
+    // one; failing that the grammatical subject; failing that the leading noun
+    // phrase. Only a sentence with no nouns at all falls through to "Idea n".
+    const name = idea.phrase || subjectOf(members[0].text) || nounPhrase(members[0].text);
 
     // An idea can own three long sentences, which would make one scene run for
     // half a minute. Split it into parts of at most two sentences so the frame
@@ -1025,7 +1065,13 @@ function estimateMinutes(words: number, detail = false): number {
  * the diagram gallery and the video walk through.
  */
 export function analyse(pages: string[], title: string, options: { detail?: boolean } = {}) {
-  const summary = summarise(pages);
+  // The digest has always been capped at seven sentences, which is right for a
+  // revision sheet and is the real reason the "video" felt like a summary: the
+  // script could not be deeper than the material it was handed. Detail mode
+  // raises the cap so every scored sentence the document contains is available
+  // to the walkthrough. The scoring, de-duplication and idea grouping are
+  // unchanged — this is more of the same sentences, not a different selection.
+  const summary = summarise(pages, options.detail ? 40 : 7);
   const diagram = buildDiagram(summary, title);
   const frames = buildFrames(summary, diagram, pages);
   const script = buildVideoScript(summary, diagram, title, frames, { detail: options.detail });

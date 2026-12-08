@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import React from 'react';
 import { VideoStage } from '@/components/study/StudyViews';
-import { buildDiagram, buildVideoScript, summarise, type Scene } from '@/lib/study/analyse';
+import { analyse, buildDiagram, buildVideoScript, summarise, type Scene } from '@/lib/study/analyse';
 
 /**
  * The end of "it is just a static card with narration".
@@ -127,5 +127,50 @@ describe('detail mode cuts a lesson, not a longer trailer', () => {
   it('is longer in every dimension the user can see', () => {
     expect(detail.scenes.length).toBeGreaterThan(revision.scenes.length);
     expect(detail.durationSeconds).toBeGreaterThan(revision.durationSeconds);
+  });
+});
+
+/**
+ * Chapter names, because a lesson is navigated by them.
+ *
+ * The failure mode this pins is subtle but corrosive: when subject extraction
+ * misses a verb it does not crash, it returns the first four words of the
+ * sentence. The walkthrough then has a chapter called "Metaphase chromosomes
+ * line along", which looks like text that leaked rather than a title, and the
+ * chapter list stops being usable for navigating a five-minute video.
+ */
+describe('chapters are named, not truncated', () => {
+  const biology = [
+    `Cell division is the process by which one cell becomes two.
+     Mitosis produces two genetically identical daughter cells.
+     The cell cycle has two main phases: interphase and the mitotic phase.
+     In prophase the chromosomes condense and the nuclear envelope breaks down.
+     In metaphase chromosomes line up along the equator of the cell.
+     Anaphase pulls the sister chromatids to opposite poles.
+     Telophase reforms the nuclear envelope around each set of chromosomes.
+     Cytokinesis then divides the cytoplasm into two separate cells.
+     Errors in this process can produce aneuploidy, a cell with the wrong chromosome number.`,
+  ];
+  const detail = analyse(biology, 'Cell Division', { detail: true });
+  const titles = detail.script.scenes.filter((x) => x.visual === 'points').map((x) => x.title);
+
+  it('never uses a subject line as a heading', () => {
+    for (const t of titles) expect(t).not.toMatch(/\b(line along|up along|out of|then divides)\b/i);
+  });
+
+  it('does not open a heading with a preposition, article or pronoun', () => {
+    for (const t of titles) {
+      const first = t.replace(/\s*\(\d+ of \d+\)$/, '').split(/\s+/)[0];
+      expect(first).not.toMatch(/^(in|during|after|before|at|on|by|for|with|from|the|a|an|this|these|it|they)$/i);
+    }
+  });
+
+  it('keeps headings short enough to read in a chapter list', () => {
+    for (const t of titles) expect(t.length).toBeLessThanOrEqual(40);
+  });
+
+  it('still produces one scene per sentence, which is what "detail" means', () => {
+    // nine usable sentences in, at least nine point scenes out
+    expect(detail.script.scenes.filter((x) => x.visual === 'points').length).toBeGreaterThanOrEqual(9);
   });
 });
