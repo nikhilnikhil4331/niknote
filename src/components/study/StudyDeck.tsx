@@ -30,6 +30,7 @@ import { SUPERTONIC_VOICES, type SupertonicVoice } from '@/lib/study/supertonic'
 import { NARRATION_LANGS } from '@/lib/study/narrate';
 import { SeriesChart, StudyTableView } from './StudyAIViews';
 import { ConceptMap, DiagramView, VideoStage } from './StudyViews';
+import { StudyAsk } from './StudyAsk';
 import './deck.css';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -37,6 +38,12 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 export interface StudyDeckProps {
   result: StudyResult;
   fileName: string;
+  /**
+   * The full extracted text with page breaks, for the "ask the document"
+   * section. Optional so the deck still renders if a caller has not built it —
+   * the section simply does not appear rather than answering from nothing.
+   */
+  source?: string;
   aiStudy: StudyAI | null;
   aiPending: boolean;
   aiNote: string;
@@ -77,7 +84,7 @@ export interface StudyDeckProps {
 }
 
 export const StudyDeck: React.FC<StudyDeckProps> = ({
-  result, fileName, aiStudy, aiPending, aiNote,
+  result, fileName, source, aiStudy, aiPending, aiNote,
   time, playing, activeSceneIndex, onTogglePlay, onSeek,
   voiceOn, onToggleVoice, neural, onEnableNeural,
   voiceLang, onVoiceLang, kokoroVoice, onKokoroVoice, onPreviewVoice,
@@ -571,6 +578,11 @@ export const StudyDeck: React.FC<StudyDeckProps> = ({
           )}
         </article>
       </section>
+
+      {/* Questions come last: a question is what you have after reading. */}
+      {source && source.trim().length > 200 && (
+        <StudyAsk source={source} title={fileName} aiStudy={aiStudy} />
+      )}
 
       <footer className="nn-deck-foot">
         <button className="nn-deck-ghost is-dark" onClick={onReset}>

@@ -75,6 +75,19 @@ export default function StudyStudio() {
   // `pagesRef` holds the extracted text only for that rebuild; nothing else
   // needs it after analysis and it is cleared when the file is reset.
   const pagesRef = useRef<string[]>([]);
+
+  /**
+   * The text "ask the document" searches, with page breaks kept.
+   *
+   * `pagesRef` is a list of paragraphs flattened across the whole file, which is
+   * what the analysis wants and exactly what a citation cannot use: without a
+   * boundary, page 7's answer is indistinguishable from page 2's. `assemble`
+   * joins pages with a blank line and nothing more, so the boundary is
+   * reconstructed here from the per-page results — a form feed between the
+   * lines of consecutive pages — before the paragraphs are flattened. It is
+   * built once, per file, and never sent anywhere by itself.
+   */
+  const [askSource, setAskSource] = useState('');
   const [detail, setDetail] = useState(true);
 
   // ---- player ----
@@ -174,6 +187,14 @@ export default function StudyStudio() {
       });
 
       const pages = assemble(list).join('\n').split(/\n{2,}/).filter(Boolean);
+
+      // Cited answers need the page a sentence is on. Build that from the page
+      // results while they are still separated, then flatten for the analysis.
+      const withBreaks = list
+        .map((page) => page.lines.join('\n'))
+        .filter((t) => t.trim().length)
+        .join('\n\f\n');
+      setAskSource(withBreaks);
       const failed = list.filter((p) => p.status === 'failed').map((p) => p.index + 1);
 
       if (!pages.some((p) => p.trim().length)) {
@@ -546,6 +567,7 @@ export default function StudyStudio() {
           <StudyDeck
             result={result}
             fileName={fileName}
+            source={askSource}
             aiStudy={aiStudy}
             aiPending={aiPending}
             aiNote={aiNote}

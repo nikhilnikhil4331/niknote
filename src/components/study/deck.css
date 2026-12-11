@@ -924,3 +924,245 @@
 }
 .nn-deck-map summary:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; border-radius: 6px; }
 .nn-deck-map > * { margin-top: 8px; }
+
+/* ================================ ask the document ======================== */
+
+/*
+   The bottom of the page, where a question belongs.
+
+   The deck reads top to bottom: what it is, what it means, what it looks like,
+   what to test yourself on. A question is the thing you have *after* all that,
+   so this section sits last and is the only part of the page that answers back.
+
+   It is paper, not ink. The rest of the deck alternates cards to pace the
+   reading; a conversation needs one calm surface, or the eye keeps re-orienting
+   between the question and the answer.
+*/
+.nn-ask {
+  max-width: 760px;
+  margin: 0 auto 34px;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--deck-line, rgb(23 22 27 / 0.12));
+  border-radius: var(--nn-radius-lg, 18px);
+  background: var(--deck-paper, #F4F0E8);
+  color: var(--deck-ink, #17161B);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.18);
+}
+
+/* The coral margin: the same gesture the assistant's answer page uses, so a
+   question about a PDF feels like part of the same product. */
+.nn-ask { position: relative; }
+.nn-ask::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--deck-coral, #FF7A6B);
+}
+
+.nn-ask-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.nn-ask-kicker,
+.nn-ask-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.nn-ask-kicker { color: var(--deck-coral, #FF7A6B); }
+.nn-ask-pages { color: rgb(23 22 27 / 0.42); font-weight: 600; letter-spacing: .04em; text-transform: none; }
+
+.nn-ask-empty > p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgb(23 22 27 / 0.72);
+  max-width: 56ch;
+}
+
+.nn-ask-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/*
+   A real question, offered as a chip.
+
+   Filled outline rather than a link: these are the fastest path into the
+   feature and they should look pressable. The icon is the same spark the
+   assistant uses everywhere, which is the only place colour is spent here.
+*/
+.nn-ask-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid rgb(23 22 27 / 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(23 22 27 / 0.78);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+
+.nn-ask-chip svg { flex: none; color: var(--deck-coral, #FF7A6B); }
+.nn-ask-chip:hover { border-color: var(--deck-coral, #FF7A6B); color: var(--deck-ink, #17161B); }
+.nn-ask-chip:focus-visible { outline: 2px solid var(--deck-coral, #FF7A6B); outline-offset: 2px; }
+
+.nn-ask-log { display: grid; gap: 18px; margin-bottom: 16px; max-height: 440px; overflow-y: auto; }
+
+.nn-ask-q {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgb(23 22 27 / 0.55);
+}
+
+/* the answer is set, not printed: serif at a real measure, like the rest of
+   the paper surfaces */
+.nn-ask-text {
+  margin: 0;
+  font-family: var(--nn-font-text, Georgia, serif);
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--deck-ink, #17161B);
+}
+
+.nn-ask-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  color: rgb(23 22 27 / 0.5);
+}
+
+.nn-ask-spin { animation: nn-ask-rotate .9s linear infinite; }
+@keyframes nn-ask-rotate { to { transform: rotate(360deg); } }
+
+/*
+   Citations, as a rule and a quote rather than a footnote number.
+
+   A superscript would be tidier and useless: the reader wants to see the
+   sentence the answer came from, not a reference to go and look up. The quote
+   is clamped to two lines so a long excerpt cannot bury the next one.
+*/
+.nn-ask-cites {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.nn-ask-cites li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding-top: 6px;
+  border-top: 1px solid rgb(23 22 27 / 0.09);
+}
+
+.nn-ask-page {
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  color: var(--deck-coral, #FF7A6B);
+  padding-top: 1px;
+}
+
+.nn-ask-quote {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgb(23 22 27 / 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nn-ask-note {
+  margin: 9px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: rgb(23 22 27 / 0.46);
+  font-style: italic;
+}
+
+/*
+   The field is a pill with an inked send button — the same shape as the
+   assistant's composer, because it does the same job. It sticks to the bottom
+   of the section rather than the viewport: on a long page a floating composer
+   would cover the citations it is answering about.
+*/
+.nn-ask-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px 6px 6px 16px;
+  border: 1.5px solid rgb(23 22 27 / 0.26);
+  border-radius: 999px;
+  background: transparent;
+  transition: border-color .15s ease;
+}
+
+.nn-ask-form:focus-within { border-color: var(--deck-ink, #17161B); }
+
+.nn-ask-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--deck-ink, #17161B);
+  font: inherit;
+  font-size: 13px;
+}
+
+.nn-ask-input::placeholder { color: rgb(23 22 27 / 0.4); }
+
+.nn-ask-send {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--deck-ink, #17161B);
+  color: var(--deck-paper, #F4F0E8);
+  cursor: pointer;
+  transition: opacity .15s ease;
+}
+
+.nn-ask-send:disabled { opacity: .35; cursor: default; }
+
+@media (max-width: 640px) {
+  .nn-ask { margin-inline: 12px; padding: 18px 16px 16px; }
+  .nn-ask-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .nn-ask-text { font-size: 14px; }
+  .nn-ask-log { max-height: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-ask-spin { animation: none; }
+}
