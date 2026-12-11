@@ -55,7 +55,11 @@ const dayKeyOf = (y: number, m: number, d: number) =>
 
 export default function DesktopHome() {
   const navigate = useNavigate();
-  const name = useAccountName();
+  // `useAccountName` returns { fullName, firstName }, not a string. Interpolating
+  // the object into the greeting printed "[object Object]" — the hook is right,
+  // this call site was not reading it. The welcome line wants the first name;
+  // the full name is long enough to wrap the display type onto a third line.
+  const { firstName, fullName } = useAccountName();
   const greet = greeting();
   const { notes } = useDesktopNotes();
   const { tasks, toggleDone, addTask } = useTasks();
@@ -126,7 +130,10 @@ export default function DesktopHome() {
             <header className="hc-intro">
               <p className="hc-eyebrow">
                 {greet.text}
-                {name ? `, ${name}` : ''}
+                {/* Fall back to the full name, then to nothing: an anonymous
+                    account has neither, and "Good Afternoon, " with a dangling
+                    comma is the same class of bug as the object. */}
+                {(firstName || fullName) ? `, ${firstName || fullName}` : ''}
               </p>
               <h1 className="hc-display">
                 Your ideas,
