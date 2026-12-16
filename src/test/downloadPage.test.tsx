@@ -24,10 +24,17 @@ describe('NikNote install page', () => {
     expect(await screen.findByText(/niknote is installed/i)).toBeInTheDocument();
   });
 
-  it('explains the manual home-screen install path when no browser prompt is available', async () => {
+  it('offers the official Android APK and accurately labels platforms without native installers', async () => {
     render(<MemoryRouter><DownloadPage /></MemoryRouter>);
     expect((await screen.findAllByText(/Chrome or Edge/i)).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Android APK\/AAB and Windows\/macOS\/Linux desktop installer build pipelines are configured/i)).toBeInTheDocument();
-    expect(screen.getByText(/native binaries are not publicly released yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /download apk/i })).toHaveAttribute(
+      'href',
+      'https://github.com/nikhilnikhil4331/niknote/releases/download/v1.2.0/niknote-v1.2.0.apk',
+    );
+    expect(screen.getByText(/Windows\/macOS\/Linux native installers are not publicly released yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /official v1\.2\.0 release/i })).toHaveAttribute(
+      'href',
+      'https://github.com/nikhilnikhil4331/niknote/releases/tag/v1.2.0',
+    );
   });
 });

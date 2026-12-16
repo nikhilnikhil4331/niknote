@@ -79,6 +79,20 @@ export default function DownloadPage() {
                 </a>
               </div>
               {!canInstallHere && !installed && <p className="mt-3 max-w-lg text-sm text-muted-foreground">{instruction}</p>}
+
+              <article className="mt-7 rounded-2xl border border-primary/20 bg-primary/5 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-primary">Android · Version 1.2.0</p>
+                    <h2 className="mt-1 text-lg font-extrabold">Download the NikNote APK</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Official Android installer · about 10.4 MB</p>
+                  </div>
+                  <a href="https://github.com/nikhilnikhil4331/niknote/releases/download/v1.2.0/niknote-v1.2.0.apk" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground hover:opacity-90">
+                    <ArrowDownToLine size={17} /> Download APK
+                  </a>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Android may ask you to allow installs from your browser. For release notes and the Google Play package, visit the <a className="font-semibold text-primary underline underline-offset-2" href="https://github.com/nikhilnikhil4331/niknote/releases/tag/v1.2.0" target="_blank" rel="noreferrer">official v1.2.0 release</a>.</p>
+              </article>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -97,7 +111,7 @@ export default function DownloadPage() {
             </div>
           </div>
           <div className="border-t border-border bg-muted/30 px-6 py-5 text-sm text-muted-foreground sm:px-10">
-            Install the PWA today. Android APK/AAB and Windows/macOS/Linux desktop installer build pipelines are configured, but native binaries are not publicly released yet. Signed releases require the project owner’s platform certificates; no third-party download mirrors are used.
+            Android users can download the official APK above; the matching AAB is linked from the GitHub release for Play Store publishing. Windows/macOS/Linux native installers are not publicly released yet, so install the PWA there for now. Desktop signed releases require the project owner’s platform certificates; downloads point only to NikNote’s official release.
           </div>
         </section>
 
