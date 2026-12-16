@@ -1,5 +1,4 @@
- import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
- import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+ import { createClient } from '../_shared/supabaseRest.ts';
  import { readLimitedJson } from "../_shared/aiSecurity.ts";
  import { corsFor, preflightResponse, forbiddenOriginResponse } from "../_shared/cors.ts";
  
@@ -180,7 +179,7 @@
    return new Uint8Array(output);
  }
  
- serve(async (req) => {
+ Deno.serve(async (req) => {
   const corsResult = corsFor(req);
   if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
   const corsHeaders = corsResult.headers;

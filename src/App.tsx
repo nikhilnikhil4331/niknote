@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Capacitor } from '@capacitor/core';
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
@@ -38,6 +38,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const AdminPanelNikhil = lazy(() => import("./pages/AdminPanelNikhil"));
 const AdminSeo = lazy(() => import("./pages/AdminSeo"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const History = lazy(() => import("./pages/History"));
 const Account = lazy(() => import("./pages/Account"));
 const DesktopSettings = lazy(() => import("./pages/DesktopSettings"));
@@ -113,6 +114,7 @@ const DesktopTasks = lazy(() => import("@/pages/DesktopTasks"));
 const DesktopTrash = lazy(() => import("@/pages/DesktopTrash"));
 const DesktopShared = lazy(() => import("@/pages/DesktopShared"));
 const DesktopFocus = lazy(() => import("@/pages/DesktopFocus"));
+const DownloadPage = lazy(() => import("@/pages/Download"));
 
 const PageLoader = () => <NiknoteLoader />;
 
@@ -121,7 +123,7 @@ import { checkReferral } from "@/utils/referral";
 
 const queryClient = new QueryClient();
 
-const DOCK_ROUTES = ["/notebooks","/flashcards","/history","/account","/achievements","/ai-solver","/documents","/handbook","/feedback","/upgrade","/pdf-editor","/pdf-tools"];
+const DOCK_ROUTES = ["/notebooks","/flashcards","/history","/account","/achievements","/ai-solver","/documents","/handbook","/feedback","/upgrade","/pdf-editor","/pdf-tools","/money","/habit"];
 function GlobalDock() {
   const { pathname } = useLocation();
   const mobile = useIsMobile();
@@ -200,6 +202,26 @@ function RouteAnalytics() {
   return null;
 }
 
+function NativeWidgetRouterBridge() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const nativeWindow = window as Window & { __NIKNOTE_PENDING_WIDGET_ACTION?: string };
+    const routeAction = (action?: string) => {
+      if (action === 'new-note') navigate('/editor/new');
+      else if (action === 'focus') navigate('/focus');
+      else return;
+      delete nativeWindow.__NIKNOTE_PENDING_WIDGET_ACTION;
+    };
+    const onWidgetAction = (event: Event) => {
+      routeAction((event as CustomEvent<{ action?: string }>).detail?.action);
+    };
+    window.addEventListener('niknote:widget-action', onWidgetAction);
+    routeAction(nativeWindow.__NIKNOTE_PENDING_WIDGET_ACTION);
+    return () => window.removeEventListener('niknote:widget-action', onWidgetAction);
+  }, [navigate]);
+  return null;
+}
+
 const App = () => {
   useEffect(() => {
     // Android hardware Back (no-op on web)
@@ -228,6 +250,7 @@ const App = () => {
                   <SeoHead />
                   <TouchHealthGuard />
                   <RouteAnalytics />
+                  <NativeWidgetRouterBridge />
                   <Suspense fallback={<PageLoader />}>
                     <RouteErrorBoundary>
                       <Routes>
@@ -262,6 +285,7 @@ const App = () => {
                         <Route path="/payment" element={<Payment />} />
                         <Route path="/admin" element={<Admin />} />
                         <Route path="/admin-login" element={<AdminLogin />} />
+                        <Route path="/admin-diagnostics" element={<AdminDiagnostics />} />
                         <Route path="/admin-panel-nikhil" element={<AdminPanelNikhil />} />
                         <Route path="/admin/seo" element={<AdminSeo />} />
                         <Route path="/admin-email" element={<Navigate to="/admin-panel-nikhil?tab=email" replace />} />
@@ -292,6 +316,7 @@ const App = () => {
                         <Route path="/feedback" element={<Suspense fallback={<PageLoader />}><FeedbackPage /></Suspense>} />
                         <Route path="/handbook" element={<HandbookPage />} />
                         <Route path="/features" element={<Suspense fallback={<PageLoader />}><FeaturesPage /></Suspense>} />
+                        <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
                         <Route path="/agents" element={<AstaAIWorkspace />} />
                         <Route path="/audit" element={<AuditReportsPage />} />
                         <Route path="/flashcards" element={<FlashcardsPage />} />

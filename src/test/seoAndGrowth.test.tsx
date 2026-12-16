@@ -83,15 +83,12 @@ describe('NikNote SEO, Sitemap, Consent & Tracking Verification', () => {
       robots: 'index, follow',
       inSitemap: true,
     });
-    // The title is the first thing a search result shows, and it must name the
-    // product's actual breadth rather than one tool out of thirty-five. The
-    // exact wording is the copywriter's; these three words are the contract.
-    expect(home.title).toMatch(/handwriting/i);
-    expect(home.title).toMatch(/PDF/i);
+    // The root positions NikNote as the wider personal productivity workspace;
+    // dedicated tool pages carry the specialist handwriting and PDF messaging.
+    expect(home.title).toMatch(/notes/i);
+    expect(home.title).toMatch(/tracker/i);
     expect(home.title).toMatch(/NikNote/);
-    // And the description must carry the video and the organisation tools too,
-    // because those are the queries this page previously could not answer.
-    expect(home.description).toMatch(/video/i);
+    expect(home.description).toMatch(/productivity workspace/i);
     expect(resolveRouteSeo('/welcome')).toMatchObject({
       canonicalPath: '/',
       robots: 'noindex, follow',
@@ -150,7 +147,7 @@ describe('NikNote SEO, Sitemap, Consent & Tracking Verification', () => {
     expect(types).toEqual(['Organization', 'WebSite', 'SoftwareApplication']);
 
     const application = parsed['@graph'].find((node: { '@type': string }) => node['@type'] === 'SoftwareApplication');
-    expect(application.description).toContain('handwritten-style notes');
+    expect(application.description).toContain('productivity workspace');
     expect(application.description).not.toContain('300 DPI');
     expect(application.offers.map((offer: { name: string }) => offer.name)).toEqual([
       'Free Plan',

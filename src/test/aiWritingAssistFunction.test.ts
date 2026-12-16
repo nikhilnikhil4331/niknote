@@ -39,7 +39,7 @@ function createHandler(options: Options = {}) {
     SUPABASE_ANON_KEY: 'anon-key',
     SUPABASE_SERVICE_ROLE_KEY: 'service-key',
     LARPROUTER_API_KEY: 'provider-key',
-  }[name]) } };
+  }[name]) }, serve };
   const source = readFileSync('supabase/functions/ai-writing-assist/index.ts', 'utf8')
     .replace(/^\s*import .*;\s*$/gm, '')
     .replace(/^\s*import .*;\s*$/gm, '');

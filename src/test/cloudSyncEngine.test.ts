@@ -338,6 +338,33 @@ describe('cloud sync safety and retry behavior', () => {
     expect(saved<Record<string, unknown>>(moneyKey)).toMatchObject({ currency: 'EUR', budget: 250 });
   });
 
+  it('keeps synced Money records and budget in the shared local cache after uploading a queued transaction', async () => {
+    const moneyKey = ownerScopedStorageKey('niknote.money.v1.local', USER_ID);
+    save(moneyKey, {
+      txs: [
+        { id: 'cloud-existing', kind: 'income', amount: 500, category: 'Salary', note: '', occurred_on: '2026-11-01', account: 'Bank', to_account: null },
+        { id: 'local_pending', kind: 'expense', amount: 40, category: 'Food', note: 'Lunch', occurred_on: '2026-11-07', account: 'Cash', to_account: null },
+      ],
+      goals: [{ id: 'cloud-goal', name: 'Trip', target: 1000, saved: 200 }],
+      bills: [{ id: 'cloud-bill', name: 'Phone', amount: 50, due_day: 8, last_paid_month: null }],
+      currency: 'INR', budget: 2500,
+    });
+    installQueryHandler((query) => query.table === 'money_transactions' && query.action === 'insert'
+      ? { data: { ...(query.payload as object), id: 'cloud-uploaded' }, error: null }
+      : { data: null, error: null });
+
+    await expect(syncLocalMoneyToCloud(USER_ID)).resolves.toBe(1);
+    expect(saved<Record<string, any>>(moneyKey)).toMatchObject({
+      currency: 'INR', budget: 2500,
+      txs: [
+        { id: 'cloud-existing', amount: 500 },
+        { id: 'cloud-uploaded', amount: 40 },
+      ],
+      goals: [{ id: 'cloud-goal', name: 'Trip' }],
+      bills: [{ id: 'cloud-bill', name: 'Phone' }],
+    });
+  });
+
   it('clears only successful routine categories and preserves the failed queue', async () => {
     const routineKey = ownerScopedStorageKey('niknote.routine.v1.local', USER_ID);
     save(routineKey, {

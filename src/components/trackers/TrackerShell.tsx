@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
-import { Link, useLocation, Navigate } from 'react-router-dom';
+import { Link, useLocation, Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Wallet, CalendarCheck, CloudOff } from 'lucide-react';
+import { canGoBack } from '@/components/mobile/MobileBack';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppDock } from '@/components/AppDock';
 import { AUTO_GUEST } from '@/config/features';
@@ -9,6 +10,7 @@ import { AUTO_GUEST } from '@/config/features';
 export function TrackerShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   const { user, loading } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   if (!loading && !user && !AUTO_GUEST) {
     try { sessionStorage.setItem('niknote_post_auth_redirect', pathname); } catch { /* noop */ }
@@ -24,9 +26,18 @@ export function TrackerShell({ title, subtitle, children }: { title: string; sub
     <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-background via-background to-primary/5 pb-28">
       <header className="sticky top-0 z-30 bg-background/95 border-b border-border">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-3">
-          <Link to="/home" className="min-w-[40px] min-h-[40px] grid place-items-center rounded-xl hover:bg-muted active:scale-95 transition" aria-label="Back to notes">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              if (canGoBack()) navigate(-1);
+              else navigate('/home');
+            }}
+            className="min-w-[44px] min-h-[44px] grid place-items-center rounded-xl hover:bg-muted active:scale-95 transition"
+            aria-label="Go back"
+            title="Go back"
+          >
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+          </button>
           <div className="flex-1 min-w-0">
             <h1 className="font-bold text-foreground leading-tight truncate">{title}</h1>
             <p className="text-xs text-muted-foreground truncate">{subtitle}</p>

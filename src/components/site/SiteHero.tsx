@@ -47,25 +47,23 @@ export const SiteHero: React.FC<{ onStart: () => void }> = ({ onStart }) => {
           <div className="nks-hero-copy">
             <p className="nks-eyebrow">
               <span className="nks-eyebrow-dot" aria-hidden />
-              Text to handwriting · built for Indian students
+              A calmer workspace for your everyday
             </p>
 
-            {/* "Type it. Write it. Make it yours." — the middle line is the
-                product demo: the words never change, only the handwriting face
-                they are set in, cycling through the editor's real styles. The
-                headline is composed of the feature it sells, and it stays one
-                plain sentence for assistive tech and for copy-paste. */}
+            {/* Lead with the whole product: daily planning and personal growth.
+                The changing type keeps the distinctive handwriting craft visible
+                as one NikNote tool, not the product's entire identity. */}
             <h1 id="nks-hero-heading" className="nks-display" style={{ marginTop: 18 }}>
-              Type it.
+              Make time.
               <br />
-              <span className={`nks-living-type ${style.className}`}>Write it.</span>
+              <span className={`nks-living-type ${style.className}`}>Build habits.</span>
               <br />
-              Make it <span className="nks-marker" data-reveal="in">yours</span>.
+              Keep your <span className="nks-marker" data-reveal="in">ideas</span>.
             </h1>
 
             <p className="nks-lead" style={{ marginTop: 22 }}>
-              A more personal way to take notes. Turn typed text into pages that look
-              hand-written, pick the paper and ink, then study, print or export.
+              Plan your day, grow routines, focus on what matters, and keep notes and
+              money goals together. NikNote brings everyday productivity into one calm workspace.
             </p>
 
             <div className="nks-hero-actions">
@@ -75,44 +73,32 @@ export const SiteHero: React.FC<{ onStart: () => void }> = ({ onStart }) => {
                   <path d="M4 10 H16 M11 5 L16 10 L11 15" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              <a href="#playground" className="nks-btn nks-btn--ghost">
-                Try the paper playground
+              <a href="#features" className="nks-btn nks-btn--ghost">
+                Explore the workspace
               </a>
             </div>
 
             <p className="nks-small" style={{ marginTop: 14 }}>
-              No card needed. The handwriting editor opens in this browser — styles,
-              papers and PDF export are free.
+              Start in your browser, then add NikNote to your phone or desktop. Notes,
+              routines, focus tools and trackers work together.
             </p>
 
             <dl className="nks-hero-stats">
               <div className="nks-hero-stat">
-                <dt className="sr-only">Handwriting styles</dt>
-                <dd style={{ margin: 0 }}>
-                  <b>16+</b>
-                  <span>handwriting styles</span>
-                </dd>
+                <dt className="sr-only">Plan</dt>
+                <dd style={{ margin: 0 }}><b>Plan</b><span>tasks & calendar</span></dd>
               </div>
               <div className="nks-hero-stat">
-                <dt className="sr-only">Paper styles</dt>
-                <dd style={{ margin: 0 }}>
-                  <b>29</b>
-                  <span>paper styles</span>
-                </dd>
+                <dt className="sr-only">Grow</dt>
+                <dd style={{ margin: 0 }}><b>Grow</b><span>habits & wellness</span></dd>
               </div>
               <div className="nks-hero-stat">
-                <dt className="sr-only">Ink colours</dt>
-                <dd style={{ margin: 0 }}>
-                  <b>12</b>
-                  <span>ink colours</span>
-                </dd>
+                <dt className="sr-only">Focus</dt>
+                <dd style={{ margin: 0 }}><b>Focus</b><span>time & attention</span></dd>
               </div>
               <div className="nks-hero-stat">
-                <dt className="sr-only">Export</dt>
-                <dd style={{ margin: 0 }}>
-                  <b>300 DPI</b>
-                  <span>print-ready export</span>
-                </dd>
+                <dt className="sr-only">Create</dt>
+                <dd style={{ margin: 0 }}><b>Create</b><span>notes & ideas</span></dd>
               </div>
             </dl>
           </div>

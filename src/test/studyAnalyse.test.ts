@@ -246,6 +246,73 @@ describe('buildVideoScript', () => {
   });
 });
 
+/**
+ * The "summary, not a video" complaint, pinned.
+ *
+ * The revision cut is allowed to be short. The detail cut is not: it exists
+ * precisely because the short one was not the thing people asked for. These
+ * tests assert the properties that make the difference visible — more scenes,
+ * longer runtime, every idea present, and every scene carrying the sentences
+ * it narrates rather than one representative bullet.
+ */
+describe('buildVideoScript — detail mode', () => {
+  const summary = summarise(PAGES);
+  const diagram = buildDiagram(summary, 'Photosynthesis');
+  const short = buildVideoScript(summary, diagram, 'Photosynthesis');
+  const full = buildVideoScript(summary, diagram, 'Photosynthesis', [], { detail: true });
+
+  it('runs longer and has more chapters than the revision cut', () => {
+    expect(full.scenes.length).toBeGreaterThan(short.scenes.length);
+    expect(full.durationSeconds).toBeGreaterThan(short.durationSeconds);
+  });
+
+  it('keeps every idea the digest found, not the first five', () => {
+    const revisionIdeas = short.scenes.filter((s) => s.visual === 'points').length;
+    const fullIdeas = full.scenes.filter((s) => s.visual === 'points').length;
+    expect(fullIdeas).toBeGreaterThanOrEqual(revisionIdeas);
+    if (summary.concepts.length > 5) expect(fullIdeas).toBeGreaterThan(revisionIdeas);
+  });
+
+  it('keeps an idea in one scene instead of splitting it at two sentences', () => {
+    // Detail scenes may carry more than the two bullets the revision cut caps
+    // itself at; that cap is the "slideshow" cadence this mode exists to drop.
+    const widestFull = Math.max(...full.scenes.map((s) => s.bullets.length));
+    const widestShort = Math.max(...short.scenes.map((s) => s.bullets.length));
+    expect(widestFull).toBeGreaterThanOrEqual(widestShort);
+  });
+
+  it('still has ordered timestamps and a real narration on every scene', () => {
+    let expected = 0;
+    for (const scene of full.scenes) {
+      expect(scene.start).toBe(expected);
+      expect(scene.narration.length).toBeGreaterThan(20);
+      expected += scene.duration;
+    }
+    expect(full.scenes[0].visual).toBe('title');
+    expect(full.scenes[full.scenes.length - 1].visual).toBe('recap');
+  });
+
+  it('says it is a full walkthrough, not "about" a number of minutes', () => {
+    expect(full.scenes[0].narration).toContain('walked through in full');
+  });
+
+  it('reaches the same digest from analyse(), frames and all', () => {
+    // analyse() supplies the diagram frames, so it always has at least as many
+    // scenes as a bare buildVideoScript() call on the same summary.
+    const viaAnalyse = analyse(PAGES, 'Photosynthesis', { detail: true });
+    expect(viaAnalyse.detail).toBe(true);
+    const withoutFrames = buildVideoScript(viaAnalyse.summary, viaAnalyse.diagram, 'Photosynthesis', [], { detail: true });
+    expect(viaAnalyse.script.scenes.length).toBeGreaterThanOrEqual(withoutFrames.scenes.length);
+    expect(analyse(PAGES, 'X').detail).toBe(false);
+    // and the default path must be unchanged: omitting the option and passing
+    // detail:false have to produce the identical script, byte for byte.
+    const implicit = analyse(PAGES, 'Photosynthesis');
+    const explicit = analyse(PAGES, 'Photosynthesis', { detail: false });
+    expect(implicit.detail).toBe(false);
+    expect(JSON.stringify(implicit.script)).toBe(JSON.stringify(explicit.script));
+  });
+});
+
 describe('analyse', () => {
   it('returns all three artefacts from one call', () => {
     const out = analyse(PAGES, 'Photosynthesis');

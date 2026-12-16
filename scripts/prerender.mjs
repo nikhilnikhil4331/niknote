@@ -33,20 +33,18 @@ const SOCIAL_IMAGE_ALT = 'NikNote — handwritten-style notes and study tools';
 
 const ROUTE_GUIDES = {
   '/': {
-    // Matches the h1 the React hero actually renders (SiteHero.tsx). The
-    // prerendered body used to say something different from the hydrated page,
-    // which is a real inconsistency: a no-JS crawler read a headline no user
-    // ever sees.
-    heading: 'Type it. Write it. Make it yours.',
+    // Matches the hydrated productivity-first headline in SiteHero.tsx.
+    heading: 'Make time. Build habits. Keep your ideas.',
     sections: [
       {
-        heading: 'Create a handwritten-style page',
+        heading: 'A calmer daily workspace',
         paragraphs: [
-          'Type or paste your notes, choose an available handwriting style, and preview how the page will look before exporting it.',
+          'Plan tasks, build routines, focus on priorities, and keep your notes and money goals together in one app-like workspace.',
+          'NikNote also includes optional handwriting styles for personal notes, plus study and PDF tools when you need them.',
           'Use ruled, graph, dotted or plain paper, then choose an ink colour and adjust the page to suit your notes.',
         ],
         items: [
-          { href: '/editor/new', label: 'Open the handwriting notes editor' },
+          { href: '/features', label: 'Explore productivity tools' },
           { href: '/blog/how-to-convert-text-to-handwriting', label: 'Read the text-to-handwriting guide' },
         ],
       },

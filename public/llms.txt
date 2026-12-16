@@ -11,7 +11,7 @@ Sitemap: https://www.niknote.online/sitemap.xml
 
 _What NikNote is, what it costs, and the top-level feature tour._
 
-- [Text to Handwriting Converter, PDF Tools & AI Study | NikNote](https://www.niknote.online/): Turn typed text into handwriting and export a PDF. Edit and convert PDFs on-device, turn a chapter into a narrated study video, and keep notes, tasks, focus sessions and habits in one browser workspace.
+- [Notes, Habit Tracker, Focus Timer & Money Planner | NikNote](https://www.niknote.online/): Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand.
 - [NikNote Features: Handwriting, AI Study & PDF Tools](https://www.niknote.online/landing): Explore NikNote’s handwriting studio, Hindi-English AI study tools, flashcards, OCR and PDF editing in one browser-based workspace.
 - [NikNote Pricing: Free & Student Pro Plans](https://www.niknote.online/upgrade): Compare NikNote’s free features with one-time Student Pro and Premium passes: ₹49 for 7 days or ₹99 for 30 days, with no auto-renewal.
 

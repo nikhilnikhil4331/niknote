@@ -1,10 +1,36 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
+// ============================================================
+// Admin sign-in for the two gates that protect the panel.
+//
+// WHY THIS FILE HAS NO `esm.sh` IMPORT
+//
+// It used to start with
+//
+//     import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+//     import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+//
+// On 2026-11-28 every function that carried an `esm.sh` import answered
+//
+//     503 {"code":"BOOT_ERROR","message":"Function failed to start"}
+//
+// to *every* request, including the CORS preflight — a stage that runs before
+// any of this module's code. The functions in this project that only import
+// `../_shared/cors.ts` (customer-email, b2b-lead, resend-inbox-sync) kept
+// answering 204 throughout, so the runtime and the env were fine: the remote
+// import was the failure. The browser never saw any of it, because the edge
+// runtime's 503 for a dead function is not a response the page's `fetch` can
+// use, and supabase-js reports it as "Failed to send a request to the Edge
+// Function".
+//
+// The consequence was that the one account able to fix the site could not sign
+// in, and nothing recorded it: `admin_login_attempts` stayed empty because the
+// handler never ran.
+//
+// So the client is gone rather than pinned to another CDN. Everything this
+// function needs is three REST calls, and `fetch` is the one dependency the
+// edge runtime is guaranteed to have. It cannot break this way again.
+// ============================================================
 
-// CORS is resolved per request by _shared/cors.ts. A module-level
-// wildcard cannot express an allowlist: the header has to depend on the
-// caller's Origin, so it is built inside the handler.
+import { corsFor, forbiddenOriginResponse } from '../_shared/cors.ts';
 
 // Brute-force protection, backed by the database.
 //
@@ -26,145 +52,196 @@ interface LockStatus {
   retryAfter?: number;
 }
 
-function serviceClient(): ReturnType<typeof createClient> {
-  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+function env(name: string): string {
+  return String(Deno.env.get(name) || '').trim();
+}
+
+/** Supabase URL without a trailing slash, or '' when it is not configured. */
+function supabaseUrl(): string {
+  return env('SUPABASE_URL').replace(/\/+$/, '');
+}
+
+/**
+ * Headers for the service-role REST calls.
+ *
+ * Built per call because the key is read at request time: a missing secret then
+ * produces a readable 500 from the handler instead of a module that never
+ * loads.
+ */
+function serviceHeaders(): Record<string, string> {
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+  };
+}
+
+/** A REST or RPC failure, carrying enough context to log it honestly. */
+class RestError extends Error {
+  constructor(
+    readonly what: string,
+    readonly status: number,
+    readonly detail: string,
+  ) {
+    super(`${what} failed (HTTP ${status}): ${detail}`);
+  }
+}
+
+async function rest(
+  path: string,
+  init: { method: string; body?: unknown; headers?: Record<string, string> },
+): Promise<unknown> {
+  const base = supabaseUrl();
+  if (!base) throw new RestError(path, 0, 'SUPABASE_URL is not set');
+
+  const res = await fetch(`${base}/rest/v1/${path}`, {
+    method: init.method,
+    headers: { ...serviceHeaders(), ...(init.headers || {}) },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+
+  const text = await res.text();
+  if (!res.ok) throw new RestError(path, res.status, text.slice(0, 300));
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** Calls a SQL function and returns its first row, unwrapped from the array. */
+async function rpc(name: string, args: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+  const data = await rest(`rpc/${name}`, { method: 'POST', body: args });
+  const row = Array.isArray(data) ? data[0] : data;
+  return (row as Record<string, unknown>) || null;
 }
 
 async function checkLockout(identifier: string): Promise<LockStatus> {
-  const { data, error } = await serviceClient().rpc('admin_login_locked', { p_identifier: identifier });
-  if (error) {
+  try {
+    const row = await rpc('admin_login_locked', { p_identifier: identifier });
+    if (!row) return { limited: false };
+    return {
+      limited: true,
+      retryAfter: Number(row.o_retry_after_seconds) || LOCKOUT_MINUTES * 60,
+    };
+  } catch (error) {
     // Fail closed: if the counter cannot be read we would be guessing about
     // brute-force state, and this endpoint hands out admin sessions.
-    console.error('lockout check failed', error.message);
+    console.error('lockout check failed', error instanceof Error ? error.message : error);
     return { limited: true, retryAfter: LOCKOUT_MINUTES * 60 };
   }
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row) return { limited: false };
-  return { limited: true, retryAfter: Number(row.o_retry_after_seconds) || LOCKOUT_MINUTES * 60 };
 }
 
 async function recordFailedAttempt(identifier: string): Promise<LockStatus> {
-  const { data, error } = await serviceClient().rpc('record_admin_login_failure', {
-    p_identifier: identifier,
-    p_max_attempts: MAX_LOGIN_ATTEMPTS,
-    p_window_minutes: LOCKOUT_MINUTES,
-  });
-  if (error) {
-    console.error('failed-attempt recording failed', error.message);
+  try {
+    const row = await rpc('record_admin_login_failure', {
+      p_identifier: identifier,
+      p_max_attempts: MAX_LOGIN_ATTEMPTS,
+      p_window_minutes: LOCKOUT_MINUTES,
+    });
+    if (!row?.o_locked_until) return { limited: false };
+    return {
+      limited: true,
+      retryAfter: Number(row.o_retry_after_seconds) || LOCKOUT_MINUTES * 60,
+    };
+  } catch (error) {
+    console.error('failed-attempt recording failed', error instanceof Error ? error.message : error);
     return { limited: false };
   }
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row?.o_locked_until) return { limited: false };
-  return { limited: true, retryAfter: Number(row.o_retry_after_seconds) || LOCKOUT_MINUTES * 60 };
 }
 
 async function clearAttempts(identifier: string): Promise<void> {
-  const { error } = await serviceClient().rpc('clear_admin_login_failures', { p_identifier: identifier });
-  if (error) console.error('clearing failed attempts failed', error.message);
+  try {
+    await rpc('clear_admin_login_failures', { p_identifier: identifier });
+  } catch (error) {
+    console.error('clearing failed attempts failed', error instanceof Error ? error.message : error);
+  }
 }
 
-// Generate a cryptographically secure token hash
-// Generate a cryptographically secure token hash
 async function hashToken(token: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(token);
+  const data = new TextEncoder().encode(token);
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = new Uint8Array(hashBuffer);
-  return Array.from(hashArray).map(b => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(hashArray)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
-serve(async (req) => {
+function json(body: unknown, status: number, headers: Record<string, string>): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  });
+}
+
+Deno.serve(async (req) => {
   // Origin allowlist. A disallowed Origin gets 403 and no
   // Access-Control-Allow-Origin, so the browser never releases the body.
   const corsResult = corsFor(req);
   if (corsResult.rejected) return forbiddenOriginResponse(corsResult);
   const corsHeaders = corsResult.headers;
 
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
   }
 
   try {
-    const ADMIN_USERNAME = Deno.env.get("ADMIN_USERNAME");
-    const ADMIN_PASSWORD = Deno.env.get("ADMIN_PASSWORD");
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const ADMIN_USERNAME = env('ADMIN_USERNAME');
+    const ADMIN_PASSWORD = env('ADMIN_PASSWORD');
 
     if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
-      console.error("Admin credentials not configured");
-      return new Response(
-        JSON.stringify({ error: "Admin credentials not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      console.error('Admin credentials not configured');
+      return json({ error: 'Admin credentials not configured' }, 500, corsHeaders);
+    }
+    if (!supabaseUrl() || !env('SUPABASE_SERVICE_ROLE_KEY')) {
+      console.error('Supabase service credentials are not configured');
+      return json({ error: 'Admin service is not configured' }, 500, corsHeaders);
     }
 
-    // Get client IP for rate limiting
-    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
-                     req.headers.get('x-real-ip') || 
-                     'unknown';
+    // Client IP for rate limiting.
+    const clientIP =
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      req.headers.get('x-real-ip') ||
+      'unknown';
     const userAgent = req.headers.get('user-agent') || 'unknown';
-    
-    const body = await req.json();
-    const { username, password, action } = body;
 
-    // Handle session validation
+    const body = await req.json().catch(() => ({}) as Record<string, unknown>);
+    const { username, password, action } = body as Record<string, unknown>;
+
+    // ---- Session validation -------------------------------------------
     if (action === 'validate') {
-      const { token } = body;
+      const token = body.token as string | undefined;
       if (!token) {
-        return new Response(
-          JSON.stringify({ valid: false, error: "No token provided" }),
-          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return json({ valid: false, error: 'No token provided' }, 401, corsHeaders);
       }
 
-      // Validate token against database
-      const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
       const tokenHash = await hashToken(token);
-      
-      const { data: session, error: sessionError } = await adminClient
-        .from('admin_sessions')
-        .select('id, expires_at')
-        .eq('token_hash', tokenHash)
-        .gt('expires_at', new Date().toISOString())
-        .maybeSingle();
+      const rows = (await rest(
+        `admin_sessions?select=id,expires_at&token_hash=eq.${encodeURIComponent(tokenHash)}` +
+          `&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&limit=1`,
+        { method: 'GET' },
+      )) as Array<{ id: string; expires_at: string }> | null;
 
-      if (sessionError || !session) {
-        return new Response(
-          JSON.stringify({ valid: false, error: "Invalid or expired session" }),
-          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+      const session = Array.isArray(rows) ? rows[0] : null;
+      if (!session) {
+        return json({ valid: false, error: 'Invalid or expired session' }, 401, corsHeaders);
       }
-
-      return new Response(
-        JSON.stringify({ valid: true, expiresAt: session.expires_at }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return json({ valid: true, expiresAt: session.expires_at }, 200, corsHeaders);
     }
 
-    // Handle logout
+    // ---- Logout --------------------------------------------------------
     if (action === 'logout') {
-      const { token } = body;
+      const token = body.token as string | undefined;
       if (token) {
-        const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
         const tokenHash = await hashToken(token);
-        await adminClient
-          .from('admin_sessions')
-          .delete()
-          .eq('token_hash', tokenHash);
+        await rest(`admin_sessions?token_hash=eq.${encodeURIComponent(tokenHash)}`, { method: 'DELETE' });
       }
-      return new Response(
-        JSON.stringify({ success: true }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return json({ success: true }, 200, corsHeaders);
     }
 
-    // Rate limit check for login attempts, before any credential comparison.
-    // The username is part of the key, but it is attacker-controlled, so the IP
-    // is bounded separately below.
-    // Two keys, both must be clear:
-    //   * IP + username — stops guessing at one account.
-    //   * IP alone      — stops the same source rotating usernames to get a
-    //                     fresh 5-attempt budget for each one.
+    // ---- Sign-in -------------------------------------------------------
     const userKey = `admin_login:${clientIP}:${String(username || '').slice(0, 64)}`;
     const ipKey = `admin_login:${clientIP}:*`;
     const lockStatus = await checkLockout(userKey);
@@ -174,90 +251,69 @@ serve(async (req) => {
     if (limited) {
       console.log(`Rate limited admin login attempt from IP: ${clientIP}`);
       return new Response(
-        JSON.stringify({ 
-          error: "Too many failed attempts. Please try again later.",
-          retryAfter 
+        JSON.stringify({
+          error: 'Too many failed attempts. Please try again later.',
+          retryAfter,
         }),
-        { 
-          status: 429, 
-          headers: { 
-            ...corsHeaders, 
-            "Content-Type": "application/json",
-            "Retry-After": String(retryAfter)
-          } 
-        }
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            'Retry-After': String(retryAfter),
+            'Cache-Control': 'no-store',
+          },
+        },
       );
     }
 
     console.log(`Admin auth attempt for username: ${username}`);
-
-    // Validate credentials
     if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
       const after = await recordFailedAttempt(userKey);
-      // The IP-wide counter is only advanced once the per-account one has
-      // tripped, so ordinary typos do not lock a whole office out; a spray
-      // still gets capped because each new username trips its own account key
-      // and every 5th failure advances the IP key too.
       if (after.limited) await recordFailedAttempt(ipKey);
-      console.log("Admin auth failed: invalid credentials");
-      return new Response(
-        JSON.stringify({ error: "Invalid credentials" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      console.log('Admin auth failed: invalid credentials');
+      return json({ error: 'Invalid credentials' }, 401, corsHeaders);
     }
 
-    // Clear failed attempts on successful login
     await clearAttempts(userKey);
 
-    // Generate a cryptographically secure session token
     const sessionToken = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const tokenHash = await hashToken(sessionToken);
 
-    // Store session in database (server-side validation)
-    const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    
-    // Clean up expired sessions
-    await adminClient
-      .from('admin_sessions')
-      .delete()
-      .lt('expires_at', new Date().toISOString());
-    
-    // Insert new session
-    const { error: insertError } = await adminClient
-      .from('admin_sessions')
-      .insert({
+    // Expired sessions are of no use to anyone; this is the only cleanup job.
+    await rest(`admin_sessions?expires_at=lt.${encodeURIComponent(new Date().toISOString())}`, {
+      method: 'DELETE',
+    }).catch((error) => console.error('expired session cleanup failed', error));
+
+    await rest('admin_sessions', {
+      method: 'POST',
+      body: {
         token_hash: tokenHash,
         expires_at: expiresAt.toISOString(),
         ip_address: clientIP,
         user_agent: userAgent,
-      });
+      },
+      headers: { Prefer: 'return=minimal' },
+    });
 
-    if (insertError) {
-      console.error("Failed to create admin session:", insertError);
-      return new Response(
-        JSON.stringify({ error: "Failed to create session" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    console.log("Admin auth successful");
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
+    console.log('Admin auth successful');
+    return json(
+      {
+        success: true,
         token: sessionToken,
         expiresAt: expiresAt.getTime(),
-        message: "Admin authentication successful"
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        message: 'Admin authentication successful',
+      },
+      200,
+      corsHeaders,
     );
-
   } catch (error) {
-    console.error("Admin auth error:", error);
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    console.error('Admin auth error:', error);
+    return json(
+      { error: error instanceof Error ? error.message : 'Unknown error' },
+      500,
+      corsHeaders,
     );
   }
 });

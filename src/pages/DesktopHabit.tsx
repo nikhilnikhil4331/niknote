@@ -6,9 +6,8 @@
 // no shell, no breadcrumb, and a greeting as the h1. Desktop users
 // fell out of the product.
 //
-// This reads and writes the exact same RoutineProvider store the
-// mobile screen uses, so a tick here is a tick there. Desktop only —
-// mobile keeps rendering MobileExperience untouched.
+// This reads and writes the same RoutineProvider store across screen sizes,
+// so a completion on desktop is immediately available on a phone.
 // ============================================================
 
 import React, { useMemo, useState } from 'react';
@@ -158,22 +157,22 @@ function NewHabitForm({ onDone }: { onDone: () => void }) {
           if (e.key === 'Escape') onDone();
         }}
       />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
         <input
-          className="nd-input !w-24"
+          className="nd-input w-full sm:!w-24"
           inputMode="numeric"
           value={target}
           onChange={(e) => setTarget(e.target.value)}
           aria-label="Daily target"
         />
-        <select className="nd-select" value={type} onChange={(e) => setType(e.target.value as Habit['type'])} aria-label="Target unit">
+        <select className="nd-select w-full sm:w-auto" value={type} onChange={(e) => setType(e.target.value as Habit['type'])} aria-label="Target unit">
           <option value="times">times</option>
           <option value="minutes">minutes</option>
           <option value="water">glasses</option>
           <option value="sleep">hours</option>
         </select>
-        <button type="button" className="nd-btn-cta" onClick={submit}>Add habit</button>
-        <button type="button" className="nd-btn-ghost" onClick={onDone}>Cancel</button>
+        <button type="button" className="nd-btn-cta w-full justify-center sm:w-auto" onClick={submit}>Add habit</button>
+        <button type="button" className="nd-btn-ghost w-full justify-center sm:w-auto" onClick={onDone}>Cancel</button>
       </div>
     </div>
   );
@@ -201,9 +200,9 @@ const HabitBoard: React.FC = () => {
 
   return (
     <DesktopShell counts={{ notes: 0, trash: 0 }}>
-      <div className="mx-auto w-full max-w-[900px] px-8 py-7">
-        <div className="nd-anim flex items-start justify-between gap-4">
-          <div>
+      <div className="mx-auto w-full max-w-[900px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+        <div className="nd-anim flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-start sm:gap-4">
+          <div className="min-w-0">
             <h1 className="text-[24px] font-extrabold tracking-[-0.02em]" style={{ color: 'var(--nd-ink)' }}>Habit Tracker</h1>
             <p className="mt-1 text-[13px]" style={{ color: 'var(--nd-text-2)' }}>
               {activeHabits.length === 0
@@ -211,7 +210,7 @@ const HabitBoard: React.FC = () => {
                 : `${doneToday} of ${activeHabits.length} done today · ${weekRate}% this week`}
             </p>
           </div>
-          <button type="button" className="nd-btn-cta" onClick={() => setAdding(true)}>
+          <button type="button" className="nd-btn-cta w-full justify-center sm:w-auto" onClick={() => setAdding(true)}>
             <Plus size={15} /> New habit
           </button>
         </div>
@@ -236,7 +235,7 @@ const HabitBoard: React.FC = () => {
         </div>
 
         {activeHabits.length > 0 && (
-          <div className="mt-6 grid grid-cols-3 gap-3 nd-anim nd-anim-2">
+          <div className="mt-5 grid grid-cols-1 gap-3 nd-anim nd-anim-2 sm:mt-6 sm:grid-cols-3">
             <div className="nd-card p-4">
               <Flame size={16} style={{ color: 'var(--nd-coral-deep)' }} />
               <p className="mt-2 text-[22px] font-extrabold tracking-[-0.02em]" style={{ color: 'var(--nd-ink)' }}>{doneToday}</p>

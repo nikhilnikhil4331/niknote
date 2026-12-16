@@ -77,3 +77,9 @@ __pycache__/
 # code with access to the user's session. Regenerated on every build; never
 # committed (24 MB of binaries nobody diffs).
 public/ocr/
+
+# Design option previews (generated, reviewed, then removed)
+.design-options/
+
+# Tauri/Rust build output; source, config and brand icons are committed.
+/src-tauri/target/

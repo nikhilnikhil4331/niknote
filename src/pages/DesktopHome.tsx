@@ -55,7 +55,11 @@ const dayKeyOf = (y: number, m: number, d: number) =>
 
 export default function DesktopHome() {
   const navigate = useNavigate();
-  const name = useAccountName();
+  // `useAccountName` returns { fullName, firstName }, not a string. Interpolating
+  // the object into the greeting printed "[object Object]" — the hook is right,
+  // this call site was not reading it. The welcome line wants the first name;
+  // the full name is long enough to wrap the display type onto a third line.
+  const { firstName, fullName } = useAccountName();
   const greet = greeting();
   const { notes } = useDesktopNotes();
   const { tasks, toggleDone, addTask } = useTasks();
@@ -126,7 +130,10 @@ export default function DesktopHome() {
             <header className="hc-intro">
               <p className="hc-eyebrow">
                 {greet.text}
-                {name ? `, ${name}` : ''}
+                {/* Fall back to the full name, then to nothing: an anonymous
+                    account has neither, and "Good Afternoon, " with a dangling
+                    comma is the same class of bug as the object. */}
+                {(firstName || fullName) ? `, ${firstName || fullName}` : ''}
               </p>
               <h1 className="hc-display">
                 Your ideas,
@@ -143,19 +150,32 @@ export default function DesktopHome() {
                 the same box with the next action inside it, not a blank card. */}
             {covers.length === 0 ? (
               <div className="hc-covers hc-covers-empty">
-                <button className="hc-cover hc-cover-blank" onClick={() => navigate('/editor')}>
+                <button
+                  className="hc-cover hc-cover-blank"
+                  style={{ ['--hc-cover-i' as string]: 0 }}
+                  onClick={() => navigate('/editor')}
+                >
                   <span className="hc-cover-title">Your first note</span>
                   <span className="hc-cover-preview">Everything starts with one page.</span>
                 </button>
-                <button className="hc-cover hc-cover-blank" onClick={() => navigate('/study')}>
+                <button
+                  className="hc-cover hc-cover-blank"
+                  style={{ ['--hc-cover-i' as string]: 1 }}
+                  onClick={() => navigate('/study')}
+                >
                   <span className="hc-cover-title">Or open a PDF</span>
                   <span className="hc-cover-preview">Summary, map and a walkthrough.</span>
                 </button>
               </div>
             ) : (
               <div className="hc-covers">
-                {covers.map((n) => (
-                  <button key={n.id} className="hc-cover" onClick={() => navigate(`/editor/${n.id}`)}>
+                {covers.map((n, i) => (
+                  <button
+                    key={n.id}
+                    className="hc-cover"
+                    style={{ ['--hc-cover-i' as string]: i }}
+                    onClick={() => navigate(`/editor/${n.id}`)}
+                  >
                     <span className="hc-cover-title">{n.title || 'Untitled'}</span>
                     <span className="hc-cover-preview">{n.preview || 'Empty note'}</span>
                   </button>
@@ -211,14 +231,6 @@ export default function DesktopHome() {
               )}
             </div>
 
-            <div className="hc-wheel">
-              <NikNoteWheel
-                label={workspaceWheel.name}
-                purpose={workspaceWheel.purpose}
-                segments={workspaceWheel.segments}
-                size={158}
-              />
-            </div>
           </section>
 
           {/* The wall, in the middle of the page. A sticky written here is the
@@ -232,7 +244,7 @@ export default function DesktopHome() {
               in the concept: calendar, then the focus dial, then the two
               meters. */}
           <aside className="hc-col hc-col-rail">
-            <div className="hc-rail-section hc-cal">
+            <div className="hc-rail-section hc-cal" style={{ ['--hc-rail-i' as string]: 0 }}>
               <div className="hc-cal-head">
                 <h2 className="hc-cal-title">
                   {MONTHS[month]} {year}
@@ -269,7 +281,7 @@ export default function DesktopHome() {
               </div>
             </div>
 
-            <div className="hc-rail-section hc-focus-section">
+            <div className="hc-rail-section hc-focus-section" style={{ ['--hc-rail-i' as string]: 1 }}>
               <button className="hc-focus" onClick={() => navigate('/focus')}>
                 <svg viewBox="0 0 200 200" className="hc-dial" aria-hidden>
                   <circle cx="100" cy="100" r="88" className="hc-dial-track" />
@@ -284,7 +296,7 @@ export default function DesktopHome() {
               </button>
             </div>
 
-            <div className="hc-rail-section hc-meters">
+            <div className="hc-rail-section hc-meters" style={{ ['--hc-rail-i' as string]: 2 }}>
               <div className="hc-meter-item">
                 <div className="hc-meter-row">
                   <span className="hc-meter-label">
@@ -332,7 +344,7 @@ export default function DesktopHome() {
               </div>
             </div>
 
-            <div className="hc-rail-section hc-rail-study">
+            <div className="hc-rail-section hc-rail-study" style={{ ['--hc-rail-i' as string]: 3 }}>
               <button className="hc-study" onClick={() => navigate('/study')}>
                 <span className="hc-study-icon">
                   <Clock3 size={13} />
@@ -346,6 +358,22 @@ export default function DesktopHome() {
             </div>
           </aside>
         </div>
+
+        {/* ---------------------------------------------------- the wheel
+            Full width, under the three columns, instead of wedged at the
+            bottom of the writing column. At 158px the dial could hold eight
+            petals and nothing else — the labels had to be painted on the
+            fills, where "AI assistant" broke into three lines and "Focus
+            timer" ran past the rim. Given its own band the wheel can be a
+            real size, and the eight names sit beside it as 44px targets. */}
+        <section className="hc-wheel" aria-label={workspaceWheel.name}>
+          <NikNoteWheel
+            label={workspaceWheel.name}
+            purpose={workspaceWheel.purpose}
+            segments={workspaceWheel.segments}
+            size={200}
+          />
+        </section>
       </div>
     </DesktopShell>
   );

@@ -145,6 +145,34 @@ describe('editable chart blocks', () => {
     expect(screen.getByRole('img', { name: 'bar chart with 1 data point' })).toBeTruthy();
   });
 
+  it('offers donut and progress styles, and renders progress percentages accessibly', () => {
+    const chart = createBlock('chart', 'Weekly goals');
+    chart.tableData = {
+      headers: ['Goal', 'Complete'],
+      rows: [
+        [{ id: 'g1', content: 'Read', type: 'text' }, { id: 'v1', content: '35', type: 'number' }],
+        [{ id: 'g2', content: 'Walk', type: 'text' }, { id: 'v2', content: '120', type: 'number' }],
+        [{ id: 'g3', content: 'Journal', type: 'text' }, { id: 'v3', content: '-5', type: 'number' }],
+      ],
+      colCount: 2,
+    };
+    const onChange = vi.fn();
+    const { rerender } = render(<DataChartBlock block={chart} onChange={onChange} />);
+    const select = screen.getByRole('combobox', { name: 'Chart style' });
+    expect(screen.getByRole('option', { name: 'Donut' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Progress' })).toBeTruthy();
+
+    fireEvent.change(select, { target: { value: 'donut' } });
+    expect(onChange).toHaveBeenCalledWith({ chartType: 'donut' });
+
+    rerender(<DataChartBlock block={{ ...chart, chartType: 'progress' }} onChange={onChange} />);
+    expect(screen.getByRole('group', { name: 'progress chart with 3 data points' })).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Read: 35%' })).toHaveProperty('value', 35);
+    expect(screen.getByRole('progressbar', { name: 'Walk: 120%' })).toHaveProperty('value', 100);
+    expect(screen.getByRole('progressbar', { name: 'Journal: -5%' })).toHaveProperty('value', 0);
+    expect(screen.getByRole('status')).toHaveTextContent('capped between 0% and 100%');
+  });
+
   it('shows a live chart-type change when the editor applies the emitted block patch', () => {
     const initial = createBlock('chart', 'Attendance');
     initial.tableData = {

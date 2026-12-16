@@ -53,7 +53,7 @@ export interface BlockCell {
   type: 'text' | 'number' | 'checkbox' | 'select' | 'date';
 }
 
-export type ChartType = 'bar' | 'line' | 'pie' | 'area';
+export type ChartType = 'bar' | 'line' | 'pie' | 'donut' | 'area' | 'progress';
 
 /**
  * One continuous stroke of a freehand drawing.

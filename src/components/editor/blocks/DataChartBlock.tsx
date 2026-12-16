@@ -33,6 +33,8 @@ const CHART_TYPES: { value: ChartType; label: string }[] = [
   { value: 'line', label: 'Line' },
   { value: 'area', label: 'Area' },
   { value: 'pie', label: 'Pie' },
+  { value: 'donut', label: 'Donut' },
+  { value: 'progress', label: 'Progress' },
 ];
 
 interface ChartPoint extends Record<string, string | number> {
@@ -65,15 +67,16 @@ export function DataChartBlock({ block, onChange, readOnly = false, showDataTabl
     () => series.filter(({ key }) => data.some((point) => typeof point[key] === 'number')),
     [data, series],
   );
+  const pieLike = chartType === 'pie' || chartType === 'donut';
   const pieSeries = activeSeries[0];
   const pieData = pieSeries ? data.filter((point) => Number(point[pieSeries.key]) > 0) : [];
-  const plottedSeries = chartType === 'pie' && pieSeries ? [pieSeries] : activeSeries;
+  const plottedSeries = (pieLike || chartType === 'progress') && activeSeries[0] ? [activeSeries[0]] : activeSeries;
 
   const updateSource = (tableData: EditableTableData) => onChange?.({ tableData });
   const updateChartType = (nextType: ChartType) => onChange?.({ chartType: nextType });
   const updateTitle = (content: string) => onChange?.({ content });
   const typeLabel = CHART_TYPES.find((type) => type.value === chartType)?.label || 'Bar';
-  const chartDescription = `${chartType} chart with ${data.length} data point${data.length === 1 ? '' : 's'}`;
+  const chartDescription = `${typeLabel.toLowerCase()} chart with ${data.length} data point${data.length === 1 ? '' : 's'}`;
 
   return (
     <section
@@ -112,14 +115,30 @@ export function DataChartBlock({ block, onChange, readOnly = false, showDataTabl
         )}
       </header>
 
-      {data.length > 0 && activeSeries.length > 0 && (chartType !== 'pie' || pieData.length > 0) ? (
+      {data.length > 0 && activeSeries.length > 0 && (!pieLike || pieData.length > 0) ? (
         <>
+          {chartType === 'progress' ? (
+            <div className="nn-data-chart-progress-list" role="group" aria-label={chartDescription}>
+              {data.map((point) => {
+                const label = point.label;
+                const rawValue = Number(point[activeSeries[0].key]);
+                const progressValue = Math.max(0, Math.min(100, rawValue));
+                return (
+                  <div className="nn-data-chart-progress-row" key={label}>
+                    <span>{label}</span>
+                    <progress max={100} value={progressValue} aria-label={`${label}: ${rawValue}%`} />
+                    <strong>{rawValue}%</strong>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
           <div className="nn-data-chart-plot" role="img" aria-label={chartDescription} style={readOnly ? { height: 200 } : undefined}>
             <ResponsiveContainer width="100%" height="100%">
-              {chartType === 'pie' ? (
+              {pieLike ? (
                 <PieChart>
                   <Tooltip />
-                  <Pie data={pieData} dataKey={pieSeries.key} nameKey="label" outerRadius="74%" label={({ name }) => name}>
+                  <Pie data={pieData} dataKey={pieSeries.key} nameKey="label" outerRadius="74%" innerRadius={chartType === 'donut' ? '48%' : 0} label={({ name }) => name}>
                     {pieData.map((entry, index) => (
                       <Cell key={`${entry.label}-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                     ))}
@@ -161,15 +180,20 @@ export function DataChartBlock({ block, onChange, readOnly = false, showDataTabl
               )}
             </ResponsiveContainer>
           </div>
+          )}
           <p className="nn-data-chart-summary" role="status">
-            {data.length} data point{data.length === 1 ? '' : 's'} plotted from your table across {plottedSeries.length} numeric series.
-            {chartType === 'pie' && data.length !== pieData.length ? ' Pie charts omit zero and negative values.' : ''}
+            {chartType === 'progress'
+              ? `${data.length} progress value${data.length === 1 ? '' : 's'} shown as percentages, capped between 0% and 100%.`
+              : `${data.length} data point${data.length === 1 ? '' : 's'} plotted from your table across ${plottedSeries.length} numeric series.`}
+            {pieLike && data.length !== pieData.length ? ' Pie and donut charts omit zero and negative values.' : ''}
           </p>
         </>
       ) : (
         <div className="nn-data-chart-empty" role="status">
-          {chartType === 'pie' && data.length > 0
-            ? 'Pie charts need at least one positive value in the first data series.'
+          {pieLike && data.length > 0
+            ? 'Pie and donut charts need at least one positive value in the first data series.'
+            : chartType === 'progress' && data.length > 0
+              ? 'Progress charts need a numeric value for each category. Values are interpreted as percentages.'
             : 'Nothing is plotted until you enter your data. Add a category and numeric values in the table below.'}
         </div>
       )}

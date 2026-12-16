@@ -1,63 +1,36 @@
 // ============================================================
-// NikNote 2.0 — workspace theme (Paper Studio / Midnight Studio)
+// NikNote 2.0 — workspace theme hook.
 //
-// The marketing site keeps its own scoped preference; the desktop
-// application gets one honest, shared preference here:
-//   light   → Paper Studio   (warm ivory)
-//   dark    → Midnight Studio (cool charcoal)
-//   system  → follows the OS, live
-//
-// Rules:
-// • one storage key ('niknote.workspace.theme') — no competing keys;
-// • the OS preference is honoured every time while 'system' is set;
-// • the `dark` class on <html> is the single paint switch, because
-//   Tailwind's dark variants and the mobile shell both read it;
-// • useLayoutEffect avoids a flash of the wrong studio on reload;
-// • no listeners leak between mounts.
+// This used to own the theme logic. It now reads from `@/lib/theme`, which is
+// what makes the preference global: the same keys, the same paint function and
+// the same OS listener are shared by every route instead of only by
+// DesktopShell. What stays here is the React shape the header control needs
+// (pref / theme / setPref / cycle) and the live-follows-OS behaviour.
 // ============================================================
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { WORKSPACE_THEME_KEY } from '@/components/mobile/useMobileAppearance';
+import {
+  applyTheme,
+  readThemePref,
+  resolveTheme,
+  setThemePref,
+  type Theme,
+  type ThemePref,
+} from '@/lib/theme';
 
-export type WorkspaceThemePref = 'light' | 'dark' | 'system';
-export type WorkspaceTheme = 'light' | 'dark';
+export type WorkspaceThemePref = ThemePref;
+export type WorkspaceTheme = Theme;
 
-const KEY = WORKSPACE_THEME_KEY;
-/** Legacy key that the mobile shell + useDarkMode read. Kept in sync. */
-const LEGACY_KEY = 'theme';
+export { applyTheme, readThemePref, resolveTheme };
 
 const mq = () =>
   typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
 
-export function readThemePref(): WorkspaceThemePref {
-  if (typeof window === 'undefined') return 'system';
-  try {
-    const stored = localStorage.getItem(KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
-  } catch {
-    /* storage blocked — fall through */
-  }
-  return 'system';
-}
-
-export function resolveTheme(pref: WorkspaceThemePref): WorkspaceTheme {
-  if (pref !== 'system') return pref;
-  return mq()?.matches ? 'dark' : 'light';
-}
-
-/** Paint the resolved theme onto <html>. Exported for the pre-paint init script. */
-export function applyTheme(theme: WorkspaceTheme) {
-  const root = document.documentElement;
-  root.classList.toggle('dark', theme === 'dark');
-  root.dataset.nksStudio = theme === 'dark' ? 'midnight' : 'paper';
-  root.style.colorScheme = theme;
-}
-
 export function useWorkspaceTheme() {
-  const [pref, setPrefState] = useState<WorkspaceThemePref>(readThemePref);
-  const [theme, setTheme] = useState<WorkspaceTheme>(() => resolveTheme(readThemePref()));
+  const [pref, setPrefState] = useState<ThemePref>(readThemePref);
+  const [theme, setTheme] = useState<Theme>(() => resolveTheme(readThemePref()));
 
   // Paint before the browser shows the frame (no wrong-studio flash).
   useLayoutEffect(() => {
@@ -80,16 +53,9 @@ export function useWorkspaceTheme() {
     return () => media.removeEventListener?.('change', onChange);
   }, [pref]);
 
-  const setPref = useCallback((next: WorkspaceThemePref) => {
+  const setPref = useCallback((next: ThemePref) => {
     setPrefState(next);
-    try {
-      localStorage.setItem(KEY, next);
-      // Mirror the resolved value to the legacy key so the mobile shell and
-      // any route-level hook agree immediately instead of re-resolving.
-      localStorage.setItem(LEGACY_KEY, resolveTheme(next));
-    } catch {
-      /* the in-memory choice still applies for this session */
-    }
+    setTheme(setThemePref(next));
   }, []);
 
   /** Cycle for the header control: light → dark → system → light */

@@ -38,11 +38,24 @@ function adminSessionsColumns(): string[] {
   return columns;
 }
 
-/** Column names used in the `.from('admin_sessions').insert({ ... })` call. */
+/**
+ * Column names in the `.from('admin_sessions').insert({ ... })` call.
+ *
+ * The handler no longer uses supabase-js — it posts straight to PostgREST — so
+ * the insert is either `.insert({ ... })` or `rest('admin_sessions', { ...,
+ * body: { ... } })`. Both shapes are read so the schema contract keeps holding
+ * whichever transport the function ships with.
+ */
 function insertedColumns(): string[] {
-  const match = /\.from\(['"]admin_sessions['"]\)\s*\n?\s*\.insert\(\{([\s\S]*?)\}\)/.exec(handler);
-  if (!match) return [];
-  return [...match[1].matchAll(/^\s*([a-z_][a-z0-9_]*)\s*:/gim)].map((m) => m[1]);
+  const chain = /\.from\(['"]admin_sessions['"]\)\s*\n?\s*\.insert\(\{([\s\S]*?)\}\)/.exec(handler);
+  if (chain) {
+    return [...chain[1].matchAll(/^\s*([a-z_][a-z0-9_]*)\s*:/gim)].map((m) => m[1]);
+  }
+  const direct = /rest\(\s*['"]admin_sessions['"]\s*,\s*\{([\s\S]*?)\n\s{4}\}/.exec(handler);
+  if (!direct) return [];
+  const body = /\bbody:\s*\{([\s\S]*?)\n\s{6}\}/.exec(direct[1]);
+  if (!body) return [];
+  return [...body[1].matchAll(/^\s*([a-z_][a-z0-9_]*)\s*:/gim)].map((m) => m[1]);
 }
 
 /** Column names in the `.select('a, b')` on admin_sessions. */

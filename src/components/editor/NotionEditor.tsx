@@ -62,9 +62,9 @@ const BLOCK_CONFIG: Record<string, { icon: string; placeholder: string; textClas
   bullet: { icon: '•', placeholder: 'List item', textClass: '' },
   numbered: { icon: '1.', placeholder: 'List item', textClass: '' },
   todo: { icon: '☐', placeholder: 'To-do', textClass: '' },
-  quote: { icon: '❝', placeholder: 'Quote', textClass: 'italic text-gray-600' },
+  quote: { icon: '❝', placeholder: 'Quote', textClass: 'italic text-[color:var(--nn-text-secondary)]' },
   callout: { icon: '💡', placeholder: 'Callout', textClass: 'bg-amber-50/80 rounded-lg px-3 py-1.5 border border-amber-200/50' },
-  code: { icon: '<>', placeholder: 'Code', textClass: 'font-mono bg-gray-100 rounded-lg px-3 py-1.5 text-xs border border-gray-200/50' },
+  code: { icon: '<>', placeholder: 'Code', textClass: 'font-mono bg-[color:var(--nn-surface-secondary)] rounded-lg px-3 py-1.5 text-xs border border-[color:var(--nn-border)]' },
   toggle: { icon: '▶', placeholder: 'Toggle heading...', textClass: 'font-medium' },
   equation: { icon: '∑', placeholder: 'LaTeX equation...', textClass: 'font-mono bg-blue-50/80 rounded-lg px-3 border border-blue-200/50' },
   divider: { icon: '—', placeholder: '', textClass: '' },
@@ -80,9 +80,9 @@ const BLOCK_CONFIG: Record<string, { icon: string; placeholder: string; textClas
   file: { icon: '📎', placeholder: 'File attachment URL...', textClass: '' },
   embed: { icon: '📦', placeholder: 'Embed URL...', textClass: '' },
   column: { icon: '▦', placeholder: 'Multi-column layout', textClass: '' },
-  'table_of_contents': { icon: '📑', placeholder: 'Auto Table of Contents', textClass: 'text-sm text-gray-500 italic' },
+  'table_of_contents': { icon: '📑', placeholder: 'Auto Table of Contents', textClass: 'text-sm text-[color:var(--nn-text-secondary)] italic' },
   mention: { icon: '@', placeholder: '@mention...', textClass: '' },
-  comment: { icon: '💬', placeholder: 'Comment...', textClass: 'text-sm text-gray-500 bg-yellow-50/60 rounded-lg px-2 border border-yellow-200/50' },
+  comment: { icon: '💬', placeholder: 'Comment...', textClass: 'text-sm text-[color:var(--nn-text-secondary)] bg-yellow-50/60 rounded-lg px-2 border border-yellow-200/50' },
 };
 
 // @ AI actions
@@ -660,11 +660,11 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
   return (
     <div ref={editorRef} className="notion-editor relative" style={{ touchAction: 'manipulation' }} role="textbox" aria-label="NikNote Block Editor" aria-multiline="true">
       {/* Shortcut hints */}
-      <div className={cn("flex items-center gap-2 mb-2 text-[11px] text-gray-400", isMobile ? "px-2" : "px-1")}>
-        <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px] font-mono font-semibold text-gray-500">/</kbd> Commands</span>
-        <span className="text-gray-300">•</span>
+      <div className={cn("flex items-center gap-2 mb-2 text-[11px] text-[color:var(--nn-text-secondary)]", isMobile ? "px-2" : "px-1")}>
+        <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-[color:var(--nn-surface-secondary)] rounded text-[10px] font-mono font-semibold text-[color:var(--nn-text-secondary)]">/</kbd> Commands</span>
+        <span className="text-[color:var(--nn-text-secondary)]">•</span>
         <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-blue-50 rounded text-[10px] font-mono font-semibold text-blue-500">@</kbd> AI</span>
-        <span className="text-gray-300">•</span>
+        <span className="text-[color:var(--nn-text-secondary)]">•</span>
         <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-blue-50 rounded text-[10px] font-mono font-semibold text-blue-500">#</kbd> Tags</span>
       </div>
 
@@ -683,9 +683,9 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
             return (
               <div key={block.id} className="group relative py-2 px-3">
                 <div className="flex items-center gap-2">
-                  <hr className="flex-1 border-t border-gray-200" />
+                  <hr className="flex-1 border-t border-[color:var(--nn-border)]" />
                   <button onClick={() => removeBlock(block.id)} className="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-red-50 transition-all" style={{ touchAction: 'manipulation', cursor: 'pointer' }}>
-                    <Trash2 className="w-3 h-3 text-gray-400" />
+                    <Trash2 className="w-3 h-3 text-[color:var(--nn-text-secondary)]" />
                   </button>
                 </div>
               </div>
@@ -707,10 +707,10 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                     onClick={(e) => { e.stopPropagation(); setShowInlineColor(showInlineColor === block.id ? null : block.id); }}
                     aria-label="Change block ink" title="Change block ink"
                     aria-expanded={showInlineColor === block.id}
-                    className={cn("rounded-md active:bg-gray-100 transition-colors", isMobile ? "inline-flex h-11 w-11 items-center justify-center" : "p-1")}
+                    className={cn("rounded-md active:bg-[color:var(--nn-surface-secondary)] transition-colors", isMobile ? "inline-flex h-11 w-11 items-center justify-center" : "p-1")}
                     style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <div className="w-3 h-3 rounded-full border border-white/40 shadow-sm" style={{ backgroundColor: inkData?.hex || '#1a1a2e' }} />
+                    <div className="w-3 h-3 rounded-full border border-[color:var(--nn-border)] shadow-sm" style={{ backgroundColor: inkData?.hex || '#1a1a2e' }} />
                   </button>
                 </div>
 
@@ -721,11 +721,11 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                       <div className={cn("w-[18px] h-[18px] rounded-md border-2 transition-colors flex items-center justify-center", block.checked ? "bg-primary border-primary text-primary-foreground" : "border-gray-300")}>{block.checked && <Check className="w-3 h-3" />}</div>
                     </Button>
                   ) : block.type === 'toggle' ? (
-                    <button onMouseDown={preventFocusSteal} onClick={() => updateBlock(block.id, { collapsed: !block.collapsed })} className="hover:bg-gray-100 rounded p-0.5 active:scale-90 transition-transform" style={{ touchAction: 'manipulation', cursor: 'pointer' }} tabIndex={-1}>
-                      <div style={{ transform: block.collapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 0.15s' }}><ChevronRight className="w-3.5 h-3.5 text-gray-400" /></div>
+                    <button onMouseDown={preventFocusSteal} onClick={() => updateBlock(block.id, { collapsed: !block.collapsed })} className="hover:bg-[color:var(--nn-surface-secondary)] rounded p-0.5 active:scale-90 transition-transform" style={{ touchAction: 'manipulation', cursor: 'pointer' }} tabIndex={-1}>
+                      <div style={{ transform: block.collapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 0.15s' }}><ChevronRight className="w-3.5 h-3.5 text-[color:var(--nn-text-secondary)]" /></div>
                     </button>
-                  ) : block.type === 'bullet' ? <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
-                  : block.type === 'numbered' ? <span className="text-[11px] text-gray-400 font-medium">{numberedIndex}.</span>
+                  ) : block.type === 'bullet' ? <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--nn-surface-secondary)]0" />
+                  : block.type === 'numbered' ? <span className="text-[11px] text-[color:var(--nn-text-secondary)] font-medium">{numberedIndex}.</span>
                   : block.type === 'quote' ? <div className="flex items-stretch h-5 mr-1"><div className="w-[3px] rounded-full bg-blue-400" /></div>
                   : block.type === 'callout' ? <span className="text-sm">{block.emoji || '💡'}</span>
                   : block.type === 'ai-generated' ? <span className="text-sm">✨</span>
@@ -747,7 +747,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                     onClick={(e) => { e.stopPropagation(); setFocusedBlockId(block.id); }}
                     placeholder={isMobile && block.type === 'text' ? 'Write here…' : block.type === 'text' ? (textPlaceholder || config.placeholder) : config.placeholder}
                     rows={1}
-                    className={cn("flex-1 bg-transparent border-0 outline-none resize-none py-1 px-1 leading-relaxed w-full overflow-hidden", isMobile ? "min-h-[48px] text-[16px] py-3 px-2 leading-7 text-gray-900" : "text-sm text-gray-900", block.checked && "line-through text-gray-400", config.textClass)}
+                    className={cn("flex-1 bg-transparent border-0 outline-none resize-none py-1 px-1 leading-relaxed w-full overflow-hidden", isMobile ? "min-h-[48px] text-[16px] py-3 px-2 leading-7 text-[color:var(--nn-text-primary)]" : "text-sm text-[color:var(--nn-text-primary)]", block.checked && "line-through text-[color:var(--nn-text-secondary)]", config.textClass)}
                     style={{ fontFamily: blockEditorFontFamily(settings?.font, settings?.customStyle?.baseFont), color: inkData?.hex || '#111827', caretColor: '#1F5FC4', WebkitUserSelect: 'text', userSelect: 'text', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                     autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck={true}
                   />
@@ -756,7 +756,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                   {/* Block previews */}
                   {block.type === 'code' && block.content && <div className="mt-1 p-3 rounded-xl bg-gray-900 text-green-400 font-mono text-[11px] max-w-sm overflow-x-auto"><pre className="whitespace-pre-wrap">{block.content}</pre></div>}
                   {block.type === 'equation' && block.content && <div className="mt-1 p-2 rounded-xl bg-blue-50 border border-blue-200 font-mono text-xs text-blue-800">{block.content}</div>}
-                  {block.type === 'bookmark' && (block.url || block.content) && <div className="mt-1 p-2.5 rounded-xl border border-gray-200 bg-gray-50 max-w-sm"><div className="text-[12px] font-medium text-blue-600 truncate">{block.content || 'Bookmark'}</div>{block.url && <div className="text-[10px] text-gray-400 truncate">🔗 {block.url}</div>}</div>}
+                  {block.type === 'bookmark' && (block.url || block.content) && <div className="mt-1 p-2.5 rounded-xl border border-[color:var(--nn-border)] bg-[color:var(--nn-surface-secondary)] max-w-sm"><div className="text-[12px] font-medium text-[color:var(--nn-action-primary)] truncate">{block.content || 'Bookmark'}</div>{block.url && <div className="text-[10px] text-[color:var(--nn-text-secondary)] truncate">🔗 {block.url}</div>}</div>}
                   {block.type === 'sketch' && (
                     <SketchPad
                       value={block.sketch}
@@ -779,9 +779,9 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                   {block.type === 'table' && <EditableBlockTable data={block.tableData || { headers: ['Column 1', 'Column 2'], rows: [], colCount: 2 }} onChange={(tableData) => updateBlock(block.id, { tableData })} />}
                   {block.type === 'chart' && <DataChartBlock block={block} onChange={(patch) => updateBlock(block.id, patch)} />}
                   {block.type === 'image' && block.url && (
-                    <figure className="nn-editor-image mt-1 max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white">
+                    <figure className="nn-editor-image mt-1 max-w-sm overflow-hidden rounded-xl border border-[color:var(--nn-border)] bg-[color:var(--nn-surface)]">
                       <img src={block.url} alt={block.content || block.caption || 'Note image'} className="max-h-64 w-full object-contain" loading="lazy" />
-                      {block.caption && <figcaption className="px-3 py-2 text-xs text-gray-500">{block.caption}</figcaption>}
+                      {block.caption && <figcaption className="px-3 py-2 text-xs text-[color:var(--nn-text-secondary)]">{block.caption}</figcaption>}
                     </figure>
                   )}
                   
@@ -802,7 +802,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                           <div className="w-2 h-2 rounded-full bg-blue-400 animate-bounce" style={{ animationDelay: '150ms' }} />
                           <div className="w-2 h-2 rounded-full bg-pink-400 animate-bounce" style={{ animationDelay: '300ms' }} />
                         </div>
-                        <span className="text-[12px] text-gray-400">AI apna jaadu kar raha hai ✨</span>
+                        <span className="text-[12px] text-[color:var(--nn-text-secondary)]">AI apna jaadu kar raha hai ✨</span>
                       </div>
                     </div>
                   )}
@@ -819,9 +819,9 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                           <button onMouseDown={preventFocusSteal} onClick={() => { updateBlock(block.id, { type: 'text' }); toast.success('Text block mein convert ho gaya'); }} className="ai-action-btn p-1.5 rounded-lg" style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }} title="Convert to text"><X className="w-3.5 h-3.5 text-blue-400" /></button>
                         </div>
                       </div>
-                      <div className="ai-response-content px-4 py-3 text-[14px] text-gray-800 leading-relaxed whitespace-pre-wrap">
+                      <div className="ai-response-content px-4 py-3 text-[14px] text-[color:var(--nn-text-primary)] leading-relaxed whitespace-pre-wrap">
                         {block.content.split('\n').map((line, i) => {
-                          if (line.startsWith('**') && line.endsWith('**')) return <p key={i} className="font-bold text-[15px] mt-3 mb-1 text-gray-900">{line.replace(/\*\*/g, '')}</p>;
+                          if (line.startsWith('**') && line.endsWith('**')) return <p key={i} className="font-bold text-[15px] mt-3 mb-1 text-[color:var(--nn-text-primary)]">{line.replace(/\*\*/g, '')}</p>;
                           if (line.startsWith('### ')) return <h4 key={i} className="font-bold text-[14px] mt-3 mb-1 text-blue-900">{line.replace(/^###\s/, '')}</h4>;
                           if (line.startsWith('## ')) return <h3 key={i} className="font-bold text-[15px] mt-3 mb-1 text-blue-900">{line.replace(/^##\s/, '')}</h3>;
                           if (line.startsWith('- **') || line.startsWith('- ')) {
@@ -830,13 +830,13 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                             return (
                               <div key={i} className="flex gap-2.5 ml-0.5 mt-1.5 items-start">
                                 <span className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0 mt-2" />
-                                <span className="flex-1">{parts.map((part, pi) => pi % 2 === 1 ? <strong key={pi} className="text-gray-900">{part}</strong> : <span key={pi}>{part}</span>)}</span>
+                                <span className="flex-1">{parts.map((part, pi) => pi % 2 === 1 ? <strong key={pi} className="text-[color:var(--nn-text-primary)]">{part}</strong> : <span key={pi}>{part}</span>)}</span>
                               </div>
                             );
                           }
-                          if (/^\d+\.\s/.test(line)) return <p key={i} className="ml-5 mt-1 text-gray-700">{line}</p>;
+                          if (/^\d+\.\s/.test(line)) return <p key={i} className="ml-5 mt-1 text-[color:var(--nn-text-primary)]">{line}</p>;
                           if (!line.trim()) return <div key={i} className="h-2" />;
-                          return <p key={i} className="mt-1 text-gray-700">{line}</p>;
+                          return <p key={i} className="mt-1 text-[color:var(--nn-text-primary)]">{line}</p>;
                         })}
                       </div>
                     </div>
@@ -845,12 +845,12 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
 
                 {/* Delete */}
                 <div className={cn("nn-block-delete flex items-center flex-shrink-0 mt-1", isMobile ? "opacity-40" : "opacity-0 group-hover:opacity-100")}>
-                  <button onMouseDown={preventFocusSteal} onClick={(e) => { e.stopPropagation(); removeBlock(block.id); }} aria-label="Delete block" title="Delete block" className="p-1.5 rounded-lg active:bg-red-50 transition-colors" style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}><Trash2 className="w-3.5 h-3.5 text-gray-400" /></button>
+                  <button onMouseDown={preventFocusSteal} onClick={(e) => { e.stopPropagation(); removeBlock(block.id); }} aria-label="Delete block" title="Delete block" className="p-1.5 rounded-lg active:bg-red-50 transition-colors" style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}><Trash2 className="w-3.5 h-3.5 text-[color:var(--nn-text-secondary)]" /></button>
                 </div>
 
                 {/* Inline color picker */}
                 {showInlineColor === block.id && (
-                  <div data-inline-color className="absolute left-4 top-full mt-1 z-50 bg-white rounded-xl border border-gray-200 shadow-xl p-2 flex gap-1 flex-wrap max-w-[240px]" style={{ touchAction: 'manipulation' }}>
+                  <div data-inline-color className="absolute left-4 top-full mt-1 z-50 bg-[color:var(--nn-surface)] rounded-xl border border-[color:var(--nn-border)] shadow-xl p-2 flex gap-1 flex-wrap max-w-[240px]" style={{ touchAction: 'manipulation' }}>
                     {LINE_INK_COLORS.map((ink) => (
                       <button
                         key={ink.value}
@@ -886,10 +886,10 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                     <Sparkles className="w-3.5 h-3.5" />
                     Generate ✨
                   </button>
-                  <span className="text-[10px] text-gray-400">ya Ctrl+Enter dabao</span>
+                  <span className="text-[10px] text-[color:var(--nn-text-secondary)]">ya Ctrl+Enter dabao</span>
                   <button
                     onClick={() => { setPendingAI(null); updateBlock(block.id, { content: block.content.replace(/^[^\s]+\s+[^\s]+\s*→\s*/, '') }); }}
-                    className="text-[10px] text-gray-400 hover:text-red-500 ml-2"
+                    className="text-[10px] text-[color:var(--nn-text-secondary)] hover:text-red-500 ml-2"
                   >
                     Cancel
                   </button>
@@ -907,7 +907,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
 
       {/* ===== SLASH COMMAND MENU ===== */}
       {slashMenu && groupedSlash.length > 0 && (
-        <div data-menu-popup role="listbox" aria-label="Block type commands" className="fixed z-[9999] w-[280px] max-h-[350px] overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl"
+        <div data-menu-popup role="listbox" aria-label="Block type commands" className="fixed z-[9999] w-[280px] max-h-[350px] overflow-y-auto rounded-xl border border-[color:var(--nn-border)] bg-[color:var(--nn-surface)] shadow-2xl"
           style={{
             bottom: isMobile ? '60px' : undefined,
             top: isMobile ? undefined : Math.max(60, Math.min(window.innerHeight * 0.2, window.innerHeight - 400)),
@@ -915,17 +915,17 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
             touchAction: 'manipulation',
           }}
         >
-          <div className="sticky top-0 bg-white px-3 py-2 border-b border-gray-100 flex items-center gap-2 z-10">
+          <div className="sticky top-0 bg-[color:var(--nn-surface)] px-3 py-2 border-b border-[color:var(--nn-border)] flex items-center gap-2 z-10">
             <Slash className="w-3.5 h-3.5 text-blue-500" />
-            <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Block Types</span>
+            <span className="text-[11px] font-bold text-[color:var(--nn-text-secondary)] uppercase tracking-wider">Block Types</span>
             {slashMenu.query && <span className="text-[10px] text-blue-500 font-mono">/{slashMenu.query}</span>}
-            <kbd className="ml-auto text-[9px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">ESC</kbd>
+            <kbd className="ml-auto text-[9px] font-mono text-[color:var(--nn-text-secondary)] bg-[color:var(--nn-surface-secondary)] px-1.5 py-0.5 rounded">ESC</kbd>
           </div>
           {groupedSlash.map((group) => {
             const catInfo = CATEGORY_LABELS[group.category] || { label: group.category, emoji: '📦' };
             return (
               <div key={group.category}>
-                <div className="px-3 py-1 text-[9px] font-bold text-gray-400 uppercase tracking-wider">{catInfo.emoji} {catInfo.label}</div>
+                <div className="px-3 py-1 text-[9px] font-bold text-[color:var(--nn-text-secondary)] uppercase tracking-wider">{catInfo.emoji} {catInfo.label}</div>
                 {group.commands.map((cmd) => (
                   <button key={cmd.id}
                     type="button"
@@ -934,12 +934,12 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                     className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-blue-50 active:bg-blue-100 transition-colors"
                     style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0 text-sm">{cmd.icon}</div>
-                    <div className="flex-1 min-w-0"><div className="text-[13px] font-medium truncate">{cmd.label}</div><div className="text-[10px] text-gray-400 truncate">{cmd.description}</div></div>
-                    {cmd.shortcut && <kbd className="text-[9px] font-mono text-gray-400 bg-gray-100 px-1 py-0.5 rounded">{cmd.shortcut}</kbd>}
+                    <div className="w-7 h-7 rounded-lg bg-[color:var(--nn-surface-secondary)] flex items-center justify-center flex-shrink-0 text-sm">{cmd.icon}</div>
+                    <div className="flex-1 min-w-0"><div className="text-[13px] font-medium truncate">{cmd.label}</div><div className="text-[10px] text-[color:var(--nn-text-secondary)] truncate">{cmd.description}</div></div>
+                    {cmd.shortcut && <kbd className="text-[9px] font-mono text-[color:var(--nn-text-secondary)] bg-[color:var(--nn-surface-secondary)] px-1 py-0.5 rounded">{cmd.shortcut}</kbd>}
                   </button>
                 ))}
-                <div className="h-px bg-gray-100 my-1 mx-3" />
+                <div className="h-px bg-[color:var(--nn-surface-secondary)] my-1 mx-3" />
               </div>
             );
           })}
@@ -948,7 +948,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
 
       {/* ===== @ MENTION MENU ===== */}
       {mentionMenu && filteredMentions.length > 0 && (
-        <div data-menu-popup role="listbox" aria-label="AI actions and mentions" className="fixed z-[9999] w-[280px] max-h-[350px] overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl"
+        <div data-menu-popup role="listbox" aria-label="AI actions and mentions" className="fixed z-[9999] w-[280px] max-h-[350px] overflow-y-auto rounded-xl border border-[color:var(--nn-border)] bg-[color:var(--nn-surface)] shadow-2xl"
           style={{
             bottom: isMobile ? '60px' : undefined,
             top: isMobile ? undefined : Math.max(60, Math.min(window.innerHeight * 0.2, window.innerHeight - 380)),
@@ -956,11 +956,11 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
             touchAction: 'manipulation',
           }}
         >
-          <div className="sticky top-0 bg-white px-3 py-2 border-b border-gray-100 flex items-center gap-2 z-10">
+          <div className="sticky top-0 bg-[color:var(--nn-surface)] px-3 py-2 border-b border-[color:var(--nn-border)] flex items-center gap-2 z-10">
             <AtSign className="w-3.5 h-3.5 text-blue-500" />
-            <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">AI & Mentions</span>
+            <span className="text-[11px] font-bold text-[color:var(--nn-text-secondary)] uppercase tracking-wider">AI & Mentions</span>
             {mentionMenu.query && <span className="text-[10px] text-blue-500 font-mono">@{mentionMenu.query}</span>}
-            <kbd className="ml-auto text-[9px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">ESC</kbd>
+            <kbd className="ml-auto text-[9px] font-mono text-[color:var(--nn-text-secondary)] bg-[color:var(--nn-surface-secondary)] px-1.5 py-0.5 rounded">ESC</kbd>
           </div>
           
           {filteredMentions.filter(i => i.category === 'ai').length > 0 && (
@@ -975,26 +975,26 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                   style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
                 >
                   <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-base flex-shrink-0">{item.icon}</div>
-                  <div className="flex-1 min-w-0"><div className="text-[13px] font-semibold text-gray-900">{item.label}</div><div className="text-[11px] text-gray-400">{item.desc}</div></div>
-                  <ChevronRight className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
+                  <div className="flex-1 min-w-0"><div className="text-[13px] font-semibold text-[color:var(--nn-text-primary)]">{item.label}</div><div className="text-[11px] text-[color:var(--nn-text-secondary)]">{item.desc}</div></div>
+                  <ChevronRight className="w-3.5 h-3.5 text-[color:var(--nn-text-secondary)] flex-shrink-0" />
                 </button>
               ))}
             </div>
           )}
           
           {filteredMentions.filter(i => i.category === 'insert').length > 0 && (
-            <div className="py-1 border-t border-gray-100">
-              <div className="px-3 py-1 text-[9px] font-bold text-gray-400 uppercase tracking-wider">Quick Insert</div>
+            <div className="py-1 border-t border-[color:var(--nn-border)]">
+              <div className="px-3 py-1 text-[9px] font-bold text-[color:var(--nn-text-secondary)] uppercase tracking-wider">Quick Insert</div>
               {filteredMentions.filter(i => i.category === 'insert').map(item => (
                 <button key={item.id}
                   type="button"
                   onPointerDown={(e) => e.preventDefault()}
                   onClick={() => handleMentionSelect(item.id)}
-                  className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors"
+                  className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-[color:var(--nn-surface-secondary)] active:bg-[color:var(--nn-surface-secondary)] transition-colors"
                   style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
                 >
-                  <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-base flex-shrink-0">{item.icon}</div>
-                  <div className="flex-1 min-w-0"><div className="text-[13px] font-medium text-gray-700">{item.label}</div><div className="text-[11px] text-gray-400">{item.desc}</div></div>
+                  <div className="w-8 h-8 rounded-lg bg-[color:var(--nn-surface-secondary)] border border-[color:var(--nn-border)] flex items-center justify-center text-base flex-shrink-0">{item.icon}</div>
+                  <div className="flex-1 min-w-0"><div className="text-[13px] font-medium text-[color:var(--nn-text-primary)]">{item.label}</div><div className="text-[11px] text-[color:var(--nn-text-secondary)]">{item.desc}</div></div>
                 </button>
               ))}
             </div>
@@ -1004,7 +1004,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
 
       {/* ===== # HASHTAG MENU ===== */}
       {hashtagMenu && filteredHashtags.length > 0 && (
-        <div data-menu-popup role="listbox" aria-label="Topic tags" className="fixed z-[9999] w-[280px] max-h-[350px] overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl"
+        <div data-menu-popup role="listbox" aria-label="Topic tags" className="fixed z-[9999] w-[280px] max-h-[350px] overflow-y-auto rounded-xl border border-[color:var(--nn-border)] bg-[color:var(--nn-surface)] shadow-2xl"
           style={{
             bottom: isMobile ? '60px' : undefined,
             top: isMobile ? undefined : Math.max(60, Math.min(window.innerHeight * 0.2, window.innerHeight - 380)),
@@ -1012,11 +1012,11 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
             touchAction: 'manipulation',
           }}
         >
-          <div className="sticky top-0 bg-white px-3 py-2 border-b border-gray-100 flex items-center gap-2 z-10">
+          <div className="sticky top-0 bg-[color:var(--nn-surface)] px-3 py-2 border-b border-[color:var(--nn-border)] flex items-center gap-2 z-10">
             <Hash className="w-3.5 h-3.5 text-blue-500" />
-            <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Topic Tags</span>
+            <span className="text-[11px] font-bold text-[color:var(--nn-text-secondary)] uppercase tracking-wider">Topic Tags</span>
             {hashtagMenu.query && <span className="text-[10px] text-blue-500 font-mono">#{hashtagMenu.query}</span>}
-            <kbd className="ml-auto text-[9px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">ESC</kbd>
+            <kbd className="ml-auto text-[9px] font-mono text-[color:var(--nn-text-secondary)] bg-[color:var(--nn-surface-secondary)] px-1.5 py-0.5 rounded">ESC</kbd>
           </div>
           <div className="py-1">
             {filteredHashtags.map(item => (
@@ -1028,7 +1028,7 @@ const NotionEditorView: React.FC<NotionEditorProps> = ({
                 style={{ touchAction: 'manipulation', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
               >
                 <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-base flex-shrink-0">{item.icon}</div>
-                <div className="flex-1 min-w-0"><div className="text-[13px] font-semibold text-gray-900"><span className="text-blue-400">#</span>{item.label}</div><div className="text-[11px] text-gray-400">{item.desc}</div></div>
+                <div className="flex-1 min-w-0"><div className="text-[13px] font-semibold text-[color:var(--nn-text-primary)]"><span className="text-blue-400">#</span>{item.label}</div><div className="text-[11px] text-[color:var(--nn-text-secondary)]">{item.desc}</div></div>
               </button>
             ))}
           </div>

@@ -3,11 +3,14 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { useAuth } from '@/contexts/AuthContext';
 import { haptic } from '@/hooks/useHaptics';
 import { toDay, entryKey, unlockedAchievements, ACHIEVEMENTS, type FocusModeId } from '@/lib/trackers';
 import { hasSavedState, loadState, saveState, stateKey, uid, type Entry, type Habit, type RoutineState, type Todo } from '@/lib/routineStore';
 import { readGuestPromotionIntent } from '@/lib/ownerScopedStorage';
+import { buildHabitReminderSchedule } from '@/lib/habitReminderSchedule';
 
 type Routine = {
   state: RoutineState;
@@ -103,14 +106,14 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const [storedState, setStoredState] = useState<{ ownerId: string; value: RoutineState }>(() => ({
     ownerId: userId,
-    value: loadState(userId),
+    value: loadState(userId, new Date(), false),
   }));
   // Resolve the new owner's cache during render so account switches never show
   // the previous user's habits, even for the frame before effects run.
-  const state = storedState.ownerId === userId ? storedState.value : loadState(userId);
+  const state = storedState.ownerId === userId ? storedState.value : loadState(userId, new Date(), false);
   const setState = useCallback((next: SetStateAction<RoutineState>) => {
     setStoredState((current) => {
-      const previous = current.ownerId === userId ? current.value : loadState(userId);
+      const previous = current.ownerId === userId ? current.value : loadState(userId, new Date(), false);
       const value = typeof next === 'function'
         ? (next as (state: RoutineState) => RoutineState)(previous)
         : next;
@@ -175,15 +178,39 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
     let active = true;
     const hadSaved = hasSavedState(userId);
     dirtyRef.current = 0;
-    setState(loadState(userId));
+    setState(loadState(userId, new Date(), false));
     setRestored(false);
     setSyncBusy(false);
     setSyncMsg(null);
-    if (user && !isOfflineGuest && !hadSaved) {
+    if (user && !isOfflineGuest) {
       restoreFromSupabase(userId).then(s => {
         if (!active) return;
-        if (s && s.habits.length && dirtyRef.current === 0) { setState(s); toast.success('Restored your habits from the cloud ☁️'); }
+        if (s && s.habits.length && dirtyRef.current === 0) {
+          if (hadSaved) {
+            // Cloud is authoritative for shared habits/check-ins, while local-only
+            // entries survive a previous offline session until the quiet upload
+            // confirms them. Keep the richer device-only routine fields too.
+            const local = loadState(userId, new Date(), false);
+            const cloudHabitIds = new Set(s.habits.map((habit) => habit.id));
+            const merged: RoutineState = {
+              ...s,
+              ...local,
+              habits: [...s.habits, ...local.habits.filter((habit) => !cloudHabitIds.has(habit.id))],
+              entries: { ...local.entries, ...s.entries },
+              todos: local.todos,
+              sleepTimes: local.sleepTimes,
+              focus: local.focus,
+            };
+            dirtyRef.current++;
+            setState(merged);
+          } else {
+            setState(s);
+            toast.success('Restored your habits from the cloud ☁️');
+          }
+        }
         setRestored(true);
+      }).catch(() => {
+        if (active) setRestored(true);
       });
     } else {
       setRestored(true);
@@ -197,7 +224,7 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
   // switch, before the load effect commits the destination state.
   useEffect(() => {
     if (storedState.ownerId !== userId) return;
-    if (restored || state.habits.length) saveState(userId, state);
+    if (restored) saveState(userId, state);
   }, [state, userId, restored, storedState.ownerId]);
 
   // Achievement unlock detection -> celebrate new ones once.
@@ -229,12 +256,110 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
   }, []);
   const activeHabits = useMemo(() => state.habits.filter(h => !h.archived), [state.habits]);
 
+  // Native mobile builds maintain a rolling week of OS-level reminders. Replace
+  // only IDs owned by this account, so other local notifications are untouched.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let cancelled = false;
+    const key = `niknote.habit-reminder-ids.v1:${userId}`;
+    const refresh = async () => {
+      let previousIds: number[] = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        if (Array.isArray(parsed)) previousIds = parsed.filter((id): id is number => Number.isInteger(id));
+      } catch { /* a damaged reminder cache must not block the tracker */ }
+      if (previousIds.length) {
+        try { await LocalNotifications.cancel({ notifications: previousIds.map((id) => ({ id })) }); } catch { /* OS may have cleared expired reminders */ }
+      }
+      if (cancelled || !state.notifications) {
+        localStorage.removeItem(key);
+        return;
+      }
+      try {
+        const permission = await LocalNotifications.checkPermissions();
+        if (permission.display !== 'granted' || cancelled) {
+          localStorage.removeItem(key);
+          return;
+        }
+        if (Capacitor.getPlatform() === 'android') {
+          await LocalNotifications.createChannel({ id: 'habit-reminders', name: 'Habit reminders', description: 'Scheduled reminders for your routines', importance: 3 });
+        }
+        const candidates = buildHabitReminderSchedule(activeHabits, state.entries, userId, new Date(), 7);
+        if (!candidates.length || cancelled) {
+          localStorage.removeItem(key);
+          return;
+        }
+        await LocalNotifications.schedule({
+          notifications: candidates.map((item) => ({
+            id: item.id,
+            title: item.title,
+            body: item.body,
+            schedule: { at: item.at, allowWhileIdle: true },
+            channelId: 'habit-reminders',
+            extra: { habitId: item.habitId },
+          })),
+        });
+        if (!cancelled) localStorage.setItem(key, JSON.stringify(candidates.map((item) => item.id)));
+      } catch {
+        // Offline habit data remains available; OS reminders can be retried when
+        // the user changes a habit, returns to the app, or grants permission.
+      }
+    };
+    void refresh();
+    return () => { cancelled = true; };
+  }, [activeHabits, state.entries, state.notifications, userId]);
+
+  // On the web, reminders fire in-app while NikNote is open. Permission is
+  // optional; a toast keeps the feature useful even when browser notifications
+  // are unavailable or declined.
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() || !state.notifications) return;
+    const deliverDueReminders = () => {
+      const now = new Date();
+      const day = toDay(now);
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      for (const habit of activeHabits) {
+        if (!habit.reminderOn || !habit.reminders.includes(time)) continue;
+        if (!habit.days.length || !habit.days.includes(now.getDay())) {
+          if (habit.days.length) continue;
+        }
+        if ((state.entries[`${habit.id}|${day}`]?.v ?? 0) >= habit.target) continue;
+        const sentKey = `niknote.habit-reminder-sent.v1:${userId}:${habit.id}:${day}:${time}`;
+        try {
+          if (localStorage.getItem(sentKey)) continue;
+          localStorage.setItem(sentKey, '1');
+        } catch { /* still deliver once in this tick if storage is unavailable */ }
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('NikNote habit reminder', { body: `Time for ${habit.name}` });
+        } else {
+          toast.info(`Time for ${habit.name}`);
+        }
+      }
+    };
+    deliverDueReminders();
+    const timer = window.setInterval(deliverDueReminders, 30_000);
+    return () => window.clearInterval(timer);
+  }, [activeHabits, state.entries, state.notifications, userId]);
+
   const mutate = useCallback((fn: (s: RoutineState) => RoutineState) => { dirtyRef.current++; setState(fn); }, []);
 
 
   const setOnboarded = useCallback((v: boolean) => mutate(s => ({ ...s, onboarded: v })), [mutate]);
   const setTheme = useCallback((t: 'light' | 'dark') => { haptic('selection'); mutate(s => ({ ...s, theme: t })); }, [mutate]);
-  const setNotifications = useCallback((v: boolean) => { haptic('selection'); mutate(s => ({ ...s, notifications: v })); }, [mutate]);
+  const setNotifications = useCallback(async (v: boolean) => {
+    haptic('selection');
+    if (v) {
+      try {
+        if (Capacitor.isNativePlatform()) {
+          const current = await LocalNotifications.checkPermissions();
+          if (current.display !== 'granted') await LocalNotifications.requestPermissions();
+        } else if ('Notification' in window && Notification.permission === 'default') {
+          await Notification.requestPermission();
+        }
+      } catch { /* reminders still work in-app if OS permission is unavailable */ }
+    }
+    mutate(s => ({ ...s, notifications: v }));
+  }, [mutate]);
 
   const addHabit = useCallback((h: Omit<Habit, 'id' | 'createdAt' | 'archived'>): Habit => {
     const habit: Habit = { ...h, id: uid(), createdAt: new Date().toISOString().slice(0, 10), archived: false };

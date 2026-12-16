@@ -2,7 +2,7 @@
 // adjust coins, ban/unban, delete. Authenticates admin via either:
 //   (a) a valid Supabase JWT belonging to a user with role 'admin', OR
 //   (b) an admin session token (x-admin-token header) stored in admin_sessions.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from '../_shared/supabaseRest.ts';
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 // CORS is resolved per request by _shared/cors.ts. A module-level
 // wildcard cannot express an allowlist: the header has to depend on the

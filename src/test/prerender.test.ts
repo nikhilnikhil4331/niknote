@@ -138,20 +138,17 @@ describe('prerender output', () => {
 
   it('prerenders useful homepage copy and valid route-specific social preview metadata', () => {
     const home = readIfExists(fileForRoute('/')) || '';
-    // The exact wording belongs to the copywriter; the properties are the
-    // contract. The homepage used to be titled after one tool, which is why a
-    // search for "PDF to video" never reached it.
+    // The homepage positions NikNote as a broader productivity workspace;
+    // specialist handwriting and study pages remain available from here.
     const homeTitle = home.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
-    expect(homeTitle).toMatch(/handwriting/i);
-    expect(homeTitle).toMatch(/PDF/i);
+    expect(homeTitle).toMatch(/notes/i);
+    expect(homeTitle).toMatch(/tracker/i);
     expect(homeTitle).toMatch(/NikNote/);
     expect(home).toContain('<meta name="description" content="');
-    // The description must name the video feature: it is the one capability
-    // the site could not previously answer a query for.
     const homeDesc = home.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
-    expect(homeDesc).toMatch(/video/i);
-    expect(home).toContain('<h1>Type it. Write it. Make it yours.</h1>');
-    expect(home).toContain('Create a handwritten-style page');
+    expect(homeDesc).toMatch(/productivity workspace/i);
+    expect(home).toContain('<h1>Make time. Build habits. Keep your ideas.</h1>');
+    expect(home).toContain('A calmer daily workspace');
     expect(home).toContain('https://www.niknote.online/og-image.jpg');
     expect(home).not.toContain('https://www.niknote.online/og-image.png');
 
@@ -165,8 +162,21 @@ describe('prerender output', () => {
     const cfg = JSON.parse(readIfExists(path.join(root, 'vercel.json')) || '{}');
     const rewrites: { source: string; destination: string }[] = cfg.rewrites || [];
 
-    const catchAllIndex = rewrites.findIndex((r) => r.source === '/(.*)');
+    // The SPA fallback used to be a literal `/(.*)`. It carries a negative
+    // lookahead now so that a missing chunk under /assets is answered with a
+    // 404 instead of the app shell — serving HTML to a code request is what
+    // produced the "App update ho raha hai" trap. What this test cares about is
+    // unchanged: a fallback exists, it lands on index.html, and every public
+    // route is matched before it.
+    const catchAllIndex = rewrites.findIndex(
+      (r) => r.destination === '/index.html' && r.source !== '/',
+    );
     expect(catchAllIndex, 'SPA catch-all rewrite must exist').toBeGreaterThan(-1);
+    // Assets are protected by an earlier rule rather than by narrowing the
+    // catch-all: Vercel rejects negative lookaheads in `source` outright.
+    const assetIndex = rewrites.findIndex((r) => r.source === '/assets/(.*)');
+    expect(assetIndex, '/assets must be matched before the catch-all').toBeGreaterThan(-1);
+    expect(assetIndex).toBeLessThan(catchAllIndex);
 
     const destinations = new Set(rewrites.slice(0, catchAllIndex).map((r) => r.destination));
     const uncovered: string[] = [];

@@ -262,7 +262,7 @@ describe('prerendered copy matches what users actually see', () => {
     // the two silently drift apart every time marketing edits the hero.
     const hero = read('src/components/site/SiteHero.tsx');
     expect(hero, 'SiteHero.tsx no longer contains the expected hero copy').toContain(
-      'Type it.',
+      'Make time.',
     );
 
     const prerender = read('scripts/prerender.mjs');
@@ -274,7 +274,7 @@ describe('prerendered copy matches what users actually see', () => {
       prerender.indexOf("'/':") === -1 ? 0 : prerender.indexOf("'/':"),
     );
     expect(homeBlock.length).toBeGreaterThan(0);
-    expect(prerender).toContain("heading: 'Type it. Write it. Make it yours.'");
+    expect(prerender).toContain("heading: 'Make time. Build habits. Keep your ideas.'");
   });
 });
 

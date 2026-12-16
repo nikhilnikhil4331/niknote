@@ -46,7 +46,10 @@ function world(options: { rateCheckError?: boolean; rateInsertError?: boolean; p
   };
   let capturedHandler: Handler | undefined;
   const serve = (handler: Handler) => { capturedHandler = handler; };
-  const deno = { env: { get: (name: string) => values[name] } };
+  // The function registers itself via `Deno.serve`, so the fake runtime must
+  // expose serve/2 as well as env — the injected `serve` binding covers any
+  // call site that was not rewritten.
+  const deno = { env: { get: (name: string) => values[name] }, serve };
   const source = readFileSync('supabase/functions/process-document/index.ts', 'utf8')
     .replace(/^import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, {

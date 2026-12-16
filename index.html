@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Primary SEO Meta Tags -->
-    <title>Text to Handwriting Converter &amp; Notes Maker | NikNote</title>
-    <meta name="description" content="Turn typed text into handwritten-style notes online. Choose a style, paper and ink, preview pages, and export a PDF. Explore Hindi-English study tools too." />
+    <title>NikNote — Notes, Habits, Focus &amp; Money</title>
+    <meta name="description" content="Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand." />
     <meta name="author" content="Nikhil Jatav — NikNote" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
@@ -33,22 +33,22 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NikNote" />
     <meta property="og:url" content="https://www.niknote.online/" />
-    <meta property="og:title" content="Text to Handwriting Converter &amp; Notes Maker | NikNote" />
-    <meta property="og:description" content="Turn typed text into handwritten-style notes online. Choose a style, paper and ink, preview pages, and export a PDF. Explore Hindi-English study tools too." />
+    <meta property="og:title" content="NikNote — Notes, Habits, Focus &amp; Money" />
+    <meta property="og:description" content="Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand." />
     <meta property="og:image" content="https://www.niknote.online/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="NikNote — text to handwritten-style notes and study tools" />
+    <meta property="og:image:alt" content="NikNote — notes, habits, focus, and money tracking" />
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@NikNoteApp" />
-    <meta name="twitter:title" content="Text to Handwriting Converter &amp; Notes Maker | NikNote" />
-    <meta name="twitter:description" content="Turn typed text into handwritten-style notes online. Choose a style, paper and ink, preview pages, and export a PDF. Explore Hindi-English study tools too." />
+    <meta name="twitter:title" content="NikNote — Notes, Habits, Focus &amp; Money" />
+    <meta name="twitter:description" content="Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand." />
     <meta name="twitter:image" content="https://www.niknote.online/og-image.jpg" />
-    <meta name="twitter:image:alt" content="NikNote — text to handwritten-style notes and study tools" />
+    <meta name="twitter:image:alt" content="NikNote — notes, habits, focus, and money tracking" />
 
     <!-- Truthful Structured Data: Organization, WebSite, SoftwareApplication -->
     <script type="application/ld+json">
@@ -84,7 +84,7 @@
           "@id": "https://www.niknote.online/#website",
           "url": "https://www.niknote.online",
           "name": "NikNote",
-          "description": "Online handwriting notes generator, Hindi + English AI study assistant, PDF editor, OCR scanner, and study flashcards.",
+          "description": "A personal productivity workspace for notes, tasks, habits, focus, money tracking, study tools, and optional handwriting styles.",
           "publisher": {
             "@id": "https://www.niknote.online/#organization"
           },
@@ -94,10 +94,10 @@
           "@type": "SoftwareApplication",
           "@id": "https://www.niknote.online/#software",
           "name": "NikNote",
-          "applicationCategory": "EducationalApplication",
+          "applicationCategory": "ProductivityApplication",
           "operatingSystem": "Web, Android, PWA",
           "url": "https://www.niknote.online/",
-          "description": "Create handwritten-style notes from typed text, choose paper and ink options, preview pages, and export PDFs. NikNote also includes Hindi and English study tools, flashcards, PDF utilities, and OCR.",
+          "description": "Plan tasks, track habits and money, focus with a timer, and keep notes in one personal productivity workspace. Optional handwriting, study, and PDF tools are built in.",
           "publisher": {
             "@id": "https://www.niknote.online/#organization"
           },
@@ -160,6 +160,31 @@
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.setAttribute('data-nks-boot-theme', dark ? 'dark' : 'light');
         } catch (e) { /* private mode: the React hook resolves it instead */ }
+      })();
+    </script>
+    <!-- Application theme, before first paint.
+         This runs before any React so it covers every route, not just the ones
+         that happen to sit inside DesktopShell — dark mode used to install
+         itself from that shell alone, which is why Study, the editor and NikAI
+         stayed light while the dashboard was dark. Duplicated here on purpose:
+         a module import would arrive after the first paint, and the whole point
+         is that a dark-mode reader never sees a white frame. The keys and the
+         resolution order MUST match src/lib/theme.ts. -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var pref = localStorage.getItem('niknote.workspace.theme');
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'system') {
+            var legacy = localStorage.getItem('theme');
+            pref = legacy === 'dark' || legacy === 'light' ? legacy : 'system';
+          }
+          var dark = pref === 'dark' || (pref === 'system' &&
+            !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.setAttribute('data-nks-studio', dark ? 'midnight' : 'paper');
+          root.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) { /* private mode: useWorkspaceTheme resolves it on mount */ }
       })();
     </script>
   </head>

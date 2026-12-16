@@ -44,9 +44,9 @@ export interface RouteSeoEntry {
 export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   {
     path: '/',
-    title: 'Text to Handwriting Converter, PDF Tools & AI Study | NikNote',
+    title: 'Notes, Habit Tracker, Focus Timer & Money Planner | NikNote',
     description:
-      'Turn typed text into handwriting and export a PDF. Edit and convert PDFs on-device, turn a chapter into a narrated study video, and keep notes, tasks, focus sessions and habits in one browser workspace.',
+      'Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand.',
     canonicalPath: '/',
     robots: 'index, follow',
     pageType: 'home',

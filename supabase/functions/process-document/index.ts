@@ -1,5 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "../_shared/supabaseRest.ts";
 import { readLimitedJson } from "../_shared/aiSecurity.ts";
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
@@ -85,7 +84,7 @@ function getSystemPrompt(processMode: ProcessMode, userMode: UserMode): string {
   return `${modePrompts[processMode]}\n\n${toneGuide[userMode]}`;
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Origin allowlist. A disallowed Origin gets 403 and no
   // Access-Control-Allow-Origin, so the browser never releases the body.
   const corsResult = corsFor(req);

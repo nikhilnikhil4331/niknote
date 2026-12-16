@@ -46,7 +46,7 @@ function createHandler(path: string, failure: RateFailure) {
     SUPABASE_SERVICE_ROLE_KEY: 'service-key',
     LOVABLE_API_KEY: 'provider-key',
     OPENAI_API_KEY: 'provider-key',
-  }[name]) } };
+  }[name]) }, serve };
   const source = readFileSync(path, 'utf8').replace(/^\s*import .*;\s*$/gm, '');
   const code = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },

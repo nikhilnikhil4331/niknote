@@ -217,9 +217,18 @@ describe('documented accessibility fixes stay fixed', () => {
   });
 
   it('AI workspace metadata uses the contrast-safe ink token', () => {
+    // The fix this guards: muted metadata was #89838C, which is 3.0:1 on
+    // white and failed AA, and was changed to #6B6570 at 4.9:1.
+    //
+    // The hex is gone now — NikAI reads the token layer — so pin the ROLE
+    // rather than the literal. A future contributor who pastes a hex back in
+    // fails one of these two, which is the point.
     const source = read('src/components/nikai/NikAIWorkspace.tsx');
-    expect(source).not.toMatch(/#89838C/);
-    expect(source).toMatch(/#6B6570/);
+    expect(source).not.toMatch(/#89838C/i);
+    // Either the semantic muted token, or any hex (which the alignment suite
+    // then rejects). Requiring the token keeps this test meaningful.
+    expect(source).toMatch(/--nn-text-secondary/);
+    expect(source).not.toMatch(/#6B6570/i);
   });
 
   it('habit e2e calendar test pins the wall clock', () => {

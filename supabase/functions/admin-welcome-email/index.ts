@@ -2,7 +2,11 @@
 // Admin-only, one-recipient-per-message welcome email sender. It deliberately
 // accepts only the fixed NikNote welcome template; no HTML or recipient address
 // is accepted from the browser.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+// No CDN import. `esm.sh` stopped resolving on 2026-11-28 and every function
+// that imported it answered 503 BOOT_ERROR before its handler ran; this sender
+// was one of them. `_shared/supabaseRest.ts` is a local client over plain
+// `fetch`, which is the one dependency the edge runtime always has.
+import { createClient } from "../_shared/supabaseRest.ts";
 import { buildNikNoteWelcomeEmail, NIKNOTE_WELCOME_TEMPLATE_ID } from "../_shared/admin-welcome-email.ts";
 import { corsFor, preflightResponse, forbiddenOriginResponse } from '../_shared/cors.ts';
 
@@ -339,7 +343,11 @@ Deno.serve(async (req: Request) => {
       const days = Number(payload.days);
       if (!ALLOWED_RECENT_DAYS.has(days)) return reply({ error: "Choose a 7, 30, or 90 day signup window." }, 400, corsHeaders);
       const result = await sendWelcomeBatch(admin, payload.user_ids, days);
-      return reply(result.body, result.status, 200, corsHeaders);
+      // `reply` takes (body, status, headers). This used to pass a stray `200`
+      // in the headers slot, so `{ ...200 }` spread to nothing and the response
+      // went out with no `Access-Control-Allow-Origin` at all — the one action
+      // that actually sends mail was the one the panel could not read.
+      return reply(result.body, result.status, corsHeaders);
     }
     return reply({ error: "Unsupported action" }, 400, corsHeaders);
   } catch (error) {

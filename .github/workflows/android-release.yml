@@ -138,7 +138,7 @@ jobs:
         run: |
           V="${{ steps.version.outputs.name }}"
           TAG="${GITHUB_REF_NAME}"
-          NOTES="NikNote ${V} — handwritten-feeling study notes with NikAI.
+          NOTES="NikNote ${V} — notes, habits, focus and money in one personal workspace.
           Install: download the .apk on your phone and allow install from this source.
           package: online.niknote.app · minSdk 24 · versionCode ${{ steps.version.outputs.code }}"
           gh release create "$TAG" out/* --title "NikNote ${V}" --notes "$NOTES" --verify-tag || \

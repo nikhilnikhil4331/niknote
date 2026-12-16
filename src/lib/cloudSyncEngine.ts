@@ -595,7 +595,19 @@ export async function syncLocalNotesWithCloud(
 }
 
 // ── 2. Sync Money Tracker Local Queue -> Cloud ──
-export async function syncLocalMoneyToCloud(userId: string): Promise<number> {
+const activeMoneySyncPromises = new Map<string, Promise<number>>();
+
+export function syncLocalMoneyToCloud(userId: string): Promise<number> {
+  const active = activeMoneySyncPromises.get(userId);
+  if (active) return active;
+  const task = syncLocalMoneyToCloudNow(userId).finally(() => {
+    if (activeMoneySyncPromises.get(userId) === task) activeMoneySyncPromises.delete(userId);
+  });
+  activeMoneySyncPromises.set(userId, task);
+  return task;
+}
+
+async function syncLocalMoneyToCloudNow(userId: string): Promise<number> {
   if (!isCloudUserId(userId)) return 0;
   const localKey = ownerScopedStorageKey('niknote.money.v1.local', userId);
   const local = readJson<{
@@ -689,7 +701,6 @@ export async function syncLocalMoneyToCloud(userId: string): Promise<number> {
     }
   }
 
-  let settingsSynced = !hasSettings;
   if (hasSettings) {
     const { error } = await supabase.from('tracker_settings').upsert(
       {
@@ -699,18 +710,23 @@ export async function syncLocalMoneyToCloud(userId: string): Promise<number> {
       },
       { onConflict: 'user_id' }
     );
-    settingsSynced = !error;
     if (error) failures.push(`Money settings upload failed: ${errorText(error, 'cloud request failed')}`);
   }
 
   // Successful records are removed from the local queue; failed records and
   // failed settings remain intact for a later retry.
   writeJson(localKey, {
-    txs: remainingTxs.filter((row) => String(row?.id || '').startsWith('local_')),
-    goals: remainingGoals.filter((row) => String(row?.id || '').startsWith('local_')),
-    bills: remainingBills.filter((row) => String(row?.id || '').startsWith('local_')),
+    // This is the shared Money cache as well as the retry queue. Keep canonical
+    // synced rows here; dropping them made desktop/home forget cloud history as
+    // soon as an unrelated local item was uploaded.
+    txs: remainingTxs,
+    goals: remainingGoals,
+    bills: remainingBills,
     currency: hasSettings ? local.currency || 'INR' : local.currency,
-    budget: hasSettings && settingsSynced ? 0 : local.budget,
+    // Keep the synced value in the owner-scoped cache. Zeroing it here made
+    // the next sync interpret the cache as a real zero-budget edit and overwrite
+    // the cloud setting on the following device/session.
+    budget: local.budget,
   });
 
   if (failures.length) {
