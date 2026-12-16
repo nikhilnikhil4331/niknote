@@ -80,6 +80,5 @@ public/ocr/
 
 # Design option previews (generated, reviewed, then removed)
 .design-options/
-
 # Tauri/Rust build output; source, config and brand icons are committed.
 /src-tauri/target/
