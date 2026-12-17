@@ -116,11 +116,8 @@ const SECTIONS = [
   },
   {
     heading: 'AI study tools',
-    blurb: 'Study assistant, step-by-step solver, flashcards, habits, and the skill/workflow system.',
-    paths: [
-      '/ai', '/ai-solver', '/flashcards', '/habit',
-      '/skills', '/workflows', '/marketplace', '/integrations',
-    ],
+    blurb: 'Study assistant, step-by-step solver, flashcards, and habit tracking.',
+    paths: ['/ai', '/ai-solver', '/flashcards', '/habit'],
   },
   {
     heading: 'Guides',

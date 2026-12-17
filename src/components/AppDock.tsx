@@ -3,12 +3,12 @@ import { useLocation } from 'react-router-dom';
 import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
 import { useMobileAppearance } from '@/components/mobile/useMobileAppearance';
 
-export function AppDock() {
+export function AppDock({ activeOverride }: { activeOverride?: string } = {}) {
   const { pathname } = useLocation();
   const { attributes } = useMobileAppearance();
   // Every dock destination needs a way back to itself, or arriving by URL
   // leaves the bar with nothing selected.
-  const active =
+  const active = activeOverride ?? (
     pathname === '/account' || pathname.startsWith('/account-')
       ? 'profile'
       : pathname === '/notebooks' || pathname === '/notes' || pathname === '/trash'
@@ -18,7 +18,7 @@ export function AppDock() {
           : pathname === '/routine' || pathname === '/habit' || pathname === '/money' ||
               pathname === '/trackers' || pathname.startsWith('/history')
             ? 'track'
-            : 'home';
+            : 'home');
 
   return (
     <div className="nn-mobile md:hidden" {...attributes} style={{ minHeight: 0 }}>

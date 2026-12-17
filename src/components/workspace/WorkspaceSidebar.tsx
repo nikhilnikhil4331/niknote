@@ -87,7 +87,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   if (!isOpen) return null;
 
   // Keep the primary rail focused on real workspace destinations. NikAI and
-  // handwriting tools remain available from the editor top bar and integrations.
+  // handwriting tools remain available from the editor top bar and tools menu.
   const mainNav: NavItem[] = [
     { id: 'home', icon: <FileText className="w-4 h-4" />, label: 'Home', action: () => navigate('/home'), active: pathname === '/home' },
     { id: 'notes', icon: <BookOpen className="w-4 h-4" />, label: 'Notes', action: () => navigate('/notes'), active: pathname.startsWith('/editor') || pathname === '/notes' },

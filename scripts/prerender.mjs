@@ -216,76 +216,6 @@ const ROUTE_GUIDES = {
   // paragraph below states only what the page itself offers or what the
   // product does today; none of it asserts a result, ranking, price change or
   // capability the app does not have.
-  '/workflows': {
-    heading: 'Design an AI workflow on a visual canvas',
-    sections: [
-      {
-        heading: 'Connect prompts, OCR, conditions and loops',
-        paragraphs: [
-          'A workflow is a set of connected steps: a prompt, an OCR pass, a condition that chooses a branch, or a loop that repeats over a list. Each step declares what it reads and what it produces, so the graph can be checked before it runs.',
-          'The builder validates the graph as you edit and reports the reason a workflow cannot run rather than failing silently at request time.',
-        ],
-        items: [
-          { href: '/skills', label: 'Author a reusable AI skill' },
-          { href: '/handbook', label: 'Read the product handbook' },
-        ],
-      },
-      {
-        heading: 'Check the graph before sending a request',
-        paragraphs: [
-          'Validation is a static pass over the graph: unreachable steps, an unconnected start node and a missing required input are all reported on the canvas. A workflow that fails validation does not run.',
-        ],
-      },
-    ],
-  },
-  '/skills': {
-    heading: 'Write a reusable AI skill for your notes',
-    sections: [
-      {
-        heading: 'Save a prompt once, run it on any note',
-        paragraphs: [
-          'A skill is a named prompt you can run against the note you are working on. Write it once, then reuse it for summarising, building flashcards or drafting practice questions instead of retyping the same instructions.',
-          'Each skill declares the tools it is allowed to use, so you can see what it may read or change before you run it.',
-        ],
-        items: [
-          { href: '/workflows', label: 'Chain skills into a workflow' },
-          { href: '/flashcards', label: 'Turn output into revision cards' },
-        ],
-      },
-    ],
-  },
-  '/marketplace': {
-    heading: 'Browse the built-in skills, plugins and agents',
-    sections: [
-      {
-        heading: 'Every entry states what it actually does',
-        paragraphs: [
-          'This catalogue lists the skills, plugins, agents and workflows that ship with NikNote. Nothing is listed as available unless it runs today; anything still in progress says so on its own card instead of appearing finished.',
-          'You can open an entry to read what it does and what tools it uses before you add it to your workspace.',
-        ],
-        items: [
-          { href: '/skills', label: 'Build a skill of your own' },
-          { href: '/integrations', label: 'Check which integrations work today' },
-        ],
-      },
-    ],
-  },
-  '/integrations': {
-    heading: 'Connect outside tools to NikNote',
-    sections: [
-      {
-        heading: 'What is connected today, and what is not',
-        paragraphs: [
-          'GitHub works today: you supply your own personal access token and control its scope yourself. Notion, Slack, Gmail and Google Drive are listed with a note on what is still missing, rather than a connect button that does nothing.',
-          'Tokens are used only to talk to the provider you chose. Treat any access token as a password and revoke it from the provider if you no longer need the connection.',
-        ],
-        items: [
-          { href: '/marketplace', label: 'See the related skills and plugins' },
-          { href: '/handbook', label: 'Read the integration notes' },
-        ],
-      },
-    ],
-  },
   '/habit': {
     heading: 'Plan a study routine and keep track of it',
     sections: [
@@ -481,18 +411,11 @@ const RELATED_ROUTE_PATHS = {
   '/habit': ['/flashcards', '/blog', '/ai', '/'],
   '/schools': ['/', '/upgrade', '/handbook'],
   '/upgrade': ['/', '/landing', '/schools'],
-  '/handbook': ['/', '/blog', '/ai', '/integrations'],
+  '/handbook': ['/', '/blog', '/ai'],
   '/blog': ['/', '/ai', '/flashcards', '/scan-notes', '/habit'],
   '/privacy': ['/terms', '/refunds', '/'],
   '/terms': ['/privacy', '/refunds', '/'],
   '/refunds': ['/upgrade', '/privacy', '/terms'],
-  // These four were missing, which left /habit completely unreachable in the
-  // no-JS body and gave /workflows, /marketplace and /integrations a single
-  // inbound link each. The orphan test caught it; nothing else would have.
-  '/skills': ['/workflows', '/marketplace', '/ai', '/flashcards'],
-  '/workflows': ['/skills', '/marketplace', '/ai'],
-  '/marketplace': ['/skills', '/workflows', '/integrations'],
-  '/integrations': ['/marketplace', '/handbook', '/skills'],
   // The feature index is the hub every feature page should be reachable from,
   // and every feature page should point back to. Without this it is an orphan
   // in the no-JS body even though it is the most-crawled page after the home.

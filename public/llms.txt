@@ -27,16 +27,12 @@ _Text-to-handwriting, PDF editing, scanning, and note organization._
 
 ## AI study tools
 
-_Study assistant, step-by-step solver, flashcards, habits, and the skill/workflow system._
+_Study assistant, step-by-step solver, flashcards, and habit tracking._
 
 - [AI Study Assistant in Hindi & English | NikNote](https://www.niknote.online/ai): Ask study questions in Hindi, English or Hinglish. Get explanations and create notes, quizzes and flashcards with NikAI.
 - [Step-by-Step AI Study Solver | Maths & Science | NikNote](https://www.niknote.online/ai-solver): Work through maths, physics, chemistry, biology and other study questions with step-by-step explanations in Hindi or English.
 - [Online Study Flashcards for Exam Revision | NikNote](https://www.niknote.online/flashcards): Create and review flashcards for school, college and exam topics. Use active recall to revisit key facts and concepts in NikNote.
 - [Study Habit Tracker & Pomodoro Timer | NikNote](https://www.niknote.online/habit): Plan study routines, track habits and focus sessions, and review your streaks with NikNote’s habit tracker.
-- [AI Skill Studio — Reusable Study Prompts | NikNote](https://www.niknote.online/skills): Author, run and share reusable AI skills for summarising notes, building flashcards and writing practice questions. Every skill declares the tools it may use.
-- [Visual AI Workflow Builder | NikNote](https://www.niknote.online/workflows): Build AI workflows on a drag-and-drop canvas: prompts, OCR, conditions and loops, validated before a single request is sent.
-- [Skills, Plugins, Agents & Workflows | NikNote](https://www.niknote.online/marketplace): Browse every skill, plugin, agent and workflow NikNote ships. Unavailable entries say why instead of pretending to work.
-- [Connect GitHub, Notion, Slack & More | NikNote](https://www.niknote.online/integrations): Connect outside tools to NikNote. GitHub works today with your own token; Notion, Slack, Gmail and Drive are listed with what is still missing.
 
 ## Guides
 

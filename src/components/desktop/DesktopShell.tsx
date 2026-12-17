@@ -21,7 +21,6 @@ import {
   ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, ChevronRight, User, Trophy, Crown,
   LogOut, LogIn, Check, MoreHorizontal, Pencil, Shapes, Archive, Settings2,
   Keyboard, PanelLeft, Palette, HelpCircle, HardDrive,
-  Plug, Store, Workflow,
 } from 'lucide-react';
 import { CommandPalette, type CommandItem } from '@/components/command-palette/CommandPalette';
 import { useAuth } from '@/contexts/AuthContext';
@@ -78,15 +77,6 @@ const TOOLS: NavItem[] = [
   { label: 'Shared with me', icon: Users, to: '/shared', match: (p) => p === '/shared' },
 ];
 
-// Extensibility surfaces. Kept as their own group so the workspace list above
-// keeps its original length and muscle memory.
-const EXTEND: NavItem[] = [
-  { label: 'Skill Studio', icon: Sparkles, to: '/skills', match: (p) => p === '/skills' },
-  { label: 'Connect', icon: Plug, to: '/integrations', match: (p) => p === '/integrations' },
-  { label: 'Marketplace', icon: Store, to: '/marketplace', match: (p) => p === '/marketplace' },
-  { label: 'Workflows', icon: Workflow, to: '/workflows', match: (p) => p === '/workflows' },
-];
-
 const LIBRARY: NavItem[] = [
   { label: 'Archive', icon: Archive, to: '/notebooks?archived=1', match: (p, s) => p === '/notebooks' && s.includes('archived=1') },
   { label: 'Trash', icon: Trash2, to: '/trash', match: (p) => p === '/trash', countKey: 'trash' },
@@ -96,7 +86,6 @@ const GROUPS: { id: string; label: string; items: NavItem[]; collapsible?: boole
   { id: 'workspace', label: 'Workspace', items: WORKSPACE },
   { id: 'plan', label: 'Plan & Focus', items: PLAN },
   { id: 'tools', label: 'Tools', items: TOOLS },
-  { id: 'extend', label: 'Extend', items: EXTEND },
   { id: 'library', label: 'Library', items: LIBRARY, collapsible: true },
 ];
 
