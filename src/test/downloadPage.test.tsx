@@ -18,7 +18,7 @@ describe('NikNote install page', () => {
     event.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' });
     fireEvent(window, event);
 
-    const installButton = await screen.findByRole('button', { name: /install on windows/i });
+    const installButton = await screen.findByRole('button', { name: /install niknote/i });
     fireEvent.click(installButton);
     await waitFor(() => expect(prompt).toHaveBeenCalledOnce());
     expect(await screen.findByText(/niknote is installed/i)).toBeInTheDocument();
@@ -28,7 +28,9 @@ describe('NikNote install page', () => {
     render(<MemoryRouter><DownloadPage /></MemoryRouter>);
     expect(await screen.findByRole('heading', { name: /install niknote on windows/i })).toBeInTheDocument();
     expect(screen.getByText(/A standalone \.exe installer is not published yet/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /open niknote to install/i })).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('link', { name: /open niknote in chrome/i })).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('button', { name: /go back to niknote/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Home/ })).toHaveAttribute('href', '/home');
 
     fireEvent.click(screen.getByRole('button', { name: /android official apk available/i }));
     expect(screen.getByRole('heading', { name: /download the android app/i })).toBeInTheDocument();
