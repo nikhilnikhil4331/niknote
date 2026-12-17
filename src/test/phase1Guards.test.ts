@@ -157,24 +157,25 @@ describe('retired extension surfaces stay out of the product', () => {
     const features = read('src/content/features.ts');
     const vercel = read('vercel.json');
     for (const route of ['/skills', '/integrations', '/marketplace', '/workflows', '/agents/plan']) {
-      expect(app).not.toContain(`path=\"${route}\"`);
+      expect(app).not.toContain(`path="${route}"`);
       expect(seo).not.toContain(`path: '${route}'`);
       expect(features).not.toContain(`href: '${route}'`);
-      expect(vercel).not.toContain(`\"source\": \"${route}\"`);
+      expect(vercel).not.toContain(`"source": "${route}"`);
     }
     for (const label of ['Skill Studio', 'Marketplace', 'Connect', 'Workflow builder']) {
       expect(shell).not.toContain(label);
       expect(palette).not.toContain(label);
     }
-    expect(app).toContain('path=\"/agents\"'); // the main AI assistant remains available
+    expect(app).toContain('path="/agents"'); // the main AI assistant remains available
   });
 
   it('keeps the download page tied to official Android and browser install options', () => {
     const page = read('src/pages/Download.tsx');
     expect(page).toContain('niknote-v1.2.0.apk');
-    expect(page).toContain('official v1.2.0 release');
+    expect(page).toContain('releases/tag/v1.2.0');
     expect(page).toContain('<AppDock activeOverride="" />');
-    expect(page).toContain('native installer packages are not publicly released yet');
+    expect(page).toContain('standalone .exe installer is not published yet');
+    expect(page).toContain('beforeinstallprompt');
   });
 });
 
