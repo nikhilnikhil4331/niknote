@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppDock } from '@/components/AppDock';
+import { BrandLockup } from '@/components/brand/BrandMark';
 import { canGoBack } from '@/components/mobile/MobileBack';
 import { useMobileAppearance } from '@/components/mobile/useMobileAppearance';
 import '@/styles/niknote-site.css';
@@ -153,7 +154,7 @@ export default function DownloadPage() {
           </button>
           <div className="flex items-center gap-4 sm:gap-6">
             <Link to="/home" aria-label="NikNote home" className="inline-flex items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              <img src="/brand/niknote-mark-small.svg" alt="NikNote" className="h-9 w-9" />
+              <BrandLockup size={28} />
             </Link>
             <Link to="/home" className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-extrabold transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: 'var(--nks-text)' }}>
               Home <ArrowRight size={15} aria-hidden="true" />
