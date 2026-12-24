@@ -141,67 +141,41 @@ describe('public route SEO invariants', () => {
     // prerendered too (for fast first paint) but are intentionally noindex.
     const PUBLIC = [
       '/', '/landing', '/ai', '/ai-solver', '/blog', '/privacy', '/terms', '/refunds', '/upgrade',
-      '/skills', '/integrations', '/marketplace', '/workflows',
     ];
     for (const route of PUBLIC) expect(sitemap.has(route)).toBe(true);
   });
 });
 
-describe('phase 2 surfaces are reachable, not aspirational', () => {
+describe('retired extension surfaces stay out of the product', () => {
   const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-  it('every new public surface has a route, a lazy import, a SEO entry and a Vercel rewrite', () => {
+  it('does not route or advertise marketplace, skills, integrations or workflow extensions', () => {
     const app = read('src/App.tsx');
-    const seo = read('src/lib/seoConfig.ts');
-    const vercel = read('vercel.json');
-    for (const route of ['/skills', '/integrations', '/marketplace', '/workflows']) {
-      expect(app, `${route} route`).toContain(`path="${route}"`);
-      expect(seo, `${route} SEO entry`).toContain(`path: '${route}'`);
-      expect(vercel, `${route} rewrite`).toContain(`"source": "${route}"`);
-    }
-  });
-
-  it('the planner route exists and is linked from the command palette', () => {
-    expect(read('src/App.tsx')).toContain('path="/agents/plan"');
-    expect(read('src/components/command-palette/CommandPalette.tsx')).toContain("navigate('/agents/plan')");
-  });
-
-  it('the desktop sidebar exposes the Extend group', () => {
     const shell = read('src/components/desktop/DesktopShell.tsx');
-    expect(shell).toContain("label: 'Extend'");
-    for (const route of ['/skills', '/integrations', '/marketplace', '/workflows']) {
-      expect(shell).toContain(`to: '${route}'`);
+    const palette = read('src/components/command-palette/CommandPalette.tsx');
+    const seo = read('src/lib/seoConfig.ts');
+    const features = read('src/content/features.ts');
+    const vercel = read('vercel.json');
+    for (const route of ['/skills', '/integrations', '/marketplace', '/workflows', '/agents/plan']) {
+      expect(app).not.toContain(`path="${route}"`);
+      expect(seo).not.toContain(`path: '${route}'`);
+      expect(features).not.toContain(`href: '${route}'`);
+      expect(vercel).not.toContain(`"source": "${route}"`);
     }
+    for (const label of ['Skill Studio', 'Marketplace', 'Connect', 'Workflow builder']) {
+      expect(shell).not.toContain(label);
+      expect(palette).not.toContain(label);
+    }
+    expect(app).toContain('path="/agents"'); // the main AI assistant remains available
   });
 
-  it('the workflow engine is no longer unreachable from the UI', () => {
-    // Phase 1 audit noted WorkflowEngine had no consumer. The builder imports it.
-    expect(read('src/pages/WorkflowBuilder.tsx')).toMatch(/from '@\/services\/workflow\/WorkflowEngine'/);
-  });
-
-  it('every new page ships an h1 and an accessible back control', () => {
-    for (const file of [
-      'src/pages/SkillsStudio.tsx',
-      'src/pages/IntegrationsHub.tsx',
-      'src/pages/MarketplacePage.tsx',
-      'src/pages/WorkflowBuilder.tsx',
-      'src/pages/AgentPlanPage.tsx',
-    ]) {
-      const source = read(file);
-      expect(source, `${file} needs an h1`).toMatch(/<h1\b/);
-      expect(source, `${file} back button needs a name`).toMatch(/aria-label="Go back"/);
-    }
-  });
-
-  it('new surfaces use the contrast-safe brand pair, not white-on-blue', () => {
-    for (const file of ['src/pages/SkillsStudio.tsx', 'src/pages/MarketplacePage.tsx', 'src/pages/IntegrationsHub.tsx']) {
-      const source = read(file);
-      // Any --nd-brand background with hard-coded white text is the pattern that
-      // failed axe in Phase 2 review (3.62:1). The paired token is required.
-      expect(source, `${file} must not paint white on --nd-brand`).not.toMatch(
-        /background: 'var\(--nd-brand\)'[^}]*text-white/,
-      );
-    }
+  it('keeps the download page tied to official Android and browser install options', () => {
+    const page = read('src/pages/Download.tsx');
+    expect(page).toContain('niknote-v1.2.0.apk');
+    expect(page).toContain('releases/tag/v1.2.0');
+    expect(page).toContain('<AppDock activeOverride="" />');
+    expect(page).toContain('standalone .exe installer is not published yet');
+    expect(page).toContain('beforeinstallprompt');
   });
 });
 
@@ -217,9 +191,18 @@ describe('documented accessibility fixes stay fixed', () => {
   });
 
   it('AI workspace metadata uses the contrast-safe ink token', () => {
+    // The fix this guards: muted metadata was #89838C, which is 3.0:1 on
+    // white and failed AA, and was changed to #6B6570 at 4.9:1.
+    //
+    // The hex is gone now — NikAI reads the token layer — so pin the ROLE
+    // rather than the literal. A future contributor who pastes a hex back in
+    // fails one of these two, which is the point.
     const source = read('src/components/nikai/NikAIWorkspace.tsx');
-    expect(source).not.toMatch(/#89838C/);
-    expect(source).toMatch(/#6B6570/);
+    expect(source).not.toMatch(/#89838C/i);
+    // Either the semantic muted token, or any hex (which the alignment suite
+    // then rejects). Requiring the token keeps this test meaningful.
+    expect(source).toMatch(/--nn-text-secondary/);
+    expect(source).not.toMatch(/#6B6570/i);
   });
 
   it('habit e2e calendar test pins the wall clock', () => {

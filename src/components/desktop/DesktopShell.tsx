@@ -20,8 +20,7 @@ import {
   Wallet, LayoutTemplate, Users, Trash2, Search, Plus, Folder, Timer, FileText,
   ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, ChevronRight, User, Trophy, Crown,
   LogOut, LogIn, Check, MoreHorizontal, Pencil, Shapes, Archive, Settings2,
-  Keyboard, PanelLeft, Palette, HelpCircle, HardDrive,
-  Plug, Store, Workflow,
+  Keyboard, PanelLeft, Palette, HelpCircle, HardDrive, StickyNote,
 } from 'lucide-react';
 import { CommandPalette, type CommandItem } from '@/components/command-palette/CommandPalette';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,6 +33,8 @@ import { useWorkspaceTheme } from './useWorkspaceTheme';
 import { useWorkspacePreferences } from './useWorkspacePreferences';
 import { SunCompass, MoonStar, SystemDisplay, CompassStar } from './brand-icons';
 import { BrandLockup } from '@/components/brand/BrandMark';
+import { isNikNoteDesktopApp, openDesktopQuickWidget } from '@/lib/nativeDesktop';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import './desktop.css';
 import './desktop-brand.css';
@@ -78,15 +79,6 @@ const TOOLS: NavItem[] = [
   { label: 'Shared with me', icon: Users, to: '/shared', match: (p) => p === '/shared' },
 ];
 
-// Extensibility surfaces. Kept as their own group so the workspace list above
-// keeps its original length and muscle memory.
-const EXTEND: NavItem[] = [
-  { label: 'Skill Studio', icon: Sparkles, to: '/skills', match: (p) => p === '/skills' },
-  { label: 'Connect', icon: Plug, to: '/integrations', match: (p) => p === '/integrations' },
-  { label: 'Marketplace', icon: Store, to: '/marketplace', match: (p) => p === '/marketplace' },
-  { label: 'Workflows', icon: Workflow, to: '/workflows', match: (p) => p === '/workflows' },
-];
-
 const LIBRARY: NavItem[] = [
   { label: 'Archive', icon: Archive, to: '/notebooks?archived=1', match: (p, s) => p === '/notebooks' && s.includes('archived=1') },
   { label: 'Trash', icon: Trash2, to: '/trash', match: (p) => p === '/trash', countKey: 'trash' },
@@ -96,7 +88,6 @@ const GROUPS: { id: string; label: string; items: NavItem[]; collapsible?: boole
   { id: 'workspace', label: 'Workspace', items: WORKSPACE },
   { id: 'plan', label: 'Plan & Focus', items: PLAN },
   { id: 'tools', label: 'Tools', items: TOOLS },
-  { id: 'extend', label: 'Extend', items: EXTEND },
   { id: 'library', label: 'Library', items: LIBRARY, collapsible: true },
 ];
 
@@ -624,6 +615,17 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
                 <HardDrive size={12} aria-hidden />
                 On this device only
               </span>
+            )}
+            {isNikNoteDesktopApp() && (
+              <button
+                className="nd-b nd-b--icon"
+                type="button"
+                aria-label="Open always-on-top desktop quick note"
+                title="Open desktop quick note"
+                onClick={() => { void openDesktopQuickWidget().catch(() => toast.error('Could not open the desktop widget.')); }}
+              >
+                <StickyNote size={16} />
+              </button>
             )}
             {/* Theme control */}
             <div className="relative">

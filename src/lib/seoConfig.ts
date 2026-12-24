@@ -44,9 +44,9 @@ export interface RouteSeoEntry {
 export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
   {
     path: '/',
-    title: 'Text to Handwriting Converter, PDF Tools & AI Study | NikNote',
+    title: 'Notes, Habit Tracker, Focus Timer & Money Planner | NikNote',
     description:
-      'Turn typed text into handwriting and export a PDF. Edit and convert PDFs on-device, turn a chapter into a narrated study video, and keep notes, tasks, focus sessions and habits in one browser workspace.',
+      'Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand.',
     canonicalPath: '/',
     robots: 'index, follow',
     pageType: 'home',
@@ -162,48 +162,6 @@ export const PUBLIC_INDEXABLE_ROUTES: RouteSeoEntry[] = [
     description:
       'Review study PDFs and class handouts with NikNote Document Intelligence to extract summaries and key ideas for revision.',
     canonicalPath: '/documents',
-    robots: 'index, follow',
-    pageType: 'feature',
-    inSitemap: true,
-    trackViewContent: true,
-  },
-  {
-    path: '/skills',
-    title: 'AI Skill Studio — Reusable Study Prompts | NikNote',
-    description:
-      'Author, run and share reusable AI skills for summarising notes, building flashcards and writing practice questions. Every skill declares the tools it may use.',
-    canonicalPath: '/skills',
-    robots: 'index, follow',
-    pageType: 'feature',
-    inSitemap: true,
-    trackViewContent: true,
-  },
-  {
-    path: '/integrations',
-    title: 'Connect GitHub, Notion, Slack & More | NikNote',
-    description:
-      'Connect outside tools to NikNote. GitHub works today with your own token; Notion, Slack, Gmail and Drive are listed with what is still missing.',
-    canonicalPath: '/integrations',
-    robots: 'index, follow',
-    pageType: 'feature',
-    inSitemap: true,
-  },
-  {
-    path: '/marketplace',
-    title: 'Skills, Plugins, Agents & Workflows | NikNote',
-    description:
-      'Browse every skill, plugin, agent and workflow NikNote ships. Unavailable entries say why instead of pretending to work.',
-    canonicalPath: '/marketplace',
-    robots: 'index, follow',
-    pageType: 'feature',
-    inSitemap: true,
-  },
-  {
-    path: '/workflows',
-    title: 'Visual AI Workflow Builder | NikNote',
-    description:
-      'Build AI workflows on a drag-and-drop canvas: prompts, OCR, conditions and loops, validated before a single request is sent.',
-    canonicalPath: '/workflows',
     robots: 'index, follow',
     pageType: 'feature',
     inSitemap: true,

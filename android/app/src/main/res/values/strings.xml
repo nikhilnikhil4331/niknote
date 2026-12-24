@@ -4,4 +4,6 @@
     <string name="title_activity_main">NikNote</string>
     <string name="package_name">online.niknote.app</string>
     <string name="custom_url_scheme">online.niknote.app</string>
+    <string name="widget_name">NikNote quick actions</string>
+    <string name="widget_description">Open a new note or start a focus session from your home screen.</string>
 </resources>

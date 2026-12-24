@@ -32,12 +32,7 @@ import { useTableData } from '@/hooks/useTableData';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { blocksFromNotebookCloudPages, orderNotebookCloudPages, partitionNotebookBlocks } from '@/lib/notebookCloudPages';
-import {
-  clearEditorSelection,
-  publishEditorSelection,
-  STUDIO_INSERT_EVENT,
-  type InsertBlockKind,
-} from '@/lib/editor/contextBridge';
+import { STUDIO_INSERT_EVENT, type InsertBlockKind } from '@/lib/editor/contextBridge';
 import { exportToPDF } from '@/utils/export';
 import { trackSaveNote } from '@/lib/tracking';
 import { StickyWall } from '@/components/stickies/StickyWall';
@@ -300,33 +295,6 @@ const OwnerWritingWorkspace: React.FC<{ ownerId: string; isGuest: boolean; route
   useEffect(() => {
     setEditorCurrentColor(currentColor);
   }, [setEditorCurrentColor, currentColor]);
-
-  /**
-   * Publish what the user is looking at so /skills and other extensions can act
-   * on it. Selection is read from the same ref the copy/paste actions use; the
-   * note text is the editor's own plain text, never a DOM scrape.
-   */
-  useEffect(() => {
-    const selection = textSelectionRef.current;
-    const block = selection ? blockEditor.blocks.find((b) => b.id === selection.blockId) : undefined;
-    const source = block?.content ?? '';
-    const start = selection?.start ?? 0;
-    const end = selection?.end ?? start;
-    const selected = source.slice(Math.min(start, end), Math.max(start, end));
-
-    publishEditorSelection({
-      blockId: selection?.blockId ?? null,
-      text: selected.trim(),
-      start,
-      end,
-      noteText: getEditorPlainText(),
-      origin: blockEditor.blocks.some((b) => b.content?.trim()) ? 'blocks' : 'handwriting',
-      publishedAt: Date.now(),
-    });
-  }, [blockEditor.blocks, blockEditor.lines, focusedBlockId, getEditorPlainText]);
-
-  // A closed note must not leave a stale selection behind for the Studio.
-  useEffect(() => () => clearEditorSelection(), []);
 
   /**
    * The Studio sends results here. They always arrive as a *new* block so an

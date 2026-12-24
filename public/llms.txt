@@ -11,7 +11,7 @@ Sitemap: https://www.niknote.online/sitemap.xml
 
 _What NikNote is, what it costs, and the top-level feature tour._
 
-- [Text to Handwriting Converter, PDF Tools & AI Study | NikNote](https://www.niknote.online/): Turn typed text into handwriting and export a PDF. Edit and convert PDFs on-device, turn a chapter into a narrated study video, and keep notes, tasks, focus sessions and habits in one browser workspace.
+- [Notes, Habit Tracker, Focus Timer & Money Planner | NikNote](https://www.niknote.online/): Plan tasks, build routines, focus on your priorities, and track money in one calm productivity workspace. Keep notes, study tools and optional handwriting styles close at hand.
 - [NikNote Features: Handwriting, AI Study & PDF Tools](https://www.niknote.online/landing): Explore NikNote’s handwriting studio, Hindi-English AI study tools, flashcards, OCR and PDF editing in one browser-based workspace.
 - [NikNote Pricing: Free & Student Pro Plans](https://www.niknote.online/upgrade): Compare NikNote’s free features with one-time Student Pro and Premium passes: ₹49 for 7 days or ₹99 for 30 days, with no auto-renewal.
 
@@ -27,16 +27,12 @@ _Text-to-handwriting, PDF editing, scanning, and note organization._
 
 ## AI study tools
 
-_Study assistant, step-by-step solver, flashcards, habits, and the skill/workflow system._
+_Study assistant, step-by-step solver, flashcards, and habit tracking._
 
 - [AI Study Assistant in Hindi & English | NikNote](https://www.niknote.online/ai): Ask study questions in Hindi, English or Hinglish. Get explanations and create notes, quizzes and flashcards with NikAI.
 - [Step-by-Step AI Study Solver | Maths & Science | NikNote](https://www.niknote.online/ai-solver): Work through maths, physics, chemistry, biology and other study questions with step-by-step explanations in Hindi or English.
 - [Online Study Flashcards for Exam Revision | NikNote](https://www.niknote.online/flashcards): Create and review flashcards for school, college and exam topics. Use active recall to revisit key facts and concepts in NikNote.
 - [Study Habit Tracker & Pomodoro Timer | NikNote](https://www.niknote.online/habit): Plan study routines, track habits and focus sessions, and review your streaks with NikNote’s habit tracker.
-- [AI Skill Studio — Reusable Study Prompts | NikNote](https://www.niknote.online/skills): Author, run and share reusable AI skills for summarising notes, building flashcards and writing practice questions. Every skill declares the tools it may use.
-- [Visual AI Workflow Builder | NikNote](https://www.niknote.online/workflows): Build AI workflows on a drag-and-drop canvas: prompts, OCR, conditions and loops, validated before a single request is sent.
-- [Skills, Plugins, Agents & Workflows | NikNote](https://www.niknote.online/marketplace): Browse every skill, plugin, agent and workflow NikNote ships. Unavailable entries say why instead of pretending to work.
-- [Connect GitHub, Notion, Slack & More | NikNote](https://www.niknote.online/integrations): Connect outside tools to NikNote. GitHub works today with your own token; Notion, Slack, Gmail and Drive are listed with what is still missing.
 
 ## Guides
 

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { adminLogin, storeAdminSession } from '@/lib/adminLogin';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -32,20 +32,19 @@ export default function AdminLogin() {
     setIsLoading(true);
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('admin-auth', {
-        body: { username, password }
-      });
+      // One implementation, shared with the gate inside /admin-panel-nikhil.
+      // That gate used to keep its own copy of this call and never got the
+      // server-side fallback, so the page an admin is most likely to open was
+      // the one that could not sign in when their network blocks Supabase.
+      const outcome = await adminLogin(username, password);
 
-      if (fnError || !data?.success || !data?.token) {
-        const msg = data?.error || 'Invalid credentials';
-        setError(msg);
-        toast.error(msg);
+      if (!outcome.ok || !outcome.session) {
+        setError(outcome.message);
+        toast.error(outcome.message);
         return;
       }
 
-      sessionStorage.setItem('admin_token', data.token);
-      sessionStorage.setItem('admin_expires', data.expiresAt.toString());
-
+      storeAdminSession(outcome.session);
       toast.success('Admin access granted');
       navigate('/admin-panel-nikhil');
     } catch (err) {
@@ -56,7 +55,6 @@ export default function AdminLogin() {
       setIsLoading(false);
     }
   };
-
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">

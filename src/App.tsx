@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Capacitor } from '@capacitor/core';
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
@@ -27,6 +27,7 @@ import '@/components/mobile/mobile-brand.css';
 import { NiknoteLoader } from '@/components/motion/NiknoteLoader';
 import { initNativeShell } from '@/lib/nativeNav';
 import { initTracking, trackRouteView } from '@/lib/tracking';
+import { isDesktopWidgetWindow } from '@/lib/nativeDesktop';
 
 // Lazy load secondary, admin & heavy pages — keeps initial entry bundle fast
 const Welcome = lazy(() => import("./pages/Welcome"));
@@ -38,6 +39,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const AdminPanelNikhil = lazy(() => import("./pages/AdminPanelNikhil"));
 const AdminSeo = lazy(() => import("./pages/AdminSeo"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const History = lazy(() => import("./pages/History"));
 const Account = lazy(() => import("./pages/Account"));
 const DesktopSettings = lazy(() => import("./pages/DesktopSettings"));
@@ -59,11 +61,6 @@ const DocumentIntelligence = lazy(() =>
 const PdfStudioPage = lazy(() => import("@/components/pdf-studio/PdfStudio"));
 const PdfToolsPage = lazy(() => import("@/components/pdf-tools/PdfTools"));
 const CheckupPage = lazy(() => import("@/pages/Checkup"));
-const SkillsStudioPage = lazy(() => import("@/pages/SkillsStudio"));
-const IntegrationsHubPage = lazy(() => import("@/pages/IntegrationsHub"));
-const MarketplacePage = lazy(() => import("@/pages/MarketplacePage"));
-const WorkflowBuilderPage = lazy(() => import("@/pages/WorkflowBuilder"));
-const AgentPlanPage = lazy(() => import("@/pages/AgentPlanPage"));
 const ScanNotesPage = lazy(() => import("@/pages/ScanNotes"));
 const StudyStudioPage = lazy(() => import("@/pages/StudyStudio"));
 const QAPage = lazy(() =>
@@ -113,6 +110,8 @@ const DesktopTasks = lazy(() => import("@/pages/DesktopTasks"));
 const DesktopTrash = lazy(() => import("@/pages/DesktopTrash"));
 const DesktopShared = lazy(() => import("@/pages/DesktopShared"));
 const DesktopFocus = lazy(() => import("@/pages/DesktopFocus"));
+const DownloadPage = lazy(() => import("@/pages/Download"));
+const DesktopQuickWidget = lazy(() => import("@/pages/DesktopQuickWidget"));
 
 const PageLoader = () => <NiknoteLoader />;
 
@@ -121,7 +120,7 @@ import { checkReferral } from "@/utils/referral";
 
 const queryClient = new QueryClient();
 
-const DOCK_ROUTES = ["/notebooks","/flashcards","/history","/account","/achievements","/ai-solver","/documents","/handbook","/feedback","/upgrade","/pdf-editor","/pdf-tools"];
+const DOCK_ROUTES = ["/notebooks","/flashcards","/history","/account","/achievements","/ai-solver","/documents","/handbook","/feedback","/upgrade","/pdf-editor","/pdf-tools","/money","/habit"];
 function GlobalDock() {
   const { pathname } = useLocation();
   const mobile = useIsMobile();
@@ -171,8 +170,11 @@ function LegacyWorkspaceRedirect() {
 function RootRoute() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
+  const widgetWindow = isDesktopWidgetWindow();
   const hasLegacyWorkspaceIntent =
     params.has('notebook') || params.has('editor') || params.get('new') === '1' || params.has('panel');
+
+  if (widgetWindow) return <DesktopQuickWidget />;
 
   // Public web visits get the marketing homepage. Preserve legacy deep links
   // and keep the native shell on its workspace; PWAs start at /home via manifest.
@@ -188,7 +190,7 @@ const NIKAI_FULLSCREEN_ROUTES = ['/ai', '/nikai', '/ai-workspace', '/agents'];
 
 function GlobalCookieConsent() {
   const { pathname } = useLocation();
-  if (NIKAI_FULLSCREEN_ROUTES.includes(pathname)) return null;
+  if (isDesktopWidgetWindow() || NIKAI_FULLSCREEN_ROUTES.includes(pathname)) return null;
   return <CookieConsent />;
 }
 
@@ -197,6 +199,26 @@ function RouteAnalytics() {
   useEffect(() => {
     trackRouteView(pathname, search);
   }, [pathname, search]);
+  return null;
+}
+
+function NativeWidgetRouterBridge() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const nativeWindow = window as Window & { __NIKNOTE_PENDING_WIDGET_ACTION?: string };
+    const routeAction = (action?: string) => {
+      if (action === 'new-note') navigate('/editor/new');
+      else if (action === 'focus') navigate('/focus');
+      else return;
+      delete nativeWindow.__NIKNOTE_PENDING_WIDGET_ACTION;
+    };
+    const onWidgetAction = (event: Event) => {
+      routeAction((event as CustomEvent<{ action?: string }>).detail?.action);
+    };
+    window.addEventListener('niknote:widget-action', onWidgetAction);
+    routeAction(nativeWindow.__NIKNOTE_PENDING_WIDGET_ACTION);
+    return () => window.removeEventListener('niknote:widget-action', onWidgetAction);
+  }, [navigate]);
   return null;
 }
 
@@ -228,6 +250,7 @@ const App = () => {
                   <SeoHead />
                   <TouchHealthGuard />
                   <RouteAnalytics />
+                  <NativeWidgetRouterBridge />
                   <Suspense fallback={<PageLoader />}>
                     <RouteErrorBoundary>
                       <Routes>
@@ -262,6 +285,7 @@ const App = () => {
                         <Route path="/payment" element={<Payment />} />
                         <Route path="/admin" element={<Admin />} />
                         <Route path="/admin-login" element={<AdminLogin />} />
+                        <Route path="/admin-diagnostics" element={<AdminDiagnostics />} />
                         <Route path="/admin-panel-nikhil" element={<AdminPanelNikhil />} />
                         <Route path="/admin/seo" element={<AdminSeo />} />
                         <Route path="/admin-email" element={<Navigate to="/admin-panel-nikhil?tab=email" replace />} />
@@ -292,14 +316,10 @@ const App = () => {
                         <Route path="/feedback" element={<Suspense fallback={<PageLoader />}><FeedbackPage /></Suspense>} />
                         <Route path="/handbook" element={<HandbookPage />} />
                         <Route path="/features" element={<Suspense fallback={<PageLoader />}><FeaturesPage /></Suspense>} />
+                        <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
                         <Route path="/agents" element={<AstaAIWorkspace />} />
                         <Route path="/audit" element={<AuditReportsPage />} />
                         <Route path="/flashcards" element={<FlashcardsPage />} />
-                        <Route path="/skills" element={<Suspense fallback={<PageLoader />}><SkillsStudioPage /></Suspense>} />
-                        <Route path="/integrations" element={<Suspense fallback={<PageLoader />}><IntegrationsHubPage /></Suspense>} />
-                        <Route path="/marketplace" element={<Suspense fallback={<PageLoader />}><MarketplacePage /></Suspense>} />
-                        <Route path="/workflows" element={<Suspense fallback={<PageLoader />}><WorkflowBuilderPage /></Suspense>} />
-                        <Route path="/agents/plan" element={<Suspense fallback={<PageLoader />}><AgentPlanPage /></Suspense>} />
                         <Route path="/hub" element={<ResponsivePage><HubPage /></ResponsivePage>} />
                         <Route path="/playground" element={<PlaygroundPage />} />
                         <Route path="/board" element={<Suspense fallback={<PageLoader />}><BoardPageRoute /></Suspense>} />
@@ -319,13 +339,13 @@ const App = () => {
                         be used only in the context of a <Router> component" on
                         every route and sent the whole app to the global error
                         screen. See src/lib/appShell.test.tsx. */}
-                    <InstallBanner />
+                    {!isDesktopWidgetWindow() && <InstallBanner />}
                     {/* Pricing offer. Lives inside the router because it reads
                         useLocation/useNavigate, and inside AuthProvider because
                         it asks usePremium() whether this visitor already pays.
                         It suppresses itself on checkout, auth and B2B routes and
                         remembers a dismissal for a week. */}
-                    <PricingPopup />
+                    {!isDesktopWidgetWindow() && <PricingPopup />}
                   </Suspense>
                 </BrowserRouter>
               </TooltipProvider>

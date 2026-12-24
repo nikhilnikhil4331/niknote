@@ -4,7 +4,7 @@
 // Never serves stale JS/CSS bundles on mobile browsers.
 // ============================================================
 
-const CACHE_VERSION = 'v8.1.0';
+const CACHE_VERSION = 'v9.0.0';
 const SHELL_CACHE = `niknote-shell-${CACHE_VERSION}`;
 
 const SHELL_URLS = [
@@ -57,7 +57,27 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((r) => r || caches.match('/') || new Response('Offline', { status: 503 })))
+        .catch(() => {
+          // Offline fallback for a code file must never be the app shell.
+          //
+          // This used to fall back to `caches.match('/')` for every request on
+          // this branch — including .js chunks. A chunk that could not be
+          // fetched came back as index.html, the browser tried to parse HTML as
+          // JavaScript, and reported "Failed to fetch dynamically imported
+          // module". That surfaced as the "App update ho raha hai…" screen, and
+          // because the wrong bytes were also cached under the chunk's URL it
+          // could survive a reload. A code request either gets its own cached
+          // copy or a clean failure the page can recover from.
+          return caches.match(request).then((cached) => {
+            if (cached) return cached;
+            if (request.mode === 'navigate') {
+              return caches.match('/') || new Response('Offline', { status: 503 });
+            }
+            // 504 tells the import machinery the network failed, which is the
+            // truth — unlike 200 with an HTML body, which is a lie it chokes on.
+            return new Response('Offline', { status: 504, statusText: 'Gateway Timeout' });
+          });
+        })
     );
     return;
   }

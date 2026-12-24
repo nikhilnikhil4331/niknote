@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import type { Diagram, Scene, VideoScript } from '@/lib/study/analyse';
 import type { DiagramFrame } from '@/lib/study/diagrams';
 import { clock } from '@/lib/study/narrate';
+import { easeOut, shotAt } from '@/lib/study/direction';
 
 // ------------------------------------------------------------- concept map --
 
@@ -69,8 +70,20 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
   const pos = useMemo(() => layoutDiagram(diagram), [diagram]);
   const byId = useMemo(() => new Map(diagram.nodes.map((n) => [n.id, n])), [diagram]);
 
-  const wrap = (text: string, max = 18) => {
-    const words = text.split(' ');
+  /*
+     Label wrapping, sized to the box the label actually gets.
+
+     The old map put every node inside a circle — 54 px for the title, 44 for a
+     branch — and wrapped at 18 characters. A document title is longer than
+     that, so the root was three cramped lines inside a small disc and the
+     branches were clipped at the edge of their circle. That is what made the
+     diagram look badly drawn: not the geometry, the text.
+
+     Cards have width, so wrapping can be generous and the shape can be sized
+     from the text instead of the other way round.
+  */
+  const wrap = (text: string, max: number) => {
+    const words = text.split(/\s+/).filter(Boolean);
     const lines: string[] = [];
     let line = '';
     for (const w of words) {
@@ -78,7 +91,9 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
       else line = (line + ' ' + w).trim();
     }
     if (line) lines.push(line);
-    return lines.slice(0, 3);
+    // Two lines on a leaf keeps the map from turning into a wall of text; a
+    // longer label is the summary's job, not the diagram's.
+    return lines.slice(0, 2);
   };
 
   return (
@@ -112,9 +127,22 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
         {diagram.nodes.map((n) => {
           const p = pos.get(n.id);
           if (!p) return null;
-          const lines = wrap(n.label);
           const isRoot = n.depth === 0;
-          const r = isRoot ? 54 : n.depth === 1 ? 44 : 33;
+          // A card is sized by its content: the root gets the most room because
+          // it carries the document's own title, a branch a little less, a leaf
+          // the least. Widths are in viewBox units, so they scale with the
+          // frame instead of needing a media query per breakpoint.
+          const maxChars = isRoot ? 22 : n.depth === 1 ? 16 : 13;
+          const lines = wrap(n.label, maxChars);
+          const padX = isRoot ? 20 : 14;
+          const padY = isRoot ? 15 : 11;
+          const fontSize = isRoot ? 15 : n.depth === 1 ? 12 : 10.5;
+          const lineH = fontSize * 1.32;
+          const w = Math.min(
+            isRoot ? 250 : n.depth === 1 ? 190 : 150,
+            Math.max(isRoot ? 130 : 96, Math.max(...lines.map((l) => l.length)) * fontSize * 0.56 + padX * 2),
+          );
+          const h = lines.length * lineH + padY * 2;
           return (
             <g
               key={n.id}
@@ -123,18 +151,32 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
               onClick={onSelect ? () => onSelect(n.id, n.page) : undefined}
               style={onSelect ? { cursor: 'pointer' } : undefined}
             >
-              <circle r={r} />
-              {lines.map((line, i) => (
-                <text
-                  key={i}
-                  y={-((lines.length - 1) * 11) / 2 + i * 11}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  className={cn('nn-map-label', isRoot && 'is-root')}
-                >
-                  {line}
-                </text>
-              ))}
+              {/* An inverted radius reads as a note pinned to a wall, which is
+                  the brand's own shape language, rather than a bubble chart. */}
+              <rect
+                x={-w / 2}
+                y={-h / 2}
+                width={w}
+                height={h}
+                rx={isRoot ? 12 : 9}
+                ry={isRoot ? 12 : 9}
+              />
+              <text
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className={cn('nn-map-label', isRoot && 'is-root')}
+                style={{ fontSize, fontWeight: isRoot ? 700 : 600 }}
+              >
+                {lines.map((line, i) => (
+                  <tspan
+                    key={i}
+                    x={0}
+                    y={(i - (lines.length - 1) / 2) * lineH}
+                  >
+                    {line}
+                  </tspan>
+                ))}
+              </text>
             </g>
           );
         })}
@@ -146,7 +188,7 @@ export const ConceptMap: React.FC<ConceptMapProps> = ({ diagram, activeId, class
           const p = pos.get(n.id);
           if (!p) return null;
           return (
-            <text key={`p-${n.id}`} x={p.x} y={p.y + 33} textAnchor="middle" className="nn-map-page">
+            <text key={`p-${n.id}`} x={p.x} y={p.y + 46} textAnchor="middle" className="nn-map-page">
               p{n.page}
             </text>
           );
@@ -235,6 +277,50 @@ export const TimelineDiagram: React.FC<{ frame: DiagramFrame; className?: string
 };
 
 /**
+ * The bar chart.
+ *
+ * The other frames arrange words; this one has to arrange a magnitude, and the
+ * only honest way to draw a magnitude is a length proportional to it. Three
+ * choices follow from that:
+ *
+ *   - bar length is `value / max`, not a log or a rank, so twice the number is
+ *     visibly twice as long;
+ *   - the value is printed at the end of every bar, because a bar you have to
+ *     measure against an axis is a bar you cannot read on a phone;
+ *   - the baseline is a real zero. A chart that starts at the smallest value
+ *     exaggerates differences, which is how a 3% gap ends up looking decisive.
+ */
+export const BarChart: React.FC<{ frame: DiagramFrame; className?: string }> = ({ frame, className }) => {
+  const series = frame.meta.series ?? [];
+  if (!series.length) return null;
+  const max = Math.max(...series.map((d) => d.value)) || 1;
+  const format = (v: number, unit: string) => {
+    const rounded = v >= 100 ? Math.round(v).toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    return unit === '%' ? `${rounded}%` : unit === 'money' ? `₹${rounded}` : `${rounded} ${unit}`;
+  };
+  return (
+    <figure className={cn('nn-chart', className)} aria-label={frame.question}>
+      <div className="nn-chart-plot">
+        {series.map((d, i) => {
+          const pct = Math.max(2, (d.value / max) * 100);
+          return (
+            <div className="nn-chart-row" key={`${d.label}-${i}`}>
+              <span className="nn-chart-label" title={d.label}>{d.label}</span>
+              <span className="nn-chart-track">
+                {/* width as a percentage of the largest value = an axis at zero */}
+                <span className="nn-chart-bar" style={{ width: `${pct}%` }} />
+                <span className="nn-chart-value">{format(d.value, d.unit)}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="nn-chart-foot">Values as stated in the document · p{series[0].page}</figcaption>
+    </figure>
+  );
+};
+
+/**
  * The outline.
  *
  * Indentation is the whole diagram, so it is set as text with a scaled left
@@ -265,7 +351,68 @@ export const DiagramView: React.FC<{ frame: DiagramFrame; diagram: Diagram; clas
     case 'compare': return <CompareDiagram frame={frame} className={className} />;
     case 'timeline': return <TimelineDiagram frame={frame} className={className} />;
     case 'hierarchy': return <OutlineDiagram frame={frame} className={className} />;
+    case 'chart': return <BarChart frame={frame} className={className} />;
   }
+};
+
+/**
+ * The points rail.
+ *
+ * A body scene used to be a heading and a `<ul>`: the same shape for a thesis
+ * and a five-step mechanism, and visually identical to a captioned slide. The
+ * user's verdict on that was blunt and correct — it plays like text-to-speech,
+ * because the picture never says anything the voice is not already saying.
+ *
+ * This rail gives the frame a structure of its own: bullets become nodes on a
+ * spine, the spine grows as the points arrive, and the number in a point is
+ * lifted out and set large, because a number is what the eye should catch
+ * first. It is still honest — every node is a sentence from the document.
+ */
+export const PointsRail: React.FC<{
+  points: string[];
+  beats: number[];
+  local: number;
+  ease: (t: number) => number;
+  reveal: number | undefined;
+  wordIndexes?: number[];
+}> = ({ points, beats, local, ease, reveal, wordIndexes = [] }) => {
+  if (!points.length) return null;
+  return (
+    <ol className="nn-rail" aria-label="Key points">
+      {points.map((point, i) => {
+        const at = beats[Math.min(i, beats.length - 1)] ?? 0;
+        const arrive = ease((local - at) / 0.42);
+        // A leading quantity is the point's own visual: "42% of students" is
+        // remembered as 42, so the 42 is drawn at display size and the rest of
+        // the sentence runs beneath it.
+        const lead = /^\s*(₹?\d[\d.,]*\s*(?:%|percent|lakh|crore|million|billion|thousand|kg|km)?)/i.exec(point);
+        const figure = lead ? lead[1].trim() : null;
+        const rest = figure ? point.slice(lead![0].length).trim() : point;
+        return (
+          <li
+            key={i}
+            className={cn('nn-rail-node', arrive > 0.35 && 'is-in', figure && 'has-figure')}
+            style={{ opacity: arrive, transform: `translateY(${(1 - arrive) * 16}px)` }}
+          >
+            <span className="nn-rail-spine" aria-hidden>
+              <span className="nn-rail-dot" />
+            </span>
+            <span className="nn-rail-body">
+              {figure && <strong className="nn-rail-figure">{figure}</strong>}
+              <span className="nn-rail-text">
+                {(figure ? rest : point).split(/\s+/).filter(Boolean).map((w, k) => (
+                  <span key={k} className={cn('nn-word', k <= (wordIndexes[i] ?? -1) && 'is-spoken')}>{w}{' '}</span>
+                ))}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+      {/* the spine's open end: it reads as a list that is still going, which is
+          what a chapter is */}
+      <li className="nn-rail-tail" aria-hidden style={{ opacity: reveal ?? 0 }} />
+    </ol>
+  );
 };
 
 export interface VideoStageProps {
@@ -283,59 +430,105 @@ export interface VideoStageProps {
 /**
  * One frame of the video.
  *
- * The frame is a 16:9 card that shows exactly what the narration is saying:
- * a title card, the points as bullets, the map, the terms, or the recap. Text
- * appears at the pace of the scene rather than all at once, so a paused frame
- * is still readable.
+ * This used to be a slide: a heading, then bullets appended 1.6 seconds
+ * apart, then nothing. The user's complaint was exact — "you are only doing
+ * summary text-to-speech" — because a 40-second scene was 40 seconds of one
+ * unchanging card.
+ *
+ * Now every frame is computed by `shotAt`, which returns a camera transform,
+ * the live beats and the word being spoken. The stage draws those numbers and
+ * nothing else, so the picture is always in step with the narration, always
+ * seekable, and — the part that was missing — never still.
  */
 export const VideoStage: React.FC<VideoStageProps> = ({ scene, script, time, playing, className, diagram, frame }) => {
-  const local = Math.max(0, time - scene.start);
-  const progress = Math.min(1, local / Math.max(1, scene.duration));
-  // How many bullets should be visible by now — one every 1.6s after a beat.
-  const visibleBullets = Math.min(
-    scene.bullets.length,
-    Math.max(0, Math.floor((local - 1.2) / 1.6) + 1),
-  );
+  const shot = useMemo(() => shotAt(scene, time), [scene, time]);
+
+  // The visible bullets are the ones whose beat has started. Tying them to the
+  // sentences rather than to a fixed 1.6s tick is what makes the text land on
+  // the word that introduces it instead of drifting behind the voice.
+  const visibleBullets = scene.bullets.length
+    ? Math.min(
+        scene.bullets.length,
+        Math.max(1, Math.ceil(shot.progress <= 0 ? 1 : shot.beats.length * shot.progress)),
+      )
+    : 0;
+
+  const cameraTransform = `scale(${shot.cameraStyle.scale}) translate3d(${shot.cameraStyle.x}%, ${shot.cameraStyle.y}%, 0)`;
 
   return (
-    <div className={cn('nn-stage', `is-${scene.visual}`, !playing && 'is-paused', className)}>
+    <div
+      className={cn('nn-stage', `is-${scene.visual}`, `cam-${shot.camera}`, !playing && 'is-paused', className)}
+      data-settling={shot.settling ? 'true' : 'false'}
+    >
       <div className="nn-stage-chrome">
         <span className="nn-stage-kicker">{playing ? 'Now playing' : 'Paused'}</span>
-        <span className="nn-stage-clock">{clock(scene.start + local)} / {clock(script.durationSeconds)}</span>
+        <span className="nn-stage-clock">{clock(scene.start + shot.local)} / {clock(script.durationSeconds)}</span>
       </div>
 
-      {scene.visual === 'title' && (
-        <div className="nn-stage-body nn-stage-title">
-          <h3>{scene.title}</h3>
-          <p>{scene.narration}</p>
-        </div>
-      )}
+      {/* Everything that moves lives inside the camera, so a single transform
+          drives the whole frame and the picture cannot drift apart from itself. */}
+      <div
+        className="nn-stage-camera"
+        style={{ transform: cameraTransform, opacity: shot.reveal.decoration }}
+      >
+        <div className="nn-stage-grid" aria-hidden />
 
-      {scene.visual !== 'title' && scene.visual !== 'diagram' && (
-        <div className="nn-stage-body">
-          <h3 className="nn-stage-heading">{scene.title}</h3>
-          <ul className="nn-stage-points">
-            {scene.bullets.slice(0, visibleBullets).map((b, i) => (
-              <li key={i} className="nn-stage-point">
-                <span className="nn-stage-bullet" aria-hidden />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {scene.visual === 'title' && (
+          <div className="nn-stage-body nn-stage-title">
+            <h3 style={{ opacity: shot.reveal.heading, transform: `translateY(${(1 - shot.reveal.heading) * 14}px)` }}>
+              {scene.title}
+            </h3>
+            <p style={{ opacity: shot.reveal.body }}>
+              {shot.current
+                ? shot.current.words.map((w, i) => (
+                    <span key={i} className={cn('nn-word', i <= shot.wordIndex && 'is-spoken')}>
+                      {w}{' '}
+                    </span>
+                  ))
+                : scene.narration}
+            </p>
+          </div>
+        )}
 
-      {scene.visual === 'diagram' && diagram && (
-        <div className="nn-stage-body nn-stage-map">
-          {/* The frame decides the drawing. The concept map used to be the only
-              option, so every diagram scene — including the ones about a
-              process or a timeline — showed a map of something else. */}
-          {frame ? <DiagramView frame={frame} diagram={diagram} /> : <ConceptMap diagram={diagram} />}
-        </div>
-      )}
+        {scene.visual !== 'title' && scene.visual !== 'diagram' && (
+          <div className="nn-stage-body">
+            <h3
+              className="nn-stage-heading"
+              style={{ opacity: shot.reveal.heading, transform: `translateY(${(1 - shot.reveal.heading) * 12}px)` }}
+            >
+              {scene.title}
+            </h3>
+            {/*
+              Every body scene is built from the same rail. It used to be a
+              <ul> of bullets that appeared one by one — structurally a caption,
+              which is why these scenes read as narration with subtitles. The
+              rail gives the frame its own geometry, lifts any number into
+              display type, and keeps the per-word highlight, so the picture
+              tracks the voice instead of merely accompanying it.
+            */}
+            <PointsRail
+              points={scene.bullets.slice(0, visibleBullets)}
+              beats={shot.beats.map((b) => b.at)}
+              local={shot.local}
+              ease={easeOut}
+              reveal={shot.reveal.body}
+              wordIndexes={shot.bulletWord}
+            />
+          </div>
+        )}
+
+        {scene.visual === 'diagram' && diagram && (
+          <div className="nn-stage-body nn-stage-map" style={{ opacity: shot.reveal.body }}>
+            {/* The frame decides the drawing. The concept map used to be the only
+                option, so every diagram scene — including the ones about a
+                process or a timeline — showed a map of something else. */}
+            {frame ? <DiagramView frame={frame} diagram={diagram} /> : <ConceptMap diagram={diagram} />}
+          </div>
+        )}
+      </div>
 
       <div className="nn-stage-progress" aria-hidden>
-        <i style={{ width: `${progress * 100}%` }} />
+        <i style={{ width: `${shot.progress * 100}%` }} />
       </div>
     </div>
   );

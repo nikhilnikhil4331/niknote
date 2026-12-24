@@ -15,19 +15,45 @@
    ============================================================ */
 
 .hc {
-  --hc-line: var(--nn-border, #e7e3d9);
-  --hc-ink: var(--nn-ink, #100c0a);
-  --hc-muted: #6d6862;
-  --hc-faint: #a8a29a;
-  --hc-blue: var(--nn-blue, #3285ed);
-  --hc-coral: var(--nn-coral, #ff8884);
-  --hc-yellow: var(--nn-yellow, #ffdf72);
-  --hc-paper: #fffdf5;
-  --hc-sunk: #faf7ee;
+  /* ----------------------------------------------------- D1 "Lamplit"
+     Every value on this page resolves through the brand token layer, so the
+     page has two themes for free: the ivory one and Midnight Studio.
+     Nothing below this block may hard-code a colour — a hard-coded panel is
+     exactly what made the old home page render identically in dark mode. */
+  --hc-line: var(--nn-border);
+  --hc-ink: var(--nn-text-primary);
+  --hc-muted: var(--nn-text-secondary);
+  --hc-faint: var(--nn-text-secondary);
+  /* Text blue, not display blue: #3285ED is 3.1:1 on paper and cannot carry
+     a label. The semantic token is the contrast-checked one, and it lifts on
+     its own in dark. */
+  --hc-blue: var(--nn-text-blue);
+  --hc-blue-fill: var(--nn-blue);
+  --hc-coral: var(--nn-coral);
+  --hc-yellow: var(--nn-yellow);
+  --hc-paper: var(--nn-background);
+  --hc-panel: var(--nn-surface);
+  --hc-sunk: var(--nn-surface-secondary);
+  /* The hard offset is brand artwork only, so the token swaps to ivory in
+     dark on its own. Referenced, never typed. */
+  --hc-shadow-hard: 4px 4px 0 var(--nn-stroke-ink);
+  --hc-shadow-lift: 6px 6px 0 var(--nn-stroke-ink);
+
   min-height: 100%;
   padding: 30px 36px 48px;
   color: var(--hc-ink);
   background: var(--hc-paper);
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+/* Midnight Studio is its own room, not an inversion: the page sits on the
+   deepest surface, the covers lift onto the panel tone, and one lamp glow
+   behind the writing column keeps the left side from going flat. That glow
+   is the only gradient allowed on this page. */
+.dark .hc {
+  background-image:
+    radial-gradient(120% 78% at 8% -12%, rgba(121, 169, 255, .13), transparent 62%),
+    radial-gradient(90% 60% at 96% 4%, rgba(255, 223, 114, .07), transparent 58%);
 }
 
 @media (max-width: 1240px) { .hc { padding: 24px 20px 40px; } }
@@ -49,8 +75,8 @@
 
 .hc-col-wall {
   padding: 2px 30px 0;
-  border-left: 1px solid var(--nn-line, #EDE9DF);
-  border-right: 1px solid var(--nn-line, #EDE9DF);
+  border-left: 1px solid var(--hc-line);
+  border-right: 1px solid var(--hc-line);
 }
 .hc-col-rail {
   border-left: 1px solid var(--hc-line);
@@ -118,8 +144,8 @@
   padding: 0 24px;
   border: 2px solid var(--hc-ink);
   border-radius: 999px;
-  background: var(--hc-blue);
-  color: #fff;
+  background: var(--hc-blue-fill);
+  color: var(--nn-action-text);
   font-family: var(--nn-font-ui);
   font-size: 14px;
   font-weight: 700;
@@ -177,7 +203,8 @@
 .hc-cover:hover {
   border-color: var(--hc-ink);
   transform: translateY(-2px);
-  box-shadow: 0 3px 0 rgba(16, 12, 10, .07);
+  box-shadow: var(--nn-shadow-soft);
+  background: var(--hc-panel);
 }
 
 .hc-cover-title {
@@ -263,8 +290,8 @@
   height: 24px;
   border-radius: 6px;
   border: 0;
-  background: var(--hc-blue);
-  color: #fff;
+  background: var(--hc-blue-fill);
+  color: var(--nn-action-text);
   cursor: pointer;
 }
 
@@ -291,7 +318,7 @@
   width: 17px;
   height: 17px;
   border-radius: 5px;
-  border: 1.5px solid #cfc9bd;
+  border: 1.5px solid var(--nn-border-strong);
   background: none;
   color: transparent;
   cursor: pointer;
@@ -336,15 +363,86 @@
 
 /* ------------------------------------------------------------- the wheel */
 
+/* THE BAND.
+   This used to be a 2-column grid wrapping a `.nn-wheel` that was ITSELF a
+   2-column grid — so the inner grid was squeezed into the 238px the outer one
+   gave it, the dial ate all of that, and the launcher got the remaining zero.
+   Every name overlapped every other name in a ~40px column. One grid, once.
+
+   Composition: the dial and the names are two halves of one control, so they
+   sit side by side with the names in two columns of four. Four 44px rows plus
+   gaps is ~206px against a 200px dial — the two halves end up the same height
+   without either being forced. */
 .hc-wheel {
-  display: grid;
-  justify-items: center;
-  margin-top: 26px;
-  padding-top: 22px;
+  margin-top: 34px;
+  padding: 30px 0 6px;
   border-top: 1px solid var(--hc-line);
 }
 
-.hc-wheel > * { max-width: 100%; }
+.hc-wheel .nn-wheel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 34px;
+  width: 100%;
+}
+
+.hc-wheel .nn-wheel-dial {
+  flex: none;
+}
+
+.hc-wheel .nn-wheel-launcher {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  min-width: 0;
+}
+
+/* A label, not a headline: it names the control above the list. The serif
+   display face belongs on the page's own h1, not on a 13px caption. */
+.hc-wheel .nn-wheel-purpose {
+  margin: 0;
+  text-align: left;
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--hc-muted);
+}
+
+.hc-wheel .nn-wheel-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* The names are the readable half of the control, so they get a touch more
+   weight than a default list row. */
+.hc-wheel .nn-wheel-launch {
+  font-size: 13px;
+}
+
+@media (max-width: 1080px) {
+  .hc-wheel .nn-wheel {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .hc-wheel .nn-wheel-launcher {
+    width: 100%;
+    max-width: 460px;
+    flex: none;
+  }
+  .hc-wheel .nn-wheel-purpose { text-align: center; }
+  .hc-wheel .nn-wheel-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .hc-wheel .nn-wheel-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ------------------------------------------------------------- the rail */
 
@@ -598,18 +696,23 @@
 
 /* ------------------------------------------------------------- night */
 
-.dark .hc {
-  --hc-line: #2f2a24;
-  --hc-muted: #a8a196;
-  --hc-faint: #6f685f;
-  --hc-paper: #16130f;
-  --hc-sunk: #1c1814;
-  color: #f6f2e8;
-}
+/* ------------------------------------------------------------- night
+   There is no second palette here on purpose. Every colour above resolves
+   through a brand token, and brand.tokens.css already defines the dark value
+   of each one. The rules below only cover the three places where dark needs a
+   *decision* rather than a substitution. */
 
-.dark .hc-day.is-today { color: #100c0a; }
-.dark .hc-dial-track { stroke: #f6f2e8; }
-.dark .hc-meter { background: #2f2a24; }
+/* Today's disc stays brand yellow in both themes, so its numeral must stay
+   ink — the page text token would paint ivory on yellow. */
+.dark .hc-day.is-today { color: var(--nn-ink); }
+
+/* The focus ring is a hairline; ivory on charcoal reads as a drawn line, ink
+   on paper reads the same. One token covers both. */
+.dark .hc-dial-track { stroke: var(--nn-stroke-ink); }
+
+/* Meter tracks need a touch more separation on graphite than the page
+   hairline gives them at 3px, or the empty half disappears. */
+.dark .hc-meter { background: var(--nn-border-strong); }
 
 
 /* ============================================================
@@ -636,8 +739,90 @@
     padding: 18px 0 0;
     border-left: 0;
     border-right: 0;
-    border-top: 1px solid var(--nn-line, #EDE9DF);
+    border-top: 1px solid var(--hc-line);
     margin-top: 8px;
   }
   .hc-col-wall .nn-sticky-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ============================================================
+   MOTION — "bold & cinematic"
+
+   The page arrives in three stages instead of all at once: the writing column
+   rises first, the note covers fan in behind it, and the rail settles last.
+   Total written duration is under 900ms; nothing loops, nothing moves after
+   it lands, and every element is fully visible and clickable at rest.
+
+   The one exception is the sticky wall's hover lift, which the sticky
+   component owns. This file only sets the entrance.
+   ============================================================ */
+
+/* Stage 1 — the writing column and the rail. */
+@keyframes hc-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hc-col-write,
+.hc-col-rail {
+  animation: hc-rise 620ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.hc-col-rail { animation-delay: 120ms; }
+
+/* Stage 2 — the covers fan in clockwise from the top-left. The 8ms-per-card
+   step is deliberately short: at four covers it reads as one gesture, not as
+   four separate entrances. */
+.hc-cover {
+  animation: hc-cover-in 560ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(140ms + var(--hc-cover-i, 0) * 62ms);
+}
+
+@keyframes hc-cover-in {
+  from { opacity: 0; transform: translateY(12px) scale(.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Stage 3 — the rail's contents, top to bottom, so the calendar lands before
+   the dial and the dial before the meters. */
+.hc-rail-section {
+  animation: hc-rise 500ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(220ms + var(--hc-rail-i, 0) * 85ms);
+}
+
+/* The focus arc draws itself once, from its resting length, which is the only
+   time on the page a shape is allowed to move without being touched. */
+@keyframes hc-arc-draw {
+  from { stroke-dasharray: 4 431; }
+  to   { stroke-dasharray: 122 431; }
+}
+
+.hc-dial-arc {
+  animation: hc-arc-draw 900ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: 520ms;
+}
+
+/* The month's current day pulses exactly twice when it first appears, then
+   stops. Two beats is a wink; a loop would be a metronome. */
+@keyframes hc-today-wink {
+  0%, 100% { box-shadow: 0 0 0 0 var(--hc-yellow); }
+  45%      { box-shadow: 0 0 0 3px var(--hc-yellow); }
+}
+
+.hc-day.is-today {
+  animation: hc-today-wink 700ms ease-out 2 both;
+  animation-delay: 620ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-col-write,
+  .hc-col-rail,
+  .hc-cover,
+  .hc-rail-section,
+  .hc-dial-arc,
+  .hc-day.is-today {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

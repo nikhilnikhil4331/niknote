@@ -70,6 +70,8 @@ export default function MoneyTracker() {
   const [bills, setBills] = useState<Bill[]>([]);
   const [billForm, setBillForm] = useState({ name: '', amount: '', due_day: '' });
   const [search, setSearch] = useState('');
+  const [kindFilter, setKindFilter] = useState<'all' | 'expense' | 'income' | 'transfer'>('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
 
   const amountRef = useRef<HTMLInputElement>(null);
   const scanRef = useRef<HTMLInputElement>(null);
@@ -289,6 +291,13 @@ export default function MoneyTracker() {
   }, [range]);
 
   const inRange = txs.filter(t => t.occurred_on >= fromDay);
+  const transactionCategories = [...new Set(txs.map((t) => t.category).filter(Boolean))].sort();
+  const filteredTransactions = inRange.filter((t) => {
+    const term = search.trim().toLowerCase();
+    return (kindFilter === 'all' || t.kind === kindFilter)
+      && (categoryFilter === 'all' || t.category === categoryFilter)
+      && (!term || `${t.note} ${t.category} ${t.account}`.toLowerCase().includes(term));
+  });
   const { income, expense } = cashflow(inRange);
   const balances = accountBalances(txs);
   const monthStart = toDay(new Date(now.getFullYear(), now.getMonth(), 1));
@@ -614,19 +623,26 @@ export default function MoneyTracker() {
       </Panel>
 
       <Panel title="Recent transactions">
-        <div className="mb-3 flex items-center gap-2">
-          <p className="text-xs text-muted-foreground">Swipe left on a row to delete</p>
+        <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_10rem_12rem_auto]">
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search note or category…"
             aria-label="Search transactions"
-            className="ml-auto h-9 w-44 rounded-xl border border-border bg-background px-3 text-xs"
+            className="h-11 min-w-0 rounded-xl border border-border bg-background px-3 text-sm"
           />
+          <select aria-label="Filter transaction type" value={kindFilter} onChange={e => setKindFilter(e.target.value as typeof kindFilter)} className="h-11 min-w-0 rounded-xl border border-border bg-background px-3 text-sm">
+            <option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option><option value="transfer">Transfers</option>
+          </select>
+          <select aria-label="Filter transaction category" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)} className="h-11 min-w-0 rounded-xl border border-border bg-background px-3 text-sm">
+            <option value="all">All categories</option>
+            {transactionCategories.map(category => <option key={category} value={category}>{category}</option>)}
+          </select>
+          <p className="self-center text-xs text-muted-foreground">Swipe left on a row to delete</p>
         </div>
         <div className="space-y-2 overflow-hidden">
           <AnimatePresence initial={false}>
-            {inRange.filter(t => !search.trim() || `${t.note} ${t.category}`.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 50).map(t => {
+            {filteredTransactions.slice(0, 50).map(t => {
               const c = catOf(t.category);
               return (
                 <motion.div key={t.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -200 }}
@@ -644,8 +660,8 @@ export default function MoneyTracker() {
               );
             })}
           </AnimatePresence>
-          {inRange.filter(t => !search.trim() || `${t.note} ${t.category}`.toLowerCase().includes(search.trim().toLowerCase())).length === 0 && (
-            <p className="text-sm text-muted-foreground">{search ? `No entries match “${search}”.` : 'Nothing here yet.'}</p>
+          {filteredTransactions.length === 0 && (
+            <p className="text-sm text-muted-foreground">{search || kindFilter !== 'all' || categoryFilter !== 'all' ? 'No entries match these filters.' : 'Nothing here yet.'}</p>
           )}
         </div>
       </Panel>

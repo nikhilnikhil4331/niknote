@@ -1049,14 +1049,16 @@ describe('Home dashboard', () => {
     const completeButtons = screen.getAllByLabelText(/^Complete /);
     expect(completeButtons.length).toBeGreaterThan(0);
     // Completing the habit that is not yet done (water 5/8 by default)
-    const waterBtn = screen.getByLabelText(`Complete ${target.name}`);
+    // During the splash exit, AnimatePresence briefly keeps the entering and
+    // exiting Home trees mounted; operate on the first live action target.
+    const waterBtn = screen.getAllByLabelText(`Complete ${target.name}`).at(-1)!;
     await user.click(waterBtn);
     await act(async () => { vi.advanceTimersByTime(150); });
     const entry = routineStore.readState('anon')?.entries[`${target.id}|${today}`]?.v ?? 0;
     expect(entry).toBeGreaterThanOrEqual(target.target);
-    await waitFor(() => expect(screen.getByLabelText(`Reopen ${target.name}`)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getAllByLabelText(`Reopen ${target.name}`).length).toBeGreaterThan(0));
 
-    await user.click(screen.getByLabelText(`Reopen ${target.name}`));
+    await user.click(screen.getAllByLabelText(`Reopen ${target.name}`).at(-1)!);
     await act(async () => { vi.advanceTimersByTime(150); });
     expect(routineStore.readState('anon')?.entries[`${target.id}|${today}`]?.v ?? 0).toBe(0);
   });
@@ -1069,12 +1071,12 @@ describe('Home dashboard', () => {
     await enterApp();
     const water = routineStore.readState('anon')!.habits.find(h => h.type === 'water')!;
 
-    await user.click(screen.getByLabelText(`Complete ${water.name}`));
+    await user.click(screen.getAllByLabelText(`Complete ${water.name}`).at(-1)!);
     await act(async () => { vi.advanceTimersByTime(200); });
     expect(confetti).toHaveBeenCalledTimes(1);
 
     // reopening is quiet: no second celebration
-    await user.click(screen.getByLabelText(`Reopen ${water.name}`));
+    await user.click(screen.getAllByLabelText(`Reopen ${water.name}`).at(-1)!);
     await act(async () => { vi.advanceTimersByTime(200); });
     expect(confetti).toHaveBeenCalledTimes(1);
   });
@@ -1323,8 +1325,13 @@ describe('Production build verification', () => {
     // It is no longer rewrite[0] because prerendered routes are matched first;
     // src/test/prerender.test.ts asserts that every public route is covered
     // before this fallback.
+    // The fallback to index.html must exist, but it is no longer the literal
+    // `/(.*)` — it excludes static asset directories so a missing chunk 404s
+    // instead of being answered with HTML. See src/test/prerender.test.ts for
+    // the route-coverage half of this contract.
     const catchAll = vercel.rewrites.find(
-      (r: { source: string }) => r.source === '/(.*)',
+      (r: { source: string; destination: string }) =>
+        r.destination === '/index.html' && r.source !== '/',
     );
     expect(catchAll).toBeDefined();
     expect(catchAll.destination).toBe('/index.html');

@@ -7,8 +7,8 @@
 // text-to-handwriting converter with "AI study tools and PDF editing" bolted
 // on. That is a fraction of the product. The PDF studio, the OCR scanner, the
 // generated study video, the handwriting DNA analyser, tasks, calendar, focus
-// timers, habit tracking, budgets, flashcards, templates, the workflow
-// builder — none of it was named anywhere a search engine could read. A
+// timers, habit tracking, budgets, flashcards and templates — none of them
+// were named anywhere a search engine could read. A
 // person looking for "PDF to video with narration" could not find us even
 // though the feature has shipped and works.
 //
@@ -321,7 +321,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
     id: 'tools',
     name: 'More tools',
-    blurb: 'Money, workflow automation, sharing and the things that make notes portable.',
+    blurb: 'Money, sharing and the things that make notes portable.',
     features: [
       {
         id: 'money',
@@ -331,14 +331,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         href: '/money',
         keywords: ['expense tracker', 'student budget', 'money tracker online'],
       },
-      {
-        id: 'workflows',
-        name: 'Workflow builder',
-        summary:
-          'Chain steps into a repeatable workflow — read a document, summarise it, make cards, schedule a revision — and run it again when you need it.',
-        href: '/workflows',
-        keywords: ['workflow builder', 'automation for students', 'no code automation'],
-      },
+
       {
         id: 'board',
         name: 'Infinite board',
@@ -347,22 +340,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         href: '/board',
         keywords: ['whiteboard online', 'mind map canvas', 'infinite canvas notes'],
       },
-      {
-        id: 'skills',
-        name: 'Skills studio',
-        summary:
-          'Follow a skill from first lesson to finished project, with notes and practice attached to each step.',
-        href: '/skills',
-        keywords: ['skill learning tracker', 'learn a skill online'],
-      },
-      {
-        id: 'integrations',
-        name: 'Integrations and marketplace',
-        summary:
-          'Connect the tools you already use, and browse add-ons and templates other people have published.',
-        href: '/integrations',
-        keywords: ['study app integrations', 'template marketplace'],
-      },
+
+
       {
         id: 'qr-share',
         name: 'QR and link sharing',

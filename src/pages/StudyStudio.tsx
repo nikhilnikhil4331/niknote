@@ -19,7 +19,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, FileText, Pause, Play, Upload, RotateCcw, Volume2, VolumeX,
-  ChevronRight, AlertTriangle, Network, ListChecks, HelpCircle, Clock,
+  ChevronRight, AlertTriangle, Network, ListChecks, HelpCircle, Clock, Mic,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { analyse } from '@/lib/study/analyse';
@@ -28,6 +28,22 @@ import { requestPaidHandwritingVision } from '@/lib/paidHandwritingVision';
 import { supabase } from '@/integrations/supabase/client';
 import { createNarrator, pickVoice, clock, sceneAt, nextPause, type NarrationState } from '@/lib/study/narrate';
 import { DiagramView, VideoStage } from '@/components/study/StudyViews';
+import { AiSummary, QuestionList, SeriesChart, StudyTableView } from '@/components/study/StudyAIViews';
+import { generateStudySheet, type StudyAI } from '@/lib/study/aiStudy';
+import { NARRATION_LANGS, availableVoices, voicesForLang } from '@/lib/study/narrate';
+import { StudyDeck } from '@/components/study/StudyDeck';
+import {
+  type StudyNarrator,
+  KOKORO_VOICES,
+  createNeuralNarrator,
+  createFallbackNarrator,
+  kokoroVoiceFor,
+  neuralFailure,
+  prepareNeuralVoice,
+  previewVoice,
+  type NeuralStatus,
+} from '@/lib/study/neuralVoice';
+import type { SupertonicVoice } from '@/lib/study/supertonic';
 import type { DiagramKind } from '@/lib/study/diagrams';
 import { MobileNavigation } from '@/components/mobile/MobilePrimitives';
 import { MobileBack } from '@/components/mobile/MobileBack';
@@ -53,15 +69,69 @@ export default function StudyStudio() {
   const [openTerm, setOpenTerm] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
+  // ---- how deep the walkthrough goes ----
+  // The digest is computed once, but the SCRIPT is cheap to rebuild from it, so
+  // the depth switch does not re-parse the PDF — it re-cuts the same material.
+  // `pagesRef` holds the extracted text only for that rebuild; nothing else
+  // needs it after analysis and it is cleared when the file is reset.
+  const pagesRef = useRef<string[]>([]);
+
+  /**
+   * The text "ask the document" searches, with page breaks kept.
+   *
+   * `pagesRef` is a list of paragraphs flattened across the whole file, which is
+   * what the analysis wants and exactly what a citation cannot use: without a
+   * boundary, page 7's answer is indistinguishable from page 2's. `assemble`
+   * joins pages with a blank line and nothing more, so the boundary is
+   * reconstructed here from the per-page results — a form feed between the
+   * lines of consecutive pages — before the paragraphs are flattened. It is
+   * built once, per file, and never sent anywhere by itself.
+   */
+  const [askSource, setAskSource] = useState('');
+  const [detail, setDetail] = useState(true);
+
   // ---- player ----
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [narrState, setNarrState] = useState<NarrationState>('idle');
   const [voiceOn, setVoiceOn] = useState(true);
 
+  // ---- the AI study sheet ----
+  // The local analyser runs first and always produces something, because it is
+  // instant and works offline. The AI sheet lands on top of it when it arrives,
+  // so a slow or rate-limited model costs a spinner and never a blank page.
+  const [aiStudy, setAiStudy] = useState<StudyAI | null>(null);
+  const [aiNote, setAiNote] = useState('');
+  const [aiPending, setAiPending] = useState(false);
+  const [openQuestion, setOpenQuestion] = useState<number | null>(null);
+  const [studyLang, setStudyLang] = useState<string>('en');
+  const [voiceLang, setVoiceLang] = useState<string>('en');
+  const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
+  const [voiceList, setVoiceList] = useState(() => availableVoices());
+
+  // ---- which engine is speaking ----
+  // 'neural' means Kokoro is loaded in this tab. 'device' means the browser's
+  // own speechSynthesis. The page starts on 'device' because Kokoro is a 90 MB
+  // download and must never be fetched unasked.
+  const [neural, setNeural] = useState<NeuralStatus>({
+    state: 'idle',
+    progress: null,
+    voice: kokoroVoiceFor('en'),
+  });
+  const engineRef = useRef<'device' | 'neural'>('device');
+  // Which Supertonic style reads Devanagari scenes. Held separately from
+  // `neural.voice` because the two ids live in different namespaces (Kokoro's
+  // `af_heart` vs Supertonic's `F1`) and mixing them would silently pick a
+  // voice that does not exist on the model being called.
+  const [hindiVoice, setHindiVoice] = useState<SupertonicVoice>('F1');
+  // `null` = not loading. The model's 400 MB only moves when a Devanagari
+  // scene is actually reached, so this stays null on an English-only sheet.
+  const [hindiLoad, setHindiLoad] = useState<{ fraction: number; stage: string } | null>(null);
+  const [hindiReady, setHindiReady] = useState(false);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const tickRef = useRef<number | null>(null);
-  const narratorRef = useRef<ReturnType<typeof createNarrator> | null>(null);
+  const narratorRef = useRef<StudyNarrator | null>(null);
   // Resolved once, then kept: re-picking per scene lets a browser with a slow
   // voice list fall back to its default mid-video, so the narrator changes
   // accent halfway through.
@@ -117,6 +187,14 @@ export default function StudyStudio() {
       });
 
       const pages = assemble(list).join('\n').split(/\n{2,}/).filter(Boolean);
+
+      // Cited answers need the page a sentence is on. Build that from the page
+      // results while they are still separated, then flatten for the analysis.
+      const withBreaks = list
+        .map((page) => page.lines.join('\n'))
+        .filter((t) => t.trim().length)
+        .join('\n\f\n');
+      setAskSource(withBreaks);
       const failed = list.filter((p) => p.status === 'failed').map((p) => p.index + 1);
 
       if (!pages.some((p) => p.trim().length)) {
@@ -132,9 +210,25 @@ export default function StudyStudio() {
       setProgress('Working out what matters…');
       // One frame, so the progress line paints before the analysis blocks.
       await new Promise((r) => setTimeout(r, 16));
-      const analysis = analyse(pages, file.name.replace(/\.pdf$/i, '') || 'Document');
+      const title = file.name.replace(/\.pdf$/i, '') || 'Document';
+      pagesRef.current = pages;
+      const analysis = analyse(pages, title, { detail });
       setResult(analysis);
       setPhase('ready');
+
+      // The on-device digest is already on screen. Now ask the model for the
+      // version that can paraphrase, build tables and write real questions.
+      // This is deliberately fire-and-forget: the page is usable before it
+      // returns, and every failure path keeps what is already rendered.
+      setAiPending(true);
+      setAiStudy(null);
+      setAiNote('');
+      void generateStudySheet({ title, text: pages.join('\n\n'), language: studyLang })
+        .then(({ study, note }) => {
+          if (study) setAiStudy(study);
+          setAiNote(note);
+        })
+        .finally(() => setAiPending(false));
       setProgress(failed.length ? `Page${failed.length > 1 ? 's' : ''} ${failed.join(', ')} could not be read — the rest is complete.` : '');
       setTime(0);
     } catch (e) {
@@ -154,8 +248,10 @@ export default function StudyStudio() {
   };
 
   // ---------------------------------------------------------------- narration --
+  // One effect owns both engines. The callbacks are identical because the two
+  // narrators were written to the same surface; only the factory changes.
   useEffect(() => {
-    const n = createNarrator({
+    const advance = {
       onState: setNarrState,
       onSceneEnd: () => {
         // Advance on the voice's own end, so a slow voice is not cut off.
@@ -165,29 +261,60 @@ export default function StudyStudio() {
           return next.start;
         });
       },
-    },
+    };
+
+    // Kokoro if this tab has already loaded it, the device voice otherwise.
+    const n = engineRef.current === 'neural'
+      ? createNeuralNarrator(advance, {
+        voice: kokoroVoiceFor(voiceLang),
+        rate: 0.95,
+        hindiVoice,
+        onHindiLoad: (fraction, stage) => {
+          setHindiReady(fraction >= 1);
+          setHindiLoad(fraction >= 1 ? null : { fraction, stage });
+        },
+      })
+      : createFallbackNarrator(advance, { rate: 0.95, lang: voiceLang });
     // Slower than default by a hair: a study video read at conversation speed
     // is a study video you have to replay. 0.95 is the pace that still sounds
     // spoken.
-    { rate: 0.95 });
     n.refresh();
-    narratorRef.current = n;
+    n.setLang(voiceLang);
     // Voices load asynchronously in most browsers: resolve now, and resolve
     // again the moment the list arrives, so a fast press of Play does not lock
     // in the browser's default voice for the whole video.
-    voiceRef.current = pickVoice('en');
+    voiceRef.current = pickVoice(voiceLang);
+    narratorRef.current = n;
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => { voiceRef.current = pickVoice('en'); };
+      window.speechSynthesis.onvoiceschanged = () => {
+        voiceRef.current = pickVoice(voiceLang);
+        // The panel may be open and showing "still loading"; fill it in.
+        setVoiceList(availableVoices());
+      };
     }
     return () => { n.cancel(); if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [script]);
+  }, [script, neural.state, hindiVoice]);
+
+  // A language change re-picks a voice unless the reader chose one by hand,
+  // which is what `voiceRef` holds. Do it eagerly so the choice applies to the
+  // very next scene rather than at the end of the chapter.
+  useEffect(() => {
+    const n = narratorRef.current;
+    if (!n) return;
+    // setLang re-picks on both engines: Kokoro by language id, the device by
+    // its ranked voice list. Calling setVoice after with a device URI would
+    // hand the neural engine a name it does not know, so it is not called.
+    n.setLang(voiceLang);
+    voiceRef.current = pickVoice(voiceLang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceLang]);
 
   // Speak the scene that is on screen whenever it changes while playing.
   useEffect(() => {
     if (!playing || !activeScene || !narratorRef.current) return;
     if (!voiceOn) return;
-    if (!voiceRef.current) voiceRef.current = pickVoice('en');
+    if (!voiceRef.current) voiceRef.current = pickVoice(voiceLang);
     narratorRef.current.speak(activeSceneIndex, activeScene.narration);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSceneIndex, playing, voiceOn]);
@@ -210,6 +337,97 @@ export default function StudyStudio() {
   }, [playing, script]);
 
   useEffect(() => { timeRef.current = time; }, [time]);
+
+  /**
+   * Player keyboard shortcuts.
+   *
+   * A narrated study sheet is watched like a video, so it should answer to the
+   * same keys: space to play or pause, arrows to step a scene, J/K/L for the
+   * -10s / play / +10s pattern that video editors and YouTube share.
+   *
+   * Two rules keep this from being a nuisance:
+   *   · typing wins — if focus is in an input, textarea or contenteditable,
+   *     space belongs to the person writing, not to the player;
+   *   · a focused button keeps its own activation, so space on a focused
+   *     control does not also toggle playback (that would fire twice).
+   */
+  useEffect(() => {
+    if (phase !== 'ready' || !script) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const typing =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable === true;
+      if (typing) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const isButton = tag === 'BUTTON';
+      const jump = (delta: number) => {
+        event.preventDefault();
+        setTime((t) => Math.max(0, Math.min(script.durationSeconds, t + delta)));
+      };
+
+      switch (event.key) {
+        case ' ':
+        case 'k':
+        case 'K':
+          // Space on a focused button activates that button by itself; taking
+          // it here too would fire twice (once as a click, once as playback).
+          if (isButton && event.key === ' ') return;
+          event.preventDefault();
+          setPlaying((p) => !p);
+          break;
+        case 'ArrowRight':
+          // Shift+arrow jumps a scene's worth instead of a nudge.
+          jump(event.shiftKey ? 30 : 10);
+          break;
+        case 'ArrowLeft':
+          jump(event.shiftKey ? -30 : -10);
+          break;
+        case 'j':
+        case 'J':
+          jump(-10);
+          break;
+        case 'l':
+        case 'L':
+          jump(10);
+          break;
+        default:
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, script]);
+
+  /**
+   * Load the neural voice, on an explicit press only.
+   *
+   * This is the one place in the app that fetches ~90 MB, so it is never
+   * triggered by a render, a route change or a timer. When it lands, the engine
+   * ref flips to 'neural' and the narration effect re-runs to build a Kokoro
+   * narrator in place of the device one — the video keeps its position.
+   */
+  const enableNeural = useCallback(async () => {
+    setNeural((n) => ({ ...n, state: 'loading', progress: 0 }));
+    const ok = await prepareNeuralVoice((progress) => {
+      setNeural((n) => (n.state === 'loading' ? { ...n, progress } : n));
+    });
+    if (!ok) {
+      setNeural((n) => ({ ...n, state: 'failed', progress: null, failure: neuralFailure() ?? 'download-failed' }));
+      return;
+    }
+    engineRef.current = 'neural';
+    setNeural((n) => ({
+      ...n,
+      state: 'ready',
+      progress: null,
+      voice: kokoroVoiceFor(voiceLang),
+    }));
+  }, [voiceLang]);
 
   const togglePlay = () => {
     if (!script) return;
@@ -242,7 +460,28 @@ export default function StudyStudio() {
     setPhase('idle');
     setError(null);
     setFileName('');
+    pagesRef.current = [];
   };
+
+  /**
+   * Re-cut the walkthrough at a different depth.
+   *
+   * Cheap on purpose: the digest is already in hand, so this is a synchronous
+   * rebuild of the script — no re-parsing, no network, no spinner. Playback
+   * restarts at zero because the old timestamps no longer mean anything, and
+   * the narrator has to be cancelled for the same reason.
+   */
+  const changeDetail = useCallback((next: boolean) => {
+    if (!pagesRef.current.length) {
+      setDetail(next);
+      return;
+    }
+    narratorRef.current?.cancel();
+    setPlaying(false);
+    setTime(0);
+    setDetail(next);
+    setResult(analyse(pagesRef.current, fileName || 'Document', { detail: next }));
+  }, [fileName]);
 
   useEffect(() => () => narratorRef.current?.cancel(), []);
 
@@ -322,268 +561,57 @@ export default function StudyStudio() {
             </div>
           </div>
         )}
+      </div>
 
         {phase === 'ready' && result && (
-          <>
-            <div className="nn-study-grid">
-              {/* ---------------- summary ---------------- */}
-              <section className="nn-study-card" aria-labelledby="study-sum">
-                <div className="nn-study-card-head">
-                  <h2 className="nn-study-card-title" id="study-sum">Summary</h2>
-                  <span className="nn-study-badge">{result.summary.wordCount.toLocaleString()} words read</span>
-                </div>
-
-                <p className="nn-study-thesis">{result.summary.thesis}</p>
-
-                <ol className="nn-study-points">
-                  {result.summary.keyPoints.map((p, i) => (
-                    <li className="nn-study-point" key={i}>
-                      <span className="nn-study-point-num">{i + 1}</span>
-                      <div>
-                        <div className="nn-study-point-text">{p.text}</div>
-                        <div className="nn-study-point-meta">
-                          <span>page {p.page}</span>
-                          <button
-                            className="nn-study-jump"
-                            onClick={() => {
-                              const scene = script?.scenes.find((x) => x.bullets.includes(p.text));
-                              if (scene) {
-                                seek(scene.start);
-                              } else {
-                                // Not spoken in this cut (the script shows the
-                                // top few points); say so instead of doing
-                                // nothing when tapped.
-                                setOpenTerm(null);
-                                seek(0);
-                              }
-                            }}
-                          >
-                            hear it
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-
-                {result.summary.terms.length > 0 && (
-                  <>
-                    <h3 className="nn-study-card-title" style={{ fontSize: 14, marginTop: 18 }}>
-                      Words to keep
-                    </h3>
-                    <div className="nn-study-terms">
-                      {result.summary.terms.map((t) => (
-                        <button
-                          key={t.term}
-                          className={cn('nn-study-term', openTerm === t.term && 'is-open')}
-                          onClick={() => setOpenTerm(openTerm === t.term ? null : t.term)}
-                          aria-expanded={openTerm === t.term}
-                        >
-                          {t.term} <small>p{t.page}</small>
-                        </button>
-                      ))}
-                    </div>
-                    {openTerm && (
-                      <p className="nn-study-term-context">
-                        {result.summary.terms.find((t) => t.term === openTerm)?.context}
-                      </p>
-                    )}
-                  </>
-                )}
-              </section>
-
-              {/* ---------------- video ---------------- */}
-              <section className="nn-study-card" aria-labelledby="study-video">
-                <div className="nn-study-card-head">
-                  <h2 className="nn-study-card-title" id="study-video">Walkthrough</h2>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button
-                      className="nn-study-quiet"
-                      onClick={() => setVoiceOn((v) => !v)}
-                      aria-pressed={voiceOn}
-                      title={voiceOn ? 'Narration on' : 'Narration off'}
-                    >
-                      {voiceOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
-                    </button>
-                  </div>
-                </div>
-
-                {activeScene && (
-                  <VideoStage
-                    scene={activeScene}
-                    script={result.script}
-                    time={time}
-                    playing={playing}
-                    diagram={result.diagram}
-                    frame={activeFrame ? result.frames.find((f) => f.kind === activeFrame.kind) : undefined}
-                  />
-                )}
-
-                <div className="nn-study-controls">
-                  <button
-                    className="nn-study-play"
-                    onClick={togglePlay}
-                    aria-label={playing ? 'Pause' : 'Play'}
-                    title={playing ? 'Pause (the voice pauses too)' : 'Play with narration'}
-                  >
-                    {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" style={{ marginLeft: 2 }} />}
-                  </button>
-
-                  <input
-                    className="nn-study-scrub"
-                    type="range"
-                    min={0}
-                    max={Math.max(1, result.script.durationSeconds)}
-                    step={0.5}
-                    value={Math.round(time)}
-                    onChange={(e) => seek(Number(e.target.value))}
-                    aria-label="Video position"
-                  />
-
-                  <span className="nn-study-time">
-                    {clock(time)} / {clock(result.script.durationSeconds)}
-                  </span>
-                </div>
-
-                {/* The places where a learner usually stops. */}
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-                  <span className="nn-study-badge"><Clock size={11} /> pause points</span>
-                  {result.script.pauseAt.map((p) => {
-                    const scene = result.script.scenes.find((s) => s.start === p);
-                    const isNow = activeScene?.start === p;
-                    return (
-                      <button
-                        key={p}
-                        className={cn('nn-study-marker', isNow && 'is-now')}
-                        onClick={() => seek(p)}
-                        title={scene ? `${scene.title} — worth pausing here` : 'Pause here'}
-                      >
-                        {clock(p)}
-                      </button>
-                    );
-                  })}
-                  {nextPause(result.script.pauseAt, time) !== null && (
-                    <button
-                      className="nn-study-quiet"
-                      onClick={() => seek(nextPause(result.script.pauseAt, time)!)}
-                    >
-                      Next pause <ChevronRight size={12} style={{ verticalAlign: -2 }} />
-                    </button>
-                  )}
-                </div>
-
-                <div className="nn-study-chapters">
-                  {result.script.scenes.map((sc, i) => (
-                    <button
-                      key={sc.id}
-                      className={cn('nn-study-chapter', i === activeSceneIndex && 'is-active')}
-                      onClick={() => seek(sc.start)}
-                      aria-current={i === activeSceneIndex ? 'true' : undefined}
-                    >
-                      <span className="nn-study-chapter-time">{clock(sc.start)}</span>
-                      <span>{sc.title}</span>
-                      {/* A span, not an icon inside a nested button: the pause
-                          marker is information, and the whole row already
-                          seeks, so a second control here was redundant HTML
-                          that browsers hoist out of the button. */}
-                      {result.script.pauseAt.includes(sc.start) ? (
-                        <Pause size={11} className="nn-study-chapter-pause" aria-label="pause point" />
-                      ) : (
-                        <ChevronRight size={11} style={{ opacity: 0.35 }} aria-hidden />
-                      )}
-                    </button>
-                  ))}
-                </div>
-
-                {narrState === 'unsupported' && (
-                  <p className="nn-study-sub" style={{ marginTop: 10 }}>
-                    This browser cannot speak, so the walkthrough plays as timed text. The timings
-                    and pause points still work.
-                  </p>
-                )}
-              </section>
-            </div>
-
-            {/* ---------------- diagrams ----------------
-                Every frame the document supports, as tabs. The map answers
-                "what is this about"; the others answer the questions a reader
-                actually asks next — in what order, how do they differ, what
-                sits inside what, what happened when. A document that supports
-                none of those simply shows the map, which is the honest result
-                rather than a shrug. */}
-            <section className="nn-study-card" style={{ marginTop: 18 }} aria-labelledby="study-map">
-              <div className="nn-study-card-head">
-                <h2 className="nn-study-card-title" id="study-map">
-                  <Network size={15} style={{ marginRight: 7, verticalAlign: -2 }} />
-                  Diagrams
-                </h2>
-                <span className="nn-study-badge">
-                  {result.frames.length} view{result.frames.length === 1 ? '' : 's'}
-                </span>
-              </div>
-
-              {result.frames.length > 1 && (
-                <div className="nn-study-tabs" role="tablist" aria-label="Diagram kinds">
-                  {result.frames.map((frame) => (
-                    <button
-                      key={frame.kind}
-                      role="tab"
-                      type="button"
-                      aria-selected={activeDiagram === frame.kind}
-                      className={cn('nn-study-tab', activeDiagram === frame.kind && 'is-active')}
-                      onClick={() => setActiveDiagram(frame.kind)}
-                    >
-                      {frame.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {(() => {
-                const frame = result.frames.find((f) => f.kind === activeDiagram) ?? result.frames[0];
-                if (!frame) return null;
-                return (
-                  <div className="nn-study-diagram" role="tabpanel" aria-label={frame.label}>
-                    <p className="nn-study-question">{frame.question}</p>
-                    <DiagramView frame={frame} diagram={result.diagram} />
-                  </div>
-                );
-              })()}
-            </section>
-
-            {/* ---------------- questions ---------------- */}
-            <section className="nn-study-card" style={{ marginTop: 18 }} aria-labelledby="study-q">
-              <div className="nn-study-card-head">
-                <h2 className="nn-study-card-title" id="study-q">
-                  <HelpCircle size={15} style={{ marginRight: 7, verticalAlign: -2 }} />
-                  Test yourself
-                </h2>
-                <span className="nn-study-badge">
-                  <ListChecks size={11} /> {result.summary.questions.length} questions
-                </span>
-              </div>
-              {result.summary.questions.map((q, i) => (
-                <div className="nn-study-question" key={i}>
-                  <span className="nn-study-question-mark">{i + 1}</span>
-                  <div>
-                    <div>{q.text}</div>
-                    <div className="nn-study-hint">page {q.page} · {q.hint}</div>
-                  </div>
-                </div>
-              ))}
-            </section>
-
-            <div style={{ marginTop: 18, display: 'flex', gap: 8 }}>
-              <button className="nn-study-cta" onClick={reset}>
-                <RotateCcw size={14} /> Analyse another PDF
-              </button>
-              <button className="nn-study-quiet" onClick={() => navigate('/home')}>
-                Back to home
-              </button>
-            </div>
-          </>
+          <StudyDeck
+            result={result}
+            fileName={fileName}
+            source={askSource}
+            aiStudy={aiStudy}
+            aiPending={aiPending}
+            aiNote={aiNote}
+            time={time}
+            playing={playing}
+            activeSceneIndex={activeSceneIndex}
+            onTogglePlay={togglePlay}
+            onSeek={seek}
+            voiceOn={voiceOn}
+            onToggleVoice={() => setVoiceOn((v) => !v)}
+            neural={neural}
+            onEnableNeural={enableNeural}
+            voiceLang={voiceLang}
+            onVoiceLang={(l) => setVoiceLang(l)}
+            kokoroVoice={neural.voice}
+            onKokoroVoice={(id) => {
+              setNeural((n) => ({ ...n, voice: id }));
+              narratorRef.current?.setVoice(id);
+            }}
+            hindiVoice={hindiVoice}
+            onHindiVoice={(id) => {
+              setHindiVoice(id);
+              // The picker's values are swapped live while a scene plays, so
+              // the change has to reach the narrator already in flight.
+              narratorRef.current?.setHindiVoice?.(id);
+            }}
+            hindiLoad={hindiLoad}
+            hindiReady={hindiReady}
+            onPreviewVoice={(id) => {
+              void previewVoice(id, KOKORO_VOICES.find((v) => v.id === id)?.note
+                ? `This is ${id.split('_')[1]}, reading your study notes. Water moves across the membrane toward the saltier side.`
+                : 'Water moves across the membrane toward the saltier side.');
+            }}
+            openQuestion={openQuestion}
+            onToggleQuestion={(i) => setOpenQuestion(openQuestion === i ? null : i)}
+            onRevealAll={() => setOpenQuestion(-1)}
+            detail={detail}
+            onChangeDetail={changeDetail}
+            onReset={reset}
+          />
         )}
-      </div>
+
+      <div className="nn-study-shell-flush" aria-hidden={phase !== 'ready'} />
+
       {/* This route renders outside MobileExperience, so it carries the phone's
           bottom navigation itself. Without it, opening Study from the drawer
           left the reader on a page with no way back except the browser. */}

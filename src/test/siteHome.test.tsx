@@ -71,7 +71,7 @@ describe('public homepage — structure', () => {
       '/', '/editor/new', '/playground', '/ai', '/pdf-editor', '/pdf-tools', '/flashcards',
       '/scan-notes', '/documents', '/templates', '/habit', '/upgrade', '/payment',
       '/login', '/blog', '/handbook', '/privacy', '/terms', '/refunds', '/schools',
-      '/feedback', '/account', '/home',
+      '/feedback', '/account', '/home', '/download',
     ]);
     const links = Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href') || '');
     // Static assets (images, the screenshots ZIP) are files, not routes.

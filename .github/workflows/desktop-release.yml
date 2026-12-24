@@ -1,0 +1,189 @@
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['desktop-v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            label: linux
+          - os: windows-latest
+            label: windows
+          - os: macos-latest
+            label: macos
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev
+
+      - name: Prepare Windows signing tools
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: '1'
+
+      - name: Require the public backend configuration for distributable builds
+        run: node scripts/check-supabase-env.mjs --required
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Set native package version from release tag
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const version = process.env.RELEASE_TAG.replace(/^desktop-v/, ""); if (!/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) throw new Error("Use desktop-vMAJOR.MINOR.PATCH tags"); const file = "src-tauri/tauri.conf.json"; const config = JSON.parse(fs.readFileSync(file, "utf8")); config.version = version; fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n"); const cargo = fs.readFileSync("src-tauri/Cargo.toml", "utf8").replace(/^version = ".*"$/m, `version = "${version}"`); fs.writeFileSync("src-tauri/Cargo.toml", cargo);'
+
+      - name: Generate platform icon set
+        run: npx tauri icon public/icons/icon-512x512.png --output src-tauri/icons
+
+      - name: Build app and installers
+        run: npm run tauri:build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Sign Windows installers when certificate is configured
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          $statusPath = 'src-tauri/target/release/bundle/SIGNING_STATUS_windows.txt'
+          if (-not $env:WINDOWS_PFX_BASE64) {
+            Write-Host 'Windows signing certificate not configured; publishing unsigned test installers.'
+            'windows: unsigned' | Set-Content $statusPath
+            exit 0
+          }
+          $certPath = Join-Path $env:RUNNER_TEMP 'niknote-signing.pfx'
+          [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+          $files = Get-ChildItem 'src-tauri/target/release/bundle' -Recurse -File | Where-Object { $_.Extension -in '.exe', '.msi' }
+          if ($files.Count -eq 0) { throw 'No Windows installer files were produced.' }
+          foreach ($file in $files) {
+            signtool sign /fd SHA256 /tr https://timestamp.digicert.com /td SHA256 /f $certPath /p $env:WINDOWS_PFX_PASSWORD $file.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Signing failed for $($file.Name)" }
+          }
+          'windows: code-signed' | Set-Content $statusPath
+
+      - name: Sign and notarize macOS app when Apple credentials are configured
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          STATUS_PATH="src-tauri/target/release/bundle/SIGNING_STATUS_macos.txt"
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo 'Apple signing/notarization credentials not configured; publishing unsigned test packages.'
+            echo 'macos: unsigned' > "$STATUS_PATH"
+            exit 0
+          fi
+          CERT_PATH="$RUNNER_TEMP/niknote-signing.p12"
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$CERT_PATH"
+          KEYCHAIN_PATH="$RUNNER_TEMP/niknote-signing.keychain-db"
+          security create-keychain -p "$APPLE_CERTIFICATE_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$APPLE_CERTIFICATE_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$APPLE_CERTIFICATE_PASSWORD" "$KEYCHAIN_PATH"
+          APP_PATH=$(find src-tauri/target/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$APP_PATH"
+          codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$APP_PATH"
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          BUNDLE_DIR="src-tauri/target/release/bundle/dmg"
+          mkdir -p "$BUNDLE_DIR"
+          find "$BUNDLE_DIR" -maxdepth 1 -name '*.dmg' -delete
+          DMG_PATH="$BUNDLE_DIR/NikNote-macOS-signed.dmg"
+          STAGE="$RUNNER_TEMP/niknote-dmg"
+          mkdir -p "$STAGE"
+          cp -R "$APP_PATH" "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          hdiutil create -volname NikNote -srcfolder "$STAGE" -ov -format UDZO "$DMG_PATH"
+          xcrun notarytool submit "$DMG_PATH" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+          xcrun stapler staple "$DMG_PATH"
+          echo 'macos: signed-and-notarized' > "$STATUS_PATH"
+
+      - name: Sign Linux package checksums when release key is configured
+        if: runner.os == 'Linux'
+        env:
+          LINUX_RELEASE_GPG_KEY: ${{ secrets.LINUX_RELEASE_GPG_KEY }}
+        run: |
+          STATUS_PATH="src-tauri/target/release/bundle/SIGNING_STATUS_linux.txt"
+          if [ -z "$LINUX_RELEASE_GPG_KEY" ]; then
+            echo 'Linux signing key not configured; packages will be accompanied by unsigned checksums.'
+            echo 'linux: unsigned' > "$STATUS_PATH"
+            exit 0
+          fi
+          printf '%s' "$LINUX_RELEASE_GPG_KEY" | gpg --batch --import
+          find src-tauri/target/release/bundle -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.rpm' \) -print0 | xargs -0 sha256sum > src-tauri/target/release/bundle/SHA256SUMS
+          gpg --batch --armor --detach-sign src-tauri/target/release/bundle/SHA256SUMS
+          echo 'linux: signed-checksum-manifest' > "$STATUS_PATH"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: niknote-desktop-${{ matrix.label }}
+          path: src-tauri/target/release/bundle/
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: niknote-desktop-*
+          path: desktop-release
+          merge-multiple: true
+      - name: Refuse to publish unsigned platform packages
+        run: |
+          grep -q '^windows: code-signed$' desktop-release/SIGNING_STATUS_windows.txt
+          grep -q '^macos: signed-and-notarized$' desktop-release/SIGNING_STATUS_macos.txt
+          grep -q '^linux: signed-checksum-manifest$' desktop-release/SIGNING_STATUS_linux.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: NikNote Desktop ${{ github.ref_name }}
+          files: desktop-release/**/*
+          generate_release_notes: true

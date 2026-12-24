@@ -12,6 +12,9 @@
    ============================================================ */
 
 .nn-study {
+  /* Brand ink that the "selected" chips fill with. Defined here so the value
+     is never the hardcoded fallback further down the sheet. */
+  --nn-tile-ink: var(--nn-ink, #100c0a);
   --study-line: var(--nn-border, #e4e1d9);
   --study-line-strong: var(--nn-ink, #100c0a);
   --study-panel: var(--nn-surface, #ffffff);
@@ -21,9 +24,49 @@
   --study-blue: var(--nn-blue, #3285ed);
   --study-coral: var(--nn-coral, #ff8884);
   --study-yellow: var(--nn-yellow, #ffdf72);
-  background: var(--nn-ivory, #fffdf5);
+  --study-bg: var(--nn-ivory, #fffdf5);
+  background: var(--study-bg);
   color: var(--study-ink);
   min-height: 100dvh;
+}
+
+/*
+  Midnight Studio.
+  The palette above is paper: ivory ground, near-black ink, warm hairlines.
+  Flipped to dark it cannot simply invert, because coral-on-charcoal at the
+  same lightness reads as a warning rather than an accent. So the inks lift,
+  the accent keeps its hue but gains lightness, and the ground stops being
+  paper. The Study Deck already solves this for the player; this brings the
+  page around it into the same room.
+*/
+.dark .nn-study {
+  --study-line: color-mix(in srgb, var(--nn-ivory) 14%, transparent);
+  --study-line-strong: color-mix(in srgb, var(--nn-ivory) 42%, transparent);
+  --study-panel: color-mix(in srgb, var(--nn-ink) 74%, #ffffff 8%);
+  --study-sunk: color-mix(in srgb, var(--nn-ink) 88%, #ffffff 4%);
+  --study-ink: var(--nn-ivory);
+  --study-muted: color-mix(in srgb, var(--nn-ivory) 62%, transparent);
+  --study-blue: color-mix(in srgb, var(--nn-blue) 74%, #ffffff 26%);
+  --study-coral: color-mix(in srgb, var(--nn-coral) 82%, #ffffff 18%);
+  --study-yellow: color-mix(in srgb, var(--nn-yellow) 88%, #ffffff 12%);
+  --study-bg: var(--nn-ink);
+
+  /* The inverse pair is the one that actually broke.
+     `--nn-ink` (near-black) and `--nn-ivory` (near-white) are literal brand
+     colours and do not flip in dark mode — only the semantic roles like
+     `--nn-surface` do. That is correct for a logo and wrong for a control:
+     an active chip painted ink-on-ivory in light mode becomes
+     ivory-on-ivory in dark, i.e. invisible text. So the *inverse* roles are
+     redefined here, and the rules below use them instead of the raw pair. */
+  --study-inverse-bg: var(--nn-ivory);
+  --study-inverse-ink: var(--nn-ink);
+
+  /* `--nn-tile-ink` is defined by the mobile brand sheet and is undefined
+     here, so every use fell back to the hardcoded #100C0A — near-black on a
+     near-black page in dark mode, with no error anywhere. Defining it against
+     the inverse role makes the "selected" chips and scene tabs legible in
+     both studios instead of only one. */
+  --nn-tile-ink: var(--study-inverse-bg);
 }
 
 .nn-study-shell {
@@ -336,26 +379,42 @@
 
 .nn-map-edge.is-active { stroke: var(--study-blue); stroke-width: 2.6; }
 
-.nn-map-node circle {
-  fill: var(--study-sunk);
+/*
+   Nodes are cards, not discs.
+
+   The map used to be bubbles: a 54 px circle for the title and 44 px for a
+   branch, with the label wrapped at 18 characters inside it. A document title
+   does not fit in 54 px — it arrived as three cramped lines spilling past the
+   circle, and a branch label was clipped at the rim. The drawing was never the
+   problem; the type was being squeezed into a shape that had no room for it.
+
+   A rounded rectangle has width, so the label sets the shape. The radius is the
+   brand's own, which also makes the map read as pinned notes rather than a
+   bubble chart.
+*/
+.nn-map-node rect {
+  fill: var(--study-panel);
   stroke: var(--study-line);
-  stroke-width: 1.5;
-  transition: fill .15s, stroke .15s;
+  stroke-width: 1.4;
+  transition: fill .15s, stroke .15s, opacity .15s;
 }
 
-.nn-map-node.is-depth-0 circle { fill: var(--study-ink); stroke: var(--study-ink); }
-.nn-map-node.is-depth-1 circle { fill: #fff; stroke: var(--study-ink); }
-.nn-map-node.is-active circle { fill: var(--study-yellow); stroke: var(--study-ink); }
+.nn-map-node.is-depth-0 rect { fill: var(--study-ink); stroke: var(--study-ink); }
+.nn-map-node.is-depth-1 rect { fill: var(--study-panel); stroke: var(--study-ink); stroke-width: 1.6; }
+.nn-map-node.is-active rect { fill: var(--study-yellow); stroke: var(--study-ink); }
 
 .nn-map-label {
   font-family: var(--nn-font-ui);
-  font-size: 10.5px;
-  font-weight: 700;
   fill: var(--study-ink);
   pointer-events: none;
+  letter-spacing: -0.005em;
 }
 
-.nn-map-label.is-root { fill: #fff; font-size: 12px; }
+.nn-map-label.is-root { fill: var(--study-panel); }
+
+/* Leaves are supporting detail: present, legible, quieter than the branches. */
+.nn-map-node.is-depth-2 rect { fill: var(--study-sunk); }
+.nn-map-node.is-depth-2 .nn-map-label { fill: var(--study-muted); }
 
 .nn-map-page {
   font-family: var(--nn-font-ui);
@@ -380,6 +439,38 @@
   overflow: hidden;
 }
 
+/* The camera. One transform moves the entire picture — subject, grid and all
+   — which is what makes the frame feel filmed rather than laid out. It is
+   driven per-frame from shotAt(), so seeking lands on the same position that
+   playback would have reached. The transition only smooths the tiny gap
+   between rAF ticks; it is short on purpose, because a long one would lag the
+   camera behind the scrubbing finger. */
+.nn-stage-camera {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 46%;
+  will-change: transform;
+  transition: transform .12s linear;
+}
+.nn-stage.is-paused .nn-stage-camera { transition: none; }
+
+/* A faint paper grid inside the moving frame. It gives the camera something to
+   move *against* — without a textured ground, a 3% push-in is invisible. */
+.nn-stage-grid {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--study-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--study-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: .5;
+  transform: translate3d(0, 0, 0);
+}
+
 .nn-stage.is-paused { background: var(--study-sunk); }
 
 .nn-stage-chrome {
@@ -397,7 +488,22 @@
 
 .nn-stage-clock { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 
-.nn-stage-body { flex: 1; min-height: 0; overflow: hidden; }
+/*
+   Body scenes sit in the optical middle of the frame.
+
+   Top-aligned, a two-point chapter left the bottom two thirds of a 16:9 frame
+   empty, and empty space is what makes a frame read as a slide with a caption
+   rather than a composed picture. Centring is not cosmetic here: it is what
+   stops a short chapter from looking unfinished.
+*/
+.nn-stage-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
 .nn-stage-title { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 
@@ -410,6 +516,15 @@
 }
 
 .nn-stage-title p { margin: 0; font-size: 12px; color: var(--study-muted); max-width: 52ch; }
+
+/*
+   Karaoke emphasis: the word being said is inked, the rest stay muted. This is
+   the cheapest thing that makes a narrated frame feel followed rather than
+   merely captioned, and it needs no extra timing data — direction.ts derives
+   the word index from the same beat clock the voice is running on.
+*/
+.nn-word { transition: color .12s linear; }
+.nn-word.is-spoken { color: var(--study-ink); }
 
 .nn-stage-heading {
   margin: 0 0 8px;
@@ -426,13 +541,28 @@
   gap: 8px;
   font-size: 12px;
   line-height: 1.5;
-  animation: nn-stage-in .28s ease-out both;
+  /* Arrival is computed per bullet in VideoStage so it can be tied to the
+     sentence that introduces it. A CSS animation here would fire once on
+     mount and then be wrong for every frame that follows. */
+  will-change: opacity, transform;
 }
 
 .nn-stage-bullet { width: 7px; height: 7px; border-radius: 2px; background: var(--study-yellow); margin-top: 6px; }
 
-.nn-stage-map { display: grid; place-items: center; }
-.nn-stage-map .nn-map { max-height: 100%; }
+.nn-stage-map { display: grid; place-items: center; min-height: 0; }
+/*
+   `max-height: 100%` on an SVG with a viewBox made the browser letterbox it to
+   whatever height the flex row had left, which on a short frame is a sliver —
+   the map appeared as a thin band of unreadable text. Giving the box a real
+   aspect ratio and letting the SVG fill it keeps the drawing at its designed
+   proportions, and `contain` keeps the whole map visible rather than cropped.
+*/
+.nn-stage-map .nn-map {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
 
 .nn-stage-progress {
   position: absolute;
@@ -659,7 +789,7 @@
 .nn-study-tab.is-active {
   background: var(--study-ink, #100C0A);
   border-color: var(--study-ink, #100C0A);
-  color: var(--nn-ivory, #FFFDF5);
+  color: var(--study-inverse-ink, var(--nn-ink, #100C0A));
 }
 
 .nn-study-question {
@@ -925,7 +1055,7 @@
 }
 
 .nn-sketch-tools button:hover { background: rgba(23, 19, 19, .06); color: var(--nn-text, #100C0A); }
-.nn-sketch-tools button.is-on { background: var(--nn-tile-ink, #100C0A); color: var(--nn-ivory, #FFFDF5); }
+.nn-sketch-tools button.is-on { background: var(--nn-tile-ink, #100C0A); color: var(--study-inverse-ink, var(--nn-ink, #100C0A)); }
 .nn-sketch-tools button:disabled { opacity: .3; cursor: not-allowed; }
 
 /* The board is a box with a bottom padding that sets its aspect ratio, so the
@@ -1161,8 +1291,632 @@
 }
 
 .nn-study-scene small { opacity: .6; font-size: 9.5px; }
-.nn-study-scene.is-on { background: var(--nn-tile-ink, #100C0A); border-color: var(--nn-tile-ink, #100C0A); color: var(--nn-ivory, #FFFDF5); }
+.nn-study-scene.is-on { background: var(--nn-tile-ink, #100C0A); border-color: var(--nn-tile-ink, #100C0A); color: var(--study-inverse-ink, var(--nn-ink, #100C0A)); }
 
 .nn-study-insert { display: grid; gap: 8px; }
 .nn-study-insert p { margin: 0; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--nn-muted, #6D6862); font-weight: 700; }
 .nn-study-insert > div { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ============================================================
+   AI study sheet — the parts the local analyser never produced.
+
+   Same rules as the rest of this file: one accent per region, hairlines for
+   structure, and the display face only where a reader is meant to stop and
+   read rather than scan.
+   ============================================================ */
+
+/* ------------------------------------------------------------- summary -- */
+
+.nn-ai-summary { display: grid; gap: 14px; }
+
+/* The one-line answer. Sized like a pull quote, not a paragraph, because it is
+   the sentence a student should be able to repeat from memory. */
+.nn-ai-thesis {
+  margin: 0;
+  font-family: var(--nn-font-text);
+  font-size: 17.5px;
+  line-height: 1.42;
+  color: var(--study-ink);
+  letter-spacing: -0.012em;
+  padding-left: 14px;
+  border-left: 3px solid var(--study-blue);
+}
+
+/* Three to five sentences. 62ch is the measure that stops a 4-line paragraph
+   becoming a 9-line one on a wide card. */
+.nn-ai-body {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--study-ink);
+  max-width: 62ch;
+}
+
+.nn-ai-sub {
+  margin: 6px 0 8px;
+  font-family: var(--nn-font-ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+}
+
+.nn-ai-outcomes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.nn-ai-outcomes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.nn-ai-tick {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nn-leaf);
+  border: 1.5px solid var(--nn-stroke-ink);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--nn-ink);
+}
+
+/* A warning is not an error: yellow note, not red. Red is for the page's own
+   failures (a PDF that would not open), which is why the brand reserves it. */
+.nn-ai-warnings {
+  padding: 11px 13px;
+  border: 1.5px solid var(--nn-yellow);
+  border-radius: var(--nn-radius-md);
+  background: var(--nn-yellow-soft);
+}
+.nn-ai-warnings ul {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nn-ink);
+}
+
+.nn-ai-credit {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--study-muted);
+}
+
+/* --------------------------------------------------------------- chart -- */
+
+.nn-chart { margin: 0; display: grid; gap: 8px; }
+.nn-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.nn-chart-grid { stroke: var(--study-line); stroke-width: 1; stroke-dasharray: 2 4; }
+.nn-chart-tick { font-family: var(--nn-font-ui); font-size: 10px; fill: var(--study-muted); }
+.nn-chart-label { font-family: var(--nn-font-ui); font-size: 10.5px; font-weight: 600; fill: var(--study-muted); }
+.nn-chart-value { font-family: var(--nn-font-ui); font-size: 11px; font-weight: 800; fill: var(--study-ink); }
+.nn-chart-unit { font-family: var(--nn-font-ui); font-size: 10px; font-weight: 700; fill: var(--study-muted); letter-spacing: .06em; text-transform: uppercase; }
+
+.nn-chart-line { fill: none; stroke: var(--study-blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nn-chart-area { fill: var(--study-blue); opacity: 0.1; }
+.nn-chart-dot { fill: var(--study-panel); stroke: var(--study-blue); stroke-width: 2.4; }
+.nn-chart-bar { fill: var(--study-blue); opacity: 0.9; }
+
+.nn-chart-caption {
+  font-family: var(--nn-font-ui);
+  font-size: 11.5px;
+  color: var(--study-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- table -- */
+
+.nn-table-wrap { margin: 0; display: grid; gap: 8px; }
+.nn-table-scroll { overflow-x: auto; border-radius: var(--nn-radius-md); }
+
+.nn-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 12.5px;
+  border: 1px solid var(--study-line);
+  border-radius: var(--nn-radius-md);
+  overflow: hidden;
+}
+.nn-table thead th {
+  background: var(--nn-surface-secondary);
+  text-align: left;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--study-line);
+  white-space: nowrap;
+}
+.nn-table tbody th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--study-ink);
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--study-line);
+  background: color-mix(in srgb, var(--nn-surface-secondary) 55%, transparent);
+  white-space: nowrap;
+}
+.nn-table tbody td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--study-line);
+  color: var(--study-ink);
+  line-height: 1.45;
+}
+.nn-table tbody tr:last-child th,
+.nn-table tbody tr:last-child td { border-bottom: 0; }
+.nn-table tbody tr:hover td { background: var(--nn-surface-secondary); }
+
+/* ----------------------------------------------------------- questions -- */
+
+.nn-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.nn-question {
+  border: 1.5px solid var(--study-line);
+  border-radius: var(--nn-radius-md);
+  background: var(--study-panel);
+  transition: border-color 160ms var(--nn-ease-standard), background 160ms var(--nn-ease-standard);
+}
+.nn-question.is-open { border-color: var(--nn-border-strong); background: var(--nn-surface-secondary); }
+
+.nn-question-head {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--study-ink);
+  /* 44px is the touch floor; eleven pixels of padding plus two lines of text
+     clears it, but the floor is asserted rather than assumed. */
+  min-height: var(--nn-touch-target);
+}
+.nn-question-head:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; border-radius: var(--nn-radius-md); }
+
+.nn-question-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nn-blue-soft);
+  color: var(--nn-text-blue);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+.nn-question-text { flex: 1; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+
+.nn-question-tag {
+  flex: none;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--nn-radius-pill);
+  border: 1.2px solid currentColor;
+}
+.nn-question-tag.is-recall { color: var(--nn-text-blue); }
+.nn-question-tag.is-understanding { color: var(--nn-forest); }
+.nn-question-tag.is-application { color: var(--nn-text-coral); }
+
+.nn-question-answer {
+  margin: 0;
+  padding: 0 12px 12px 42px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--study-ink);
+  animation: nn-answer-in 200ms var(--nn-ease-standard) both;
+}
+@keyframes nn-answer-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-question-answer { animation: none; }
+  .nn-question { transition: none; }
+}
+
+/* ------------------------------------------------ AI key points + terms -- */
+
+.nn-ai-points, .nn-ai-terms, .nn-ai-tables, .nn-ai-charts {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--study-line);
+}
+
+.nn-ai-points-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.nn-ai-points-list > li { display: flex; gap: 11px; align-items: flex-start; }
+
+.nn-ai-point-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nn-ink);
+  color: var(--nn-ivory);
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+.nn-ai-point-head {
+  margin: 0 0 3px;
+  font-family: var(--nn-font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--study-ink);
+}
+.nn-ai-point-body {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--study-ink);
+  max-width: 60ch;
+}
+.nn-ai-point-page {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--nn-font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--study-muted);
+}
+
+.nn-ai-terms-list { margin: 0; display: grid; gap: 0; }
+.nn-ai-term {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--study-line);
+  align-items: baseline;
+}
+.nn-ai-term:last-child { border-bottom: 0; }
+.nn-ai-term dt {
+  font-family: var(--nn-font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--study-ink);
+}
+.nn-ai-term dd {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--study-ink);
+}
+
+@media (max-width: 560px) {
+  .nn-ai-term { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+.nn-ai-tables, .nn-ai-charts { display: grid; gap: 16px; }
+
+/* A working badge: the model is still writing while the local digest shows. */
+.nn-study-badge.is-working { gap: 6px; color: var(--nn-text-blue); border-color: var(--nn-blue-soft); background: var(--nn-blue-soft); }
+.nn-study-badge.is-ai { color: var(--nn-forest); border-color: var(--nn-leaf); background: var(--nn-yellow-soft); }
+
+.nn-ai-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.6px solid currentColor;
+  border-top-color: transparent;
+  animation: nn-ai-spin 700ms linear infinite;
+}
+@keyframes nn-ai-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-ai-spinner { animation: none; }
+
+  /*
+     The camera is a small movement, but it is a movement that runs for the
+     whole video and never stops, which is exactly the kind of thing a person
+     with vestibular sensitivity turned this setting on to avoid. The stage
+     still changes — the words still light up, the bullets still arrive — it
+     just stops gliding between shots.
+  */
+  .nn-stage-camera { transform: none !important; transition: none !important; }
+  .nn-stage-grid { transform: none !important; }
+  .nn-word { transition: none !important; }
+}
+
+/* --------------------------------------------------------- the questions -- */
+
+.nn-study-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nn-study-question { display: flex; gap: 10px; align-items: flex-start; }
+.nn-study-question-text { margin: 0; font-family: var(--nn-font-ui); font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--study-ink); }
+
+/* ------------------------------------------------------------ voice panel -- */
+
+.nn-voice-panel {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--study-line);
+  border-radius: var(--nn-radius-md);
+  background: var(--nn-surface-secondary);
+  display: grid;
+  gap: 13px;
+  animation: nn-answer-in 180ms var(--nn-ease-standard) both;
+}
+
+.nn-voice-row { display: grid; gap: 7px; }
+.nn-voice-label {
+  font-family: var(--nn-font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--study-muted);
+}
+
+.nn-voice-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.nn-voice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1.5px solid var(--study-line);
+  border-radius: var(--nn-radius-pill);
+  background: var(--study-panel);
+  font-family: var(--nn-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--study-ink);
+  cursor: pointer;
+  transition: border-color 140ms var(--nn-ease-standard), background 140ms var(--nn-ease-standard);
+}
+.nn-voice-chip:hover:not(:disabled) { border-color: var(--nn-border-strong); }
+.nn-voice-chip.is-on {
+  background: var(--nn-ink);
+  border-color: var(--nn-stroke-ink);
+  color: var(--nn-ivory);
+}
+.nn-voice-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.nn-voice-chip:focus-visible { outline: 2px solid var(--nn-focus-ring); outline-offset: 2px; }
+
+.nn-voice-missing { opacity: 0.5; }
+
+.nn-voice-neural {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: var(--nn-radius-pill);
+  background: var(--nn-leaf);
+  color: var(--nn-ink);
+}
+.nn-voice-chip.is-on .nn-voice-neural { background: var(--nn-yellow); }
+
+.nn-voice-empty { font-size: 12px; line-height: 1.5; color: var(--study-muted); }
+
+.nn-voice-note {
+  margin: 0;
+  font-family: var(--nn-font-ui);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--study-muted);
+  padding-top: 9px;
+  border-top: 1px dashed var(--study-line);
+}
+
+.nn-study-quiet.is-on { background: var(--nn-ink); color: var(--nn-ivory); border-color: var(--nn-stroke-ink); }
+
+/* ================================ the chart ============================== */
+
+/*
+   A bar chart on a lecture slide has one job the other frames do not: the
+   length of the bar IS the information. So the track is a fixed-width column
+   on the right and the bar grows inside it — never a bar whose container also
+   grows, which would rescale the whole picture and make every value look equal.
+*/
+.nn-chart { margin: 0; display: grid; gap: 10px; width: 100%; }
+
+.nn-chart-plot { display: grid; gap: clamp(9px, 1.1vw, 16px); }
+
+.nn-chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.nn-chart-label {
+  font-size: clamp(11px, 1.15vw, 15px);
+  line-height: 1.3;
+  color: var(--nn-ink-muted, rgb(23 22 27 / 0.72));
+  /* two lines maximum: a bar chart with paragraph labels is a table */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nn-chart-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: clamp(22px, 2.4vw, 34px);
+  border-left: 1px solid rgb(23 22 27 / 0.18);
+  padding-left: 2px;
+}
+
+.nn-chart-bar {
+  height: clamp(14px, 1.6vw, 22px);
+  border-radius: 0 4px 4px 0;
+  background: var(--nn-coral, #FF7A6B);
+  /* a bar that eases in on its own line reads as growth, not as a flash */
+  transition: width .5s cubic-bezier(.22, 1, .36, 1);
+  min-width: 4px;
+}
+
+.nn-chart-row:first-child .nn-chart-bar { background: var(--nn-ink, #17161B); }
+
+.nn-chart-value {
+  font-size: clamp(11px, 1.15vw, 15px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--nn-ink, #17161B);
+  white-space: nowrap;
+}
+
+.nn-chart-foot {
+  font-size: clamp(9.5px, .8vw, 11px);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: rgb(23 22 27 / 0.45);
+}
+
+/* On the dark stage the ink is cream and the grid is light. */
+.nn-stage-map .nn-chart-label,
+.nn-stage-map .nn-chart-value { color: var(--nn-ivory, #F4F0E8); }
+.nn-stage-map .nn-chart-label { color: rgb(244 240 232 / 0.7); }
+.nn-stage-map .nn-chart-track { border-left-color: rgb(244 240 232 / 0.22); }
+.nn-stage-map .nn-chart-row:first-child .nn-chart-bar { background: var(--nn-ivory, #F4F0E8); }
+.nn-stage-map .nn-chart-foot { color: rgb(244 240 232 / 0.4); }
+
+/* ============================== the points rail ========================== */
+
+/*
+   The spine is drawn per node rather than as one line behind the list. That
+   way the rail literally grows as each point arrives — the line for point
+   three does not exist until point three does — which is the difference
+   between a diagram that is being built while you watch and a slide you are
+   looking at.
+*/
+.nn-rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nn-rail-node {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 14px;
+  will-change: opacity, transform;
+}
+
+.nn-rail-spine {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  align-self: stretch;
+  padding-top: 5px;
+}
+
+/* the segment of spine belonging to this node */
+.nn-rail-spine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -14px;
+  width: 1.5px;
+  background: rgb(244 240 232 / 0.16);
+}
+
+.nn-rail-node.is-in .nn-rail-spine::before { background: rgb(255 122 107 / 0.42); }
+.nn-rail-node:last-of-type .nn-rail-spine::before { bottom: 50%; }
+
+.nn-rail-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--nn-ivory, #F4F0E8);
+  /* hollow until the point lands, then filled: state carried by shape, so it
+     survives a colourblind reader and a projector */
+  box-shadow: 0 0 0 1.5px rgb(244 240 232 / 0.3) inset;
+  background: transparent;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+
+.nn-rail-node.is-in .nn-rail-dot {
+  background: var(--nn-coral, #FF7A6B);
+  box-shadow: 0 0 0 3px rgb(255 122 107 / 0.18);
+}
+
+.nn-rail-body { display: grid; gap: 4px; min-width: 0; }
+
+/*
+   A number is the first thing the eye should catch. Set at 26px and in the
+   accent, it turns "42% of students fail the first test" into a figure with a
+   caption, which is what a lecture slide does and a subtitle does not.
+*/
+.nn-rail-figure {
+  font-size: clamp(22px, 3.4vw, 30px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--nn-coral, #FF7A6B);
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-rail-text {
+  font-size: clamp(12px, 1.2vw, 14.5px);
+  line-height: 1.5;
+  color: rgb(244 240 232 / 0.8);
+}
+
+.nn-rail-node.has-figure .nn-rail-text { font-size: clamp(11.5px, 1.05vw, 13px); }
+
+.nn-rail-tail {
+  display: block;
+  width: 1.5px;
+  height: 10px;
+  margin-left: 10.5px;
+  background: linear-gradient(to bottom, rgb(255 122 107 / 0.42), transparent);
+}
+
+/* On paper cards the rail inverts: ink dots on a paper spine. */
+.nn-deck-card .nn-rail-text { color: rgb(23 22 27 / 0.78); }
+.nn-deck-card .nn-rail-spine::before { background: rgb(23 22 27 / 0.14); }
+.nn-deck-card .nn-rail-node.is-in .nn-rail-spine::before { background: rgb(255 122 107 / 0.5); }
+.nn-deck-card .nn-rail-dot { box-shadow: 0 0 0 1.5px rgb(23 22 27 / 0.3) inset; }

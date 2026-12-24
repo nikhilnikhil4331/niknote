@@ -127,11 +127,17 @@ export function hasSavedState(userId: string) {
   return readState(userId) !== null;
 }
 
-export function loadState(userId: string, now = new Date()): RoutineState {
+export function loadState(userId: string, now = new Date(), persistSeed = true): RoutineState {
   const saved = readState(userId);
   if (saved) return saved;
   const fresh = seedState(now);
-  try { localStorage.setItem(KEY(userId), JSON.stringify(fresh)); } catch { /* storage full/blocked */ }
+  // Providers may need to distinguish a genuinely saved user record from the
+  // first-run demo seed while they restore cloud data. Keep the default for
+  // existing callers, but let the provider defer writing that seed until it
+  // has checked whether the signed-in account already has cloud data.
+  if (persistSeed) {
+    try { localStorage.setItem(KEY(userId), JSON.stringify(fresh)); } catch { /* storage full/blocked */ }
+  }
   return fresh;
 }
 

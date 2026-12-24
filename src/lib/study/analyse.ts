@@ -17,7 +17,7 @@
 // Type-only: erased at compile, so analyse.ts never imports diagrams.ts at
 // runtime. diagrams.ts imports THIS module, and a runtime cycle between the
 // two would make whichever loaded second see a half-built module.
-import type { DiagramFrame } from './diagrams';
+import type { DiagramFrame, DiagramKind } from './diagrams';
 import { buildFrames } from './diagrams';
 
 export interface KeyPoint {
@@ -89,6 +89,15 @@ export interface Scene {
   visual: 'title' | 'points' | 'diagram' | 'terms' | 'recap';
   /** Bullets shown in the frame, for the points/terms/recap scenes. */
   bullets: string[];
+  /**
+   * For a diagram scene, which frame to draw.
+   *
+   * Set at the moment the scene is pushed, because that is the only place both
+   * facts exist. The player used to show `frames[0]` for every diagram scene,
+   * so a lesson with a flow, a comparison and a timeline drew the same concept
+   * map three times.
+   */
+  frameId?: string;
 }
 
 /**
@@ -98,11 +107,22 @@ export interface Scene {
  */
 export interface VideoFrame {
   id: string;
-  kind: 'concept' | 'flow' | 'compare' | 'timeline' | 'hierarchy';
+  // Widened with the DiagramKind rather than re-listed, so adding a kind in
+  // diagrams.ts never leaves this copy behind again.
+  kind: DiagramKind;
   label: string;
   question: string;
   /** Scene id that explains this frame. */
   sceneId: string;
+  /**
+   * The drawing itself.
+   *
+   * It used to live only in `analyse().frames` (the DiagramFrame list) and the
+   * player could not reach it while rendering a scene, so it passed the first
+   * one every time. Carrying the frame here means the scene and the picture it
+   * should show travel together and cannot get out of step.
+   */
+  diagram: DiagramFrame;
 }
 
 export interface VideoScript {
@@ -477,16 +497,28 @@ function pickThesis(points: KeyPoint[], joined: string): string {
 function nounPhrase(sentence: string): string {
   const clean = sentence.replace(/^["“'(]/, '').trim();
   const words = clean.split(/\s+/);
-  const verbAt = words.findIndex((w, i) =>
-    i > 0 && /^(is|are|was|were|has|have|had|uses|use|runs|run|happens|happen|takes|make|makes|means|refers|absorbs|stores|converts|convert|power|powers|build|builds|splits|split|raise|raises|increase|increases|come|comes|depends|depend)$/i.test(w),
-  );
+  const verbAt = words.findIndex((w, i) => i > 0 && VERBS.test(w));
   const kept = verbAt > 0 ? words.slice(0, verbAt) : words.slice(0, 3);
-  const label = kept
-    .map((w) => w.replace(/[.,;:!?]+$/, ''))
-    .filter((w) => w && !/^(the|a|an|this|these|those)$/i.test(w) === false || true)
+  const cleaned = kept.map((w) => w.replace(/[.,;:!?]+$/, '')).filter(Boolean);
+  // A name does not open with a preposition, an article or a pronoun. "During
+  // G1 the cell" and "In metaphase chromosomes" are sentences with their
+  // beginnings intact; "G1 checkpoint" and "Metaphase chromosomes" are names.
+  // Strip the lead-ins, then strip the articles they were hiding behind.
+  const LEADIN = /^(in|during|after|before|at|on|by|for|with|from|when|while|as|if|then|each|every|both|all|the|a|an|this|these|those|its|their|it|they)$/i;
+  const PRONOUN = /^(it|they|this|that|these|those|there)$/i;
+  for (;;) {
+    while (cleaned.length > 1 && LEADIN.test(cleaned[0])) cleaned.shift();
+    // An article can sit behind a preposition: "In the chloroplast" leaves
+    // "the chloroplast", so the lead-in strip has to run until it stops moving.
+    if (cleaned.length > 1 && PRONOUN.test(cleaned[0])) cleaned.shift();
+    else break;
+  }
+  if (cleaned.length < 2) return '';
+  // "G1 the cell" — an article that was not first is still not a name.
+  return cleaned
+    .filter((w, i) => i === 0 || !/^(the|a|an|its|their)$/i.test(w))
     .join(' ')
     .replace(/[.,;:!?]+$/, '');
-  return label;
 }
 
 /**
@@ -498,16 +530,41 @@ function nounPhrase(sentence: string): string {
  * ideas; "Chlorophyll" was only half of "green pigment". A one-word label is
  * usually a wrong label, so the caller falls back to the whole point instead.
  */
+/**
+ * The verbs that end a subject.
+ *
+ * Both `subjectOf` and `nounPhrase` cut a sentence at the same place, so they
+ * share one list. They used to carry separate, differently-incomplete copies,
+ * and the result was headings like "Metaphase chromosomes line along":
+ * `subjectOf` split on the verb, `nounPhrase` did not know it was a verb, and
+ * whichever ran first decided whether the title was a name or a truncation.
+ */
+const VERBS =
+  /^(is|are|was|were|has|have|had|can|will|then|uses|use|runs|run|happens|happen|takes|take|make|makes|means|refer|refers|absorbs|stores|converts|convert|power|powers|build|builds|splits|split|raise|raises|increase|increases|come|comes|depends|depend|produces|produce|occurs|occur|divides|divide|grows|grow|carries|carry|lines|line|pulls|pull|reforms|reform|condenses|condense|begins|begin|forms|form|attaches|attach|breaks|break|occupies|occupy|halves|halve|replicates|replicate|verifies|verify|enters|enter|finishes|finish|contains|contain|allows|allow|requires|require|lets|show|shows)g?$/i;
+
 function subjectOf(sentence: string): string {
+  // The verb list is what decides where the subject ends, so it has to cover
+  // the verbs these documents actually use. Missing one — "line", "pull",
+  // "reforms", "condense" — meant the split never fired and the caller got the
+  // first four words of the sentence as a chapter title: "Metaphase
+  // chromosomes line along". Subject extraction is a heuristic, but a
+  // heuristic with a short verb list is just a truncation.
   const head =
     sentence
       .replace(/^["“'(]/, '')
-      .split(/\s+(?:is|are|was|were|runs|uses|happens|means|refers|absorbs|stores)\s|:|;/)[0] ?? '';
-  const words = head
+      .split(/[|;:]|\s+(?=\S+\s)/)[0] ?? '';
+  // cut at the first word that is one of those verbs
+  const headWords = head.split(/\s+/);
+  const cut = headWords.findIndex((w, i) => i > 0 && VERBS.test(w.replace(/[.,;:!?]+$/, '')));
+  const headOnly = cut > 0 ? headWords.slice(0, cut).join(' ') : head;
+  const words = headOnly
     .split(/\s+/)
     .map((w) => w.replace(/[.,;:!?]+$/, ''))
     .filter((w) => w && !STOP_WORDS.has(w.toLowerCase().replace(/[^a-z']/g, '')));
+  // A pronoun is not a subject: "It is used for growth" would name a chapter
+  // after the word "It", which is worse than admitting there is no name.
   if (words.length < 2) return '';
+  if (/^(it|this|that|these|those|they|there|we|you)$/i.test(words[0])) return '';
   return words.slice(0, 4).join(' ');
 }
 
@@ -683,11 +740,34 @@ export function buildVideoScript(
   diagram: Diagram,
   title: string,
   framesIn: DiagramFrame[] = [],
+  /**
+   * `detail` is the difference between a trailer and a lesson.
+   *
+   * In the default mode the walkthrough is deliberately small — five ideas, at
+   * most two sentences each — because it was designed to be a *revision*
+   * pass: something you watch the night before and still remember. That is a
+   * fine thing to be, but it is not "a video about my PDF". In detail mode
+   * every idea the document states gets its own scene, every scene carries all
+   * of its sentences, and a scene that names several sub-topics splits into
+   * one shot per sub-topic the way a lecturer would walk a syllabus: intro,
+   * then each heading in turn, then the diagrams, then the terms, then a
+   * recap. The cost is length; the gain is that nothing in the source is left
+   * out of the video.
+   */
+  options: { detail?: boolean } = {},
 ): VideoScript {
+  const detail = options.detail === true;
   // One frame per diagram, with the scene that will explain it. The frame list
   // is what the player steps through, so the video and the still page always
   // agree about which diagrams exist.
-  const frames = framesIn.map((f, i) => ({ ...f, id: f.kind + i, title: frameTitle(f), bullets: frameBullets(f), sceneId: '' }));
+  const frames: (VideoFrame & { title: string; bullets: string[] })[] = framesIn.map((f, i) => ({
+    ...f,
+    id: f.kind + i,
+    title: frameTitle(f),
+    bullets: frameBullets(f),
+    sceneId: '',
+    diagram: f,
+  }));
 
   const scenes: Scene[] = [];
   const pauseAt: number[] = [];
@@ -710,7 +790,7 @@ export function buildVideoScript(
     // The opening says three things a listener wants before they commit:
     // what this is, how long it takes, and how much there is to hold.
     narration: [
-      `This is ${articleFor(title)}${title || 'document'}, walked through in about ${estimateMinutes(wordCount)} minute${estimateMinutes(wordCount) === 1 ? '' : 's'}.`,
+      `This is ${articleFor(title)}${title || 'document'}, walked through in ${detail ? 'full' : 'about'} ${estimateMinutes(wordCount, detail)} minute${estimateMinutes(wordCount, detail) === 1 ? '' : 's'}.`,
       `It covers ${Math.max(1, summary.concepts.length || summary.keyPoints.length)} main idea${Math.max(1, summary.concepts.length || summary.keyPoints.length) === 1 ? '' : 's'}, across ${summary.wordCount} words.`,
       'You can pause at any point, and every diagram in it can be kept in your note.',
     ].join(' '),
@@ -736,29 +816,52 @@ export function buildVideoScript(
   // cycle" was introduced in one scene and finished in the next. A scene per
   // concept keeps one idea on screen, which is also what makes the pause
   // points land where a learner actually wants to stop.
-  const ideas = (summary.concepts.length
+  const allIdeas = summary.concepts.length
     ? summary.concepts
-    : summary.keyPoints.map((_, i) => ({ phrase: '', members: [i] }))
-  ).slice(0, 5);
+    : summary.keyPoints.map((_, i) => ({ phrase: '', members: [i] }));
+  // Detail mode keeps every idea the digest found; the revision pass keeps the
+  // five strongest, because a five-minute recap is the point of that mode.
+  const ideas = detail ? allIdeas : allIdeas.slice(0, 5);
 
   ideas.forEach((idea, i) => {
     const members = idea.members.map((m) => summary.keyPoints[m]).filter(Boolean);
     if (!members.length) return;
-    const name = idea.phrase || subjectOf(members[0].text);
+    // A chapter needs a name. The phrase the digest grouped under is the best
+    // one; failing that the grammatical subject; failing that the leading noun
+    // phrase. Only a sentence with no nouns at all falls through to "Idea n".
+    const name = idea.phrase || subjectOf(members[0].text) || nounPhrase(members[0].text);
 
     // An idea can own three long sentences, which would make one scene run for
     // half a minute. Split it into parts of at most two sentences so the frame
     // always changes at a human pace.
-    for (let start = 0; start < members.length; start += 2) {
-      const part = members.slice(start, start + 2);
+    // Revision packs an idea into two-sentence scenes. Detail walks it one
+    // sentence at a time, because that is the cadence of a lecture — one claim,
+    // said fully, shown fully, then the next. Same material, cut finer, which
+    // is exactly what "detail" has to mean when the source is already a digest.
+    const step = detail ? 1 : 2;
+    for (let start = 0; start < members.length; start += step) {
+      const part = members.slice(start, start + step);
       const spoken = part
         .map((m, k) => {
-          if (part.length === 1) return start === 0 ? m.text : `Also: ${m.text}`;
+          if (part.length === 1) {
+            // Detail continues an idea across several one-sentence scenes, so
+            // the second and later parts need a soft link rather than "Also:".
+            if (detail) return start === 0 ? m.text : `${continuation(start)} ${m.text}`;
+            return start === 0 ? m.text : `Also: ${m.text}`;
+          }
           return `${k === 0 ? 'First' : 'Then'}: ${m.text}`;
         })
         .join(' ');
       const isFirstPart = start === 0;
-      const suffix = members.length > 2 ? (isFirstPart ? ' — the setup' : ' — continued') : '';
+      const suffix = detail
+        ? members.length > 1
+          ? ` (${start + 1} of ${members.length})`
+          : ''
+        : members.length > 2
+          ? isFirstPart
+            ? ' — the setup'
+            : ' — continued'
+          : '';
 
       push({
         title: name ? titleCase(name) + suffix : `Idea ${i + 1}`,
@@ -785,7 +888,7 @@ export function buildVideoScript(
   // side has these properties and the other side has those, that these events
   // happened in this sequence.
   for (const frame of frames) {
-    const spoken = narrateFrame(frame);
+    const spoken = narrateFrame(frame.diagram);
     if (!spoken) continue;
     push({
       title: frame.title,
@@ -793,19 +896,23 @@ export function buildVideoScript(
       narration: spoken,
       visual: 'diagram',
       bullets: frame.bullets,
+      // Recorded here, where the frame is actually known. Pairing them later
+      // by matching titles was fragile and produced an off-by-one that showed
+      // the wrong drawing.
+      frameId: frame.id,
     });
     // A diagram is a place to stop and look, so every frame gets a pause mark.
     pauseAt.push(scenes[scenes.length - 1].start);
   }
 
   // Terms worth remembering.
-  const terms = summary.terms.slice(0, 5);
+  const terms = detail ? summary.terms : summary.terms.slice(0, 5);
   if (terms.length) {
     push({
       title: 'Words to keep',
       duration: 5 + terms.length * 2.5,
       narration: [
-        `${terms.length === 5 ? 'Five' : String(terms.length)} words carry most of this document.`,
+        `${countWord(terms.length)} words carry most of this document.`,
         listOut(terms.map((x) => x.term)),
         terms[0] ? `Take the first one. ${terms[0].term}: it appears in this line — "${trimSentence(terms[0].context, 150)}"` : '',
         'If you can explain these in your own words, you have the document.',
@@ -817,7 +924,7 @@ export function buildVideoScript(
   }
 
   // Recap with the questions as self-test.
-  const questions = summary.questions.slice(0, 3);
+  const questions = summary.questions.slice(0, detail ? 6 : 3);
   push({
     title: 'Before you go',
     duration: 6 + questions.length * 3,
@@ -902,6 +1009,19 @@ function narrateFrame(frame: DiagramFrame): string {
     return `In sequence. ${spoken}. The order carries meaning here: a later event often only makes sense because of the one before it.`;
   }
 
+  if (frame.kind === 'chart' && meta.series && meta.series.length >= 2) {
+    // Speak the comparison, not the list. "Forty-two percent, then thirty,
+    // then eighteen" is a recital; naming which is bigger and by how much is
+    // the reading of the chart that the frame exists to support.
+    const series = meta.series;
+    const top = series[0];
+    const rest = series.slice(1);
+    const say = (s2: { value: number; unit: string }) =>
+      s2.unit === '%' ? `${s2.value} percent` : `${s2.value} ${s2.unit}`;
+    const others = listOut(rest.map((s2) => say(s2)));
+    return `Look at the size of these, because the sizes are the argument. ${top.label} is the largest at ${say(top)}; then it falls to ${others}. The bars are drawn from zero, so the difference you see is the difference in the numbers, not a trick of the axis.`;
+  }
+
   if (frame.kind === 'hierarchy' && meta.outline) {
     const tops = meta.outline.filter((o) => o.level === 1).map((o) => o.label.toLowerCase());
     if (tops.length < 2) return '';
@@ -928,6 +1048,38 @@ function listOut(items: string[]): string {
 }
 
 /** Lowercase the first letter, unless it is a name the text capitalised. */
+/**
+ * Small counts, spoken.
+ *
+ * "5 words carry most of this document" is what a screen reader says; "five
+ * words" is what a person says. Only the small numbers are worth a lookup —
+ * above twelve the numeral reads correctly out loud anyway.
+ */
+function countWord(n: number): string {
+  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  return words[n] ?? String(n);
+}
+
+/**
+ * The connective that opens the nth scene of a multi-scene idea.
+ *
+ * A lecture does not restart at every sentence — it says "and then", "from
+ * there", "on top of that". Cycling a fixed list by index keeps the walkthrough
+ * deterministic (the same PDF always produces the same script, which the tests
+ * assert) while avoiding the machine cadence of using one word everywhere.
+ */
+function continuation(index: number): string {
+  const links = [
+    'Building on that:',
+    'From there:',
+    'The next piece:',
+    'And on top of that:',
+    'Carrying it further:',
+    'Then there is this:',
+  ];
+  return links[(index - 1) % links.length];
+}
+
 function lower(s: string): string {
   if (/^[A-Z][a-z]+$/.test(s.split(/\s+/)[0] ?? '') && s.split(/\s+/).length === 1) return s;
   return s.charAt(0).toLowerCase() + s.slice(1);
@@ -939,8 +1091,13 @@ function sceneTime(text: string): number {
   return Math.max(4, Math.min(18, Math.round((words / 150) * 60) + 2));
 }
 
-function estimateMinutes(words: number): number {
-  return Math.max(1, Math.round(words / 150));
+function estimateMinutes(words: number, detail = false): number {
+  // Speaking rate, then a correction for the non-narration time in a script:
+  // the openings, the diagrams and the recap all carry pauses that a words/rate
+  // division does not see. Detail mode additionally keeps sentences the
+  // revision pass drops, so the same document runs long.
+  const spoken = words / 150;
+  return Math.max(1, Math.round(spoken * (detail ? 1.8 : 1) + (detail ? 2 : 1)));
 }
 
 /**
@@ -951,10 +1108,16 @@ function estimateMinutes(words: number): number {
  * is the fuller set — map, process, comparison, outline, timeline — and is what
  * the diagram gallery and the video walk through.
  */
-export function analyse(pages: string[], title: string) {
-  const summary = summarise(pages);
+export function analyse(pages: string[], title: string, options: { detail?: boolean } = {}) {
+  // The digest has always been capped at seven sentences, which is right for a
+  // revision sheet and is the real reason the "video" felt like a summary: the
+  // script could not be deeper than the material it was handed. Detail mode
+  // raises the cap so every scored sentence the document contains is available
+  // to the walkthrough. The scoring, de-duplication and idea grouping are
+  // unchanged — this is more of the same sentences, not a different selection.
+  const summary = summarise(pages, options.detail ? 40 : 7);
   const diagram = buildDiagram(summary, title);
   const frames = buildFrames(summary, diagram, pages);
-  const script = buildVideoScript(summary, diagram, title, frames);
-  return { summary, diagram, frames, script };
+  const script = buildVideoScript(summary, diagram, title, frames, { detail: options.detail });
+  return { summary, diagram, frames, script, detail: options.detail === true };
 }

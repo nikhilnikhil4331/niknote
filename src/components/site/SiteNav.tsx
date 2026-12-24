@@ -106,6 +106,7 @@ export const SiteNav: React.FC<{ onStart: () => void }> = ({ onStart }) => {
 
           <div className="nks-nav-actions">
             <ThemeSwitcher />
+            <Link to="/download" className="nks-btn nks-btn--ghost nks-btn--sm nks-nav-signin">Install</Link>
             {SIGNUP_ENABLED && (
               <Link to="/login" className="nks-btn nks-btn--ghost nks-btn--sm nks-nav-signin">Sign in</Link>
             )}
@@ -144,6 +145,7 @@ export const SiteNav: React.FC<{ onStart: () => void }> = ({ onStart }) => {
         ))}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 16 }}>
           <ThemeSwitcher />
+          <Link to="/download" className="nks-btn nks-btn--ghost nks-btn--sm">Install NikNote</Link>
           {SIGNUP_ENABLED && <Link to="/login" className="nks-btn nks-btn--ghost nks-btn--sm">Sign in</Link>}
         </div>
       </div>
