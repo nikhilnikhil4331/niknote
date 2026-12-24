@@ -20,7 +20,7 @@ import {
   Wallet, LayoutTemplate, Users, Trash2, Search, Plus, Folder, Timer, FileText,
   ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, ChevronRight, User, Trophy, Crown,
   LogOut, LogIn, Check, MoreHorizontal, Pencil, Shapes, Archive, Settings2,
-  Keyboard, PanelLeft, Palette, HelpCircle, HardDrive,
+  Keyboard, PanelLeft, Palette, HelpCircle, HardDrive, StickyNote,
 } from 'lucide-react';
 import { CommandPalette, type CommandItem } from '@/components/command-palette/CommandPalette';
 import { useAuth } from '@/contexts/AuthContext';
@@ -33,6 +33,8 @@ import { useWorkspaceTheme } from './useWorkspaceTheme';
 import { useWorkspacePreferences } from './useWorkspacePreferences';
 import { SunCompass, MoonStar, SystemDisplay, CompassStar } from './brand-icons';
 import { BrandLockup } from '@/components/brand/BrandMark';
+import { isNikNoteDesktopApp, openDesktopQuickWidget } from '@/lib/nativeDesktop';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import './desktop.css';
 import './desktop-brand.css';
@@ -613,6 +615,17 @@ export const DesktopShell: React.FC<ShellProps> = ({ children, counts, folders =
                 <HardDrive size={12} aria-hidden />
                 On this device only
               </span>
+            )}
+            {isNikNoteDesktopApp() && (
+              <button
+                className="nd-b nd-b--icon"
+                type="button"
+                aria-label="Open always-on-top desktop quick note"
+                title="Open desktop quick note"
+                onClick={() => { void openDesktopQuickWidget().catch(() => toast.error('Could not open the desktop widget.')); }}
+              >
+                <StickyNote size={16} />
+              </button>
             )}
             {/* Theme control */}
             <div className="relative">

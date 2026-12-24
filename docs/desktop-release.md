@@ -11,6 +11,10 @@ NikNote Desktop is packaged with Tauri from the same Vite app bundle used by the
 
 `npm run tauri:dev` starts the same frontend in the native shell for local development.
 
+## Desktop shortcut and quick-note widget
+
+The Windows NSIS installer is configured to create a `NikNote` desktop shortcut and remove it on uninstall. From the native workspace toolbar, the sticky-note button opens a frameless, resizable, always-on-top quick-note window; close it with the X and reopen it from that toolbar button. Its draft autosaves in this PC's app storage and is intentionally separate from cloud notes. The native widget and installer shortcut are part of the desktop build only; the browser/PWA install does not provide a system-level floating widget. The widget stays on top while NikNote is running; it is not a background-startup service.
+
 ## CI artifacts and signing
 
 Run **Actions → Desktop installers → Run workflow** to get per-OS build artifacts for testing. Tag `desktop-vX.Y.Z` to build the matrix and publish its installers as a GitHub Release. The build requires the repository Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; without them, CI refuses to create a distributable that appears cloud-connected but cannot sync.

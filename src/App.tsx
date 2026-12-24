@@ -27,6 +27,7 @@ import '@/components/mobile/mobile-brand.css';
 import { NiknoteLoader } from '@/components/motion/NiknoteLoader';
 import { initNativeShell } from '@/lib/nativeNav';
 import { initTracking, trackRouteView } from '@/lib/tracking';
+import { isDesktopWidgetWindow } from '@/lib/nativeDesktop';
 
 // Lazy load secondary, admin & heavy pages — keeps initial entry bundle fast
 const Welcome = lazy(() => import("./pages/Welcome"));
@@ -110,6 +111,7 @@ const DesktopTrash = lazy(() => import("@/pages/DesktopTrash"));
 const DesktopShared = lazy(() => import("@/pages/DesktopShared"));
 const DesktopFocus = lazy(() => import("@/pages/DesktopFocus"));
 const DownloadPage = lazy(() => import("@/pages/Download"));
+const DesktopQuickWidget = lazy(() => import("@/pages/DesktopQuickWidget"));
 
 const PageLoader = () => <NiknoteLoader />;
 
@@ -168,8 +170,11 @@ function LegacyWorkspaceRedirect() {
 function RootRoute() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
+  const widgetWindow = isDesktopWidgetWindow();
   const hasLegacyWorkspaceIntent =
     params.has('notebook') || params.has('editor') || params.get('new') === '1' || params.has('panel');
+
+  if (widgetWindow) return <DesktopQuickWidget />;
 
   // Public web visits get the marketing homepage. Preserve legacy deep links
   // and keep the native shell on its workspace; PWAs start at /home via manifest.
@@ -185,7 +190,7 @@ const NIKAI_FULLSCREEN_ROUTES = ['/ai', '/nikai', '/ai-workspace', '/agents'];
 
 function GlobalCookieConsent() {
   const { pathname } = useLocation();
-  if (NIKAI_FULLSCREEN_ROUTES.includes(pathname)) return null;
+  if (isDesktopWidgetWindow() || NIKAI_FULLSCREEN_ROUTES.includes(pathname)) return null;
   return <CookieConsent />;
 }
 
@@ -334,13 +339,13 @@ const App = () => {
                         be used only in the context of a <Router> component" on
                         every route and sent the whole app to the global error
                         screen. See src/lib/appShell.test.tsx. */}
-                    <InstallBanner />
+                    {!isDesktopWidgetWindow() && <InstallBanner />}
                     {/* Pricing offer. Lives inside the router because it reads
                         useLocation/useNavigate, and inside AuthProvider because
                         it asks usePremium() whether this visitor already pays.
                         It suppresses itself on checkout, auth and B2B routes and
                         remembers a dismissal for a week. */}
-                    <PricingPopup />
+                    {!isDesktopWidgetWindow() && <PricingPopup />}
                   </Suspense>
                 </BrowserRouter>
               </TooltipProvider>

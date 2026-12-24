@@ -97,11 +97,11 @@ export default function DownloadPage() {
     windows: {
       eyebrow: 'Windows · Chrome or Edge',
       title: 'Install NikNote on Windows',
-      intro: 'NikNote is a web app, so there is no .exe file. Install it directly from your browser in seconds.',
+      intro: 'Install NikNote from Chrome or Edge as its own app window. The browser install adds a Start-menu app; you can also create a desktop shortcut.',
       steps: [
         { title: 'Open the app', detail: 'Launch NikNote in Chrome or Microsoft Edge.' },
-        { title: 'Find the install button', detail: 'Use the install icon in the address bar, or open the browser menu.' },
-        { title: 'Confirm install', detail: 'Choose “Install NikNote” and pin it to your taskbar.' },
+        { title: 'Install NikNote', detail: 'Use the install icon in the address bar or choose Install from the browser menu.' },
+        { title: 'Add a desktop shortcut', detail: 'Pin NikNote from Start or use Chrome Apps → Create shortcuts → Desktop.' },
       ],
     },
     android: {
@@ -272,7 +272,7 @@ export default function DownloadPage() {
               <div className="flex items-start gap-3 border-t-2 px-4 py-3 sm:px-6" style={{ borderColor: 'var(--nks-border)', background: 'var(--nks-light-yellow)' }}>
                 <CircleHelp size={18} className="mt-0.5 shrink-0" style={{ color: 'var(--nks-text)' }} aria-hidden="true" />
                 <p className="text-xs font-medium leading-relaxed sm:text-sm" style={{ color: 'var(--nks-text-body)' }}>
-                  <strong style={{ color: 'var(--nks-text)' }}>Windows download:</strong> A standalone .exe installer is not published yet. Install the complete NikNote web app through Chrome or Edge instead.
+                  <strong style={{ color: 'var(--nks-text)' }}>Windows:</strong> A standalone .exe installer is not published yet. Chrome/Edge can install NikNote as an app and create a desktop shortcut. The always-on-top quick-note widget requires the separate native desktop installer, which is not published yet.
                 </p>
               </div>
             )}
